@@ -1,7 +1,7 @@
 ﻿using System.Data.Common;
 using System.Globalization;
 using System.Text;
-using AlMamoun.Domain.Resources;
+using AlMamoun.Kernel.Resources;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
 using Microsoft.EntityFrameworkCore;
 

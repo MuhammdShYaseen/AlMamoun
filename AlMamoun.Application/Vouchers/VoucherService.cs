@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
 
@@ -11,7 +12,7 @@ public sealed class VoucherService(
     IRepository<JournalEntryType> types,
     Ledger ledger,
     CurrencyService currencies,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : IVoucherService
 {
     public async Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default) =>
         await Responses(vouchers.Query().Where(v => v.Id == id)).FirstOrDefaultAsync(ct)
@@ -35,7 +36,6 @@ public sealed class VoucherService(
             return await SaveAsync(voucher, type, request, null, ct);
         }, ct);
 
-    /// <summary>يعدّل السند ويعيد توليد قيده بالرقم نفسه. نمط السند لا يتغير.</summary>
     public Task<SaveResult> UpdateAsync(Guid id, VoucherRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

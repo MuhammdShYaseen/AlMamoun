@@ -21,27 +21,30 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         // ── البطاقات ──────────────────────────────────────────────────────────
-        services.AddScoped<AccountService>();
-        services.AddScoped<CostCenterService>();
-        services.AddScoped<CurrencyService>();
-        services.AddScoped<CustomerService>();
-        services.AddScoped<MaterialService>();
-        services.AddScoped<MaterialGroupService>();
-        services.AddScoped<StoreService>();
+        services.AddScoped<IAccountService>(p => p.GetRequiredService<AccountService>());
+        services.AddScoped<ICostCenterService, CostCenterService>();
+        services.AddScoped<ICurrencyService>(p => p.GetRequiredService<CurrencyService>());
+        services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<IMaterialService, MaterialService>();
+        services.AddScoped<IMaterialGroupService, MaterialGroupService>();
+        services.AddScoped<IStoreService, StoreService>();
 
         // ── الأنماط ───────────────────────────────────────────────────────────
-        services.AddScoped<BillTypeService>();
-        services.AddScoped<VoucherTypeService>();
-        services.AddScoped<ChequeTypeService>();
+        services.AddScoped<IBillTypeService, BillTypeService>();
+        services.AddScoped<IVoucherTypeService, VoucherTypeService>();
+        services.AddScoped<IChequeTypeService, ChequeTypeService>();
 
         // ── الحركات ───────────────────────────────────────────────────────────
-        services.AddScoped<JournalEntryService>();
-        services.AddScoped<VoucherService>();
-        services.AddScoped<BillService>();
-        services.AddScoped<ChequeService>();
-        services.AddScoped<ReportService>();
+        services.AddScoped<IJournalEntryService, JournalEntryService>();
+        services.AddScoped<IVoucherService, VoucherService>();
+        services.AddScoped<IBillService, BillService>();
+        services.AddScoped<IChequeService, ChequeService>();
+        services.AddScoped<IReportService, ReportService>();
 
         // ── أدوات مشتركة بين الخدمات ──────────────────────────────────────────
+        // الخدمات الأخرى تستعمل من هاتين الخدمتين دوال داخلية ليست في الواجهة
+        services.AddScoped<AccountService>();
+        services.AddScoped<CurrencyService>();
         services.AddScoped<Ledger>();
         services.AddScoped<BillStock>();
         return services;

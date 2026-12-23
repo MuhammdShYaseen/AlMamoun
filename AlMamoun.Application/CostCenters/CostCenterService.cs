@@ -1,9 +1,10 @@
-﻿using AlMamoun.Domain.Accounting.CostCenters;
+﻿using AlMamoun.Contracts.DTOs.CostCenters;
+using AlMamoun.Domain.Accounting.CostCenters;
 
 namespace AlMamoun.Application.CostCenters;
 
 /// <summary>شجرة مراكز الكلفة.</summary>
-public sealed class CostCenterService(IRepository<CostCenter> costCenters, IUsageChecker usage, IUnitOfWork unitOfWork)
+public sealed class CostCenterService(IRepository<CostCenter> costCenters, IUsageChecker usage, IUnitOfWork unitOfWork) : ICostCenterService
 {
     public async Task<IReadOnlyList<CostCenterResponse>> GetAllAsync(CancellationToken ct = default) =>
         await costCenters.Query().AsNoTracking().OrderBy(c => c.Code)
@@ -31,7 +32,6 @@ public sealed class CostCenterService(IRepository<CostCenter> costCenters, IUsag
             return true;
         }, ct);
 
-    /// <summary>ينقل المركز مع أبنائه وأرصدته. Guid.Empty تجعله جذراً.</summary>
     public Task MoveAsync(Guid id, Guid newParentId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

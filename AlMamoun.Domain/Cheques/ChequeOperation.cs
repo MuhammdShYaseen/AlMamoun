@@ -1,4 +1,4 @@
-﻿using static AlMamoun.Domain.Cheques.ChequeState;
+﻿using static AlMamoun.Kernel.Enums.ChequeState;
 
 namespace AlMamoun.Domain.Cheques;
 

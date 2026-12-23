@@ -2,8 +2,10 @@
 using System.Globalization;
 using System.Reflection;
 using AlMamoun.Application.DatabaseBackup;
+using AlMamoun.Contracts.DTOs.DatabaseBackup;
+using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Common;
-using AlMamoun.Domain.Resources;
+using AlMamoun.Kernel.Resources;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +19,7 @@ namespace AlMamoun.Infrastructure.DatabaseBackup;
 /// النسخ الاحتياطي والاستعادة عبر أوامر SQL Server نفسها (BACKUP و RESTORE).
 /// singleton، لأن عملية واحدة فقط تعمل في الوقت نفسه.
 /// </summary>
-public sealed class SqlServerBackupService : IBackupService
+public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenance
 {
     private const int NotesLength = 255;
     private static readonly string[] Extensions = [".dat", ".bak"];
@@ -71,7 +73,7 @@ public sealed class SqlServerBackupService : IBackupService
         return [.. list.OrderByDescending(b => b.Date)];
     }
 
-    public string GetPath(string fileName)
+    private string GetPath(string fileName)
     {
         // اسم ملف فقط، دون مسار، حتى لا يصل الطلب إلى ملف خارج المجلد
         var path = Path.Combine(_folder, Path.GetFileName(fileName));
@@ -80,7 +82,15 @@ public sealed class SqlServerBackupService : IBackupService
         return path;
     }
 
-    public void Delete(string fileName) => File.Delete(GetPath(fileName));
+    public Task<Stream> DownloadAsync(string fileName, CancellationToken ct = default) =>
+        Task.FromResult<Stream>(new FileStream(
+            GetPath(fileName), FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan));
+
+    public Task DeleteAsync(string fileName, CancellationToken ct = default)
+    {
+        File.Delete(GetPath(fileName));
+        return Task.CompletedTask;
+    }
 
     public async Task<BackupInfo> ImportAsync(string fileName, Stream content, CancellationToken ct = default)
     {
@@ -111,8 +121,8 @@ public sealed class SqlServerBackupService : IBackupService
 
     // ── النسخ ────────────────────────────────────────────────────────────────
 
-    public Task<BackupInfo> CreateAsync(string? notes, CancellationToken ct = default) =>
-        RunAsync(() => BackupAsync(notes, ct), ct);
+    public Task<BackupInfo> CreateAsync(BackupRequest request, CancellationToken ct = default) =>
+        RunAsync(() => BackupAsync(request.Notes, ct), ct);
 
     private async Task<BackupInfo> BackupAsync(string? notes, CancellationToken ct)
     {
@@ -163,15 +173,18 @@ public sealed class SqlServerBackupService : IBackupService
 
     // ── الاستعادة ────────────────────────────────────────────────────────────
 
-    public Task<RestoreResult> RestoreAsync(string fileName, bool backupFirst, CancellationToken ct = default)
+    public Task<RestoreResult> RestoreAsync(string fileName, RestoreRequest request, CancellationToken ct = default)
     {
+        if (!request.Confirm)
+            throw new DomainException("ConfirmationRequired", Messages.RestoreNotConfirmed);
+
         var path = GetPath(fileName);
         return RunAsync(async () =>
         {
             _isRestoring = true;
             try
             {
-                return await RestoreCoreAsync(path, backupFirst, ct);
+                return await RestoreCoreAsync(path, request.BackupFirst, ct);
             }
             finally
             {
@@ -299,7 +312,25 @@ public sealed class SqlServerBackupService : IBackupService
 
     // ── نقل البيانات إلى سيرفر أقدم ──────────────────────────────────────────
 
-    public Task WriteDataScriptAsync(Stream destination, CancellationToken ct = default) =>
+    public async Task<Stream> GetDataScriptAsync(CancellationToken ct = default)
+    {
+        // إلى ملف مؤقت يُحذف وحده عند إغلاقه: إذا حدث خطأ يصل كخطأ، لا كملف ناقص
+        var file = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920,
+            FileOptions.Asynchronous | FileOptions.DeleteOnClose);
+        try
+        {
+            await WriteDataScriptAsync(file, ct);
+            file.Position = 0;
+            return file;
+        }
+        catch
+        {
+            await file.DisposeAsync();
+            throw;
+        }
+    }
+
+    private Task WriteDataScriptAsync(Stream destination, CancellationToken ct) =>
         RunAsync(async () =>
         {
             await using var connection = await OpenAsync(_database, ct);

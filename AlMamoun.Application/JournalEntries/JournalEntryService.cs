@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 
@@ -13,7 +14,7 @@ public sealed class JournalEntryService(
     IRepository<Account> accounts,
     Ledger ledger,
     CurrencyService currencies,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : IJournalEntryService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
 
@@ -24,7 +25,6 @@ public sealed class JournalEntryService(
         return (await ToResponsesAsync([entry], ct))[0];
     }
 
-    /// <summary>القيود المولّدة من فاتورة أو سند أو شيك.</summary>
     public async Task<IReadOnlyList<JournalEntryResponse>> GetByDocumentAsync(Guid documentId, CancellationToken ct = default) =>
         await ToResponsesAsync(await ledger.GetByDocumentAsync(documentId, ct), ct);
 
@@ -43,8 +43,6 @@ public sealed class JournalEntryService(
         unitOfWork.ExecuteAsync(async () =>
             await AddAsync(request, await ledger.NextNumberAsync(request.BranchId ?? Guid.Empty, ct), ct), ct);
 
-    /// <summary>يستبدل القيد كاملاً بقيد جديد يحمل الرقم نفسه.</summary>
-    /// <returns>معرّف القيد الجديد: معرّف القيد القديم لم يعد موجوداً.</returns>
     public Task<SaveResult> ReplaceAsync(Guid id, JournalEntryRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -67,7 +65,6 @@ public sealed class JournalEntryService(
             return true;
         }, ct);
 
-    /// <summary>يفك ترحيل القيد إذا كان مرحّلاً، ثم يحذفه.</summary>
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

@@ -1,5 +1,6 @@
-﻿using AlMamoun.Domain.Common;
-using AlMamoun.Domain.Resources;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Domain.Common;
+using AlMamoun.Kernel.Resources;
 
 namespace AlMamoun.Presentation.Hosting;
 

@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Contracts.DTOs.Cheques;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Cheques;
 
@@ -14,7 +15,7 @@ public sealed class ChequeService(
     Ledger ledger,
     CurrencyService currencies,
     ICurrentUser currentUser,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : IChequeService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
 
@@ -30,7 +31,6 @@ public sealed class ChequeService(
             [.. c.AvailableOperations(type).Select(o => new ChequeOperationOption(o.Event, o.Title))]);
     }
 
-    /// <param name="dueTo">الشيكات المستحقة حتى هذا التاريخ.</param>
     public Task<PagedResult<ChequeSummary>> GetListAsync(
         ChequeDirection? direction = null, ChequeState? state = null, Guid? accountId = null, DateTime? dueFrom = null,
         DateTime? dueTo = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
@@ -64,7 +64,6 @@ public sealed class ChequeService(
             return await SaveAsync(cheque, type, entry, ct);
         }, ct);
 
-    /// <summary>ينفذ عملية على الشيك. العمليات الممكنة موجودة في ChequeResponse.AvailableOperations.</summary>
     public Task<SaveResult> ExecuteAsync(Guid id, ChequeOperationRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -96,7 +95,6 @@ public sealed class ChequeService(
             return await SaveAsync(cheque, type, entry, ct);
         }, ct);
 
-    /// <summary>يلغي آخر عملية ويحذف قيدها. إذا كانت دفعة جزئية تُلغى الدفعة الأخيرة.</summary>
     public Task CancelLastOperationAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -108,7 +106,6 @@ public sealed class ChequeService(
             return true;
         }, ct);
 
-    /// <summary>يحذف الشيك وكل قيوده.</summary>
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

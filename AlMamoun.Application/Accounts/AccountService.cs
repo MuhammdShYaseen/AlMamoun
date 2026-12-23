@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 
@@ -13,7 +14,7 @@ public sealed class AccountService(
     CurrencyService currencies,
     Ledger ledger,
     IUsageChecker usage,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : IAccountService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
 
@@ -21,9 +22,6 @@ public sealed class AccountService(
         await accounts.Query().AsNoTracking().Where(a => a.Id == id).Select(ToResponse).FirstOrDefaultAsync(ct)
             ?? throw RepositoryExtensions.NotFound<Account>();
 
-    /// <summary>الحسابات مرتبة حسب الرمز.</summary>
-    /// <param name="search">جزء من الرمز أو الاسم.</param>
-    /// <param name="parentId">أبناء هذا الحساب المباشرون فقط. Guid.Empty للجذور.</param>
     public Task<PagedResult<AccountResponse>> GetListAsync(
         string? search = null, Guid? parentId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
         accounts.Query().AsNoTracking()
@@ -46,7 +44,6 @@ public sealed class AccountService(
             return true;
         }, ct);
 
-    /// <summary>ينقل الحساب مع أبنائه وأرصدته تحت أب آخر. Guid.Empty تجعله جذراً.</summary>
     public Task MoveAsync(Guid id, Guid newParentId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Cheques;
+﻿using AlMamoun.Contracts.DTOs.Cheques;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -6,7 +7,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>أنماط الأوراق المالية.</summary>
 [ApiController]
 [Route("api/cheque-types")]
-public sealed class ChequeTypesController(ChequeTypeService service) : ControllerBase
+public sealed class ChequeTypesController(IChequeTypeService service) : ControllerBase
 {
     /// <summary>كل الأنماط.</summary>
     [HttpGet]

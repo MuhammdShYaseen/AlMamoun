@@ -1,6 +1,6 @@
 ﻿using System.Data.Common;
 using AlMamoun.Domain.Common;
-using AlMamoun.Domain.Resources;
+using AlMamoun.Kernel.Resources;
 
 namespace AlMamoun.Infrastructure.DatabaseBackup;
 

@@ -1,6 +1,7 @@
-﻿using AlMamoun.Application.Cheques;
-using AlMamoun.Application.Common;
-using AlMamoun.Domain.Cheques;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.Cheques;
+using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -8,7 +9,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>الشيكات والأوراق المالية.</summary>
 [ApiController]
 [Route("api/cheques")]
-public sealed class ChequesController(ChequeService service) : ControllerBase
+public sealed class ChequesController(IChequeService service) : ControllerBase
 {
     /// <summary>قائمة الشيكات حسب تاريخ الاستحقاق.</summary>
     [HttpGet]

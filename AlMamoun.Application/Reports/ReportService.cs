@@ -1,4 +1,5 @@
-﻿using AlMamoun.Domain.Accounting.Accounts;
+﻿using AlMamoun.Contracts.DTOs.Reports;
+using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
@@ -11,9 +12,8 @@ public sealed class ReportService(
     IRepository<JournalEntry> entries,
     IRepository<StoreBalance> balances,
     IRepository<Material> materials,
-    IRepository<Store> stores)
+    IRepository<Store> stores) : IReportService
 {
-    /// <summary>ميزان المراجعة: كل حساب له رصيد سابق أو حركة في الفترة.</summary>
     public async Task<TrialBalance> GetTrialBalanceAsync(DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
     {
         var cards = await accounts.Query().AsNoTracking()
@@ -49,7 +49,6 @@ public sealed class ReportService(
         }
     }
 
-    /// <summary>كشف حساب. إذا كان للحساب أبناء يشملهم الكشف كلهم.</summary>
     public async Task<AccountStatement> GetAccountStatementAsync(
         Guid accountId, DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
     {
@@ -82,7 +81,6 @@ public sealed class ReportService(
         return new AccountStatement(root.Id, root.Code, LocalName.Of(root.Name, root.LatinName), previous, rows, balance);
     }
 
-    /// <summary>رصيد المواد في المستودعات. القيمة بالسعر الوسطي الحالي.</summary>
     public async Task<IReadOnlyList<StockRow>> GetStockAsync(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default) =>
         await (
             from b in balances.Query().AsNoTracking()

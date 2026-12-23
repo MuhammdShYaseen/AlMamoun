@@ -1,7 +1,8 @@
 ﻿using System.Globalization;
 using System.Text.Json.Serialization;
 using AlMamoun.Application.Common;
-using AlMamoun.Domain.Resources;
+using AlMamoun.Contracts.Common;
+using AlMamoun.Kernel.Resources;
 using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;

@@ -1,5 +1,6 @@
-﻿using AlMamoun.Application.Customers;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.Customers;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -7,7 +8,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>الزبائن والموردون.</summary>
 [ApiController]
 [Route("api/customers")]
-public sealed class CustomersController(CustomerService service) : ControllerBase
+public sealed class CustomersController(ICustomerService service) : ControllerBase
 {
     /// <summary>قائمة الزبائن مع أرصدتهم. البحث في الاسم والهاتف.</summary>
     [HttpGet]

@@ -1,4 +1,6 @@
 ﻿using AlMamoun.Application.Accounts;
+using AlMamoun.Contracts.DTOs.Accounts;
+using AlMamoun.Contracts.DTOs.Customers;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Customers;
 
@@ -10,13 +12,12 @@ public sealed class CustomerService(
     IRepository<Account> accounts,
     AccountService accountService,
     IUsageChecker usage,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : ICustomerService
 {
     public async Task<CustomerResponse> GetAsync(Guid id, CancellationToken ct = default) =>
         await Responses(customers.Query().Where(c => c.Id == id)).FirstOrDefaultAsync(ct)
             ?? throw RepositoryExtensions.NotFound<Customer>();
 
-    /// <param name="search">جزء من الاسم أو رقم الهاتف.</param>
     public Task<PagedResult<CustomerResponse>> GetListAsync(
         string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
         Responses(customers.Query()
@@ -45,7 +46,6 @@ public sealed class CustomerService(
             return customer.Id;
         }, ct);
 
-    /// <summary>حساب الزبون لا يتغير بعد إنشائه.</summary>
     public Task UpdateAsync(Guid id, CustomerRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -53,7 +53,6 @@ public sealed class CustomerService(
             return true;
         }, ct);
 
-    /// <summary>يحذف بطاقة الزبون ويبقى حسابه، ويمكن حذفه من شجرة الحسابات إذا لم يكن مستخدماً.</summary>
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

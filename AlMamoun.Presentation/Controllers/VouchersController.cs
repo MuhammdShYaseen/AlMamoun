@@ -1,5 +1,6 @@
-﻿using AlMamoun.Application.Vouchers;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.Vouchers;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -7,7 +8,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>سندات القبض والدفع واليومية.</summary>
 [ApiController]
 [Route("api/vouchers")]
-public sealed class VouchersController(VoucherService service) : ControllerBase
+public sealed class VouchersController(IVoucherService service) : ControllerBase
 {
     /// <summary>قائمة السندات، الأحدث أولاً.</summary>
     [HttpGet]

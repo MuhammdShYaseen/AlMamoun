@@ -1,5 +1,6 @@
-﻿using AlMamoun.Application.Bills;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.Bills;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -7,7 +8,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>الفواتير.</summary>
 [ApiController]
 [Route("api/bills")]
-public sealed class BillsController(BillService service) : ControllerBase
+public sealed class BillsController(IBillService service) : ControllerBase
 {
     /// <summary>قائمة الفواتير، الأحدث أولاً.</summary>
     [HttpGet]

@@ -1,6 +1,7 @@
-﻿using AlMamoun.Application.DatabaseBackup;
+﻿using AlMamoun.Contracts.DTOs.DatabaseBackup;
+using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Common;
-using AlMamoun.Domain.Resources;
+using AlMamoun.Kernel.Resources;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -18,12 +19,12 @@ public sealed class BackupsController(IBackupService service) : ControllerBase
     /// <summary>إنشاء نسخة احتياطية كاملة.</summary>
     [HttpPost]
     public Task<BackupInfo> Create(BackupRequest request, CancellationToken ct) =>
-        service.CreateAsync(request.Notes, ct);
+        service.CreateAsync(request, ct);
 
     /// <summary>تنزيل ملف نسخة.</summary>
     [HttpGet("{fileName}/download")]
-    public IActionResult Download(string fileName) =>
-        PhysicalFile(service.GetPath(fileName), "application/octet-stream", fileName, enableRangeProcessing: true);
+    public async Task<IActionResult> Download(string fileName, CancellationToken ct) =>
+        File(await service.DownloadAsync(fileName, ct), "application/octet-stream", fileName, enableRangeProcessing: true);
 
     /// <summary>رفع ملف نسخة من جهاز آخر (.dat أو .bak) إلى مجلد النسخ. لا يستعيدها.</summary>
     [HttpPost("import")]
@@ -42,38 +43,18 @@ public sealed class BackupsController(IBackupService service) : ControllerBase
     /// </summary>
     [HttpPost("{fileName}/restore")]
     public Task<RestoreResult> Restore(string fileName, RestoreRequest request, CancellationToken ct) =>
-        request.Confirm
-            ? service.RestoreAsync(fileName, request.BackupFirst, ct)
-            : throw new DomainException("ConfirmationRequired", Messages.RestoreNotConfirmed);
+        service.RestoreAsync(fileName, request, ct);
 
     /// <summary>حذف ملف نسخة. النسخ لا تُحذف آلياً أبداً.</summary>
     [HttpDelete("{fileName}")]
-    public IActionResult Delete(string fileName)
-    {
-        service.Delete(fileName);
-        return Ok();
-    }
+    public Task Delete(string fileName, CancellationToken ct) =>
+        service.DeleteAsync(fileName, ct);
 
     /// <summary>
     /// ملف SQL ينقل البيانات إلى قاعدة البرنامج الأصلي على SQL Server أقدم من هذا السيرفر.
     /// يُنفَّذ هناك على نسخة من القاعدة، ويستبدل بياناتها كلها.
     /// </summary>
     [HttpGet("data-script")]
-    public async Task<IActionResult> GetDataScript(CancellationToken ct)
-    {
-        // إلى ملف مؤقت أولاً: إذا حدث خطأ يصل كخطأ، لا كملف ناقص
-        var file = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920,
-            FileOptions.Asynchronous | FileOptions.DeleteOnClose);
-        try
-        {
-            await service.WriteDataScriptAsync(file, ct);
-            file.Position = 0;
-            return File(file, "application/sql", $"AlMamoun_{DateTime.Now:yyyy_MM_dd_HH_mm}.sql");
-        }
-        catch
-        {
-            await file.DisposeAsync();
-            throw;
-        }
-    }
+    public async Task<IActionResult> GetDataScript(CancellationToken ct) =>
+        File(await service.GetDataScriptAsync(ct), "application/sql", $"AlMamoun_{DateTime.Now:yyyy_MM_dd_HH_mm}.sql");
 }

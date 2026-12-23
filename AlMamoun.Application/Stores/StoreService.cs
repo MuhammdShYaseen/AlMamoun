@@ -1,9 +1,10 @@
-﻿using AlMamoun.Domain.Inventory.Stores;
+﻿using AlMamoun.Contracts.DTOs.Stores;
+using AlMamoun.Domain.Inventory.Stores;
 
 namespace AlMamoun.Application.Stores;
 
 /// <summary>المستودعات.</summary>
-public sealed class StoreService(IRepository<Store> stores, IUsageChecker usage, IUnitOfWork unitOfWork)
+public sealed class StoreService(IRepository<Store> stores, IUsageChecker usage, IUnitOfWork unitOfWork) : IStoreService
 {
     public async Task<IReadOnlyList<StoreResponse>> GetAllAsync(CancellationToken ct = default) =>
         await stores.Query().AsNoTracking().OrderBy(s => s.Code)

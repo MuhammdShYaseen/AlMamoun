@@ -1,0 +1,23 @@
+﻿using AlMamoun.Contracts.DTOs.Vouchers;
+
+namespace AlMamoun.Contracts.Interfaces;
+
+/// <summary>سندات القبض والدفع واليومية. يُحفظ السند ومعه قيده، ويُرحّل القيد إذا كان النمط يرحّل آلياً.</summary>
+public interface IVoucherService
+{
+    /// <summary>سند واحد. أسطره في قيده: journal-entries/by-document.</summary>
+    Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>قائمة السندات، الأحدث أولاً.</summary>
+    Task<PagedResult<VoucherResponse>> GetListAsync(
+        Guid? typeId = null, DateTime? from = null, DateTime? to = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
+
+    /// <summary>إضافة سند مع قيده.</summary>
+    Task<SaveResult> CreateAsync(VoucherRequest request, CancellationToken ct = default);
+
+    /// <summary>يعدّل السند ويعيد توليد قيده بالرقم نفسه. نمط السند لا يتغير.</summary>
+    Task<SaveResult> UpdateAsync(Guid id, VoucherRequest request, CancellationToken ct = default);
+
+    /// <summary>حذف السند مع قيده.</summary>
+    Task DeleteAsync(Guid id, CancellationToken ct = default);
+}

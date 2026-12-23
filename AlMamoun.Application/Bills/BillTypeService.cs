@@ -1,10 +1,11 @@
-﻿using AlMamoun.Domain.Billing.Bills;
+﻿using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Billing.Bills;
 
 namespace AlMamoun.Application.Bills;
 
 /// <summary>أنماط الفواتير: مبيعات، مشتريات، مرتجعات...</summary>
-public sealed class BillTypeService(IRepository<BillType> types, IRepository<Bill> bills, IUnitOfWork unitOfWork)
+public sealed class BillTypeService(IRepository<BillType> types, IRepository<Bill> bills, IUnitOfWork unitOfWork) : IBillTypeService
 {
     public async Task<IReadOnlyList<BillTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
         await types.Query().AsNoTracking().OrderBy(t => t.SortNumber)
@@ -25,7 +26,6 @@ public sealed class BillTypeService(IRepository<BillType> types, IRepository<Bil
             return type.Id;
         }, ct);
 
-    /// <summary>التعديل يؤثر في الفواتير الجديدة فقط، ولا يعيد توليد قيود الفواتير السابقة.</summary>
     public Task UpdateAsync(Guid id, BillTypeRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

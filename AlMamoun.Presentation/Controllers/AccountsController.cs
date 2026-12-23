@@ -1,5 +1,6 @@
-﻿using AlMamoun.Application.Accounts;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.Accounts;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -7,7 +8,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>شجرة الحسابات.</summary>
 [ApiController]
 [Route("api/accounts")]
-public sealed class AccountsController(AccountService service) : ControllerBase
+public sealed class AccountsController(IAccountService service) : ControllerBase
 {
     /// <summary>قائمة الحسابات مرتبة حسب الرمز.</summary>
     [HttpGet]

@@ -1,5 +1,6 @@
-﻿using AlMamoun.Application.JournalEntries;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.JournalEntries;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -7,7 +8,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>قيود اليومية.</summary>
 [ApiController]
 [Route("api/journal-entries")]
-public sealed class JournalEntriesController(JournalEntryService service) : ControllerBase
+public sealed class JournalEntriesController(IJournalEntryService service) : ControllerBase
 {
     /// <summary>قائمة القيود، الأحدث أولاً.</summary>
     [HttpGet]

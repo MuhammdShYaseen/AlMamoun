@@ -1,9 +1,10 @@
-﻿using AlMamoun.Domain.Cheques;
+﻿using AlMamoun.Contracts.DTOs.Cheques;
+using AlMamoun.Domain.Cheques;
 
 namespace AlMamoun.Application.Cheques;
 
 /// <summary>أنماط الأوراق المالية.</summary>
-public sealed class ChequeTypeService(IRepository<ChequeType> types, IRepository<Cheque> cheques, IUnitOfWork unitOfWork)
+public sealed class ChequeTypeService(IRepository<ChequeType> types, IRepository<Cheque> cheques, IUnitOfWork unitOfWork) : IChequeTypeService
 {
     public async Task<IReadOnlyList<ChequeTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
         await types.Query().AsNoTracking().OrderBy(t => t.SortNumber)

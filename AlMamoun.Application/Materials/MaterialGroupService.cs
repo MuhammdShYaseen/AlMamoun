@@ -1,9 +1,10 @@
-﻿using AlMamoun.Domain.Inventory.Materials;
+﻿using AlMamoun.Contracts.DTOs.Materials;
+using AlMamoun.Domain.Inventory.Materials;
 
 namespace AlMamoun.Application.Materials;
 
 /// <summary>شجرة مجموعات المواد.</summary>
-public sealed class MaterialGroupService(IRepository<MaterialGroup> groups, IUsageChecker usage, IUnitOfWork unitOfWork)
+public sealed class MaterialGroupService(IRepository<MaterialGroup> groups, IUsageChecker usage, IUnitOfWork unitOfWork) : IMaterialGroupService
 {
     public async Task<IReadOnlyList<MaterialGroupResponse>> GetAllAsync(CancellationToken ct = default) =>
         await groups.Query().AsNoTracking().OrderBy(g => g.Code)

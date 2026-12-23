@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Bills;
+﻿using AlMamoun.Contracts.DTOs.Bills;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -6,7 +7,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>أنماط الفواتير.</summary>
 [ApiController]
 [Route("api/bill-types")]
-public sealed class BillTypesController(BillTypeService service) : ControllerBase
+public sealed class BillTypesController(IBillTypeService service) : ControllerBase
 {
     /// <summary>كل الأنماط.</summary>
     [HttpGet]

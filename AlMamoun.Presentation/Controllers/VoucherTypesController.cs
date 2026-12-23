@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Vouchers;
+﻿using AlMamoun.Contracts.DTOs.Vouchers;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -6,7 +7,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>أنماط السندات.</summary>
 [ApiController]
 [Route("api/voucher-types")]
-public sealed class VoucherTypesController(VoucherTypeService service) : ControllerBase
+public sealed class VoucherTypesController(IVoucherTypeService service) : ControllerBase
 {
     /// <summary>كل الأنماط.</summary>
     [HttpGet]

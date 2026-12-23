@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Currencies;
+﻿using AlMamoun.Contracts.DTOs.Currencies;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -6,7 +7,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>العملات وأسعارها.</summary>
 [ApiController]
 [Route("api/currencies")]
-public sealed class CurrenciesController(CurrencyService service) : ControllerBase
+public sealed class CurrenciesController(ICurrencyService service) : ControllerBase
 {
     /// <summary>كل العملات.</summary>
     [HttpGet]

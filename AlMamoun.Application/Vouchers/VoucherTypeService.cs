@@ -1,11 +1,12 @@
-﻿using AlMamoun.Domain.Accounting.JournalEntries;
+﻿using AlMamoun.Contracts.DTOs.Vouchers;
+using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
 
 namespace AlMamoun.Application.Vouchers;
 
 /// <summary>أنماط السندات: قبض، دفع، يومية...</summary>
 public sealed class VoucherTypeService(
-    IRepository<JournalEntryType> types, IRepository<PaymentVoucher> vouchers, IUnitOfWork unitOfWork)
+    IRepository<JournalEntryType> types, IRepository<PaymentVoucher> vouchers, IUnitOfWork unitOfWork) : IVoucherTypeService
 {
     public async Task<IReadOnlyList<VoucherTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
         await types.Query().AsNoTracking().OrderBy(t => t.SortNumber)

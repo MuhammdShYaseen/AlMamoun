@@ -1,5 +1,6 @@
-﻿using AlMamoun.Application.Materials;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.Materials;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -7,7 +8,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>المواد.</summary>
 [ApiController]
 [Route("api/materials")]
-public sealed class MaterialsController(MaterialService service) : ControllerBase
+public sealed class MaterialsController(IMaterialService service) : ControllerBase
 {
     /// <summary>قائمة المواد. البحث في الرمز والاسم والباركود.</summary>
     [HttpGet]

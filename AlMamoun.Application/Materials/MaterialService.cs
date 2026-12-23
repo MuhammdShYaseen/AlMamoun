@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using AlMamoun.Application.Currencies;
+using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
 
@@ -13,13 +14,12 @@ public sealed class MaterialService(
     IRepository<StoreBalance> balances,
     CurrencyService currencies,
     IUsageChecker usage,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : IMaterialService
 {
     public async Task<MaterialResponse> GetAsync(Guid id, CancellationToken ct = default) =>
         await materials.Query().AsNoTracking().Where(m => m.Id == id).Select(ToResponse).FirstOrDefaultAsync(ct)
             ?? throw RepositoryExtensions.NotFound<Material>();
 
-    /// <param name="search">جزء من الرمز أو الاسم، أو الباركود كاملاً.</param>
     public Task<PagedResult<MaterialResponse>> GetListAsync(
         string? search = null, Guid? groupId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
         materials.Query().AsNoTracking()

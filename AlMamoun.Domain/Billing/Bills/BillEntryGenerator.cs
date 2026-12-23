@@ -1,5 +1,4 @@
-﻿using AlMamoun.Domain.Accounting.Accounts;
-using AlMamoun.Domain.Accounting.JournalEntries;
+﻿using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Customers;

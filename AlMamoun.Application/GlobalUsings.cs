@@ -1,5 +1,9 @@
 ﻿global using AlMamoun.Application.Common;
+global using AlMamoun.Contracts.Common;
+global using AlMamoun.Contracts.Interfaces;
 global using AlMamoun.Domain.Common;
 global using AlMamoun.Domain.Interfaces.Repositories;
-global using AlMamoun.Domain.Resources;
+global using AlMamoun.Kernel.Enums;
+global using AlMamoun.Kernel.Primitives;
+global using AlMamoun.Kernel.Resources;
 global using Microsoft.EntityFrameworkCore;

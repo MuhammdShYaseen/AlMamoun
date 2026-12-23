@@ -1,10 +1,11 @@
-﻿using AlMamoun.Domain.Accounting.Currencies;
+﻿using AlMamoun.Contracts.DTOs.Currencies;
+using AlMamoun.Domain.Accounting.Currencies;
 
 namespace AlMamoun.Application.Currencies;
 
 /// <summary>العملات وأسعارها.</summary>
 public sealed class CurrencyService(
-    IRepository<Currency> currencies, IRepository<CurrencyRate> rates, IUsageChecker usage, IUnitOfWork unitOfWork)
+    IRepository<Currency> currencies, IRepository<CurrencyRate> rates, IUsageChecker usage, IUnitOfWork unitOfWork) : ICurrencyService
 {
     public async Task<IReadOnlyList<CurrencyResponse>> GetAllAsync(CancellationToken ct = default) =>
         await currencies.Query().AsNoTracking().OrderBy(c => c.Number)
@@ -39,7 +40,6 @@ public sealed class CurrencyService(
             return true;
         }, ct);
 
-    /// <summary>يسجل سعر العملة من هذا التاريخ فصاعداً.</summary>
     public Task AddRateAsync(Guid currencyId, DateTime date, decimal rate, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

@@ -1,8 +1,9 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Accounting.JournalEntries;
-using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.FixedAssets.Assets;
 using AlMamoun.Domain.Inventory.Materials;
@@ -26,7 +27,7 @@ public sealed class BillService(
     Ledger ledger,
     CurrencyService currencies,
     ICurrentUser currentUser,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : IBillService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
 
@@ -92,9 +93,6 @@ public sealed class BillService(
             return new SaveResult(bill.Id, bill.Number, warnings);
         }, ct);
 
-    /// <summary>
-    /// يستبدل محتوى الفاتورة مع بقاء رقمها ونمطها، ويعيدها إلى حالتها: مرحّلة إذا كانت مرحّلة، ولها قيد إذا كان لها قيد.
-    /// </summary>
     public Task<SaveResult> UpdateAsync(Guid id, BillRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -124,7 +122,7 @@ public sealed class BillService(
             return new SaveResult(bill.Id, bill.Number, warnings);
         }, ct);
 
-    /// <summary>يفك ترحيل الفاتورة إذا كانت مرحّلة، ثم يحذفها مع قيدها. المصدر: prcBill_delete و trg_bu000_delete.</summary>
+    // المصدر: prcBill_delete و trg_bu000_delete
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -142,7 +140,6 @@ public sealed class BillService(
 
     // ── الترحيل والقيد ───────────────────────────────────────────────────────
 
-    /// <summary>يرحّل الفاتورة إلى المستودعات. في الجرد المستمر يُعاد توليد قيدها، لأن الكلفة تُعرف عند الترحيل.</summary>
     public Task<SaveResult> PostAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -166,7 +163,6 @@ public sealed class BillService(
             return new SaveResult(bill.Id, bill.Number, warnings);
         }, ct);
 
-    /// <summary>يولّد قيد الفاتورة، ويستبدل القيد السابق إن وجد مع بقاء رقمه.</summary>
     public Task<SaveResult> GenerateEntryAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {

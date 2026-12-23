@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Materials;
+﻿using AlMamoun.Contracts.DTOs.Materials;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -6,7 +7,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>مجموعات المواد.</summary>
 [ApiController]
 [Route("api/material-groups")]
-public sealed class MaterialGroupsController(MaterialGroupService service) : ControllerBase
+public sealed class MaterialGroupsController(IMaterialGroupService service) : ControllerBase
 {
     /// <summary>كل المجموعات.</summary>
     [HttpGet]

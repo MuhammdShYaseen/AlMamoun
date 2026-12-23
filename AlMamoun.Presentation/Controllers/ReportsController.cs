@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Reports;
+﻿using AlMamoun.Contracts.DTOs.Reports;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -6,7 +7,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>التقارير. الأرقام بالعملة الأساسية.</summary>
 [ApiController]
 [Route("api/reports")]
-public sealed class ReportsController(ReportService service) : ControllerBase
+public sealed class ReportsController(IReportService service) : ControllerBase
 {
     /// <summary>ميزان المراجعة.</summary>
     [HttpGet("trial-balance")]

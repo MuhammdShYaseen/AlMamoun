@@ -1,6 +1,6 @@
 ﻿using AlMamoun.Domain.Common;
 using AlMamoun.Domain.Interfaces.Repositories;
-using AlMamoun.Domain.Resources;
+using AlMamoun.Kernel.Resources;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
 using Microsoft.EntityFrameworkCore;
 

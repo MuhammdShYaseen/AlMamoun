@@ -1,5 +1,6 @@
-﻿using AlMamoun.Application.DatabaseBackup;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Application.Common;
+using AlMamoun.Application.DatabaseBackup;
+using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Interfaces.Repositories;
 using AlMamoun.Infrastructure.DatabaseBackup;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
@@ -25,8 +26,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsageChecker, UsageChecker>();
-        services.AddSingleton<IBackupService>(provider => ActivatorUtilities.CreateInstance<SqlServerBackupService>(
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<SqlServerBackupService>(
             provider, connectionString, backup));
+        services.AddSingleton<IBackupService>(provider => provider.GetRequiredService<SqlServerBackupService>());
+        services.AddSingleton<IDatabaseMaintenance>(provider => provider.GetRequiredService<SqlServerBackupService>());
         return services;
     }
 }

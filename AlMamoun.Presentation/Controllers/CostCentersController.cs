@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.CostCenters;
+﻿using AlMamoun.Contracts.DTOs.CostCenters;
+using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -6,7 +7,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>مراكز الكلفة.</summary>
 [ApiController]
 [Route("api/cost-centers")]
-public sealed class CostCentersController(CostCenterService service) : ControllerBase
+public sealed class CostCentersController(ICostCenterService service) : ControllerBase
 {
     /// <summary>كل المراكز مرتبة حسب الرمز.</summary>
     [HttpGet]
