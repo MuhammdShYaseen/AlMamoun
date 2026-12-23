@@ -322,24 +322,6 @@ namespace AlMamoun.Domain.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The access key is missing or wrong. Send it in the X-Api-Key header..
-        /// </summary>
-        public static string ApiKeyInvalid {
-            get {
-                return ResourceManager.GetString("ApiKeyInvalid", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This key is read-only..
-        /// </summary>
-        public static string ApiKeyReadOnly {
-            get {
-                return ResourceManager.GetString("ApiKeyReadOnly", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Approval.
         /// </summary>
         public static string ApprovalDate {

@@ -1,11 +1,9 @@
-﻿using System.Security.Claims;
-using AlMamoun.Application.Common;
+﻿using AlMamoun.Application.Common;
 
 namespace AlMamoun.Presentation.Security;
 
-/// <summary>المستخدم المربوط بمفتاح الدخول.</summary>
-public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
+/// <summary>لا يوجد تسجيل دخول بعد، فتُسجّل العمليات دون مستخدم.</summary>
+public sealed class CurrentUser : ICurrentUser
 {
-    public Guid UserId =>
-        Guid.TryParse(accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
+    public Guid UserId => Guid.Empty;
 }

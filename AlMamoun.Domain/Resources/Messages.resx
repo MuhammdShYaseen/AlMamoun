@@ -145,12 +145,6 @@
   <data name="AnalysisParentInUse" xml:space="preserve">
     <value>An analysis cannot be added under an analysis that is in use.</value>
   </data>
-  <data name="ApiKeyInvalid" xml:space="preserve">
-    <value>The access key is missing or wrong. Send it in the X-Api-Key header.</value>
-  </data>
-  <data name="ApiKeyReadOnly" xml:space="preserve">
-    <value>This key is read-only.</value>
-  </data>
   <data name="ApprovalDate" xml:space="preserve">
     <value>Approval</value>
   </data>

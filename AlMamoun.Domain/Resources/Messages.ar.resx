@@ -145,12 +145,6 @@
   <data name="AnalysisParentInUse" xml:space="preserve">
     <value>لا يمكن إضافة تحليل تحت تحليل مستخدم.</value>
   </data>
-  <data name="ApiKeyInvalid" xml:space="preserve">
-    <value>مفتاح الدخول غير صحيح أو غير مرسل. أرسله في الترويسة X-Api-Key.</value>
-  </data>
-  <data name="ApiKeyReadOnly" xml:space="preserve">
-    <value>هذا المفتاح للقراءة فقط.</value>
-  </data>
   <data name="ApprovalDate" xml:space="preserve">
     <value>الاعتماد</value>
   </data>

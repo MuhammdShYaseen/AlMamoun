@@ -145,12 +145,6 @@
   <data name="AnalysisParentInUse" xml:space="preserve">
     <value>Kullanımda olan bir tahlilin altına tahlil eklenemez.</value>
   </data>
-  <data name="ApiKeyInvalid" xml:space="preserve">
-    <value>Erişim anahtarı eksik veya yanlış. X-Api-Key başlığında gönderin.</value>
-  </data>
-  <data name="ApiKeyReadOnly" xml:space="preserve">
-    <value>Bu anahtar salt okunur.</value>
-  </data>
   <data name="ApprovalDate" xml:space="preserve">
     <value>Onay</value>
   </data>

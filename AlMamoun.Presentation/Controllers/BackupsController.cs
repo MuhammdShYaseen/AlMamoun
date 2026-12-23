@@ -1,8 +1,6 @@
 ﻿using AlMamoun.Application.DatabaseBackup;
 using AlMamoun.Domain.Common;
 using AlMamoun.Domain.Resources;
-using AlMamoun.Presentation.Hosting;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -24,7 +22,6 @@ public sealed class BackupsController(IBackupService service) : ControllerBase
 
     /// <summary>تنزيل ملف نسخة.</summary>
     [HttpGet("{fileName}/download")]
-    [Authorize(ApiSetup.FullAccess)]
     public IActionResult Download(string fileName) =>
         PhysicalFile(service.GetPath(fileName), "application/octet-stream", fileName, enableRangeProcessing: true);
 
@@ -62,7 +59,6 @@ public sealed class BackupsController(IBackupService service) : ControllerBase
     /// يُنفَّذ هناك على نسخة من القاعدة، ويستبدل بياناتها كلها.
     /// </summary>
     [HttpGet("data-script")]
-    [Authorize(ApiSetup.FullAccess)]
     public async Task<IActionResult> GetDataScript(CancellationToken ct)
     {
         // إلى ملف مؤقت أولاً: إذا حدث خطأ يصل كخطأ، لا كملف ناقص
