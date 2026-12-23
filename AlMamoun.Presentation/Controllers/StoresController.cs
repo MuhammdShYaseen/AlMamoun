@@ -1,0 +1,35 @@
+﻿using AlMamoun.Application.Stores;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AlMamoun.Presentation.Controllers;
+
+/// <summary>المستودعات.</summary>
+[ApiController]
+[Route("api/stores")]
+public sealed class StoresController(StoreService service) : ControllerBase
+{
+    /// <summary>كل المستودعات.</summary>
+    [HttpGet]
+    public Task<IReadOnlyList<StoreResponse>> GetAll(CancellationToken ct) =>
+        service.GetAllAsync(ct);
+
+    /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
+    [HttpPost]
+    public Task<Guid> Create(StoreRequest request, CancellationToken ct) =>
+        service.CreateAsync(request, ct);
+
+    /// <summary>تعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
+    [HttpPut("{id:guid}")]
+    public Task Update(Guid id, StoreRequest request, CancellationToken ct) =>
+        service.UpdateAsync(id, request, ct);
+
+    /// <summary>نقل تحت أب آخر. اتركه فارغاً ليصبح جذراً.</summary>
+    [HttpPost("{id:guid}/move")]
+    public Task Move(Guid id, Guid newParentId, CancellationToken ct) =>
+        service.MoveAsync(id, newParentId, ct);
+
+    /// <summary>حذف. يُرفض إذا كان السجل مستخدماً.</summary>
+    [HttpDelete("{id:guid}")]
+    public Task Delete(Guid id, CancellationToken ct) =>
+        service.DeleteAsync(id, ct);
+}

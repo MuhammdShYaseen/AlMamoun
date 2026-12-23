@@ -59,8 +59,9 @@ internal static class RepositoryExtensions
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
         var total = await query.CountAsync(ct);
-        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
-        return new PagedResult<T>(items, total, page, pageSize);
+        // OFFSET غير متاح في قاعدة مستوى توافقها قديم، فتُقرأ الصفحات السابقة أيضاً ثم تُترك
+        var items = await query.Take(page * pageSize).ToListAsync(ct);
+        return new PagedResult<T>([.. items.Skip((page - 1) * pageSize)], total, page, pageSize);
     }
 }
 

@@ -1,0 +1,30 @@
+﻿using AlMamoun.Application.Cheques;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AlMamoun.Presentation.Controllers;
+
+/// <summary>أنماط الأوراق المالية.</summary>
+[ApiController]
+[Route("api/cheque-types")]
+public sealed class ChequeTypesController(ChequeTypeService service) : ControllerBase
+{
+    /// <summary>كل الأنماط.</summary>
+    [HttpGet]
+    public Task<IReadOnlyList<ChequeTypeResponse>> GetAll(CancellationToken ct) =>
+        service.GetAllAsync(ct);
+
+    /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
+    [HttpPost]
+    public Task<Guid> Create(ChequeTypeRequest request, CancellationToken ct) =>
+        service.CreateAsync(request, ct);
+
+    /// <summary>تعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
+    [HttpPut("{id:guid}")]
+    public Task Update(Guid id, ChequeTypeRequest request, CancellationToken ct) =>
+        service.UpdateAsync(id, request, ct);
+
+    /// <summary>حذف. يُرفض إذا كان السجل مستخدماً.</summary>
+    [HttpDelete("{id:guid}")]
+    public Task Delete(Guid id, CancellationToken ct) =>
+        service.DeleteAsync(id, ct);
+}

@@ -145,11 +145,35 @@
   <data name="AnalysisParentInUse" xml:space="preserve">
     <value>لا يمكن إضافة تحليل تحت تحليل مستخدم.</value>
   </data>
+  <data name="ApiKeyInvalid" xml:space="preserve">
+    <value>مفتاح الدخول غير صحيح أو غير مرسل. أرسله في الترويسة X-Api-Key.</value>
+  </data>
+  <data name="ApiKeyReadOnly" xml:space="preserve">
+    <value>هذا المفتاح للقراءة فقط.</value>
+  </data>
   <data name="ApprovalDate" xml:space="preserve">
     <value>الاعتماد</value>
   </data>
   <data name="AssetInUse" xml:space="preserve">
     <value>لا يمكن الحذف لأن الأصل قيد الاستخدام.</value>
+  </data>
+  <data name="BackupAlreadyExists" xml:space="preserve">
+    <value>توجد نسخة محفوظة بالاسم "{0}".</value>
+  </data>
+  <data name="BackupFileInvalid" xml:space="preserve">
+    <value>الملف "{0}" ليس نسخة احتياطية صالحة. المقبول ملفات .dat و .bak من SQL Server.</value>
+  </data>
+  <data name="BackupFromNewerServer" xml:space="preserve">
+    <value>لا يمكن استعادة هذه النسخة: أنشأها SQL Server {0}، وهذا السيرفر {1}. SQL Server لا يستعيد نسخة كاملة إلا من إصدار مساوٍ أو أقدم.</value>
+  </data>
+  <data name="BackupNotCompatible" xml:space="preserve">
+    <value>النسخة من إصدار مختلف: ينقصها {0} عموداً، منها: {1}.</value>
+  </data>
+  <data name="BackupNotFound" xml:space="preserve">
+    <value>لا توجد نسخة احتياطية بالاسم "{0}".</value>
+  </data>
+  <data name="BackupServerError" xml:space="preserve">
+    <value>رفض SQL Server العملية: {0}</value>
   </data>
   <data name="BillAlreadyPosted" xml:space="preserve">
     <value>الفاتورة {0} مرحّلة أصلاً.</value>
@@ -388,6 +412,15 @@
   <data name="CustomerTypeInUse" xml:space="preserve">
     <value>لا يمكن الحذف لأن نوع الزبون قيد الاستخدام.</value>
   </data>
+  <data name="DatabaseNotPrepared" xml:space="preserve">
+    <value>هذه قاعدة البرنامج الأصلي مباشرة، والكتابة فيها تضاعف الأرصدة. أنشئ منها نسخة احتياطية ثم استعدها هنا.</value>
+  </data>
+  <data name="DataScriptNeedsOriginal" xml:space="preserve">
+    <value>ملف النقل متاح فقط لقاعدة استُعيدت من نسخة البرنامج الأصلي.</value>
+  </data>
+  <data name="DataScriptWrongDatabase" xml:space="preserve">
+    <value>نفّذ هذا الملف على قاعدة البرنامج الأصلي. لم يتغير شيء.</value>
+  </data>
   <data name="DefaultCurrencyMissing" xml:space="preserve">
     <value>لا توجد عملة أساسية سعرها 1. أضفها أولاً.</value>
   </data>
@@ -480,6 +513,9 @@
   </data>
   <data name="ExpectedDeliveryDate" xml:space="preserve">
     <value>التسليم المتوقع</value>
+  </data>
+  <data name="FileRequired" xml:space="preserve">
+    <value>لم يُرسل ملف.</value>
   </data>
   <data name="HospitalEmployeeInUse" xml:space="preserve">
     <value>لا يمكن الحذف لأن الموظف قيد الاستخدام.</value>
@@ -637,6 +673,15 @@
   <data name="RecordNotFound" xml:space="preserve">
     <value>غير موجود: {0}.</value>
   </data>
+  <data name="RequestInvalid" xml:space="preserve">
+    <value>الطلب غير صالح.</value>
+  </data>
+  <data name="RestoreInProgress" xml:space="preserve">
+    <value>تجري الآن استعادة نسخة احتياطية. حاول بعد انتهائها.</value>
+  </data>
+  <data name="RestoreNotConfirmed" xml:space="preserve">
+    <value>الاستعادة تحذف كل ما أُدخل بعد تاريخ النسخة. أرسل confirm = true للمتابعة.</value>
+  </data>
   <data name="RoleInUse" xml:space="preserve">
     <value>لا يمكن حذف الدور {0} لأنه مسند إلى مستخدمين.</value>
   </data>
@@ -786,6 +831,9 @@
   </data>
   <data name="TransferState_Undefined" xml:space="preserve">
     <value>حالة غير معرّفة</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>حدث خطأ غير متوقع. الرقم المرجعي: {0}</value>
   </data>
   <data name="UnknownPriceType" xml:space="preserve">
     <value>نوع سعر غير معروف.</value>

@@ -145,11 +145,35 @@
   <data name="AnalysisParentInUse" xml:space="preserve">
     <value>An analysis cannot be added under an analysis that is in use.</value>
   </data>
+  <data name="ApiKeyInvalid" xml:space="preserve">
+    <value>The access key is missing or wrong. Send it in the X-Api-Key header.</value>
+  </data>
+  <data name="ApiKeyReadOnly" xml:space="preserve">
+    <value>This key is read-only.</value>
+  </data>
   <data name="ApprovalDate" xml:space="preserve">
     <value>Approval</value>
   </data>
   <data name="AssetInUse" xml:space="preserve">
     <value>The asset cannot be deleted because it is in use.</value>
+  </data>
+  <data name="BackupAlreadyExists" xml:space="preserve">
+    <value>A backup named "{0}" already exists.</value>
+  </data>
+  <data name="BackupFileInvalid" xml:space="preserve">
+    <value>"{0}" is not a valid backup. SQL Server .dat and .bak files are accepted.</value>
+  </data>
+  <data name="BackupFromNewerServer" xml:space="preserve">
+    <value>This backup cannot be restored: it was made by SQL Server {0} and this server is {1}. SQL Server only restores full backups from the same or an older version.</value>
+  </data>
+  <data name="BackupNotCompatible" xml:space="preserve">
+    <value>The backup comes from a different version: {0} columns are missing, including: {1}.</value>
+  </data>
+  <data name="BackupNotFound" xml:space="preserve">
+    <value>There is no backup named "{0}".</value>
+  </data>
+  <data name="BackupServerError" xml:space="preserve">
+    <value>SQL Server rejected the operation: {0}</value>
   </data>
   <data name="BillAlreadyPosted" xml:space="preserve">
     <value>Bill {0} is already posted.</value>
@@ -388,6 +412,15 @@
   <data name="CustomerTypeInUse" xml:space="preserve">
     <value>The customer type cannot be deleted because it is in use.</value>
   </data>
+  <data name="DatabaseNotPrepared" xml:space="preserve">
+    <value>This is the original program's own database, and writing to it would double the balances. Back it up and restore the backup here.</value>
+  </data>
+  <data name="DataScriptNeedsOriginal" xml:space="preserve">
+    <value>The transfer file is only available for a database restored from the original program's backup.</value>
+  </data>
+  <data name="DataScriptWrongDatabase" xml:space="preserve">
+    <value>Run this file on the original program's database. Nothing was changed.</value>
+  </data>
   <data name="DefaultCurrencyMissing" xml:space="preserve">
     <value>There is no base currency with rate 1. Add it first.</value>
   </data>
@@ -480,6 +513,9 @@
   </data>
   <data name="ExpectedDeliveryDate" xml:space="preserve">
     <value>Expected delivery</value>
+  </data>
+  <data name="FileRequired" xml:space="preserve">
+    <value>No file was sent.</value>
   </data>
   <data name="HospitalEmployeeInUse" xml:space="preserve">
     <value>The employee cannot be deleted because it is in use.</value>
@@ -637,6 +673,15 @@
   <data name="RecordNotFound" xml:space="preserve">
     <value>Not found: {0}.</value>
   </data>
+  <data name="RequestInvalid" xml:space="preserve">
+    <value>The request is invalid.</value>
+  </data>
+  <data name="RestoreInProgress" xml:space="preserve">
+    <value>A backup is being restored. Try again when it finishes.</value>
+  </data>
+  <data name="RestoreNotConfirmed" xml:space="preserve">
+    <value>Restoring deletes everything entered after the backup date. Send confirm = true to continue.</value>
+  </data>
   <data name="RoleInUse" xml:space="preserve">
     <value>Role {0} cannot be deleted because it is assigned to users.</value>
   </data>
@@ -786,6 +831,9 @@
   </data>
   <data name="TransferState_Undefined" xml:space="preserve">
     <value>Undefined</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred. Reference: {0}</value>
   </data>
   <data name="UnknownPriceType" xml:space="preserve">
     <value>Unknown price type.</value>

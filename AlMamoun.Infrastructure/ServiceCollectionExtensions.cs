@@ -1,5 +1,7 @@
-﻿using AlMamoun.Application.Common;
+﻿using AlMamoun.Application.DatabaseBackup;
+using AlMamoun.Application.Common;
 using AlMamoun.Domain.Interfaces.Repositories;
+using AlMamoun.Infrastructure.DatabaseBackup;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
 using AlMamoun.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -9,17 +11,22 @@ namespace AlMamoun.Infrastructure;
 
 public static class ServiceCollectionExtensions
 {
-    /// <summary>يسجل الاتصال بالقاعدة والمستودعات.</summary>
+    /// <summary>يسجل الاتصال بالقاعدة والمستودعات والنسخ الاحتياطي.</summary>
     /// <param name="connectionString">
-    /// قاعدة أنشأها migration المأمون. لا تستخدم قاعدة المأمون نفسها: الـ triggers فيها ترحّل أيضاً، فتتضاعف الأرصدة.
+    /// قاعدة المأمون: أنشأها الـ migration، أو استُعيدت من نسخة احتياطية عبر IBackupService.
     /// </param>
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services, string connectionString, BackupOptions backup)
     {
-        services.AddDbContext<AlMamounContext>(options => options.UseSqlServer(connectionString,
-            sql => sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+        services.AddDbContext<AlMamounContext>(options => options.UseSqlServer(connectionString, sql => sql
+            .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)
+            // القاعدة المستعادة من البرنامج الأصلي تبقى على مستوى توافقها القديم، فلا يستخدم EF أوامر أحدث منه
+            .UseCompatibilityLevel(100)));
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsageChecker, UsageChecker>();
+        services.AddSingleton<IBackupService>(provider => ActivatorUtilities.CreateInstance<SqlServerBackupService>(
+            provider, connectionString, backup));
         return services;
     }
 }

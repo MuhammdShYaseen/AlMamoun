@@ -31,14 +31,21 @@ public class UnitOfWork(AlMamounContext context) : IUnitOfWork
         }
     }
 
-    /// <summary>قفل واحد على مستوى القاعدة، يتحرر وحده عند نهاية الـ transaction. ينتظر 30 ثانية ثم يفشل.</summary>
+    /// <summary>
+    /// قفل واحد على مستوى القاعدة، يتحرر وحده عند نهاية الـ transaction. ينتظر 30 ثانية ثم يفشل.
+    /// ويرفض الكتابة في قاعدة فيها triggers فعّالة: هي قاعدة البرنامج الأصلي نفسها، وستُرحّل كل حركة مرتين.
+    /// </summary>
     private async Task LockAsync(CancellationToken ct)
     {
         var results = await context.Database.SqlQueryRaw<int>("""
             DECLARE @result int;
             EXEC @result = sp_getapplock @Resource = 'AlMamoun', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000;
+            IF @result >= 0 AND EXISTS (SELECT 1 FROM sys.triggers WHERE is_disabled = 0 AND is_ms_shipped = 0 AND parent_class = 1)
+                SET @result = -100;
             SELECT @result AS [Value];
             """).ToListAsync(ct);
+        if (results.Single() == -100)
+            throw new DomainException("DatabaseNotPrepared", Messages.DatabaseNotPrepared);
         if (results.Single() < 0)
             throw new DomainException("Busy", Messages.SystemBusy);
     }

@@ -145,11 +145,35 @@
   <data name="AnalysisParentInUse" xml:space="preserve">
     <value>Kullanımda olan bir tahlilin altına tahlil eklenemez.</value>
   </data>
+  <data name="ApiKeyInvalid" xml:space="preserve">
+    <value>Erişim anahtarı eksik veya yanlış. X-Api-Key başlığında gönderin.</value>
+  </data>
+  <data name="ApiKeyReadOnly" xml:space="preserve">
+    <value>Bu anahtar salt okunur.</value>
+  </data>
   <data name="ApprovalDate" xml:space="preserve">
     <value>Onay</value>
   </data>
   <data name="AssetInUse" xml:space="preserve">
     <value>Sabit kıymet kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="BackupAlreadyExists" xml:space="preserve">
+    <value>"{0}" adlı bir yedek zaten var.</value>
+  </data>
+  <data name="BackupFileInvalid" xml:space="preserve">
+    <value>"{0}" geçerli bir yedek değil. SQL Server .dat ve .bak dosyaları kabul edilir.</value>
+  </data>
+  <data name="BackupFromNewerServer" xml:space="preserve">
+    <value>Bu yedek geri yüklenemez: SQL Server {0} ile oluşturuldu, bu sunucu ise {1}. SQL Server yalnızca aynı veya daha eski sürümün tam yedeklerini geri yükler.</value>
+  </data>
+  <data name="BackupNotCompatible" xml:space="preserve">
+    <value>Yedek farklı bir sürümden: {0} sütun eksik, örneğin: {1}.</value>
+  </data>
+  <data name="BackupNotFound" xml:space="preserve">
+    <value>"{0}" adlı bir yedek yok.</value>
+  </data>
+  <data name="BackupServerError" xml:space="preserve">
+    <value>SQL Server işlemi reddetti: {0}</value>
   </data>
   <data name="BillAlreadyPosted" xml:space="preserve">
     <value>{0} numaralı fatura zaten işlenmiş.</value>
@@ -388,6 +412,15 @@
   <data name="CustomerTypeInUse" xml:space="preserve">
     <value>Müşteri tipi kullanımda olduğu için silinemez.</value>
   </data>
+  <data name="DatabaseNotPrepared" xml:space="preserve">
+    <value>Bu, asıl programın kendi veritabanı; buraya yazmak bakiyeleri ikiye katlar. Yedeğini alın ve buraya geri yükleyin.</value>
+  </data>
+  <data name="DataScriptNeedsOriginal" xml:space="preserve">
+    <value>Aktarım dosyası yalnızca asıl programın yedeğinden geri yüklenen veritabanı için kullanılabilir.</value>
+  </data>
+  <data name="DataScriptWrongDatabase" xml:space="preserve">
+    <value>Bu dosyayı asıl programın veritabanında çalıştırın. Hiçbir şey değiştirilmedi.</value>
+  </data>
   <data name="DefaultCurrencyMissing" xml:space="preserve">
     <value>Kuru 1 olan ana para birimi yok. Önce onu ekleyin.</value>
   </data>
@@ -480,6 +513,9 @@
   </data>
   <data name="ExpectedDeliveryDate" xml:space="preserve">
     <value>Beklenen teslimat</value>
+  </data>
+  <data name="FileRequired" xml:space="preserve">
+    <value>Dosya gönderilmedi.</value>
   </data>
   <data name="HospitalEmployeeInUse" xml:space="preserve">
     <value>Personel kullanımda olduğu için silinemez.</value>
@@ -637,6 +673,15 @@
   <data name="RecordNotFound" xml:space="preserve">
     <value>Bulunamadı: {0}.</value>
   </data>
+  <data name="RequestInvalid" xml:space="preserve">
+    <value>İstek geçersiz.</value>
+  </data>
+  <data name="RestoreInProgress" xml:space="preserve">
+    <value>Bir yedek geri yükleniyor. Bittiğinde yeniden deneyin.</value>
+  </data>
+  <data name="RestoreNotConfirmed" xml:space="preserve">
+    <value>Geri yükleme, yedek tarihinden sonra girilen her şeyi siler. Devam etmek için confirm = true gönderin.</value>
+  </data>
   <data name="RoleInUse" xml:space="preserve">
     <value>{0} rolü kullanıcılara atanmış olduğu için silinemez.</value>
   </data>
@@ -786,6 +831,9 @@
   </data>
   <data name="TransferState_Undefined" xml:space="preserve">
     <value>Tanımsız</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Beklenmeyen bir hata oluştu. Referans: {0}</value>
   </data>
   <data name="UnknownPriceType" xml:space="preserve">
     <value>Bilinmeyen fiyat tipi.</value>

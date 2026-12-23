@@ -322,6 +322,24 @@ namespace AlMamoun.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The access key is missing or wrong. Send it in the X-Api-Key header..
+        /// </summary>
+        public static string ApiKeyInvalid {
+            get {
+                return ResourceManager.GetString("ApiKeyInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This key is read-only..
+        /// </summary>
+        public static string ApiKeyReadOnly {
+            get {
+                return ResourceManager.GetString("ApiKeyReadOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Approval.
         /// </summary>
         public static string ApprovalDate {
@@ -336,6 +354,60 @@ namespace AlMamoun.Domain.Resources {
         public static string AssetInUse {
             get {
                 return ResourceManager.GetString("AssetInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A backup named &quot;{0}&quot; already exists..
+        /// </summary>
+        public static string BackupAlreadyExists {
+            get {
+                return ResourceManager.GetString("BackupAlreadyExists", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &quot;{0}&quot; is not a valid backup. SQL Server .dat and .bak files are accepted..
+        /// </summary>
+        public static string BackupFileInvalid {
+            get {
+                return ResourceManager.GetString("BackupFileInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This backup cannot be restored: it was made by SQL Server {0} and this server is {1}. SQL Server only restores full backups from the same or an older version..
+        /// </summary>
+        public static string BackupFromNewerServer {
+            get {
+                return ResourceManager.GetString("BackupFromNewerServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The backup comes from a different version: {0} columns are missing, including: {1}..
+        /// </summary>
+        public static string BackupNotCompatible {
+            get {
+                return ResourceManager.GetString("BackupNotCompatible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no backup named &quot;{0}&quot;..
+        /// </summary>
+        public static string BackupNotFound {
+            get {
+                return ResourceManager.GetString("BackupNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SQL Server rejected the operation: {0}.
+        /// </summary>
+        public static string BackupServerError {
+            get {
+                return ResourceManager.GetString("BackupServerError", resourceCulture);
             }
         }
         
@@ -1051,6 +1123,33 @@ namespace AlMamoun.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This is the original program's own database, and writing to it would double the balances. Back it up and restore the backup here..
+        /// </summary>
+        public static string DatabaseNotPrepared {
+            get {
+                return ResourceManager.GetString("DatabaseNotPrepared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The transfer file is only available for a database restored from the original program's backup..
+        /// </summary>
+        public static string DataScriptNeedsOriginal {
+            get {
+                return ResourceManager.GetString("DataScriptNeedsOriginal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run this file on the original program's database. Nothing was changed..
+        /// </summary>
+        public static string DataScriptWrongDatabase {
+            get {
+                return ResourceManager.GetString("DataScriptWrongDatabase", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to There is no base currency with rate 1. Add it first..
         /// </summary>
         public static string DefaultCurrencyMissing {
@@ -1326,6 +1425,15 @@ namespace AlMamoun.Domain.Resources {
         public static string ExpectedDeliveryDate {
             get {
                 return ResourceManager.GetString("ExpectedDeliveryDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No file was sent..
+        /// </summary>
+        public static string FileRequired {
+            get {
+                return ResourceManager.GetString("FileRequired", resourceCulture);
             }
         }
         
@@ -1798,6 +1906,33 @@ namespace AlMamoun.Domain.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The request is invalid..
+        /// </summary>
+        public static string RequestInvalid {
+            get {
+                return ResourceManager.GetString("RequestInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A backup is being restored. Try again when it finishes..
+        /// </summary>
+        public static string RestoreInProgress {
+            get {
+                return ResourceManager.GetString("RestoreInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restoring deletes everything entered after the backup date. Send confirm = true to continue..
+        /// </summary>
+        public static string RestoreNotConfirmed {
+            get {
+                return ResourceManager.GetString("RestoreNotConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Role {0} cannot be deleted because it is assigned to users..
         /// </summary>
         public static string RoleInUse {
@@ -2244,6 +2379,15 @@ namespace AlMamoun.Domain.Resources {
         public static string TransferState_Undefined {
             get {
                 return ResourceManager.GetString("TransferState_Undefined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An unexpected error occurred. Reference: {0}.
+        /// </summary>
+        public static string UnexpectedError {
+            get {
+                return ResourceManager.GetString("UnexpectedError", resourceCulture);
             }
         }
         
