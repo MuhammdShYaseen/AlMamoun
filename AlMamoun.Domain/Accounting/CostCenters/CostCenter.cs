@@ -49,6 +49,13 @@ public class CostCenter : CardEntity
         Ensure(!isUsed, "MamE0094", Messages.CostCenterInUse, this);
     }
 
+    /// <summary>للصيانة فقط: يستبدل الرصيد المخزن بالرصيد المحسوب من القيود المرحّلة.</summary>
+    public void CorrectBalance(decimal debit, decimal credit)
+    {
+        Debit = debit;
+        Credit = credit;
+    }
+
     internal void ApplyPosting(decimal debit, decimal credit)
     {
         Debit += debit;

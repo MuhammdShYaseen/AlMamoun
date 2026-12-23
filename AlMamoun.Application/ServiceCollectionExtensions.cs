@@ -5,6 +5,7 @@ using AlMamoun.Application.CostCenters;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Reports;
 using AlMamoun.Application.Stores;
@@ -40,6 +41,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillService, BillService>();
         services.AddScoped<IChequeService, ChequeService>();
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IMaintenanceService, MaintenanceService>();
 
         // ── أدوات مشتركة بين الخدمات ──────────────────────────────────────────
         // الخدمات الأخرى تستعمل من هاتين الخدمتين دوال داخلية ليست في الواجهة

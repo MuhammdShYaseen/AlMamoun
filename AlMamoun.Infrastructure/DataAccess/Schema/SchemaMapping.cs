@@ -1,6 +1,8 @@
-﻿using System.Linq.Expressions;
+﻿using System.Globalization;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace AlMamoun.Infrastructure.DataAccess.Schema;
 
@@ -14,6 +16,8 @@ public static class SchemaMapping
     internal const string UniqueName = "Schema:UniqueName";
     internal const string UniqueColumns = "Schema:UniqueColumns";
 
+    private static readonly ValueConverter<decimal, double> FloatToDecimal = new(d => (double)d, f => ToDecimal(f));
+
     /// <summary>
     /// يربط خاصية بعمودها: الاسم، والنوع، والقيمة الافتراضية، وقبول NULL. ترتيب الأعمدة هو ترتيب الاستدعاء.
     /// الخاصية في الدومين لا تقبل null حتى لو كان العمود يقبله، فيُحفظ ذلك كملاحظة يقرؤها SchemaModelDiffer.
@@ -24,7 +28,9 @@ public static class SchemaMapping
         where TEntity : class
     {
         var column = builder.Property(property);
-        if (ProviderType(typeof(TProperty), type) is { } provider)
+        if (type == "float" && typeof(TProperty) == typeof(decimal))
+            column.HasConversion(FloatToDecimal);
+        else if (ProviderType(typeof(TProperty), type) is { } provider)
             column.HasConversion(provider);
         if (typeof(TProperty) == typeof(string))
             column.IsRequired(!nullable);
@@ -68,6 +74,12 @@ public static class SchemaMapping
         if (nullable)
             column.HasAnnotation(Nullable, true);
     }
+
+    /// <summary>
+    /// يقرّب إلى 15 رقماً، وهي دقة float المضمونة. التحويل المباشر (decimal) في .NET 11 ينقل خطأ التقريب أيضاً، فيصير 374605.61 مثلاً 374605.60999999998603.
+    /// </summary>
+    internal static decimal ToDecimal(double value) =>
+        decimal.Parse(value.ToString("G15", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
 
     private static Type? ProviderType(Type property, string column) => column switch
     {

@@ -143,6 +143,13 @@ public class Account : CardEntity
         return new DomainWarning("MamW0057", Id, Messages.AccountLimitStillExceeded, this, over);
     }
 
+    /// <summary>للصيانة فقط: يستبدل الرصيد المخزن بالرصيد المحسوب من القيود المرحّلة.</summary>
+    public void CorrectBalance(decimal debit, decimal credit)
+    {
+        Debit = debit;
+        Credit = credit;
+    }
+
     /// <summary>عدد مرات استخدام الحساب في الأنماط والبطاقات الأخرى.</summary>
     public void ChangeUsage(int change) => UsageCount += change;
 }

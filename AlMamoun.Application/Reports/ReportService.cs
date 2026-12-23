@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Reports;
+﻿using AlMamoun.Application.JournalEntries;
+using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Inventory.Materials;
@@ -18,9 +19,9 @@ public sealed class ReportService(
     {
         var cards = await accounts.Query().AsNoTracking()
             .Select(a => new { a.Id, a.Code, a.Name, a.LatinName, a.ParentId }).ToDictionaryAsync(a => a.Id, ct);
-        var before = from is null ? [] : await SumAsync(entries.Query().Where(e => e.IsPosted && e.Date < from), ct);
-        var during = await SumAsync(entries.Query().Where(e => e.IsPosted
-            && (from == null || e.Date >= from) && (to == null || e.Date <= to)), ct);
+        var before = from is null ? [] : await entries.Query().Where(e => e.IsPosted && e.Date < from).SumByAccountAsync(ct);
+        var during = await entries.Query().Where(e => e.IsPosted
+            && (from == null || e.Date >= from) && (to == null || e.Date <= to)).SumByAccountAsync(ct);
 
         // كل مبلغ يُجمع على حسابه وعلى كل آبائه
         var totals = new Dictionary<Guid, (decimal Previous, decimal Debit, decimal Credit)>();
@@ -62,7 +63,7 @@ public sealed class ReportService(
 
         var previous = from is null
             ? 0
-            : (await SumAsync(entries.Query().Where(e => e.IsPosted && e.Date < from), ct))
+            : (await entries.Query().Where(e => e.IsPosted && e.Date < from).SumByAccountAsync(ct))
                 .Where(s => ids.Contains(s.AccountId)).Sum(s => s.Debit - s.Credit);
 
         var period = entries.Query().AsNoTracking()
@@ -89,12 +90,4 @@ public sealed class ReportService(
             where b.Quantity != 0 && (storeId == null || b.StoreId == storeId) && (materialId == null || b.MaterialId == materialId)
             orderby m.Code, s.Code
             select new StockRow(m.Id, m.Code, m.Name, m.Unit1, s.Id, s.Name, b.Quantity, m.AveragePrice)).ToListAsync(ct);
-
-    private static async Task<List<(Guid AccountId, decimal Debit, decimal Credit)>> SumAsync(
-        IQueryable<JournalEntry> query, CancellationToken ct)
-    {
-        var sums = await query.SelectMany(e => e.Lines).GroupBy(l => l.AccountId)
-            .Select(g => new { g.Key, Debit = g.Sum(l => l.Debit), Credit = g.Sum(l => l.Credit) }).ToListAsync(ct);
-        return [.. sums.Select(s => (s.Key, s.Debit, s.Credit))];
-    }
 }
