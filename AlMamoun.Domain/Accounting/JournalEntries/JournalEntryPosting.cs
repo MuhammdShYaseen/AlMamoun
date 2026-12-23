@@ -34,6 +34,8 @@ public sealed class JournalEntryPosting(Func<Guid, Account?> findAccount, Func<G
         var account = findAccount(line.AccountId);
         if (account is null || !account.AcceptsEntries)
             throw new DomainException("MamE0045", Messages.EntryLineAccountInvalid, line.Number);
+        // رصيد الأب هو مجموع أبنائه، فقيد عليه مباشرة يُفسد المجموع. المصدر: prcCheckDB_en_Accounts
+        account.EnsureLeaf();
 
         if (line.ContraAccountId != Guid.Empty && findAccount(line.ContraAccountId) is null)
             throw new DomainException("MamE0046", Messages.EntryLineContraAccountNotFound, line.Number);
