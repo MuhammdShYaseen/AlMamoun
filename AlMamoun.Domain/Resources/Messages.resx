@@ -1,0 +1,802 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccountInUse" xml:space="preserve">
+    <value>Account {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="AccountIsNotLeaf" xml:space="preserve">
+    <value>The main account {0} cannot be used.</value>
+  </data>
+  <data name="AccountLimitExceeded" xml:space="preserve">
+    <value>Account {0} exceeded its limit by {1}.</value>
+  </data>
+  <data name="AccountLimitExceededMore" xml:space="preserve">
+    <value>Account {0} is over its limit and the excess rose to {1}.</value>
+  </data>
+  <data name="AccountLimitStillExceeded" xml:space="preserve">
+    <value>The balance of account {0} went down but is still over the limit by {1}.</value>
+  </data>
+  <data name="AccountOfBonus" xml:space="preserve">
+    <value>Bonus account or its contra account</value>
+  </data>
+  <data name="AccountOfCost" xml:space="preserve">
+    <value>Cost account</value>
+  </data>
+  <data name="AccountOfCustomer" xml:space="preserve">
+    <value>Customer or cash account</value>
+  </data>
+  <data name="AccountOfDiscounts" xml:space="preserve">
+    <value>Discount account</value>
+  </data>
+  <data name="AccountOfExtras" xml:space="preserve">
+    <value>Extras account</value>
+  </data>
+  <data name="AccountOfFirstPayment" xml:space="preserve">
+    <value>First payment account</value>
+  </data>
+  <data name="AccountOfMaterials" xml:space="preserve">
+    <value>Materials account</value>
+  </data>
+  <data name="AccountOfSalesTax" xml:space="preserve">
+    <value>Sales tax account</value>
+  </data>
+  <data name="AccountOfStock" xml:space="preserve">
+    <value>Stock account</value>
+  </data>
+  <data name="AccountOfVat" xml:space="preserve">
+    <value>VAT account</value>
+  </data>
+  <data name="AccountParentHasMovements" xml:space="preserve">
+    <value>An account cannot be added under an account that is in use.</value>
+  </data>
+  <data name="AccountRequiresCostCenter" xml:space="preserve">
+    <value>Account {0} requires a cost center.</value>
+  </data>
+  <data name="AgreedArrivalDate" xml:space="preserve">
+    <value>Agreed arrival</value>
+  </data>
+  <data name="AgreedDeliveryDate" xml:space="preserve">
+    <value>Agreed delivery</value>
+  </data>
+  <data name="AgreedShippingDate" xml:space="preserve">
+    <value>Agreed shipping</value>
+  </data>
+  <data name="AlternativeUserExists" xml:space="preserve">
+    <value>A card already exists for the same user and alternative.</value>
+  </data>
+  <data name="AlternativeUserInUse" xml:space="preserve">
+    <value>The alternative user card cannot be deleted because it is in use.</value>
+  </data>
+  <data name="AlternativeUserIsSameUser" xml:space="preserve">
+    <value>A user cannot be their own alternative.</value>
+  </data>
+  <data name="AlternativeUserRequired" xml:space="preserve">
+    <value>The user and the alternative user are required.</value>
+  </data>
+  <data name="AnalysisCategoryInUse" xml:space="preserve">
+    <value>Category {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="AnalysisCategoryParentInUse" xml:space="preserve">
+    <value>A category cannot be added under a category that is in use.</value>
+  </data>
+  <data name="AnalysisInUse" xml:space="preserve">
+    <value>Analysis {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="AnalysisItemInUse" xml:space="preserve">
+    <value>The analysis item cannot be deleted because it is in use.</value>
+  </data>
+  <data name="AnalysisParentInUse" xml:space="preserve">
+    <value>An analysis cannot be added under an analysis that is in use.</value>
+  </data>
+  <data name="ApprovalDate" xml:space="preserve">
+    <value>Approval</value>
+  </data>
+  <data name="AssetInUse" xml:space="preserve">
+    <value>The asset cannot be deleted because it is in use.</value>
+  </data>
+  <data name="BillAlreadyPosted" xml:space="preserve">
+    <value>Bill {0} is already posted.</value>
+  </data>
+  <data name="BillCustomerRequired" xml:space="preserve">
+    <value>A credit bill needs a customer or an account.</value>
+  </data>
+  <data name="BillDeletePosted" xml:space="preserve">
+    <value>Bill {0} cannot be deleted because it is posted.</value>
+  </data>
+  <data name="BillEntryNotBalanced" xml:space="preserve">
+    <value>The entry of bill {0} cannot be generated: debit {1}, credit {2}. Missing account: {3}.</value>
+  </data>
+  <data name="BillGeneratedFromAssembly" xml:space="preserve">
+    <value>Bill {0} cannot be deleted because it was generated from an assembly bill.</value>
+  </data>
+  <data name="BillGroupNotSupported" xml:space="preserve">
+    <value>Orders and transfers are not regular bills; "{0}" cannot be saved here.</value>
+  </data>
+  <data name="BillHasNoItems" xml:space="preserve">
+    <value>The bill has no items.</value>
+  </data>
+  <data name="BillLinkedToLetterOfCredit" xml:space="preserve">
+    <value>Bill {0} cannot be deleted because it is linked to a letter of credit.</value>
+  </data>
+  <data name="BillModifyPosted" xml:space="preserve">
+    <value>Bill {0} cannot be modified because it is posted.</value>
+  </data>
+  <data name="BillNotPosted" xml:space="preserve">
+    <value>Bill {0} is not posted.</value>
+  </data>
+  <data name="BillRelatedToItself" xml:space="preserve">
+    <value>A bill cannot be linked to itself.</value>
+  </data>
+  <data name="BillsAlreadyRelated" xml:space="preserve">
+    <value>The two bills are already linked.</value>
+  </data>
+  <data name="BillStoreRequired" xml:space="preserve">
+    <value>No store was given, and bill type "{0}" has no default store.</value>
+  </data>
+  <data name="BillTypeInUse" xml:space="preserve">
+    <value>Bill type {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="BillTypeIsNotOrder" xml:space="preserve">
+    <value>Type {0} is not an order type.</value>
+  </data>
+  <data name="BillTypeNoEntry" xml:space="preserve">
+    <value>Bill type "{0}" does not generate entries.</value>
+  </data>
+  <data name="BillTypeNoPost" xml:space="preserve">
+    <value>Bill type "{0}" does not post to stores.</value>
+  </data>
+  <data name="BranchHasChildren" xml:space="preserve">
+    <value>Branch {0} cannot be deleted because it has sub-branches.</value>
+  </data>
+  <data name="BranchInUse" xml:space="preserve">
+    <value>Branch {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="CardInUse" xml:space="preserve">
+    <value>"{0}" cannot be deleted because it is in use.</value>
+  </data>
+  <data name="CardMovedUnderItself" xml:space="preserve">
+    <value>The card cannot be moved under itself or one of its children.</value>
+  </data>
+  <data name="ChequeDateTooEarly" xml:space="preserve">
+    <value>The operation date must not be before the paper date or its last operation.</value>
+  </data>
+  <data name="ChequeEndorseAccountRequired" xml:space="preserve">
+    <value>Endorsement requires the endorsee account.</value>
+  </data>
+  <data name="ChequeEntryAccountMissing" xml:space="preserve">
+    <value>The entry cannot be generated because an account of paper type {0} is not set ({1}).</value>
+  </data>
+  <data name="ChequeEvent_ApproveDiscounting" xml:space="preserve">
+    <value>Approve discounting</value>
+  </data>
+  <data name="ChequeEvent_Collect" xml:space="preserve">
+    <value>Collect</value>
+  </data>
+  <data name="ChequeEvent_Deliver" xml:space="preserve">
+    <value>Deliver payable paper</value>
+  </data>
+  <data name="ChequeEvent_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ChequeEvent_Endorse" xml:space="preserve">
+    <value>Endorse</value>
+  </data>
+  <data name="ChequeEvent_Issue" xml:space="preserve">
+    <value>Issue</value>
+  </data>
+  <data name="ChequeEvent_RetrieveFromEndorsement" xml:space="preserve">
+    <value>Retrieve from endorsement</value>
+  </data>
+  <data name="ChequeEvent_ReturnDiscounted" xml:space="preserve">
+    <value>Discounted paper due without balance</value>
+  </data>
+  <data name="ChequeEvent_ReturnEndorsed" xml:space="preserve">
+    <value>Endorsed paper due without balance</value>
+  </data>
+  <data name="ChequeEvent_ReturnFromCollection" xml:space="preserve">
+    <value>Return from collection</value>
+  </data>
+  <data name="ChequeEvent_ReturnFromDiscounting" xml:space="preserve">
+    <value>Return from discounting or reject it</value>
+  </data>
+  <data name="ChequeEvent_ReturnToOrigin" xml:space="preserve">
+    <value>Return to origin</value>
+  </data>
+  <data name="ChequeEvent_ReturnToOriginFromCollection" xml:space="preserve">
+    <value>Return to origin from collection</value>
+  </data>
+  <data name="ChequeEvent_SendToCollection" xml:space="preserve">
+    <value>Send for collection</value>
+  </data>
+  <data name="ChequeEvent_SendToDiscounting" xml:space="preserve">
+    <value>Send for discounting</value>
+  </data>
+  <data name="ChequeEvent_Settle" xml:space="preserve">
+    <value>Receive or pay</value>
+  </data>
+  <data name="ChequeEvent_SettleDiscounted" xml:space="preserve">
+    <value>Discounted paper due with balance</value>
+  </data>
+  <data name="ChequeEvent_SettleEndorsed" xml:space="preserve">
+    <value>Endorsed paper due with balance</value>
+  </data>
+  <data name="ChequeEvent_SettlePartially" xml:space="preserve">
+    <value>Partial receipt or payment</value>
+  </data>
+  <data name="ChequeNothingToCancel" xml:space="preserve">
+    <value>There is no operation to cancel on a paper with status "{0}".</value>
+  </data>
+  <data name="ChequeOperationNotAllowedByType" xml:space="preserve">
+    <value>Paper type {0} does not allow the operation: {1}.</value>
+  </data>
+  <data name="ChequeOperationNotSupported" xml:space="preserve">
+    <value>The operation "{0}" cannot be run from here.</value>
+  </data>
+  <data name="ChequeOperationWrongDirection" xml:space="preserve">
+    <value>The operation "{0}" does not apply to papers in this direction.</value>
+  </data>
+  <data name="ChequeOperationWrongState" xml:space="preserve">
+    <value>The operation "{0}" cannot be run on a paper with status "{1}".</value>
+  </data>
+  <data name="ChequePartialAmountInvalid" xml:space="preserve">
+    <value>The amount {0} is not valid; the remaining value of the paper is {1}.</value>
+  </data>
+  <data name="ChequePartialNotAllowed" xml:space="preserve">
+    <value>A partial receipt is not possible for a paper with status "{0}".</value>
+  </data>
+  <data name="ChequePartialNotFound" xml:space="preserve">
+    <value>The partial payment does not exist on this paper.</value>
+  </data>
+  <data name="ChequeState_Collected" xml:space="preserve">
+    <value>Received by collection</value>
+  </data>
+  <data name="ChequeState_Discounted" xml:space="preserve">
+    <value>Discounted</value>
+  </data>
+  <data name="ChequeState_Endorsed" xml:space="preserve">
+    <value>Endorsed</value>
+  </data>
+  <data name="ChequeState_PartiallySettled" xml:space="preserve">
+    <value>Partially received or paid</value>
+  </data>
+  <data name="ChequeState_Pending" xml:space="preserve">
+    <value>Not received or not paid</value>
+  </data>
+  <data name="ChequeState_Returned" xml:space="preserve">
+    <value>Returned to origin</value>
+  </data>
+  <data name="ChequeState_ReturnedFromCollection" xml:space="preserve">
+    <value>Returned from collection</value>
+  </data>
+  <data name="ChequeState_ReturnedFromDiscounting" xml:space="preserve">
+    <value>Returned from discounting</value>
+  </data>
+  <data name="ChequeState_ReturnedFromEndorsement" xml:space="preserve">
+    <value>Returned from endorsement</value>
+  </data>
+  <data name="ChequeState_Settled" xml:space="preserve">
+    <value>Received or paid</value>
+  </data>
+  <data name="ChequeState_SettledByDiscounting" xml:space="preserve">
+    <value>Received by discounting</value>
+  </data>
+  <data name="ChequeState_SettledByEndorsement" xml:space="preserve">
+    <value>Received by endorsement</value>
+  </data>
+  <data name="ChequeState_Undelivered" xml:space="preserve">
+    <value>Undelivered</value>
+  </data>
+  <data name="ChequeState_UnderCollection" xml:space="preserve">
+    <value>Under collection</value>
+  </data>
+  <data name="ChequeState_UnderDiscounting" xml:space="preserve">
+    <value>Under discounting</value>
+  </data>
+  <data name="ChequeTypeDirectionNotAllowed" xml:space="preserve">
+    <value>Type {0} does not allow papers in this direction.</value>
+  </data>
+  <data name="ChequeTypeHasPaidCheques" xml:space="preserve">
+    <value>There are payable papers of type {0}.</value>
+  </data>
+  <data name="ChequeTypeHasReceivedCheques" xml:space="preserve">
+    <value>There are receivable papers of type {0}.</value>
+  </data>
+  <data name="ChequeTypeInUse" xml:space="preserve">
+    <value>Commercial paper type {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="ChequeTypeSettleNotAllowed" xml:space="preserve">
+    <value>Paper type {0} does not allow receipt or payment.</value>
+  </data>
+  <data name="ChequeValueLocked" xml:space="preserve">
+    <value>The value cannot be changed after operations have been made on the paper.</value>
+  </data>
+  <data name="ChequeValueNotPositive" xml:space="preserve">
+    <value>The value of the paper must be greater than zero.</value>
+  </data>
+  <data name="CodeAlreadyUsed" xml:space="preserve">
+    <value>Code "{0}" is already used by another card.</value>
+  </data>
+  <data name="CostCenterHasChildren" xml:space="preserve">
+    <value>Cost center {0} cannot be deleted because it has sub-centers.</value>
+  </data>
+  <data name="CostCenterInUse" xml:space="preserve">
+    <value>Cost center {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="CustomerClassInUse" xml:space="preserve">
+    <value>The customer class cannot be deleted because it is in use.</value>
+  </data>
+  <data name="CustomerHasOverduePayments" xml:space="preserve">
+    <value>Customer {0} has overdue payments.</value>
+  </data>
+  <data name="CustomerTypeInUse" xml:space="preserve">
+    <value>The customer type cannot be deleted because it is in use.</value>
+  </data>
+  <data name="DefaultCurrencyMissing" xml:space="preserve">
+    <value>There is no base currency with rate 1. Add it first.</value>
+  </data>
+  <data name="DepreciationNotFound" xml:space="preserve">
+    <value>The depreciation document does not exist.</value>
+  </data>
+  <data name="DistributiveAccountWithoutItems" xml:space="preserve">
+    <value>The distributive account {0} has no items with valid ratios.</value>
+  </data>
+  <data name="DistributorInUse" xml:space="preserve">
+    <value>The distributor cannot be deleted because it is in use.</value>
+  </data>
+  <data name="Entity_Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Entity_Bill" xml:space="preserve">
+    <value>Bill</value>
+  </data>
+  <data name="Entity_BillType" xml:space="preserve">
+    <value>Bill type</value>
+  </data>
+  <data name="Entity_Cheque" xml:space="preserve">
+    <value>Cheque</value>
+  </data>
+  <data name="Entity_ChequeType" xml:space="preserve">
+    <value>Cheque type</value>
+  </data>
+  <data name="Entity_CostCenter" xml:space="preserve">
+    <value>Cost center</value>
+  </data>
+  <data name="Entity_Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Entity_Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="Entity_JournalEntry" xml:space="preserve">
+    <value>Journal entry</value>
+  </data>
+  <data name="Entity_JournalEntryType" xml:space="preserve">
+    <value>Voucher type</value>
+  </data>
+  <data name="Entity_Material" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="Entity_MaterialGroup" xml:space="preserve">
+    <value>Material group</value>
+  </data>
+  <data name="Entity_PaymentVoucher" xml:space="preserve">
+    <value>Voucher</value>
+  </data>
+  <data name="Entity_Store" xml:space="preserve">
+    <value>Store</value>
+  </data>
+  <data name="EntryCostCenterNotBalanced" xml:space="preserve">
+    <value>A cost center is not balanced within the entry.</value>
+  </data>
+  <data name="EntryDeletePosted" xml:space="preserve">
+    <value>Entry {0} cannot be deleted because it is posted.</value>
+  </data>
+  <data name="EntryLineAccountInvalid" xml:space="preserve">
+    <value>Line {0}: the account does not exist or does not accept entries.</value>
+  </data>
+  <data name="EntryLineContraAccountNotFound" xml:space="preserve">
+    <value>Line {0}: the contra account does not exist.</value>
+  </data>
+  <data name="EntryLineCostCenterNotFound" xml:space="preserve">
+    <value>Line {0}: the cost center does not exist.</value>
+  </data>
+  <data name="EntryLineWithoutCostCenter" xml:space="preserve">
+    <value>Line {0} has no cost center.</value>
+  </data>
+  <data name="EntryLinkedToDocument" xml:space="preserve">
+    <value>Entry {0} was generated from a document. Change or delete the document itself.</value>
+  </data>
+  <data name="EntryModifyPosted" xml:space="preserve">
+    <value>Entry {0} cannot be modified because it is posted.</value>
+  </data>
+  <data name="EntryNotBalanced" xml:space="preserve">
+    <value>Entry {0} is not balanced: debit {1}, credit {2}.</value>
+  </data>
+  <data name="EntryNotPosted" xml:space="preserve">
+    <value>Entry {0} is not posted.</value>
+  </data>
+  <data name="EntryTypeInUse" xml:space="preserve">
+    <value>Voucher type {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="EntryTypeRequiresCostCenter" xml:space="preserve">
+    <value>Voucher type {0} requires a cost center for account {1}.</value>
+  </data>
+  <data name="ExpectedDeliveryDate" xml:space="preserve">
+    <value>Expected delivery</value>
+  </data>
+  <data name="HospitalEmployeeInUse" xml:space="preserve">
+    <value>The employee cannot be deleted because it is in use.</value>
+  </data>
+  <data name="JournalEntrySourceType_Cheque" xml:space="preserve">
+    <value>Issue entry of the paper</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeCollected" xml:space="preserve">
+    <value>Collect</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscounted" xml:space="preserve">
+    <value>Approve discounting</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscountedReturned" xml:space="preserve">
+    <value>Discounted paper due without balance</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscountedSettled" xml:space="preserve">
+    <value>Discounted paper due with balance</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsedReturned" xml:space="preserve">
+    <value>Endorsed paper due without balance</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsedSettled" xml:space="preserve">
+    <value>Endorsed paper due with balance</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsement" xml:space="preserve">
+    <value>Endorse</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequePartialSettlement" xml:space="preserve">
+    <value>Partial receipt or payment</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeRetrievedFromEndorsement" xml:space="preserve">
+    <value>Retrieve from endorsement</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedFromCollection" xml:space="preserve">
+    <value>Return from collection</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedFromDiscounting" xml:space="preserve">
+    <value>Return from discounting or reject it</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedToOrigin" xml:space="preserve">
+    <value>Return to origin</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedToOriginFromCollection" xml:space="preserve">
+    <value>Return to origin from collection</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeSettlement" xml:space="preserve">
+    <value>Receive or pay</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeUnderCollection" xml:space="preserve">
+    <value>Send for collection</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeUnderDiscounting" xml:space="preserve">
+    <value>Send for discounting</value>
+  </data>
+  <data name="LaterBillsNeedRecalculation" xml:space="preserve">
+    <value>Later bills exist for the same materials; their average price may need recalculation.</value>
+  </data>
+  <data name="LetterOfCreditBillTypeTaken" xml:space="preserve">
+    <value>The selected bill type is already in use.</value>
+  </data>
+  <data name="LetterOfCreditTypeChangeInUse" xml:space="preserve">
+    <value>The bill type of letter of credit type {0} cannot be changed because it is in use.</value>
+  </data>
+  <data name="LetterOfCreditTypeInUse" xml:space="preserve">
+    <value>Letter of credit type {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="ManufacturingFormInUse" xml:space="preserve">
+    <value>The manufacturing form cannot be deleted because it is in use.</value>
+  </data>
+  <data name="MaterialExpireQuantityNotEnough" xml:space="preserve">
+    <value>The available quantity of material {0} with this date is not enough.</value>
+  </data>
+  <data name="MaterialHasNoSerials" xml:space="preserve">
+    <value>Material {0} does not use serial numbers.</value>
+  </data>
+  <data name="MaterialInUse" xml:space="preserve">
+    <value>Material {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="MaterialRequiresExpireDate" xml:space="preserve">
+    <value>Material {0} requires an expiry date.</value>
+  </data>
+  <data name="MaterialTemplateInUse" xml:space="preserve">
+    <value>The material template cannot be deleted because it is in use.</value>
+  </data>
+  <data name="MedicalServiceInUse" xml:space="preserve">
+    <value>The medical service cannot be deleted because it is in use.</value>
+  </data>
+  <data name="NoteBill" xml:space="preserve">
+    <value>Bill: {0} - Number: {1}</value>
+  </data>
+  <data name="NoteBillForCustomer" xml:space="preserve">
+    <value>Bill: {0} - Number: {1} - Customer: {2}</value>
+  </data>
+  <data name="NoteBonus" xml:space="preserve">
+    <value>{0} (bonus)</value>
+  </data>
+  <data name="NoteFirstPayment" xml:space="preserve">
+    <value>Down payment {0} {1}</value>
+  </data>
+  <data name="NoteFullPayment" xml:space="preserve">
+    <value>Full payment {0} {1}</value>
+  </data>
+  <data name="NoteItemDiscount" xml:space="preserve">
+    <value>Items discount - {0}</value>
+  </data>
+  <data name="NoteItemExtra" xml:space="preserve">
+    <value>Items extra - {0}</value>
+  </data>
+  <data name="NoteItemVat" xml:space="preserve">
+    <value>VAT of material "{0}" in bill "{1}" number {2}</value>
+  </data>
+  <data name="NoteSalesTax" xml:space="preserve">
+    <value>Sales tax - {0} - {1}</value>
+  </data>
+  <data name="NoteSalesTaxTotal" xml:space="preserve">
+    <value>Sales tax</value>
+  </data>
+  <data name="NoteVoucherTax" xml:space="preserve">
+    <value>{0} - entry tax</value>
+  </data>
+  <data name="OfferGiftInUse" xml:space="preserve">
+    <value>The offered gift material cannot be deleted because it is in use.</value>
+  </data>
+  <data name="OfferInUse" xml:space="preserve">
+    <value>The offer cannot be deleted because it is in use.</value>
+  </data>
+  <data name="OfferItemInUse" xml:space="preserve">
+    <value>The offer material cannot be deleted because it is in use.</value>
+  </data>
+  <data name="OrderClosed" xml:space="preserve">
+    <value>The order is finished or cancelled.</value>
+  </data>
+  <data name="OrderDateTooEarly" xml:space="preserve">
+    <value>The date "{0}" is before the order date.</value>
+  </data>
+  <data name="OrderDeleteNotAllowed" xml:space="preserve">
+    <value>You do not have permission to delete a partially approved order.</value>
+  </data>
+  <data name="OrderModifyNotAllowed" xml:space="preserve">
+    <value>You do not have permission to modify a partially approved order.</value>
+  </data>
+  <data name="ParentCardNotFound" xml:space="preserve">
+    <value>The parent card does not exist.</value>
+  </data>
+  <data name="QuantityNotPositive" xml:space="preserve">
+    <value>The quantity must be greater than zero.</value>
+  </data>
+  <data name="RadiographyInUse" xml:space="preserve">
+    <value>The radiography cannot be deleted because it is in use.</value>
+  </data>
+  <data name="RateNotPositive" xml:space="preserve">
+    <value>The currency rate must be greater than zero.</value>
+  </data>
+  <data name="RecordNotFound" xml:space="preserve">
+    <value>Not found: {0}.</value>
+  </data>
+  <data name="RoleInUse" xml:space="preserve">
+    <value>Role {0} cannot be deleted because it is assigned to users.</value>
+  </data>
+  <data name="RoomInUse" xml:space="preserve">
+    <value>The room cannot be deleted because it is in use.</value>
+  </data>
+  <data name="RoomStatusInUse" xml:space="preserve">
+    <value>The room status cannot be deleted because it is in use.</value>
+  </data>
+  <data name="SerialAlreadyInStock" xml:space="preserve">
+    <value>Serial number {0} is already in the warehouse.</value>
+  </data>
+  <data name="SerialCountMismatch" xml:space="preserve">
+    <value>The number of serial numbers of material {0} does not equal the quantity.</value>
+  </data>
+  <data name="SerialDuplicated" xml:space="preserve">
+    <value>A serial number of material {0} is repeated in the same bill.</value>
+  </data>
+  <data name="SerialNotInStock" xml:space="preserve">
+    <value>Serial number {0} is not in the warehouse.</value>
+  </data>
+  <data name="StatementTypeInUse" xml:space="preserve">
+    <value>The statement type cannot be deleted because it is in use.</value>
+  </data>
+  <data name="StockBelowLowLimit" xml:space="preserve">
+    <value>The balance of material {0} is below the minimum limit {1}.</value>
+  </data>
+  <data name="StockBelowOrderLimit" xml:space="preserve">
+    <value>The balance of material {0} is below the order limit {1}.</value>
+  </data>
+  <data name="StockNegative" xml:space="preserve">
+    <value>The warehouse balance of material {0} became negative: {1}.</value>
+  </data>
+  <data name="StoreHasChildren" xml:space="preserve">
+    <value>Warehouse {0} cannot be deleted because it has sub-warehouses.</value>
+  </data>
+  <data name="StoreInUse" xml:space="preserve">
+    <value>Warehouse {0} cannot be deleted because it is in use.</value>
+  </data>
+  <data name="SuggestedArrivalDate" xml:space="preserve">
+    <value>Suggested arrival</value>
+  </data>
+  <data name="SuggestedDeliveryDate" xml:space="preserve">
+    <value>Suggested delivery</value>
+  </data>
+  <data name="SuggestedShippingDate" xml:space="preserve">
+    <value>Suggested shipping</value>
+  </data>
+  <data name="SurgeryTypeInUse" xml:space="preserve">
+    <value>The surgery type cannot be deleted because it is in use.</value>
+  </data>
+  <data name="SystemBusy" xml:space="preserve">
+    <value>The system is busy with another operation. Try again shortly.</value>
+  </data>
+  <data name="TextTooLong" xml:space="preserve">
+    <value>The length of {0} is {1}; the maximum is {2}.</value>
+  </data>
+  <data name="TradeChannelInUse" xml:space="preserve">
+    <value>The trade channel cannot be deleted because it is in use.</value>
+  </data>
+  <data name="TransferAmountOverLimit" xml:space="preserve">
+    <value>The transfer amount {0} exceeds the limit {1}.</value>
+  </data>
+  <data name="TransferBranchInUse" xml:space="preserve">
+    <value>The transfer branch cannot be deleted because it is in use.</value>
+  </data>
+  <data name="TransferClosed" xml:space="preserve">
+    <value>The status of a closed or cancelled transfer cannot be changed ({0}).</value>
+  </data>
+  <data name="TransferDayCountOverLimit" xml:space="preserve">
+    <value>The number of today's transfers {0} exceeds the limit {1}.</value>
+  </data>
+  <data name="TransferDayTotalOverLimit" xml:space="preserve">
+    <value>Today's transfers total {0} and exceed the limit {1}.</value>
+  </data>
+  <data name="TransferFeeInUse" xml:space="preserve">
+    <value>The fee card cannot be deleted because it is in use.</value>
+  </data>
+  <data name="TransferFeeShareInUse" xml:space="preserve">
+    <value>The fee share card cannot be deleted because it is in use.</value>
+  </data>
+  <data name="TransferPartyInUse" xml:space="preserve">
+    <value>The sender or receiver card cannot be deleted because it is in use.</value>
+  </data>
+  <data name="TransferSameState" xml:space="preserve">
+    <value>The transfer is already in this status.</value>
+  </data>
+  <data name="TransferState_ApprovedByReceiver" xml:space="preserve">
+    <value>Approved by receiver</value>
+  </data>
+  <data name="TransferState_ApprovedBySender" xml:space="preserve">
+    <value>Approved by sender</value>
+  </data>
+  <data name="TransferState_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="TransferState_Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="TransferState_GeneratedFromReturn" xml:space="preserve">
+    <value>Generated from a return</value>
+  </data>
+  <data name="TransferState_GeneratedFromStatement" xml:space="preserve">
+    <value>Generated from a statement</value>
+  </data>
+  <data name="TransferState_NewCash" xml:space="preserve">
+    <value>New, cash</value>
+  </data>
+  <data name="TransferState_NewCredit" xml:space="preserve">
+    <value>New, on credit</value>
+  </data>
+  <data name="TransferState_PaidToReceiver" xml:space="preserve">
+    <value>Paid to receiver</value>
+  </data>
+  <data name="TransferState_PartiallyPaid" xml:space="preserve">
+    <value>Partially paid</value>
+  </data>
+  <data name="TransferState_Printed" xml:space="preserve">
+    <value>Printed</value>
+  </data>
+  <data name="TransferState_ReceivedFromSender" xml:space="preserve">
+    <value>Received from sender</value>
+  </data>
+  <data name="TransferState_ReceiverNotified" xml:space="preserve">
+    <value>Receiver notified</value>
+  </data>
+  <data name="TransferState_Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="TransferState_Returned" xml:space="preserve">
+    <value>Returned</value>
+  </data>
+  <data name="TransferState_ReturnedInstantly" xml:space="preserve">
+    <value>Returned instantly</value>
+  </data>
+  <data name="TransferState_ReturnedToSender" xml:space="preserve">
+    <value>Returned to sender</value>
+  </data>
+  <data name="TransferState_SenderNotified" xml:space="preserve">
+    <value>Sender notified</value>
+  </data>
+  <data name="TransferState_SuspendedBeforeReceipt" xml:space="preserve">
+    <value>Suspended before receipt</value>
+  </data>
+  <data name="TransferState_SuspendedBySender" xml:space="preserve">
+    <value>Suspended by sender</value>
+  </data>
+  <data name="TransferState_Undefined" xml:space="preserve">
+    <value>Undefined</value>
+  </data>
+  <data name="UnknownPriceType" xml:space="preserve">
+    <value>Unknown price type.</value>
+  </data>
+  <data name="ValueRequired" xml:space="preserve">
+    <value>{0} is required.</value>
+  </data>
+  <data name="VoucherAccountInLines" xml:space="preserve">
+    <value>The main account of voucher {0} must not appear in its lines.</value>
+  </data>
+  <data name="VoucherHasNoLines" xml:space="preserve">
+    <value>Voucher {0} has no lines.</value>
+  </data>
+</root>

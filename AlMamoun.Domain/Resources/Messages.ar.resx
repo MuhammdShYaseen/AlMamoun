@@ -1,0 +1,802 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccountInUse" xml:space="preserve">
+    <value>لا يمكن حذف الحساب {0} لأنه مستخدم.</value>
+  </data>
+  <data name="AccountIsNotLeaf" xml:space="preserve">
+    <value>لا يمكن استخدام الحساب الرئيسي {0}.</value>
+  </data>
+  <data name="AccountLimitExceeded" xml:space="preserve">
+    <value>الحساب {0} تجاوز سقفه بمقدار {1}.</value>
+  </data>
+  <data name="AccountLimitExceededMore" xml:space="preserve">
+    <value>الحساب {0} متجاوز لسقفه وازداد التجاوز إلى {1}.</value>
+  </data>
+  <data name="AccountLimitStillExceeded" xml:space="preserve">
+    <value>انخفض رصيد الحساب {0} لكنه ما زال متجاوزاً بمقدار {1}.</value>
+  </data>
+  <data name="AccountOfBonus" xml:space="preserve">
+    <value>حساب الهدايا أو مقابلها</value>
+  </data>
+  <data name="AccountOfCost" xml:space="preserve">
+    <value>حساب الكلفة</value>
+  </data>
+  <data name="AccountOfCustomer" xml:space="preserve">
+    <value>حساب الزبون أو الصندوق</value>
+  </data>
+  <data name="AccountOfDiscounts" xml:space="preserve">
+    <value>حساب الحسم</value>
+  </data>
+  <data name="AccountOfExtras" xml:space="preserve">
+    <value>حساب الإضافات</value>
+  </data>
+  <data name="AccountOfFirstPayment" xml:space="preserve">
+    <value>حساب الدفعة الأولى</value>
+  </data>
+  <data name="AccountOfMaterials" xml:space="preserve">
+    <value>حساب المواد</value>
+  </data>
+  <data name="AccountOfSalesTax" xml:space="preserve">
+    <value>حساب ضريبة المبيعات</value>
+  </data>
+  <data name="AccountOfStock" xml:space="preserve">
+    <value>حساب المخزون</value>
+  </data>
+  <data name="AccountOfVat" xml:space="preserve">
+    <value>حساب الضريبة</value>
+  </data>
+  <data name="AccountParentHasMovements" xml:space="preserve">
+    <value>لا يمكن إضافة حساب تحت حساب مستخدم.</value>
+  </data>
+  <data name="AccountRequiresCostCenter" xml:space="preserve">
+    <value>الحساب {0} يتطلب مركز كلفة.</value>
+  </data>
+  <data name="AgreedArrivalDate" xml:space="preserve">
+    <value>الوصول المتفق عليه</value>
+  </data>
+  <data name="AgreedDeliveryDate" xml:space="preserve">
+    <value>التسليم المتفق عليه</value>
+  </data>
+  <data name="AgreedShippingDate" xml:space="preserve">
+    <value>الشحن المتفق عليه</value>
+  </data>
+  <data name="AlternativeUserExists" xml:space="preserve">
+    <value>توجد بطاقة سابقة للمستخدم والبديل نفسيهما.</value>
+  </data>
+  <data name="AlternativeUserInUse" xml:space="preserve">
+    <value>لا يمكن حذف بطاقة المستخدم البديل لأنها مستخدمة.</value>
+  </data>
+  <data name="AlternativeUserIsSameUser" xml:space="preserve">
+    <value>لا يمكن أن يكون المستخدم بديلاً لنفسه.</value>
+  </data>
+  <data name="AlternativeUserRequired" xml:space="preserve">
+    <value>المستخدم وبديله مطلوبان.</value>
+  </data>
+  <data name="AnalysisCategoryInUse" xml:space="preserve">
+    <value>لا يمكن حذف التصنيف {0} لأنه مستخدم.</value>
+  </data>
+  <data name="AnalysisCategoryParentInUse" xml:space="preserve">
+    <value>لا يمكن إضافة تصنيف تحت تصنيف مستخدم.</value>
+  </data>
+  <data name="AnalysisInUse" xml:space="preserve">
+    <value>لا يمكن حذف التحليل {0} لأنه مستخدم.</value>
+  </data>
+  <data name="AnalysisItemInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن بند التحليل قيد الاستخدام.</value>
+  </data>
+  <data name="AnalysisParentInUse" xml:space="preserve">
+    <value>لا يمكن إضافة تحليل تحت تحليل مستخدم.</value>
+  </data>
+  <data name="ApprovalDate" xml:space="preserve">
+    <value>الاعتماد</value>
+  </data>
+  <data name="AssetInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن الأصل قيد الاستخدام.</value>
+  </data>
+  <data name="BillAlreadyPosted" xml:space="preserve">
+    <value>الفاتورة {0} مرحّلة أصلاً.</value>
+  </data>
+  <data name="BillCustomerRequired" xml:space="preserve">
+    <value>الفاتورة الآجلة تحتاج إلى زبون أو حساب.</value>
+  </data>
+  <data name="BillDeletePosted" xml:space="preserve">
+    <value>لا يمكن حذف الفاتورة {0} لأنها مرحّلة.</value>
+  </data>
+  <data name="BillEntryNotBalanced" xml:space="preserve">
+    <value>لا يمكن توليد قيد الفاتورة {0}: مدين {1} ودائن {2}. الحساب غير المحدد: {3}.</value>
+  </data>
+  <data name="BillGeneratedFromAssembly" xml:space="preserve">
+    <value>لا يمكن حذف الفاتورة {0} لأنها مولّدة من فاتورة تجميع.</value>
+  </data>
+  <data name="BillGroupNotSupported" xml:space="preserve">
+    <value>الطلبيات والمناقلات ليست فواتير عادية، ولا يمكن حفظ "{0}" من هنا.</value>
+  </data>
+  <data name="BillHasNoItems" xml:space="preserve">
+    <value>الفاتورة بلا أقلام.</value>
+  </data>
+  <data name="BillLinkedToLetterOfCredit" xml:space="preserve">
+    <value>لا يمكن حذف الفاتورة {0} لأنها مرتبطة باعتماد.</value>
+  </data>
+  <data name="BillModifyPosted" xml:space="preserve">
+    <value>لا يمكن تعديل الفاتورة {0} لأنها مرحّلة.</value>
+  </data>
+  <data name="BillNotPosted" xml:space="preserve">
+    <value>الفاتورة {0} غير مرحّلة أصلاً.</value>
+  </data>
+  <data name="BillRelatedToItself" xml:space="preserve">
+    <value>لا يمكن ربط الفاتورة بنفسها.</value>
+  </data>
+  <data name="BillsAlreadyRelated" xml:space="preserve">
+    <value>الفاتورتان مرتبطتان مسبقاً.</value>
+  </data>
+  <data name="BillStoreRequired" xml:space="preserve">
+    <value>لم يحدد مستودع للفاتورة، وليس في النمط "{0}" مستودع افتراضي.</value>
+  </data>
+  <data name="BillTypeInUse" xml:space="preserve">
+    <value>لا يمكن حذف نمط الفاتورة {0} لأنه مستخدم.</value>
+  </data>
+  <data name="BillTypeIsNotOrder" xml:space="preserve">
+    <value>النمط {0} ليس نمط طلبيات.</value>
+  </data>
+  <data name="BillTypeNoEntry" xml:space="preserve">
+    <value>النمط "{0}" لا يولّد قيوداً.</value>
+  </data>
+  <data name="BillTypeNoPost" xml:space="preserve">
+    <value>النمط "{0}" لا يرحّل إلى المستودعات.</value>
+  </data>
+  <data name="BranchHasChildren" xml:space="preserve">
+    <value>لا يمكن حذف الفرع {0} لأن له فروعاً.</value>
+  </data>
+  <data name="BranchInUse" xml:space="preserve">
+    <value>لا يمكن حذف الفرع {0} لأنه مستخدم.</value>
+  </data>
+  <data name="CardInUse" xml:space="preserve">
+    <value>لا يمكن حذف "{0}" لأنها مستخدمة.</value>
+  </data>
+  <data name="CardMovedUnderItself" xml:space="preserve">
+    <value>لا يمكن نقل البطاقة إلى نفسها أو إلى أحد أبنائها.</value>
+  </data>
+  <data name="ChequeDateTooEarly" xml:space="preserve">
+    <value>تاريخ العملية يجب ألا يسبق تاريخ الورقة ولا آخر عملية عليها.</value>
+  </data>
+  <data name="ChequeEndorseAccountRequired" xml:space="preserve">
+    <value>التظهير يحتاج إلى حساب المظهّر له.</value>
+  </data>
+  <data name="ChequeEntryAccountMissing" xml:space="preserve">
+    <value>لا يمكن توليد القيد لأن أحد حسابات نمط الورقة {0} غير محدد ({1}).</value>
+  </data>
+  <data name="ChequeEvent_ApproveDiscounting" xml:space="preserve">
+    <value>الموافقة على الخصم</value>
+  </data>
+  <data name="ChequeEvent_Collect" xml:space="preserve">
+    <value>تحصيل</value>
+  </data>
+  <data name="ChequeEvent_Deliver" xml:space="preserve">
+    <value>تسليم ورقة الدفع</value>
+  </data>
+  <data name="ChequeEvent_Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="ChequeEvent_Endorse" xml:space="preserve">
+    <value>تظهير</value>
+  </data>
+  <data name="ChequeEvent_Issue" xml:space="preserve">
+    <value>إصدار</value>
+  </data>
+  <data name="ChequeEvent_RetrieveFromEndorsement" xml:space="preserve">
+    <value>استرجاع من التظهير</value>
+  </data>
+  <data name="ChequeEvent_ReturnDiscounted" xml:space="preserve">
+    <value>استحقاق المخصومة دون رصيد</value>
+  </data>
+  <data name="ChequeEvent_ReturnEndorsed" xml:space="preserve">
+    <value>استحقاق المظهّرة دون رصيد</value>
+  </data>
+  <data name="ChequeEvent_ReturnFromCollection" xml:space="preserve">
+    <value>إرجاع من التحصيل</value>
+  </data>
+  <data name="ChequeEvent_ReturnFromDiscounting" xml:space="preserve">
+    <value>إرجاع من الخصم أو عدم الموافقة عليه</value>
+  </data>
+  <data name="ChequeEvent_ReturnToOrigin" xml:space="preserve">
+    <value>استرداد إلى الأصل</value>
+  </data>
+  <data name="ChequeEvent_ReturnToOriginFromCollection" xml:space="preserve">
+    <value>استرداد إلى الأصل من التحصيل</value>
+  </data>
+  <data name="ChequeEvent_SendToCollection" xml:space="preserve">
+    <value>إرسال للتحصيل</value>
+  </data>
+  <data name="ChequeEvent_SendToDiscounting" xml:space="preserve">
+    <value>إرسال للخصم</value>
+  </data>
+  <data name="ChequeEvent_Settle" xml:space="preserve">
+    <value>قبض أو دفع</value>
+  </data>
+  <data name="ChequeEvent_SettleDiscounted" xml:space="preserve">
+    <value>استحقاق المخصومة برصيد</value>
+  </data>
+  <data name="ChequeEvent_SettleEndorsed" xml:space="preserve">
+    <value>استحقاق المظهّرة برصيد</value>
+  </data>
+  <data name="ChequeEvent_SettlePartially" xml:space="preserve">
+    <value>قبض أو دفع جزئي</value>
+  </data>
+  <data name="ChequeNothingToCancel" xml:space="preserve">
+    <value>لا توجد عملية يمكن إلغاؤها على ورقة حالتها «{0}».</value>
+  </data>
+  <data name="ChequeOperationNotAllowedByType" xml:space="preserve">
+    <value>نمط الورقة {0} لا يسمح بعملية: {1}.</value>
+  </data>
+  <data name="ChequeOperationNotSupported" xml:space="preserve">
+    <value>العملية {0} لا تنفذ من هنا.</value>
+  </data>
+  <data name="ChequeOperationWrongDirection" xml:space="preserve">
+    <value>العملية ({0}) ليست لهذا الاتجاه من الأوراق.</value>
+  </data>
+  <data name="ChequeOperationWrongState" xml:space="preserve">
+    <value>لا يمكن تنفيذ العملية ({0}) على ورقة حالتها «{1}».</value>
+  </data>
+  <data name="ChequePartialAmountInvalid" xml:space="preserve">
+    <value>القيمة {0} غير صالحة، والمتبقي من الورقة {1}.</value>
+  </data>
+  <data name="ChequePartialNotAllowed" xml:space="preserve">
+    <value>لا يمكن قبض جزء من ورقة حالتها «{0}».</value>
+  </data>
+  <data name="ChequePartialNotFound" xml:space="preserve">
+    <value>الدفعة غير موجودة في هذه الورقة.</value>
+  </data>
+  <data name="ChequeState_Collected" xml:space="preserve">
+    <value>مقبوضة بتحصيل</value>
+  </data>
+  <data name="ChequeState_Discounted" xml:space="preserve">
+    <value>مخصومة</value>
+  </data>
+  <data name="ChequeState_Endorsed" xml:space="preserve">
+    <value>مظهّرة</value>
+  </data>
+  <data name="ChequeState_PartiallySettled" xml:space="preserve">
+    <value>مقبوضة أو مدفوعة جزئياً</value>
+  </data>
+  <data name="ChequeState_Pending" xml:space="preserve">
+    <value>لم تقبض أو لم تدفع</value>
+  </data>
+  <data name="ChequeState_Returned" xml:space="preserve">
+    <value>مستردة إلى الأصل</value>
+  </data>
+  <data name="ChequeState_ReturnedFromCollection" xml:space="preserve">
+    <value>مرتجعة من التحصيل</value>
+  </data>
+  <data name="ChequeState_ReturnedFromDiscounting" xml:space="preserve">
+    <value>مرتجعة من الخصم</value>
+  </data>
+  <data name="ChequeState_ReturnedFromEndorsement" xml:space="preserve">
+    <value>مرتجعة من التظهير</value>
+  </data>
+  <data name="ChequeState_Settled" xml:space="preserve">
+    <value>مقبوضة أو مدفوعة</value>
+  </data>
+  <data name="ChequeState_SettledByDiscounting" xml:space="preserve">
+    <value>مقبوضة بخصم</value>
+  </data>
+  <data name="ChequeState_SettledByEndorsement" xml:space="preserve">
+    <value>مقبوضة بتظهير</value>
+  </data>
+  <data name="ChequeState_Undelivered" xml:space="preserve">
+    <value>لم تسلّم</value>
+  </data>
+  <data name="ChequeState_UnderCollection" xml:space="preserve">
+    <value>برسم التحصيل</value>
+  </data>
+  <data name="ChequeState_UnderDiscounting" xml:space="preserve">
+    <value>برسم الخصم</value>
+  </data>
+  <data name="ChequeTypeDirectionNotAllowed" xml:space="preserve">
+    <value>النمط {0} لا يسمح بأوراق من هذا الاتجاه.</value>
+  </data>
+  <data name="ChequeTypeHasPaidCheques" xml:space="preserve">
+    <value>توجد أوراق مدفوعة من النمط {0}.</value>
+  </data>
+  <data name="ChequeTypeHasReceivedCheques" xml:space="preserve">
+    <value>توجد أوراق مقبوضة من النمط {0}.</value>
+  </data>
+  <data name="ChequeTypeInUse" xml:space="preserve">
+    <value>لا يمكن حذف نمط الأوراق المالية {0} لأنه مستخدم.</value>
+  </data>
+  <data name="ChequeTypeSettleNotAllowed" xml:space="preserve">
+    <value>نمط الورقة {0} لا يسمح بالقبض أو الدفع.</value>
+  </data>
+  <data name="ChequeValueLocked" xml:space="preserve">
+    <value>لا يمكن تغيير القيمة بعد إجراء عمليات على الورقة.</value>
+  </data>
+  <data name="ChequeValueNotPositive" xml:space="preserve">
+    <value>قيمة الورقة يجب أن تكون أكبر من الصفر.</value>
+  </data>
+  <data name="CodeAlreadyUsed" xml:space="preserve">
+    <value>الرمز "{0}" مستخدم في بطاقة أخرى.</value>
+  </data>
+  <data name="CostCenterHasChildren" xml:space="preserve">
+    <value>لا يمكن حذف مركز الكلفة {0} لأن له فروعاً.</value>
+  </data>
+  <data name="CostCenterInUse" xml:space="preserve">
+    <value>لا يمكن حذف مركز الكلفة {0} لأنه مستخدم.</value>
+  </data>
+  <data name="CustomerClassInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن تصنيف الزبائن قيد الاستخدام.</value>
+  </data>
+  <data name="CustomerHasOverduePayments" xml:space="preserve">
+    <value>على الزبون {0} دفعات متأخرة.</value>
+  </data>
+  <data name="CustomerTypeInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن نوع الزبون قيد الاستخدام.</value>
+  </data>
+  <data name="DefaultCurrencyMissing" xml:space="preserve">
+    <value>لا توجد عملة أساسية سعرها 1. أضفها أولاً.</value>
+  </data>
+  <data name="DepreciationNotFound" xml:space="preserve">
+    <value>مذكرة الاهتلاك غير موجودة.</value>
+  </data>
+  <data name="DistributiveAccountWithoutItems" xml:space="preserve">
+    <value>الحساب التوزيعي {0} ليس له فروع بنسب صحيحة.</value>
+  </data>
+  <data name="DistributorInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن الموزع قيد الاستخدام.</value>
+  </data>
+  <data name="Entity_Account" xml:space="preserve">
+    <value>الحساب</value>
+  </data>
+  <data name="Entity_Bill" xml:space="preserve">
+    <value>الفاتورة</value>
+  </data>
+  <data name="Entity_BillType" xml:space="preserve">
+    <value>نمط الفاتورة</value>
+  </data>
+  <data name="Entity_Cheque" xml:space="preserve">
+    <value>الشيك</value>
+  </data>
+  <data name="Entity_ChequeType" xml:space="preserve">
+    <value>نمط الأوراق المالية</value>
+  </data>
+  <data name="Entity_CostCenter" xml:space="preserve">
+    <value>مركز الكلفة</value>
+  </data>
+  <data name="Entity_Currency" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="Entity_Customer" xml:space="preserve">
+    <value>الزبون</value>
+  </data>
+  <data name="Entity_JournalEntry" xml:space="preserve">
+    <value>القيد</value>
+  </data>
+  <data name="Entity_JournalEntryType" xml:space="preserve">
+    <value>نمط السند</value>
+  </data>
+  <data name="Entity_Material" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="Entity_MaterialGroup" xml:space="preserve">
+    <value>مجموعة المواد</value>
+  </data>
+  <data name="Entity_PaymentVoucher" xml:space="preserve">
+    <value>السند</value>
+  </data>
+  <data name="Entity_Store" xml:space="preserve">
+    <value>المستودع</value>
+  </data>
+  <data name="EntryCostCenterNotBalanced" xml:space="preserve">
+    <value>مركز كلفة غير متوازن ضمن القيد.</value>
+  </data>
+  <data name="EntryDeletePosted" xml:space="preserve">
+    <value>لا يمكن حذف القيد {0} لأنه مرحّل.</value>
+  </data>
+  <data name="EntryLineAccountInvalid" xml:space="preserve">
+    <value>السطر {0}: الحساب غير موجود أو لا يقبل القيود.</value>
+  </data>
+  <data name="EntryLineContraAccountNotFound" xml:space="preserve">
+    <value>السطر {0}: الحساب المقابل غير موجود.</value>
+  </data>
+  <data name="EntryLineCostCenterNotFound" xml:space="preserve">
+    <value>السطر {0}: مركز الكلفة غير موجود.</value>
+  </data>
+  <data name="EntryLineWithoutCostCenter" xml:space="preserve">
+    <value>السطر {0} بلا مركز كلفة.</value>
+  </data>
+  <data name="EntryLinkedToDocument" xml:space="preserve">
+    <value>القيد {0} مولّد من مستند. عدّل المستند نفسه أو احذفه.</value>
+  </data>
+  <data name="EntryModifyPosted" xml:space="preserve">
+    <value>لا يمكن تعديل القيد {0} لأنه مرحّل.</value>
+  </data>
+  <data name="EntryNotBalanced" xml:space="preserve">
+    <value>القيد {0} غير متوازن: مدين {1} ودائن {2}.</value>
+  </data>
+  <data name="EntryNotPosted" xml:space="preserve">
+    <value>القيد {0} غير مرحّل أصلاً.</value>
+  </data>
+  <data name="EntryTypeInUse" xml:space="preserve">
+    <value>لا يمكن حذف نمط السند {0} لأنه مستخدم.</value>
+  </data>
+  <data name="EntryTypeRequiresCostCenter" xml:space="preserve">
+    <value>نمط السند {0} يفرض مركز كلفة على الحساب {1}.</value>
+  </data>
+  <data name="ExpectedDeliveryDate" xml:space="preserve">
+    <value>التسليم المتوقع</value>
+  </data>
+  <data name="HospitalEmployeeInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن الموظف قيد الاستخدام.</value>
+  </data>
+  <data name="JournalEntrySourceType_Cheque" xml:space="preserve">
+    <value>قيد إصدار الورقة</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeCollected" xml:space="preserve">
+    <value>تحصيل</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscounted" xml:space="preserve">
+    <value>الموافقة على الخصم</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscountedReturned" xml:space="preserve">
+    <value>استحقاق المخصومة دون رصيد</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscountedSettled" xml:space="preserve">
+    <value>استحقاق المخصومة برصيد</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsedReturned" xml:space="preserve">
+    <value>استحقاق المظهّرة دون رصيد</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsedSettled" xml:space="preserve">
+    <value>استحقاق المظهّرة برصيد</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsement" xml:space="preserve">
+    <value>تظهير</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequePartialSettlement" xml:space="preserve">
+    <value>قبض أو دفع جزئي</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeRetrievedFromEndorsement" xml:space="preserve">
+    <value>استرجاع من التظهير</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedFromCollection" xml:space="preserve">
+    <value>إرجاع من التحصيل</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedFromDiscounting" xml:space="preserve">
+    <value>إرجاع من الخصم أو عدم الموافقة عليه</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedToOrigin" xml:space="preserve">
+    <value>استرداد إلى الأصل</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedToOriginFromCollection" xml:space="preserve">
+    <value>استرداد إلى الأصل من التحصيل</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeSettlement" xml:space="preserve">
+    <value>قبض أو دفع</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeUnderCollection" xml:space="preserve">
+    <value>إرسال للتحصيل</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeUnderDiscounting" xml:space="preserve">
+    <value>إرسال للخصم</value>
+  </data>
+  <data name="LaterBillsNeedRecalculation" xml:space="preserve">
+    <value>توجد فواتير بتاريخ لاحق على المواد نفسها، وقد يحتاج سعرها الوسطي إلى إعادة حساب.</value>
+  </data>
+  <data name="LetterOfCreditBillTypeTaken" xml:space="preserve">
+    <value>نمط الفاتورة المختار مستخدم مسبقاً.</value>
+  </data>
+  <data name="LetterOfCreditTypeChangeInUse" xml:space="preserve">
+    <value>لا يمكن تغيير نمط الفاتورة لنمط الاعتماد {0} لأنه مستخدم.</value>
+  </data>
+  <data name="LetterOfCreditTypeInUse" xml:space="preserve">
+    <value>لا يمكن حذف نمط الاعتماد {0} لأنه مستخدم.</value>
+  </data>
+  <data name="ManufacturingFormInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن نموذج التصنيع قيد الاستخدام.</value>
+  </data>
+  <data name="MaterialExpireQuantityNotEnough" xml:space="preserve">
+    <value>الكمية المتوفرة من المادة {0} بهذا التاريخ لا تكفي.</value>
+  </data>
+  <data name="MaterialHasNoSerials" xml:space="preserve">
+    <value>المادة {0} لا تستخدم أرقاماً تسلسلية.</value>
+  </data>
+  <data name="MaterialInUse" xml:space="preserve">
+    <value>لا يمكن حذف المادة {0} لأنها مستخدمة.</value>
+  </data>
+  <data name="MaterialRequiresExpireDate" xml:space="preserve">
+    <value>المادة {0} تتطلب تاريخ صلاحية.</value>
+  </data>
+  <data name="MaterialTemplateInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن قالب المواد قيد الاستخدام.</value>
+  </data>
+  <data name="MedicalServiceInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن الخدمة الطبية قيد الاستخدام.</value>
+  </data>
+  <data name="NoteBill" xml:space="preserve">
+    <value>فاتورة: {0} - رقم: {1}</value>
+  </data>
+  <data name="NoteBillForCustomer" xml:space="preserve">
+    <value>فاتورة: {0} - رقم: {1} - للعميل: {2}</value>
+  </data>
+  <data name="NoteBonus" xml:space="preserve">
+    <value>{0} (هدايا)</value>
+  </data>
+  <data name="NoteFirstPayment" xml:space="preserve">
+    <value>الدفعة الأولى {0} {1}</value>
+  </data>
+  <data name="NoteFullPayment" xml:space="preserve">
+    <value>تسديد قيمة الفاتورة {0} {1}</value>
+  </data>
+  <data name="NoteItemDiscount" xml:space="preserve">
+    <value>حسم الأقلام - {0}</value>
+  </data>
+  <data name="NoteItemExtra" xml:space="preserve">
+    <value>إضافات الأقلام - {0}</value>
+  </data>
+  <data name="NoteItemVat" xml:space="preserve">
+    <value>ضريبة القيمة المضافة للمادة "{0}" في فاتورة "{1}" رقم {2}</value>
+  </data>
+  <data name="NoteSalesTax" xml:space="preserve">
+    <value>ضريبة مبيعات - {0} - {1}</value>
+  </data>
+  <data name="NoteSalesTaxTotal" xml:space="preserve">
+    <value>ضريبة مبيعات</value>
+  </data>
+  <data name="NoteVoucherTax" xml:space="preserve">
+    <value>{0} - ضريبة السندات</value>
+  </data>
+  <data name="OfferGiftInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن المادة المقدمة في العرض قيد الاستخدام.</value>
+  </data>
+  <data name="OfferInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن العرض قيد الاستخدام.</value>
+  </data>
+  <data name="OfferItemInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن مادة العرض قيد الاستخدام.</value>
+  </data>
+  <data name="OrderClosed" xml:space="preserve">
+    <value>الطلبية منتهية أو ملغاة.</value>
+  </data>
+  <data name="OrderDateTooEarly" xml:space="preserve">
+    <value>تاريخ «{0}» يسبق تاريخ الطلبية.</value>
+  </data>
+  <data name="OrderDeleteNotAllowed" xml:space="preserve">
+    <value>لا تملك صلاحية حذف طلب موافق عليه جزئياً.</value>
+  </data>
+  <data name="OrderModifyNotAllowed" xml:space="preserve">
+    <value>لا تملك صلاحية تعديل طلب موافق عليه جزئياً.</value>
+  </data>
+  <data name="ParentCardNotFound" xml:space="preserve">
+    <value>البطاقة الأب غير موجودة.</value>
+  </data>
+  <data name="QuantityNotPositive" xml:space="preserve">
+    <value>الكمية يجب أن تكون أكبر من صفر.</value>
+  </data>
+  <data name="RadiographyInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن صورة الأشعة قيد الاستخدام.</value>
+  </data>
+  <data name="RateNotPositive" xml:space="preserve">
+    <value>سعر العملة يجب أن يكون أكبر من صفر.</value>
+  </data>
+  <data name="RecordNotFound" xml:space="preserve">
+    <value>غير موجود: {0}.</value>
+  </data>
+  <data name="RoleInUse" xml:space="preserve">
+    <value>لا يمكن حذف الدور {0} لأنه مسند إلى مستخدمين.</value>
+  </data>
+  <data name="RoomInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن الغرفة قيد الاستخدام.</value>
+  </data>
+  <data name="RoomStatusInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن حالة الغرفة قيد الاستخدام.</value>
+  </data>
+  <data name="SerialAlreadyInStock" xml:space="preserve">
+    <value>الرقم التسلسلي {0} موجود في المستودع مسبقاً.</value>
+  </data>
+  <data name="SerialCountMismatch" xml:space="preserve">
+    <value>عدد الأرقام التسلسلية للمادة {0} لا يساوي الكمية.</value>
+  </data>
+  <data name="SerialDuplicated" xml:space="preserve">
+    <value>رقم تسلسلي مكرر للمادة {0} في الفاتورة نفسها.</value>
+  </data>
+  <data name="SerialNotInStock" xml:space="preserve">
+    <value>الرقم التسلسلي {0} غير موجود في المستودع.</value>
+  </data>
+  <data name="StatementTypeInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن نمط الكشف قيد الاستخدام.</value>
+  </data>
+  <data name="StockBelowLowLimit" xml:space="preserve">
+    <value>رصيد المادة {0} أقل من الحد الأدنى {1}.</value>
+  </data>
+  <data name="StockBelowOrderLimit" xml:space="preserve">
+    <value>رصيد المادة {0} أقل من حد الطلب {1}.</value>
+  </data>
+  <data name="StockNegative" xml:space="preserve">
+    <value>رصيد المادة {0} في المستودع أصبح سالباً: {1}.</value>
+  </data>
+  <data name="StoreHasChildren" xml:space="preserve">
+    <value>لا يمكن حذف المستودع {0} لأن له فروعاً.</value>
+  </data>
+  <data name="StoreInUse" xml:space="preserve">
+    <value>لا يمكن حذف المستودع {0} لأنه مستخدم.</value>
+  </data>
+  <data name="SuggestedArrivalDate" xml:space="preserve">
+    <value>الوصول المقترح</value>
+  </data>
+  <data name="SuggestedDeliveryDate" xml:space="preserve">
+    <value>التسليم المقترح</value>
+  </data>
+  <data name="SuggestedShippingDate" xml:space="preserve">
+    <value>الشحن المقترح</value>
+  </data>
+  <data name="SurgeryTypeInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن نوع العملية الجراحية قيد الاستخدام.</value>
+  </data>
+  <data name="SystemBusy" xml:space="preserve">
+    <value>النظام مشغول بعملية أخرى. حاول مرة ثانية بعد قليل.</value>
+  </data>
+  <data name="TextTooLong" xml:space="preserve">
+    <value>طول {0} هو {1} والحد الأقصى {2}.</value>
+  </data>
+  <data name="TradeChannelInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن القناة التجارية قيد الاستخدام.</value>
+  </data>
+  <data name="TransferAmountOverLimit" xml:space="preserve">
+    <value>مبلغ الحوالة {0} يتجاوز الحد {1}.</value>
+  </data>
+  <data name="TransferBranchInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن فرع الحوالات قيد الاستخدام.</value>
+  </data>
+  <data name="TransferClosed" xml:space="preserve">
+    <value>لا يمكن تغيير حالة حوالة مقفلة أو ملغية ({0}).</value>
+  </data>
+  <data name="TransferDayCountOverLimit" xml:space="preserve">
+    <value>عدد حوالات اليوم {0} يتجاوز الحد {1}.</value>
+  </data>
+  <data name="TransferDayTotalOverLimit" xml:space="preserve">
+    <value>مجموع حوالات اليوم {0} يتجاوز الحد {1}.</value>
+  </data>
+  <data name="TransferFeeInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن بطاقة الأجور قيد الاستخدام.</value>
+  </data>
+  <data name="TransferFeeShareInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن بطاقة النسب قيد الاستخدام.</value>
+  </data>
+  <data name="TransferPartyInUse" xml:space="preserve">
+    <value>لا يمكن الحذف لأن بطاقة المرسل أو المستلم قيد الاستخدام.</value>
+  </data>
+  <data name="TransferSameState" xml:space="preserve">
+    <value>الحوالة في هذه الحالة أصلاً.</value>
+  </data>
+  <data name="TransferState_ApprovedByReceiver" xml:space="preserve">
+    <value>موافق عليها من المستلم</value>
+  </data>
+  <data name="TransferState_ApprovedBySender" xml:space="preserve">
+    <value>موافق عليها من المرسل</value>
+  </data>
+  <data name="TransferState_Cancelled" xml:space="preserve">
+    <value>ملغية</value>
+  </data>
+  <data name="TransferState_Closed" xml:space="preserve">
+    <value>مقفلة</value>
+  </data>
+  <data name="TransferState_GeneratedFromReturn" xml:space="preserve">
+    <value>مولدة عن مرتجع</value>
+  </data>
+  <data name="TransferState_GeneratedFromStatement" xml:space="preserve">
+    <value>مولدة عن كشف</value>
+  </data>
+  <data name="TransferState_NewCash" xml:space="preserve">
+    <value>جديدة نقدية</value>
+  </data>
+  <data name="TransferState_NewCredit" xml:space="preserve">
+    <value>جديدة آجلة</value>
+  </data>
+  <data name="TransferState_PaidToReceiver" xml:space="preserve">
+    <value>مدفوعة للمستلم</value>
+  </data>
+  <data name="TransferState_PartiallyPaid" xml:space="preserve">
+    <value>مدفوعة جزئياً</value>
+  </data>
+  <data name="TransferState_Printed" xml:space="preserve">
+    <value>مطبوعة</value>
+  </data>
+  <data name="TransferState_ReceivedFromSender" xml:space="preserve">
+    <value>مقبوضة من المرسل</value>
+  </data>
+  <data name="TransferState_ReceiverNotified" xml:space="preserve">
+    <value>مبلغ عنها للمستلم</value>
+  </data>
+  <data name="TransferState_Rejected" xml:space="preserve">
+    <value>مرفوضة</value>
+  </data>
+  <data name="TransferState_Returned" xml:space="preserve">
+    <value>تم إرجاعها</value>
+  </data>
+  <data name="TransferState_ReturnedInstantly" xml:space="preserve">
+    <value>مرتجعة آنياً</value>
+  </data>
+  <data name="TransferState_ReturnedToSender" xml:space="preserve">
+    <value>معادة للمرسل</value>
+  </data>
+  <data name="TransferState_SenderNotified" xml:space="preserve">
+    <value>مبلغ عنها للمرسل</value>
+  </data>
+  <data name="TransferState_SuspendedBeforeReceipt" xml:space="preserve">
+    <value>موقوفة قبل القبض</value>
+  </data>
+  <data name="TransferState_SuspendedBySender" xml:space="preserve">
+    <value>موقوفة من المرسل مؤقتاً</value>
+  </data>
+  <data name="TransferState_Undefined" xml:space="preserve">
+    <value>حالة غير معرّفة</value>
+  </data>
+  <data name="UnknownPriceType" xml:space="preserve">
+    <value>نوع سعر غير معروف.</value>
+  </data>
+  <data name="ValueRequired" xml:space="preserve">
+    <value>{0} مطلوب.</value>
+  </data>
+  <data name="VoucherAccountInLines" xml:space="preserve">
+    <value>لا يجوز أن يظهر حساب السند الرئيسي ضمن أسطر السند {0}.</value>
+  </data>
+  <data name="VoucherHasNoLines" xml:space="preserve">
+    <value>السند {0} بلا أسطر.</value>
+  </data>
+</root>

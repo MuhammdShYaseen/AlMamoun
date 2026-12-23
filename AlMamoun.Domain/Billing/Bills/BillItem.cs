@@ -1,0 +1,136 @@
+﻿using AlMamoun.Domain.Inventory.Materials;
+
+namespace AlMamoun.Domain.Billing.Bills;
+
+/// <summary>قلم في الفاتورة. الجدول: bi000</summary>
+public class BillItem : Entity
+{
+    public int Number { get; private set; }
+    public decimal Quantity { get; private set; }  // Qty
+    public decimal OrderIndex { get; private set; }  // Order
+    public decimal OrderQuantity { get; private set; }  // OrderQnt
+    public MaterialUnit Unit { get; private set; } = MaterialUnit.First;  // Unity
+    public decimal Price { get; private set; }
+    public decimal BonusQuantity { get; private set; }  // BonusQnt
+    public decimal Discount { get; private set; }
+    public decimal BonusDiscount { get; private set; }  // BonusDisc
+    public decimal Extra { get; private set; }
+    public decimal CurrencyRate { get; private set; }  // CurrencyVal
+    public string Notes { get; private set; } = string.Empty;
+    public decimal Profits { get; private set; }
+    public decimal Number1 { get; private set; }  // Num1
+    public decimal Number2 { get; private set; }  // Num2
+    public decimal Quantity2 { get; private set; }  // Qty2
+    public decimal Quantity3 { get; private set; }  // Qty3
+    public string ClassName { get; private set; } = string.Empty;  // ClassPtr
+    public DateTime ExpireDate { get; private set; } = NoDate;
+    public DateTime ProductionDate { get; private set; } = NoDate;
+    public decimal Length { get; private set; }
+    public decimal Width { get; private set; }
+    public decimal Height { get; private set; }
+    public decimal Vat { get; private set; }  // VAT
+    public decimal VatRatio { get; private set; }  // VATRatio
+    public Guid BillId { get; private set; }  // ParentGUID
+    public Guid MaterialId { get; private set; }  // MatGUID
+    public Guid CurrencyId { get; private set; }  // CurrencyGUID
+    public Guid StoreId { get; private set; }  // StoreGUID
+    public Guid CostCenterId { get; private set; }  // CostGUID
+    public int SpecialOfferType { get; private set; }  // SOType
+    public Guid SpecialOfferId { get; private set; }  // SOGuid
+    public decimal Count { get; private set; }
+    public int SpecialOfferGroup { get; private set; }  // SOGroup
+    public decimal TotalDiscountPercent { get; private set; }
+    public decimal TotalExtraPercent { get; private set; }
+
+    private BillItem() { }
+
+    public BillItem(
+        Guid materialId, decimal? quantity = null, decimal? orderIndex = null, decimal? orderQuantity = null,
+        MaterialUnit? unit = null, decimal? price = null, decimal? bonusQuantity = null, decimal? discount = null,
+        decimal? bonusDiscount = null, decimal? extra = null, decimal? currencyRate = null, string? notes = null,
+        decimal? number1 = null, decimal? number2 = null, decimal? quantity2 = null, decimal? quantity3 = null,
+        string? className = null, DateTime? expireDate = null, DateTime? productionDate = null,
+        decimal? length = null, decimal? width = null, decimal? height = null, decimal? vat = null,
+        decimal? vatRatio = null, Guid? currencyId = null, Guid? storeId = null, Guid? costCenterId = null,
+        int? specialOfferType = null, Guid? specialOfferId = null, decimal? count = null,
+        int? specialOfferGroup = null, decimal? totalDiscountPercent = null, decimal? totalExtraPercent = null)
+    {
+        MaterialId = NotEmpty(materialId);
+        Quantity = quantity ?? Quantity;
+        OrderIndex = orderIndex ?? OrderIndex;
+        OrderQuantity = orderQuantity ?? OrderQuantity;
+        Unit = unit ?? Unit;
+        Price = price ?? Price;
+        BonusQuantity = bonusQuantity ?? BonusQuantity;
+        Discount = discount ?? Discount;
+        BonusDiscount = bonusDiscount ?? BonusDiscount;
+        Extra = extra ?? Extra;
+        CurrencyRate = currencyRate ?? CurrencyRate;
+        Notes = Limit(notes, Notes, 1000);
+        Number1 = number1 ?? Number1;
+        Number2 = number2 ?? Number2;
+        Quantity2 = quantity2 ?? Quantity2;
+        Quantity3 = quantity3 ?? Quantity3;
+        ClassName = Limit(className, ClassName, 250);
+        ExpireDate = expireDate ?? ExpireDate;
+        ProductionDate = productionDate ?? ProductionDate;
+        Length = length ?? Length;
+        Width = width ?? Width;
+        Height = height ?? Height;
+        Vat = vat ?? Vat;
+        VatRatio = vatRatio ?? VatRatio;
+        CurrencyId = currencyId ?? CurrencyId;
+        StoreId = storeId ?? StoreId;
+        CostCenterId = costCenterId ?? CostCenterId;
+        SpecialOfferType = specialOfferType ?? SpecialOfferType;
+        SpecialOfferId = specialOfferId ?? SpecialOfferId;
+        Count = count ?? Count;
+        SpecialOfferGroup = specialOfferGroup ?? SpecialOfferGroup;
+        TotalDiscountPercent = totalDiscountPercent ?? TotalDiscountPercent;
+        TotalExtraPercent = totalExtraPercent ?? TotalExtraPercent;
+    }
+
+    internal void AttachTo(Guid parentId, int number)
+    {
+        BillId = parentId;
+        Number = number;
+    }
+
+    /// <summary>معامل وحدة القلم. إذا كان متغيراً يحسب من الكميتين المدخلتين.</summary>
+    public decimal UnitFactor(Material material) => Unit switch
+    {
+        MaterialUnit.Second when material.IsUnit2FactorVariable => Quantity / (Quantity2 == 0 ? 1 : Quantity2),
+        MaterialUnit.Third when material.IsUnit3FactorVariable => Quantity / (Quantity3 == 0 ? 1 : Quantity3),
+        _ => material.UnitFactor(Unit)
+    };
+
+    /// <summary>الكمية بوحدة القلم. الخاصية Quantity مخزّنة دائماً بالوحدة الأولى.</summary>
+    public decimal QuantityInUnit(Material material) => Quantity / material.UnitFactor(Unit);
+
+    /// <summary>سعر الوحدة الأولى.</summary>
+    public decimal UnitPrice(Material material)
+    {
+        var factor = UnitFactor(material);
+        return factor == 0 ? 0 : Price / factor;
+    }
+
+    /// <summary>حسم الوحدة الأولى: حسم القلم، وحصته من حسميات الفاتورة، وحسم الهدايا.</summary>
+    public decimal UnitDiscount(Bill bill, Material material)
+    {
+        var fromItem = PerUnit(Discount);
+        var fromBill = bill.Total == 0
+            ? BonusDiscount
+            : bill.AdjustmentsDiscount * UnitPrice(material) / bill.Total;
+        return fromItem + fromBill + PerUnit(BonusDiscount);
+    }
+
+    /// <summary>إضافة الوحدة الأولى: إضافة القلم وحصته من إضافات الفاتورة.</summary>
+    public decimal UnitExtra(Bill bill, Material material) =>
+        PerUnit(Extra) + (bill.Total == 0 ? 0 : bill.AdjustmentsExtra * UnitPrice(material) / bill.Total);
+
+    private decimal PerUnit(decimal value) => Quantity == 0 ? 0 : value / Quantity;
+
+    internal void SetProfits(decimal profits) => Profits = profits;
+
+    internal void SetVat(decimal vat) => Vat = vat;
+}

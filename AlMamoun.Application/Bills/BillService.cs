@@ -1,0 +1,287 @@
+﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.JournalEntries;
+using AlMamoun.Domain.Accounting.JournalEntries;
+using AlMamoun.Domain.Billing.Bills;
+using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Customers;
+using AlMamoun.Domain.FixedAssets.Assets;
+using AlMamoun.Domain.Inventory.Materials;
+
+namespace AlMamoun.Application.Bills;
+
+/// <summary>
+/// الفواتير. الحفظ عملية واحدة حسب خيارات النمط: حفظ الفاتورة، وترحيلها إلى المستودعات، وتوليد قيدها، وترحيله.
+/// إذا فشلت أي خطوة لا يُحفظ شيء.
+/// </summary>
+public sealed class BillService(
+    IRepository<Bill> bills,
+    IRepository<BillType> types,
+    IRepository<BillTypeSalesTax> salesTaxes,
+    IRepository<BillRelation> relations,
+    IRepository<Customer> customers,
+    IRepository<MaterialAccounts> materialAccounts,
+    IRepository<Asset> assets,
+    IRepository<JournalEntrySource> sources,
+    BillStock stock,
+    Ledger ledger,
+    CurrencyService currencies,
+    ICurrentUser currentUser,
+    IUnitOfWork unitOfWork)
+{
+    // ── القراءة ──────────────────────────────────────────────────────────────
+
+    public async Task<BillResponse> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var b = await bills.GetRequiredAsync(id, ct);
+        var type = await types.GetRequiredAsync(b.BillTypeId, ct);
+        var materials = await stock.LoadMaterialsAsync(b, ct);
+        var serials = await stock.GetSerialsAsync(id, ct);
+        var hasEntry = await sources.Query().AnyAsync(s => s.SourceId == id, ct);
+
+        return new BillResponse(b.Id, b.Number, b.Date, type.Id, LocalName.Of(type.Name, type.LatinName), b.CustomerId, b.CustomerName,
+            b.CustomerAccountId, b.PaymentMethod, b.StoreId, b.CurrencyId, b.CurrencyRate, b.Total, b.TotalDiscount, b.TotalExtra,
+            b.Vat, b.NetTotal, b.FirstPayment, b.Profits, b.IsPosted, hasEntry, b.Notes,
+            [.. b.Items.OrderBy(i => i.Number).Select(i =>
+            {
+                var m = materials[i.MaterialId];
+                return new BillItemResponse(i.Number, m.Id, m.Code, LocalName.Of(m.Name, m.LatinName), i.Unit, i.QuantityInUnit(m),
+                    i.BonusQuantity / m.UnitFactor(i.Unit), i.Price, i.Discount, i.Extra, i.VatRatio, i.Vat, i.Profits, b.StoreOf(i),
+                    i.ExpireDate == Entity.NoDate ? null : i.ExpireDate,
+                    [.. serials.Where(s => s.Movements.Any(x => x.BillItemId == i.Id)).Select(s => s.Value)], i.Notes);
+            })],
+            [.. b.Adjustments.OrderBy(a => a.Number).Select(a =>
+                new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))]);
+    }
+
+    public Task<PagedResult<BillSummary>> GetListAsync(
+        Guid? billTypeId = null, Guid? customerId = null, DateTime? from = null, DateTime? to = null, bool? isPosted = null,
+        int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        bills.Query().AsNoTracking().IgnoreAutoIncludes()
+            .Where(b => billTypeId == null || b.BillTypeId == billTypeId)
+            .Where(b => customerId == null || b.CustomerId == customerId)
+            .Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to))
+            .Where(b => isPosted == null || b.IsPosted == isPosted)
+            .OrderByDescending(b => b.Date).ThenByDescending(b => b.Number)
+            .Select(b => new BillSummary(b.Id, b.Number, b.Date, b.BillTypeId, b.CustomerId, b.CustomerName, b.PaymentMethod,
+                b.Total, b.TotalDiscount, b.TotalExtra, b.Vat, b.IsPosted))
+            .ToPagedAsync(page, pageSize, ct);
+
+    // ── الحفظ والحذف ─────────────────────────────────────────────────────────
+
+    public Task<SaveResult> CreateAsync(BillRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var type = await types.GetRequiredAsync(request.BillTypeId, ct);
+            var branchId = request.BranchId ?? type.DefaultBranchId;
+
+            var bill = new Bill(type.Id, request.Date);
+            bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId,
+                number: await bills.Query()
+                    .Where(b => b.BillTypeId == type.Id && (branchId == Guid.Empty || b.BranchId == branchId))
+                    .NextNumberAsync(b => b.Number, ct));
+            await FillAsync(bill, type, request, ct);
+            await bills.AddAsync(bill, ct);
+            // حفظ ضمن الـ transaction نفسها، لأن الترحيل يقرأ الأرقام التسلسلية من القاعدة
+            await unitOfWork.SaveChangesAsync(ct);
+
+            var warnings = new List<DomainWarning>();
+            if (type is { AutoPost: true, NoPost: false })
+                warnings.AddRange(await stock.PostAsync(bill, type, ct));
+            if (type is { AutoEntry: true, NoEntry: false })
+                warnings.AddRange(await GenerateEntryAsync(bill, type, null, ct));
+            return new SaveResult(bill.Id, bill.Number, warnings);
+        }, ct);
+
+    /// <summary>
+    /// يستبدل محتوى الفاتورة مع بقاء رقمها ونمطها، ويعيدها إلى حالتها: مرحّلة إذا كانت مرحّلة، ولها قيد إذا كان لها قيد.
+    /// </summary>
+    public Task<SaveResult> UpdateAsync(Guid id, BillRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var bill = await bills.GetRequiredAsync(id, ct);
+            var type = await types.GetRequiredAsync(bill.BillTypeId, ct);
+            var wasPosted = bill.IsPosted;
+            if (wasPosted)
+                await stock.UnpostAsync(bill, type, ct);
+            var entryNumber = await ledger.DeleteByDocumentAsync(id, ct);
+
+            await stock.RemoveSerialsAsync(id, ct);
+            foreach (var item in bill.Items.ToList())
+                bill.RemoveItem(item.Id);
+            foreach (var adjustment in bill.Adjustments.ToList())
+                bill.RemoveAdjustment(adjustment.Id);
+            bill.ChangeDate(request.Date);
+            // الحفظان ضمن الـ transaction نفسها: يجب أن تختفي النسخة القديمة من القاعدة قبل أن يقرأ الترحيل الأرصدة منها
+            await unitOfWork.SaveChangesAsync(ct);
+            await FillAsync(bill, type, request, ct);
+            await unitOfWork.SaveChangesAsync(ct);
+
+            var warnings = new List<DomainWarning>();
+            if (wasPosted)
+                warnings.AddRange(await stock.PostAsync(bill, type, ct));
+            if (entryNumber is not null)
+                warnings.AddRange(await GenerateEntryAsync(bill, type, entryNumber, ct));
+            return new SaveResult(bill.Id, bill.Number, warnings);
+        }, ct);
+
+    /// <summary>يفك ترحيل الفاتورة إذا كانت مرحّلة، ثم يحذفها مع قيدها. المصدر: prcBill_delete و trg_bu000_delete.</summary>
+    public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var bill = await bills.GetRequiredAsync(id, ct);
+            if (bill.IsPosted)
+                await stock.UnpostAsync(bill, await types.GetRequiredAsync(bill.BillTypeId, ct), ct);
+            bill.EnsureCanDelete(isLetterOfCreditBill: false, isGeneratedFromAssembly: false);
+
+            await ledger.DeleteByDocumentAsync(id, ct);
+            await stock.RemoveSerialsAsync(id, ct);
+            relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
+            bills.Remove(bill);
+            return true;
+        }, ct);
+
+    // ── الترحيل والقيد ───────────────────────────────────────────────────────
+
+    /// <summary>يرحّل الفاتورة إلى المستودعات. في الجرد المستمر يُعاد توليد قيدها، لأن الكلفة تُعرف عند الترحيل.</summary>
+    public Task<SaveResult> PostAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var bill = await bills.GetRequiredAsync(id, ct);
+            var type = await types.GetRequiredAsync(bill.BillTypeId, ct);
+            if (type.NoPost)
+                throw new DomainException("NoPost", Messages.BillTypeNoPost, type.Name);
+
+            var warnings = (await stock.PostAsync(bill, type, ct)).ToList();
+            warnings.AddRange(await RegenerateEntryAsync(bill, type, ct));
+            return new SaveResult(bill.Id, bill.Number, warnings);
+        }, ct);
+
+    public Task<SaveResult> UnpostAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var bill = await bills.GetRequiredAsync(id, ct);
+            var type = await types.GetRequiredAsync(bill.BillTypeId, ct);
+            var warnings = (await stock.UnpostAsync(bill, type, ct)).ToList();
+            warnings.AddRange(await RegenerateEntryAsync(bill, type, ct));
+            return new SaveResult(bill.Id, bill.Number, warnings);
+        }, ct);
+
+    /// <summary>يولّد قيد الفاتورة، ويستبدل القيد السابق إن وجد مع بقاء رقمه.</summary>
+    public Task<SaveResult> GenerateEntryAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var bill = await bills.GetRequiredAsync(id, ct);
+            var type = await types.GetRequiredAsync(bill.BillTypeId, ct);
+            if (type.NoEntry)
+                throw new DomainException("NoEntry", Messages.BillTypeNoEntry, type.Name);
+
+            var number = await ledger.DeleteByDocumentAsync(id, ct);
+            return new SaveResult(bill.Id, bill.Number, await GenerateEntryAsync(bill, type, number, ct));
+        }, ct);
+
+    public Task DeleteEntryAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () => await ledger.DeleteByDocumentAsync(id, ct) is not null, ct);
+
+    // ── أدوات ────────────────────────────────────────────────────────────────
+
+    /// <summary>ينقل بيانات الطلب إلى الفاتورة. المبالغ تُخزّن بالعملة الأساسية، والسعر دون ضريبة.</summary>
+    private async Task FillAsync(Bill bill, BillType type, BillRequest request, CancellationToken ct)
+    {
+        if (type.IsOrder || type.Group is BillTypeGroup.TransferInput or BillTypeGroup.TransferOutput)
+            throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
+        if (request.Items.Count == 0)
+            throw new DomainException("NoItems", Messages.BillHasNoItems);
+
+        var customer = request.CustomerId is { } customerId && customerId != Guid.Empty
+            ? await customers.GetRequiredAsync(customerId, ct)
+            : null;
+        var accountId = request.AccountId
+            ?? (request.PaymentMethod == PaymentMethod.Cash ? type.DefaultCashAccountId : customer?.AccountId ?? Guid.Empty);
+        if (accountId == Guid.Empty && request.PaymentMethod != PaymentMethod.Cash)
+            throw new DomainException("CustomerRequired", Messages.BillCustomerRequired);
+        var storeId = request.StoreId ?? type.DefaultStoreId;
+        if (storeId == Guid.Empty && request.Items.Any(i => i.StoreId is null))
+            throw new DomainException("StoreRequired", Messages.BillStoreRequired, type.Name);
+
+        var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId ?? type.DefaultCurrencyId, request.CurrencyRate, bill.Date, ct);
+        bill.Update(customerId: customer?.Id ?? Guid.Empty, customerName: customer?.CustomerName ?? "", customerAccountId: accountId,
+            paymentMethod: request.PaymentMethod, firstPayment: request.FirstPayment * rate,
+            firstPaymentAccountId: request.FirstPaymentAccountId ?? Guid.Empty, storeId: storeId,
+            costCenterId: request.CostCenterId ?? type.DefaultCostCenterId, currencyId: currencyId, currencyRate: rate,
+            notes: request.Notes ?? "");
+
+        var items = new List<(BillItem Item, BillItemRequest Request)>();
+        var materials = await stock.LoadMaterialsAsync(request.Items.Select(i => i.MaterialId), ct);
+        foreach (var line in request.Items)
+        {
+            if (line.Quantity < 0 || line.BonusQuantity < 0 || line.Quantity + line.BonusQuantity == 0)
+                throw new DomainException("Quantity", Messages.QuantityNotPositive);
+
+            var material = materials[line.MaterialId];
+            var factor = material.UnitFactor(line.Unit);
+            var vatRatio = type.VatSystem == VatSystem.None ? 0 : line.VatRatio ?? material.Vat;
+            var price = line.Price * rate / (type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1);
+            var item = bill.AddItem(new BillItem(material.Id, quantity: line.Quantity * factor, bonusQuantity: line.BonusQuantity * factor,
+                unit: line.Unit, price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
+                currencyId: currencyId, currencyRate: rate, storeId: line.StoreId, costCenterId: line.CostCenterId,
+                expireDate: line.ExpireDate, notes: line.Notes));
+            items.Add((item, line));
+        }
+        foreach (var a in request.Adjustments)
+            bill.AddAdjustment(new BillAdjustment(a.AccountId, a.Discount * rate, a.Extra * rate, rate, a.Notes,
+                currencyId: currencyId, costCenterId: bill.CostCenterId, contraAccountId: a.ContraAccountId));
+
+        bill.CalculateVat(type, id => materials[id]);
+        foreach (var (item, line) in items)
+            await stock.AddSerialsAsync(bill, item, type, line.SerialNumbers, ct);
+    }
+
+    private async Task<IReadOnlyList<DomainWarning>> RegenerateEntryAsync(Bill bill, BillType type, CancellationToken ct)
+    {
+        if (!type.ContinuousInventory || await ledger.DeleteByDocumentAsync(bill.Id, ct) is not { } number)
+            return [];
+        return await GenerateEntryAsync(bill, type, number, ct);
+    }
+
+    private async Task<IReadOnlyList<DomainWarning>> GenerateEntryAsync(Bill bill, BillType type, int? number, CancellationToken ct)
+    {
+        var customer = bill.CustomerId == Guid.Empty ? null : await customers.GetByIdAsync(bill.CustomerId, ct);
+        var taxes = await salesTaxes.Query().Where(t => t.BillTypeId == type.Id).ToListAsync(ct);
+        var materials = await stock.LoadMaterialsAsync(bill, ct);
+
+        var objectIds = materials.Values.SelectMany(m => new[] { m.Id, m.GroupId }).Append(bill.UserId).Distinct().ToList();
+        var special = (await materialAccounts.Query()
+                .Where(a => a.BillTypeId == type.Id && objectIds.Contains(a.ObjectId)).ToListAsync(ct))
+            .DistinctBy(a => a.ObjectId).ToDictionary(a => a.ObjectId);
+
+        var assetMaterials = materials.Values.Where(m => m.Type == MaterialType.Asset).Select(m => m.Id).ToList();
+        var assetAccounts = assetMaterials.Count == 0
+            ? []
+            : (await assets.Query().Where(a => assetMaterials.Contains(a.ParentId)).ToListAsync(ct))
+                .DistinctBy(a => a.ParentId).ToDictionary(a => a.ParentId, a => a.AccountId);
+
+        Guid[] accountIds =
+        [
+            type.DefaultBillAccountId, type.DefaultCashAccountId, type.DefaultDiscountAccountId, type.DefaultExtraAccountId,
+            type.DefaultVatAccountId, type.DefaultCostAccountId, type.DefaultStockAccountId, type.DefaultBonusAccountId,
+            type.DefaultBonusContraAccountId,
+            bill.CustomerAccountId, bill.MaterialAccountId, bill.ItemsDiscountAccountId, bill.ItemsExtraAccountId,
+            bill.FirstPaymentAccountId, bill.VatAccountId, bill.CostAccountId, bill.StockAccountId, bill.BonusAccountId,
+            bill.BonusContraAccountId, customer?.AddedValueAccountId ?? Guid.Empty,
+            .. bill.Adjustments.SelectMany(a => new[] { a.AccountId, a.ContraAccountId }),
+            .. special.Values.SelectMany(a => new[]
+            {
+                a.MaterialAccountId, a.DiscountAccountId, a.ExtraAccountId, a.VatAccountId, a.StoreAccountId, a.CostAccountId,
+                a.BonusAccountId, a.BonusContraAccountId, a.CashAccountId
+            }),
+            .. taxes.Select(t => t.AccountId), .. assetAccounts.Values
+        ];
+        var costCenterIds = bill.Items.Select(bill.CostCenterOf).Concat(bill.Adjustments.Select(a => a.CostCenterId));
+        var data = await ledger.LoadAsync(accountIds, costCenterIds.Append(bill.CostCenterId), [bill.Id, type.Id], ct);
+
+        var generated = new BillEntryGenerator(id => materials[id], (_, id) => special.GetValueOrDefault(id), data.Distribution,
+                id => assetAccounts.GetValueOrDefault(id))
+            .Generate(bill, type, customer, taxes, number ?? await ledger.NextNumberAsync(bill.BranchId, ct));
+        return generated is null ? [] : await ledger.AddAsync(generated, type.AutoEntryPost, ct);
+    }
+}

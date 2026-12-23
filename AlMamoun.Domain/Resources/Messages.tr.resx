@@ -1,0 +1,802 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccountInUse" xml:space="preserve">
+    <value>{0} hesabı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="AccountIsNotLeaf" xml:space="preserve">
+    <value>Ana hesap {0} kullanılamaz.</value>
+  </data>
+  <data name="AccountLimitExceeded" xml:space="preserve">
+    <value>{0} hesabı limitini {1} kadar aştı.</value>
+  </data>
+  <data name="AccountLimitExceededMore" xml:space="preserve">
+    <value>{0} hesabı limitinin üzerinde ve aşım {1} tutarına yükseldi.</value>
+  </data>
+  <data name="AccountLimitStillExceeded" xml:space="preserve">
+    <value>{0} hesabının bakiyesi düştü ancak limiti hâlâ {1} kadar aşıyor.</value>
+  </data>
+  <data name="AccountOfBonus" xml:space="preserve">
+    <value>Bedelsiz ürün hesabı veya karşı hesabı</value>
+  </data>
+  <data name="AccountOfCost" xml:space="preserve">
+    <value>Maliyet hesabı</value>
+  </data>
+  <data name="AccountOfCustomer" xml:space="preserve">
+    <value>Müşteri veya kasa hesabı</value>
+  </data>
+  <data name="AccountOfDiscounts" xml:space="preserve">
+    <value>İskonto hesabı</value>
+  </data>
+  <data name="AccountOfExtras" xml:space="preserve">
+    <value>İlave hesabı</value>
+  </data>
+  <data name="AccountOfFirstPayment" xml:space="preserve">
+    <value>Peşinat hesabı</value>
+  </data>
+  <data name="AccountOfMaterials" xml:space="preserve">
+    <value>Malzeme hesabı</value>
+  </data>
+  <data name="AccountOfSalesTax" xml:space="preserve">
+    <value>Satış vergisi hesabı</value>
+  </data>
+  <data name="AccountOfStock" xml:space="preserve">
+    <value>Stok hesabı</value>
+  </data>
+  <data name="AccountOfVat" xml:space="preserve">
+    <value>KDV hesabı</value>
+  </data>
+  <data name="AccountParentHasMovements" xml:space="preserve">
+    <value>Kullanımda olan bir hesabın altına hesap eklenemez.</value>
+  </data>
+  <data name="AccountRequiresCostCenter" xml:space="preserve">
+    <value>{0} hesabı maliyet merkezi gerektiriyor.</value>
+  </data>
+  <data name="AgreedArrivalDate" xml:space="preserve">
+    <value>Anlaşılan varış</value>
+  </data>
+  <data name="AgreedDeliveryDate" xml:space="preserve">
+    <value>Anlaşılan teslimat</value>
+  </data>
+  <data name="AgreedShippingDate" xml:space="preserve">
+    <value>Anlaşılan sevkiyat</value>
+  </data>
+  <data name="AlternativeUserExists" xml:space="preserve">
+    <value>Aynı kullanıcı ve yedek için zaten bir kart var.</value>
+  </data>
+  <data name="AlternativeUserInUse" xml:space="preserve">
+    <value>Yedek kullanıcı kartı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="AlternativeUserIsSameUser" xml:space="preserve">
+    <value>Bir kullanıcı kendi yedeği olamaz.</value>
+  </data>
+  <data name="AlternativeUserRequired" xml:space="preserve">
+    <value>Kullanıcı ve yedek kullanıcı zorunludur.</value>
+  </data>
+  <data name="AnalysisCategoryInUse" xml:space="preserve">
+    <value>{0} kategorisi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="AnalysisCategoryParentInUse" xml:space="preserve">
+    <value>Kullanımda olan bir kategorinin altına kategori eklenemez.</value>
+  </data>
+  <data name="AnalysisInUse" xml:space="preserve">
+    <value>{0} tahlili kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="AnalysisItemInUse" xml:space="preserve">
+    <value>Tahlil kalemi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="AnalysisParentInUse" xml:space="preserve">
+    <value>Kullanımda olan bir tahlilin altına tahlil eklenemez.</value>
+  </data>
+  <data name="ApprovalDate" xml:space="preserve">
+    <value>Onay</value>
+  </data>
+  <data name="AssetInUse" xml:space="preserve">
+    <value>Sabit kıymet kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="BillAlreadyPosted" xml:space="preserve">
+    <value>{0} numaralı fatura zaten işlenmiş.</value>
+  </data>
+  <data name="BillCustomerRequired" xml:space="preserve">
+    <value>Vadeli fatura için müşteri veya hesap gerekir.</value>
+  </data>
+  <data name="BillDeletePosted" xml:space="preserve">
+    <value>{0} numaralı fatura işlenmiş olduğu için silinemez.</value>
+  </data>
+  <data name="BillEntryNotBalanced" xml:space="preserve">
+    <value>{0} numaralı faturanın fişi oluşturulamıyor: borç {1}, alacak {2}. Eksik hesap: {3}.</value>
+  </data>
+  <data name="BillGeneratedFromAssembly" xml:space="preserve">
+    <value>{0} numaralı fatura bir montaj faturasından üretildiği için silinemez.</value>
+  </data>
+  <data name="BillGroupNotSupported" xml:space="preserve">
+    <value>Siparişler ve transferler normal fatura değildir; "{0}" buradan kaydedilemez.</value>
+  </data>
+  <data name="BillHasNoItems" xml:space="preserve">
+    <value>Faturada kalem yok.</value>
+  </data>
+  <data name="BillLinkedToLetterOfCredit" xml:space="preserve">
+    <value>{0} numaralı fatura bir akreditife bağlı olduğu için silinemez.</value>
+  </data>
+  <data name="BillModifyPosted" xml:space="preserve">
+    <value>{0} numaralı fatura işlenmiş olduğu için değiştirilemez.</value>
+  </data>
+  <data name="BillNotPosted" xml:space="preserve">
+    <value>{0} numaralı fatura işlenmemiş.</value>
+  </data>
+  <data name="BillRelatedToItself" xml:space="preserve">
+    <value>Bir fatura kendisine bağlanamaz.</value>
+  </data>
+  <data name="BillsAlreadyRelated" xml:space="preserve">
+    <value>İki fatura zaten birbirine bağlı.</value>
+  </data>
+  <data name="BillStoreRequired" xml:space="preserve">
+    <value>Depo belirtilmedi ve "{0}" fatura tipinin varsayılan deposu yok.</value>
+  </data>
+  <data name="BillTypeInUse" xml:space="preserve">
+    <value>{0} fatura tipi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="BillTypeIsNotOrder" xml:space="preserve">
+    <value>{0} tipi bir sipariş tipi değil.</value>
+  </data>
+  <data name="BillTypeNoEntry" xml:space="preserve">
+    <value>"{0}" fatura tipi fiş oluşturmaz.</value>
+  </data>
+  <data name="BillTypeNoPost" xml:space="preserve">
+    <value>"{0}" fatura tipi depolara işlenmez.</value>
+  </data>
+  <data name="BranchHasChildren" xml:space="preserve">
+    <value>{0} şubesinin alt şubeleri olduğu için silinemez.</value>
+  </data>
+  <data name="BranchInUse" xml:space="preserve">
+    <value>{0} şubesi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="CardInUse" xml:space="preserve">
+    <value>"{0}" kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="CardMovedUnderItself" xml:space="preserve">
+    <value>Kart kendisinin veya alt kartlarından birinin altına taşınamaz.</value>
+  </data>
+  <data name="ChequeDateTooEarly" xml:space="preserve">
+    <value>İşlem tarihi, evrak tarihinden veya son işlemden önce olamaz.</value>
+  </data>
+  <data name="ChequeEndorseAccountRequired" xml:space="preserve">
+    <value>Ciro işlemi için ciro edilenin hesabı gereklidir.</value>
+  </data>
+  <data name="ChequeEntryAccountMissing" xml:space="preserve">
+    <value>{0} evrak tipinin bir hesabı tanımlı olmadığı için fiş oluşturulamıyor ({1}).</value>
+  </data>
+  <data name="ChequeEvent_ApproveDiscounting" xml:space="preserve">
+    <value>İskontoyu onayla</value>
+  </data>
+  <data name="ChequeEvent_Collect" xml:space="preserve">
+    <value>Tahsil et</value>
+  </data>
+  <data name="ChequeEvent_Deliver" xml:space="preserve">
+    <value>Ödeme evrakını teslim et</value>
+  </data>
+  <data name="ChequeEvent_Edit" xml:space="preserve">
+    <value>Değişiklik</value>
+  </data>
+  <data name="ChequeEvent_Endorse" xml:space="preserve">
+    <value>Ciro et</value>
+  </data>
+  <data name="ChequeEvent_Issue" xml:space="preserve">
+    <value>Düzenleme</value>
+  </data>
+  <data name="ChequeEvent_RetrieveFromEndorsement" xml:space="preserve">
+    <value>Cirodan geri al</value>
+  </data>
+  <data name="ChequeEvent_ReturnDiscounted" xml:space="preserve">
+    <value>İskonto edilen evrakın karşılıksız vadesi</value>
+  </data>
+  <data name="ChequeEvent_ReturnEndorsed" xml:space="preserve">
+    <value>Ciro edilen evrakın karşılıksız vadesi</value>
+  </data>
+  <data name="ChequeEvent_ReturnFromCollection" xml:space="preserve">
+    <value>Tahsilden geri al</value>
+  </data>
+  <data name="ChequeEvent_ReturnFromDiscounting" xml:space="preserve">
+    <value>İskontodan geri al veya reddet</value>
+  </data>
+  <data name="ChequeEvent_ReturnToOrigin" xml:space="preserve">
+    <value>Asıl sahibine iade et</value>
+  </data>
+  <data name="ChequeEvent_ReturnToOriginFromCollection" xml:space="preserve">
+    <value>Tahsilden asıl sahibine iade et</value>
+  </data>
+  <data name="ChequeEvent_SendToCollection" xml:space="preserve">
+    <value>Tahsile gönder</value>
+  </data>
+  <data name="ChequeEvent_SendToDiscounting" xml:space="preserve">
+    <value>İskontoya gönder</value>
+  </data>
+  <data name="ChequeEvent_Settle" xml:space="preserve">
+    <value>Tahsil et veya öde</value>
+  </data>
+  <data name="ChequeEvent_SettleDiscounted" xml:space="preserve">
+    <value>İskonto edilen evrakın karşılıklı vadesi</value>
+  </data>
+  <data name="ChequeEvent_SettleEndorsed" xml:space="preserve">
+    <value>Ciro edilen evrakın karşılıklı vadesi</value>
+  </data>
+  <data name="ChequeEvent_SettlePartially" xml:space="preserve">
+    <value>Kısmi tahsilat veya ödeme</value>
+  </data>
+  <data name="ChequeNothingToCancel" xml:space="preserve">
+    <value>Durumu "{0}" olan evrakta iptal edilebilecek işlem yok.</value>
+  </data>
+  <data name="ChequeOperationNotAllowedByType" xml:space="preserve">
+    <value>{0} evrak tipi şu işleme izin vermiyor: {1}.</value>
+  </data>
+  <data name="ChequeOperationNotSupported" xml:space="preserve">
+    <value>"{0}" işlemi buradan yapılamaz.</value>
+  </data>
+  <data name="ChequeOperationWrongDirection" xml:space="preserve">
+    <value>"{0}" işlemi bu yöndeki evraklar için geçerli değil.</value>
+  </data>
+  <data name="ChequeOperationWrongState" xml:space="preserve">
+    <value>"{0}" işlemi, durumu "{1}" olan evrakta yapılamaz.</value>
+  </data>
+  <data name="ChequePartialAmountInvalid" xml:space="preserve">
+    <value>{0} tutarı geçerli değil; evrakın kalan tutarı {1}.</value>
+  </data>
+  <data name="ChequePartialNotAllowed" xml:space="preserve">
+    <value>Durumu "{0}" olan evrak için kısmi tahsilat yapılamaz.</value>
+  </data>
+  <data name="ChequePartialNotFound" xml:space="preserve">
+    <value>Bu evrakta böyle bir kısmi ödeme yok.</value>
+  </data>
+  <data name="ChequeState_Collected" xml:space="preserve">
+    <value>Tahsilat yoluyla alındı</value>
+  </data>
+  <data name="ChequeState_Discounted" xml:space="preserve">
+    <value>İskonto edildi</value>
+  </data>
+  <data name="ChequeState_Endorsed" xml:space="preserve">
+    <value>Ciro edildi</value>
+  </data>
+  <data name="ChequeState_PartiallySettled" xml:space="preserve">
+    <value>Kısmen tahsil edildi veya ödendi</value>
+  </data>
+  <data name="ChequeState_Pending" xml:space="preserve">
+    <value>Tahsil edilmedi veya ödenmedi</value>
+  </data>
+  <data name="ChequeState_Returned" xml:space="preserve">
+    <value>Asıl sahibine iade edildi</value>
+  </data>
+  <data name="ChequeState_ReturnedFromCollection" xml:space="preserve">
+    <value>Tahsilden iade edildi</value>
+  </data>
+  <data name="ChequeState_ReturnedFromDiscounting" xml:space="preserve">
+    <value>İskontodan iade edildi</value>
+  </data>
+  <data name="ChequeState_ReturnedFromEndorsement" xml:space="preserve">
+    <value>Cirodan iade edildi</value>
+  </data>
+  <data name="ChequeState_Settled" xml:space="preserve">
+    <value>Tahsil edildi veya ödendi</value>
+  </data>
+  <data name="ChequeState_SettledByDiscounting" xml:space="preserve">
+    <value>İskonto yoluyla tahsil edildi</value>
+  </data>
+  <data name="ChequeState_SettledByEndorsement" xml:space="preserve">
+    <value>Ciro yoluyla tahsil edildi</value>
+  </data>
+  <data name="ChequeState_Undelivered" xml:space="preserve">
+    <value>Teslim edilmedi</value>
+  </data>
+  <data name="ChequeState_UnderCollection" xml:space="preserve">
+    <value>Tahsilde</value>
+  </data>
+  <data name="ChequeState_UnderDiscounting" xml:space="preserve">
+    <value>İskontoda</value>
+  </data>
+  <data name="ChequeTypeDirectionNotAllowed" xml:space="preserve">
+    <value>{0} tipi bu yöndeki evraklara izin vermiyor.</value>
+  </data>
+  <data name="ChequeTypeHasPaidCheques" xml:space="preserve">
+    <value>{0} tipinde ödenecek evraklar var.</value>
+  </data>
+  <data name="ChequeTypeHasReceivedCheques" xml:space="preserve">
+    <value>{0} tipinde alınan evraklar var.</value>
+  </data>
+  <data name="ChequeTypeInUse" xml:space="preserve">
+    <value>{0} kıymetli evrak tipi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="ChequeTypeSettleNotAllowed" xml:space="preserve">
+    <value>{0} evrak tipi tahsilata veya ödemeye izin vermiyor.</value>
+  </data>
+  <data name="ChequeValueLocked" xml:space="preserve">
+    <value>Evrak üzerinde işlem yapıldıktan sonra tutar değiştirilemez.</value>
+  </data>
+  <data name="ChequeValueNotPositive" xml:space="preserve">
+    <value>Evrak tutarı sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="CodeAlreadyUsed" xml:space="preserve">
+    <value>"{0}" kodu başka bir kartta kullanılıyor.</value>
+  </data>
+  <data name="CostCenterHasChildren" xml:space="preserve">
+    <value>{0} maliyet merkezinin alt merkezleri olduğu için silinemez.</value>
+  </data>
+  <data name="CostCenterInUse" xml:space="preserve">
+    <value>{0} maliyet merkezi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="CustomerClassInUse" xml:space="preserve">
+    <value>Müşteri sınıfı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="CustomerHasOverduePayments" xml:space="preserve">
+    <value>{0} müşterisinin gecikmiş ödemeleri var.</value>
+  </data>
+  <data name="CustomerTypeInUse" xml:space="preserve">
+    <value>Müşteri tipi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="DefaultCurrencyMissing" xml:space="preserve">
+    <value>Kuru 1 olan ana para birimi yok. Önce onu ekleyin.</value>
+  </data>
+  <data name="DepreciationNotFound" xml:space="preserve">
+    <value>Amortisman belgesi mevcut değil.</value>
+  </data>
+  <data name="DistributiveAccountWithoutItems" xml:space="preserve">
+    <value>{0} dağıtım hesabının geçerli oranlı alt hesapları yok.</value>
+  </data>
+  <data name="DistributorInUse" xml:space="preserve">
+    <value>Dağıtıcı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="Entity_Account" xml:space="preserve">
+    <value>Hesap</value>
+  </data>
+  <data name="Entity_Bill" xml:space="preserve">
+    <value>Fatura</value>
+  </data>
+  <data name="Entity_BillType" xml:space="preserve">
+    <value>Fatura tipi</value>
+  </data>
+  <data name="Entity_Cheque" xml:space="preserve">
+    <value>Çek</value>
+  </data>
+  <data name="Entity_ChequeType" xml:space="preserve">
+    <value>Çek tipi</value>
+  </data>
+  <data name="Entity_CostCenter" xml:space="preserve">
+    <value>Maliyet merkezi</value>
+  </data>
+  <data name="Entity_Currency" xml:space="preserve">
+    <value>Para birimi</value>
+  </data>
+  <data name="Entity_Customer" xml:space="preserve">
+    <value>Müşteri</value>
+  </data>
+  <data name="Entity_JournalEntry" xml:space="preserve">
+    <value>Muhasebe fişi</value>
+  </data>
+  <data name="Entity_JournalEntryType" xml:space="preserve">
+    <value>Fiş tipi</value>
+  </data>
+  <data name="Entity_Material" xml:space="preserve">
+    <value>Malzeme</value>
+  </data>
+  <data name="Entity_MaterialGroup" xml:space="preserve">
+    <value>Malzeme grubu</value>
+  </data>
+  <data name="Entity_PaymentVoucher" xml:space="preserve">
+    <value>Ödeme fişi</value>
+  </data>
+  <data name="Entity_Store" xml:space="preserve">
+    <value>Depo</value>
+  </data>
+  <data name="EntryCostCenterNotBalanced" xml:space="preserve">
+    <value>Fiş içinde dengeli olmayan bir maliyet merkezi var.</value>
+  </data>
+  <data name="EntryDeletePosted" xml:space="preserve">
+    <value>{0} numaralı fiş işlenmiş olduğu için silinemez.</value>
+  </data>
+  <data name="EntryLineAccountInvalid" xml:space="preserve">
+    <value>{0}. satır: hesap mevcut değil veya kayıt kabul etmiyor.</value>
+  </data>
+  <data name="EntryLineContraAccountNotFound" xml:space="preserve">
+    <value>{0}. satır: karşı hesap mevcut değil.</value>
+  </data>
+  <data name="EntryLineCostCenterNotFound" xml:space="preserve">
+    <value>{0}. satır: maliyet merkezi mevcut değil.</value>
+  </data>
+  <data name="EntryLineWithoutCostCenter" xml:space="preserve">
+    <value>{0}. satırda maliyet merkezi yok.</value>
+  </data>
+  <data name="EntryLinkedToDocument" xml:space="preserve">
+    <value>{0} numaralı fiş bir belgeden oluşturuldu. Belgenin kendisini değiştirin veya silin.</value>
+  </data>
+  <data name="EntryModifyPosted" xml:space="preserve">
+    <value>{0} numaralı fiş işlenmiş olduğu için değiştirilemez.</value>
+  </data>
+  <data name="EntryNotBalanced" xml:space="preserve">
+    <value>{0} numaralı fiş dengeli değil: borç {1}, alacak {2}.</value>
+  </data>
+  <data name="EntryNotPosted" xml:space="preserve">
+    <value>{0} numaralı fiş işlenmemiş.</value>
+  </data>
+  <data name="EntryTypeInUse" xml:space="preserve">
+    <value>{0} fiş tipi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="EntryTypeRequiresCostCenter" xml:space="preserve">
+    <value>{0} fiş tipi, {1} hesabı için maliyet merkezi gerektiriyor.</value>
+  </data>
+  <data name="ExpectedDeliveryDate" xml:space="preserve">
+    <value>Beklenen teslimat</value>
+  </data>
+  <data name="HospitalEmployeeInUse" xml:space="preserve">
+    <value>Personel kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="JournalEntrySourceType_Cheque" xml:space="preserve">
+    <value>Evrak düzenleme fişi</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeCollected" xml:space="preserve">
+    <value>Tahsil et</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscounted" xml:space="preserve">
+    <value>İskontoyu onayla</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscountedReturned" xml:space="preserve">
+    <value>İskonto edilen evrakın karşılıksız vadesi</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeDiscountedSettled" xml:space="preserve">
+    <value>İskonto edilen evrakın karşılıklı vadesi</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsedReturned" xml:space="preserve">
+    <value>Ciro edilen evrakın karşılıksız vadesi</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsedSettled" xml:space="preserve">
+    <value>Ciro edilen evrakın karşılıklı vadesi</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeEndorsement" xml:space="preserve">
+    <value>Ciro et</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequePartialSettlement" xml:space="preserve">
+    <value>Kısmi tahsilat veya ödeme</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeRetrievedFromEndorsement" xml:space="preserve">
+    <value>Cirodan geri al</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedFromCollection" xml:space="preserve">
+    <value>Tahsilden geri al</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedFromDiscounting" xml:space="preserve">
+    <value>İskontodan geri al veya reddet</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedToOrigin" xml:space="preserve">
+    <value>Asıl sahibine iade et</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeReturnedToOriginFromCollection" xml:space="preserve">
+    <value>Tahsilden asıl sahibine iade et</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeSettlement" xml:space="preserve">
+    <value>Tahsil et veya öde</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeUnderCollection" xml:space="preserve">
+    <value>Tahsile gönder</value>
+  </data>
+  <data name="JournalEntrySourceType_ChequeUnderDiscounting" xml:space="preserve">
+    <value>İskontoya gönder</value>
+  </data>
+  <data name="LaterBillsNeedRecalculation" xml:space="preserve">
+    <value>Aynı malzemeler için daha ileri tarihli faturalar var; ortalama fiyatın yeniden hesaplanması gerekebilir.</value>
+  </data>
+  <data name="LetterOfCreditBillTypeTaken" xml:space="preserve">
+    <value>Seçilen fatura tipi zaten kullanımda.</value>
+  </data>
+  <data name="LetterOfCreditTypeChangeInUse" xml:space="preserve">
+    <value>{0} akreditif tipi kullanımda olduğu için fatura tipi değiştirilemez.</value>
+  </data>
+  <data name="LetterOfCreditTypeInUse" xml:space="preserve">
+    <value>{0} akreditif tipi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="ManufacturingFormInUse" xml:space="preserve">
+    <value>Üretim formu kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="MaterialExpireQuantityNotEnough" xml:space="preserve">
+    <value>{0} malzemesinin bu tarihli mevcut miktarı yeterli değil.</value>
+  </data>
+  <data name="MaterialHasNoSerials" xml:space="preserve">
+    <value>{0} malzemesi seri numarası kullanmıyor.</value>
+  </data>
+  <data name="MaterialInUse" xml:space="preserve">
+    <value>{0} malzemesi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="MaterialRequiresExpireDate" xml:space="preserve">
+    <value>{0} malzemesi son kullanma tarihi gerektiriyor.</value>
+  </data>
+  <data name="MaterialTemplateInUse" xml:space="preserve">
+    <value>Malzeme şablonu kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="MedicalServiceInUse" xml:space="preserve">
+    <value>Tıbbi hizmet kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="NoteBill" xml:space="preserve">
+    <value>Fatura: {0} - No: {1}</value>
+  </data>
+  <data name="NoteBillForCustomer" xml:space="preserve">
+    <value>Fatura: {0} - No: {1} - Müşteri: {2}</value>
+  </data>
+  <data name="NoteBonus" xml:space="preserve">
+    <value>{0} (bedelsiz)</value>
+  </data>
+  <data name="NoteFirstPayment" xml:space="preserve">
+    <value>Peşinat {0} {1}</value>
+  </data>
+  <data name="NoteFullPayment" xml:space="preserve">
+    <value>Fatura bedelinin tamamı {0} {1}</value>
+  </data>
+  <data name="NoteItemDiscount" xml:space="preserve">
+    <value>Kalem iskontosu - {0}</value>
+  </data>
+  <data name="NoteItemExtra" xml:space="preserve">
+    <value>Kalem ilavesi - {0}</value>
+  </data>
+  <data name="NoteItemVat" xml:space="preserve">
+    <value>"{0}" malzemesinin KDV tutarı, "{1}" faturası, no {2}</value>
+  </data>
+  <data name="NoteSalesTax" xml:space="preserve">
+    <value>Satış vergisi - {0} - {1}</value>
+  </data>
+  <data name="NoteSalesTaxTotal" xml:space="preserve">
+    <value>Satış vergisi</value>
+  </data>
+  <data name="NoteVoucherTax" xml:space="preserve">
+    <value>{0} - fiş vergisi</value>
+  </data>
+  <data name="OfferGiftInUse" xml:space="preserve">
+    <value>Kampanyada sunulan malzeme kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="OfferInUse" xml:space="preserve">
+    <value>Kampanya kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="OfferItemInUse" xml:space="preserve">
+    <value>Kampanya malzemesi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="OrderClosed" xml:space="preserve">
+    <value>Sipariş tamamlanmış veya iptal edilmiş.</value>
+  </data>
+  <data name="OrderDateTooEarly" xml:space="preserve">
+    <value>"{0}" tarihi sipariş tarihinden önce.</value>
+  </data>
+  <data name="OrderDeleteNotAllowed" xml:space="preserve">
+    <value>Kısmen onaylanmış bir siparişi silme yetkiniz yok.</value>
+  </data>
+  <data name="OrderModifyNotAllowed" xml:space="preserve">
+    <value>Kısmen onaylanmış bir siparişi değiştirme yetkiniz yok.</value>
+  </data>
+  <data name="ParentCardNotFound" xml:space="preserve">
+    <value>Üst kart mevcut değil.</value>
+  </data>
+  <data name="QuantityNotPositive" xml:space="preserve">
+    <value>Miktar sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="RadiographyInUse" xml:space="preserve">
+    <value>Radyoloji tetkiki kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="RateNotPositive" xml:space="preserve">
+    <value>Döviz kuru sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="RecordNotFound" xml:space="preserve">
+    <value>Bulunamadı: {0}.</value>
+  </data>
+  <data name="RoleInUse" xml:space="preserve">
+    <value>{0} rolü kullanıcılara atanmış olduğu için silinemez.</value>
+  </data>
+  <data name="RoomInUse" xml:space="preserve">
+    <value>Oda kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="RoomStatusInUse" xml:space="preserve">
+    <value>Oda durumu kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="SerialAlreadyInStock" xml:space="preserve">
+    <value>{0} seri numarası zaten depoda.</value>
+  </data>
+  <data name="SerialCountMismatch" xml:space="preserve">
+    <value>{0} malzemesinin seri numarası sayısı miktara eşit değil.</value>
+  </data>
+  <data name="SerialDuplicated" xml:space="preserve">
+    <value>{0} malzemesinin bir seri numarası aynı faturada tekrarlanıyor.</value>
+  </data>
+  <data name="SerialNotInStock" xml:space="preserve">
+    <value>{0} seri numarası depoda yok.</value>
+  </data>
+  <data name="StatementTypeInUse" xml:space="preserve">
+    <value>Ekstre tipi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="StockBelowLowLimit" xml:space="preserve">
+    <value>{0} malzemesinin bakiyesi asgari sınırın altında: {1}.</value>
+  </data>
+  <data name="StockBelowOrderLimit" xml:space="preserve">
+    <value>{0} malzemesinin bakiyesi sipariş sınırının altında: {1}.</value>
+  </data>
+  <data name="StockNegative" xml:space="preserve">
+    <value>{0} malzemesinin depo bakiyesi eksiye düştü: {1}.</value>
+  </data>
+  <data name="StoreHasChildren" xml:space="preserve">
+    <value>{0} deposunun alt depoları olduğu için silinemez.</value>
+  </data>
+  <data name="StoreInUse" xml:space="preserve">
+    <value>{0} deposu kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="SuggestedArrivalDate" xml:space="preserve">
+    <value>Önerilen varış</value>
+  </data>
+  <data name="SuggestedDeliveryDate" xml:space="preserve">
+    <value>Önerilen teslimat</value>
+  </data>
+  <data name="SuggestedShippingDate" xml:space="preserve">
+    <value>Önerilen sevkiyat</value>
+  </data>
+  <data name="SurgeryTypeInUse" xml:space="preserve">
+    <value>Ameliyat tipi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="SystemBusy" xml:space="preserve">
+    <value>Sistem başka bir işlemle meşgul. Kısa süre sonra yeniden deneyin.</value>
+  </data>
+  <data name="TextTooLong" xml:space="preserve">
+    <value>{0} uzunluğu {1}; en fazla {2} olabilir.</value>
+  </data>
+  <data name="TradeChannelInUse" xml:space="preserve">
+    <value>Ticaret kanalı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="TransferAmountOverLimit" xml:space="preserve">
+    <value>{0} havale tutarı {1} limitini aşıyor.</value>
+  </data>
+  <data name="TransferBranchInUse" xml:space="preserve">
+    <value>Havale şubesi kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="TransferClosed" xml:space="preserve">
+    <value>Kapatılmış veya iptal edilmiş bir havalenin durumu değiştirilemez ({0}).</value>
+  </data>
+  <data name="TransferDayCountOverLimit" xml:space="preserve">
+    <value>Bugünkü havale sayısı {0}, {1} limitini aşıyor.</value>
+  </data>
+  <data name="TransferDayTotalOverLimit" xml:space="preserve">
+    <value>Bugünkü havalelerin toplamı {0}, {1} limitini aşıyor.</value>
+  </data>
+  <data name="TransferFeeInUse" xml:space="preserve">
+    <value>Ücret kartı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="TransferFeeShareInUse" xml:space="preserve">
+    <value>Oran kartı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="TransferPartyInUse" xml:space="preserve">
+    <value>Gönderen veya alıcı kartı kullanımda olduğu için silinemez.</value>
+  </data>
+  <data name="TransferSameState" xml:space="preserve">
+    <value>Havale zaten bu durumda.</value>
+  </data>
+  <data name="TransferState_ApprovedByReceiver" xml:space="preserve">
+    <value>Alıcı tarafından onaylandı</value>
+  </data>
+  <data name="TransferState_ApprovedBySender" xml:space="preserve">
+    <value>Gönderen tarafından onaylandı</value>
+  </data>
+  <data name="TransferState_Cancelled" xml:space="preserve">
+    <value>İptal edildi</value>
+  </data>
+  <data name="TransferState_Closed" xml:space="preserve">
+    <value>Kapatıldı</value>
+  </data>
+  <data name="TransferState_GeneratedFromReturn" xml:space="preserve">
+    <value>İadeden oluşturuldu</value>
+  </data>
+  <data name="TransferState_GeneratedFromStatement" xml:space="preserve">
+    <value>Ekstreden oluşturuldu</value>
+  </data>
+  <data name="TransferState_NewCash" xml:space="preserve">
+    <value>Yeni, nakit</value>
+  </data>
+  <data name="TransferState_NewCredit" xml:space="preserve">
+    <value>Yeni, vadeli</value>
+  </data>
+  <data name="TransferState_PaidToReceiver" xml:space="preserve">
+    <value>Alıcıya ödendi</value>
+  </data>
+  <data name="TransferState_PartiallyPaid" xml:space="preserve">
+    <value>Kısmen ödendi</value>
+  </data>
+  <data name="TransferState_Printed" xml:space="preserve">
+    <value>Yazdırıldı</value>
+  </data>
+  <data name="TransferState_ReceivedFromSender" xml:space="preserve">
+    <value>Gönderenden tahsil edildi</value>
+  </data>
+  <data name="TransferState_ReceiverNotified" xml:space="preserve">
+    <value>Alıcıya bildirildi</value>
+  </data>
+  <data name="TransferState_Rejected" xml:space="preserve">
+    <value>Reddedildi</value>
+  </data>
+  <data name="TransferState_Returned" xml:space="preserve">
+    <value>İade edildi</value>
+  </data>
+  <data name="TransferState_ReturnedInstantly" xml:space="preserve">
+    <value>Anında iade edildi</value>
+  </data>
+  <data name="TransferState_ReturnedToSender" xml:space="preserve">
+    <value>Gönderene geri verildi</value>
+  </data>
+  <data name="TransferState_SenderNotified" xml:space="preserve">
+    <value>Gönderene bildirildi</value>
+  </data>
+  <data name="TransferState_SuspendedBeforeReceipt" xml:space="preserve">
+    <value>Tahsilattan önce durduruldu</value>
+  </data>
+  <data name="TransferState_SuspendedBySender" xml:space="preserve">
+    <value>Gönderen tarafından durduruldu</value>
+  </data>
+  <data name="TransferState_Undefined" xml:space="preserve">
+    <value>Tanımsız</value>
+  </data>
+  <data name="UnknownPriceType" xml:space="preserve">
+    <value>Bilinmeyen fiyat tipi.</value>
+  </data>
+  <data name="ValueRequired" xml:space="preserve">
+    <value>{0} zorunludur.</value>
+  </data>
+  <data name="VoucherAccountInLines" xml:space="preserve">
+    <value>{0} numaralı fişin ana hesabı satırlarında yer alamaz.</value>
+  </data>
+  <data name="VoucherHasNoLines" xml:space="preserve">
+    <value>{0} numaralı fişte satır yok.</value>
+  </data>
+</root>

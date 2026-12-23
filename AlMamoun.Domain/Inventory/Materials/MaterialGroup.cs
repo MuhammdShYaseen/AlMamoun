@@ -1,0 +1,38 @@
+﻿namespace AlMamoun.Domain.Inventory.Materials;
+
+/// <summary>مجموعة مواد. الجدول: gr000</summary>
+public class MaterialGroup : CardEntity
+{
+    public string Notes { get; private set; } = string.Empty;
+    public int Type { get; private set; }
+    public decimal Vat { get; private set; }  // VAT
+    public Guid ParentId { get; private set; }  // ParentGUID
+    public long BranchMask { get; private set; }  // branchMask
+    public byte Kind { get; private set; }
+
+    private MaterialGroup() { }
+
+    public MaterialGroup(string code, string name)
+    {
+        SetCard(code, name);
+    }
+
+    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
+    public void Update(
+        string? code = null, string? name = null, string? latinName = null, int? number = null, int? security = null,
+        string? notes = null, int? type = null, decimal? vat = null, long? branchMask = null, byte? kind = null)
+    {
+        SetCard(code, name, latinName, number, security);
+        Notes = Limit(notes, Notes, 250);
+        Type = type ?? Type;
+        Vat = vat ?? Vat;
+        BranchMask = branchMask ?? BranchMask;
+        Kind = kind ?? Kind;
+    }
+
+    public void MoveTo(Guid newParentId, Func<Guid, Guid?> parentOf)
+    {
+        Hierarchy.EnsureValidParent(Id, newParentId, parentOf, "MamE0280", "MamE0281");
+        ParentId = newParentId;
+    }
+}

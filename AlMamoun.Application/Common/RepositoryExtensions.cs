@@ -1,0 +1,67 @@
+﻿using System.Linq.Expressions;
+
+namespace AlMamoun.Application.Common;
+
+/// <summary>أدوات قراءة مشتركة بين الخدمات.</summary>
+internal static class RepositoryExtensions
+{
+    private const int MaxPageSize = 500;
+
+    /// <summary>يعيد السجل، أو يرمي خطأ "غير موجود" باسم نوعه.</summary>
+    public static async Task<TEntity> GetRequiredAsync<TEntity>(
+        this IRepository<TEntity> repository, Guid id, CancellationToken ct) where TEntity : AggregateRoot =>
+        await repository.GetByIdAsync(id, ct) ?? throw NotFound<TEntity>();
+
+    public static DomainException NotFound<TEntity>() where TEntity : AggregateRoot =>
+        new("NotFound", Messages.RecordNotFound,
+            Messages.ResourceManager.GetString($"Entity_{typeof(TEntity).Name}", Messages.Culture) ?? typeof(TEntity).Name);
+
+    /// <summary>يحمّل السجلات المطلوبة دفعة واحدة. السجل غير الموجود يرمي خطأ.</summary>
+    public static async Task<Dictionary<Guid, TEntity>> LoadRequiredAsync<TEntity>(
+        this IRepository<TEntity> repository, IEnumerable<Guid> ids, CancellationToken ct) where TEntity : AggregateRoot
+    {
+        var wanted = ids.Distinct().ToList();
+        var found = await repository.Query().Where(e => wanted.Contains(e.Id)).ToDictionaryAsync(e => e.Id, ct);
+        return found.Count == wanted.Count ? found : throw NotFound<TEntity>();
+    }
+
+    /// <summary>الرقم التالي: أكبر رقم مستخدم + 1.</summary>
+    public static async Task<int> NextNumberAsync<TEntity>(
+        this IQueryable<TEntity> query, Expression<Func<TEntity, int>> number, CancellationToken ct) where TEntity : AggregateRoot =>
+        await query.IgnoreAutoIncludes().OrderByDescending(number).Select(number).FirstOrDefaultAsync(ct) + 1;
+
+    /// <summary>رمز البطاقة لا يتكرر.</summary>
+    public static async Task EnsureCodeIsFreeAsync<TCard>(
+        this IRepository<TCard> repository, string? code, Guid cardId, CancellationToken ct) where TCard : CardEntity
+    {
+        if (code is not null && await repository.Query().AnyAsync(c => c.Code == code && c.Id != cardId, ct))
+            throw new DomainException("CodeUsed", Messages.CodeAlreadyUsed, code);
+    }
+
+    public static async Task EnsureNotUsedAsync<TCard>(
+        this IUsageChecker usage, TCard card, CancellationToken ct) where TCard : CardEntity
+    {
+        if (await usage.IsUsedAsync<TCard>(card.Id, ct))
+            throw new DomainException("InUse", Messages.CardInUse, card);
+    }
+
+    /// <summary>يعيد دالة تعطي أب كل بطاقة، لفحص الشجرة عند النقل.</summary>
+    public static async Task<Func<Guid, Guid?>> LoadParentsAsync<TCard>(
+        this IRepository<TCard> repository, Expression<Func<TCard, CardParent>> parent, CancellationToken ct) where TCard : CardEntity
+    {
+        var parents = await repository.Query().Select(parent).ToDictionaryAsync(p => p.Id, p => p.ParentId, ct);
+        return id => parents.TryGetValue(id, out var parentId) ? parentId : null;
+    }
+
+    public static async Task<PagedResult<T>> ToPagedAsync<T>(
+        this IQueryable<T> query, int page, int pageSize, CancellationToken ct)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
+        var total = await query.CountAsync(ct);
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return new PagedResult<T>(items, total, page, pageSize);
+    }
+}
+
+internal sealed record CardParent(Guid Id, Guid ParentId);

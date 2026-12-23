@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AlMamoun.Application/AlMamoun.Application.csproj" />
+  <Project Path="AlMamoun.Domain/AlMamoun.Domain.csproj" />
+  <Project Path="AlMamoun.Infrastructure/AlMamoun.Infrastructure.csproj" />
+</Solution>

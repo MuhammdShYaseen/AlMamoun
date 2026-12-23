@@ -1,0 +1,148 @@
+﻿namespace AlMamoun.Domain.Accounting.Accounts;
+
+/// <summary>حساب في شجرة الحسابات. الجدول: ac000</summary>
+public class Account : CardEntity
+{
+    public DateTime CreatedDate { get; private set; } = NoDate;  // CDate
+    public int ChildrenCount { get; private set; }  // NSons
+    public decimal Debit { get; private set; }
+    public decimal Credit { get; private set; }
+    public decimal InitDebit { get; private set; }
+    public decimal InitCredit { get; private set; }
+    public int UsageCount { get; private set; }  // UseFlag
+    public decimal BalanceLimit { get; private set; }  // MaxDebit
+    public string Notes { get; private set; } = string.Empty;
+    public decimal CurrencyRate { get; private set; }  // CurrencyVal
+    public BalanceLimitSide BalanceLimitSide { get; private set; }  // Warn
+    public DateTime CheckDate { get; private set; } = NoDate;
+    public int DebitOrCredit { get; private set; }
+    public AccountType Type { get; private set; } = AccountType.Normal;
+    public int State { get; private set; }
+    public decimal Number1 { get; private set; }  // Num1
+    public decimal Number2 { get; private set; }  // Num2
+    public Guid ParentId { get; private set; }  // ParentGUID
+    public Guid FinalAccountId { get; private set; }  // FinalGUID
+    public Guid CurrencyId { get; private set; }  // CurrencyGUID
+    public Guid BranchId { get; private set; }  // BranchGUID
+    public long BranchMask { get; private set; }  // branchMask
+    public int IncomeType { get; private set; }
+    public int CashFlowType { get; private set; }
+    public Guid BalanceSheetSectionId { get; private set; }  // BalsheetGuid
+    public bool ForceCostCenter { get; private set; }
+    public Guid CostCenterId { get; private set; }  // CostGuid
+    public Guid AddedValueAccountId { get; private set; }  // AddedValueAccGUID
+    public bool IsUsingAddedValue { get; private set; }
+    public decimal DefaultAddedValue { get; private set; }
+    public bool IsDefaultAddedValueFixed { get; private set; }
+    public bool IsSync { get; private set; }
+    public bool IsChangeableRatio { get; private set; }
+    public bool ConsiderChecksInBudget { get; private set; }
+
+    protected override int CodeLength => 250;
+
+    private Account() { }
+
+    public Account(string code, string name)
+    {
+        SetCard(code, name);
+    }
+
+    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
+    public void Update(
+        string? code = null, string? name = null, string? latinName = null, int? number = null, int? security = null,
+        DateTime? createdDate = null, decimal? initDebit = null, decimal? initCredit = null,
+        decimal? balanceLimit = null, string? notes = null, decimal? currencyRate = null,
+        BalanceLimitSide? balanceLimitSide = null, DateTime? checkDate = null, int? debitOrCredit = null,
+        AccountType? type = null, int? state = null, decimal? number1 = null, decimal? number2 = null,
+        Guid? finalAccountId = null, Guid? currencyId = null, Guid? branchId = null, long? branchMask = null,
+        int? incomeType = null, int? cashFlowType = null, Guid? balanceSheetSectionId = null,
+        bool? forceCostCenter = null, Guid? costCenterId = null, Guid? addedValueAccountId = null,
+        bool? isUsingAddedValue = null, decimal? defaultAddedValue = null, bool? isDefaultAddedValueFixed = null,
+        bool? isSync = null, bool? isChangeableRatio = null, bool? considerChecksInBudget = null)
+    {
+        SetCard(code, name, latinName, number, security);
+        CreatedDate = createdDate ?? CreatedDate;
+        InitDebit = initDebit ?? InitDebit;
+        InitCredit = initCredit ?? InitCredit;
+        BalanceLimit = balanceLimit ?? BalanceLimit;
+        Notes = Limit(notes, Notes, 250);
+        CurrencyRate = currencyRate ?? CurrencyRate;
+        BalanceLimitSide = balanceLimitSide ?? BalanceLimitSide;
+        CheckDate = checkDate ?? CheckDate;
+        DebitOrCredit = debitOrCredit ?? DebitOrCredit;
+        Type = type ?? Type;
+        State = state ?? State;
+        Number1 = number1 ?? Number1;
+        Number2 = number2 ?? Number2;
+        FinalAccountId = finalAccountId ?? FinalAccountId;
+        CurrencyId = currencyId ?? CurrencyId;
+        BranchId = branchId ?? BranchId;
+        BranchMask = branchMask ?? BranchMask;
+        IncomeType = incomeType ?? IncomeType;
+        CashFlowType = cashFlowType ?? CashFlowType;
+        BalanceSheetSectionId = balanceSheetSectionId ?? BalanceSheetSectionId;
+        ForceCostCenter = forceCostCenter ?? ForceCostCenter;
+        CostCenterId = costCenterId ?? CostCenterId;
+        AddedValueAccountId = addedValueAccountId ?? AddedValueAccountId;
+        IsUsingAddedValue = isUsingAddedValue ?? IsUsingAddedValue;
+        DefaultAddedValue = defaultAddedValue ?? DefaultAddedValue;
+        IsDefaultAddedValueFixed = isDefaultAddedValueFixed ?? IsDefaultAddedValueFixed;
+        IsSync = isSync ?? IsSync;
+        IsChangeableRatio = isChangeableRatio ?? IsChangeableRatio;
+        ConsiderChecksInBudget = considerChecksInBudget ?? ConsiderChecksInBudget;
+    }
+
+    /// <summary>الرصيد: موجب للمدين وسالب للدائن.</summary>
+    public decimal Balance => Debit - Credit;
+
+    public bool IsLeaf => ChildrenCount == 0;
+
+    /// <summary>القيود لا تسجَّل مباشرة على الحسابات الختامية والتجميعية والتوزيعية.</summary>
+    public bool AcceptsEntries => Type == AccountType.Normal;
+
+    /// <summary>الرصيد كما يقارَن بالسقف، مع الشيكات المعلّقة إذا كان الحساب يحتسبها.</summary>
+    public decimal LimitedBalance(decimal pendingReceivedCheques = 0, decimal pendingPaidCheques = 0)
+    {
+        var cheques = ConsiderChecksInBudget ? pendingReceivedCheques - pendingPaidCheques : 0;
+        return BalanceLimitSide == BalanceLimitSide.Debit ? Balance + cheques : -Balance - cheques;
+    }
+
+    /// <param name="newParentHasMovements">هل الأب الجديد مستخدم في قيود أو أنماط؟</param>
+    public void MoveTo(Guid newParentId, Func<Guid, Guid?> parentOf, bool newParentHasMovements)
+    {
+        Hierarchy.EnsureValidParent(Id, newParentId, parentOf, "MamE0051", "MamE0052");
+        Ensure(!newParentHasMovements, "MamE0053", Messages.AccountParentHasMovements);
+        ParentId = newParentId;
+    }
+
+    /// <summary>عدد الأبناء يشمل: الفروع المباشرة، والحسابات المرتبطة بالختامي، وفروع الحساب التجميعي.</summary>
+    public void SetChildrenCount(int count) => ChildrenCount = count;
+
+    public void EnsureLeaf() =>
+        Ensure(IsLeaf, "MamE0151", Messages.AccountIsNotLeaf, this);
+
+    public void EnsureCanDelete(bool isUsed) =>
+        Ensure(!isUsed && IsLeaf, "MamE0400", Messages.AccountInUse, this);
+
+    /// <summary>يضيف حركة مرحّلة إلى الحساب، ويعيد تنبيهاً إذا تجاوز الرصيد السقف.</summary>
+    internal DomainWarning? ApplyPosting(decimal debit, decimal credit)
+    {
+        var before = LimitedBalance();
+        Debit += debit;
+        Credit += credit;
+        var after = LimitedBalance();
+
+        if (BalanceLimitSide == BalanceLimitSide.None || after <= BalanceLimit)
+            return null;
+
+        var over = after - BalanceLimit;
+        if (before < BalanceLimit)
+            return new DomainWarning("MamW0055", Id, Messages.AccountLimitExceeded, this, over);
+        if (before < after)
+            return new DomainWarning("MamW0056", Id, Messages.AccountLimitExceededMore, this, over);
+        return new DomainWarning("MamW0057", Id, Messages.AccountLimitStillExceeded, this, over);
+    }
+
+    /// <summary>عدد مرات استخدام الحساب في الأنماط والبطاقات الأخرى.</summary>
+    public void ChangeUsage(int change) => UsageCount += change;
+}

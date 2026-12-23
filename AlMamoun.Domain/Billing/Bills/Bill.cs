@@ -1,0 +1,222 @@
+﻿using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Inventory.Materials;
+
+namespace AlMamoun.Domain.Billing.Bills;
+
+/// <summary>فاتورة. الجدول: bu000</summary>
+public class Bill : AggregateRoot
+{
+    public int Number { get; private set; }
+    public string CustomerName { get; private set; } = string.Empty;  // Cust_Name
+    public DateTime Date { get; private set; } = NoDate;
+    public decimal CurrencyRate { get; private set; }  // CurrencyVal
+    public string Notes { get; private set; } = string.Empty;
+    public decimal Total { get; private set; }
+    public PaymentMethod PaymentMethod { get; private set; }  // PayType
+    public decimal TotalDiscount { get; private set; }  // TotalDisc
+    public decimal TotalExtra { get; private set; }
+    public decimal ItemsDiscount { get; private set; }  // ItemsDisc
+    public decimal BonusDiscount { get; private set; }  // BonusDisc
+    public decimal FirstPayment { get; private set; }  // FirstPay
+    public decimal Profits { get; private set; }
+    public bool IsPosted { get; private set; }  // IsPosted (int)
+    public int Security { get; private set; }
+    public long VendorNumber { get; private set; }  // Vendor
+    public long SalesmanNumber { get; private set; }  // SalesManPtr
+    public Guid BranchId { get; private set; }  // Branch
+    public decimal Vat { get; private set; }  // VAT
+    public Guid BillTypeId { get; private set; }  // TypeGUID
+    public Guid CustomerId { get; private set; }  // CustGUID
+    public Guid CurrencyId { get; private set; }  // CurrencyGUID
+    public Guid StoreId { get; private set; }  // StoreGUID
+    public Guid CustomerAccountId { get; private set; }  // CustAccGUID
+    public Guid MaterialAccountId { get; private set; }  // MatAccGUID
+    public Guid ItemsDiscountAccountId { get; private set; }  // ItemsDiscAccGUID
+    public Guid BonusDiscountAccountId { get; private set; }  // BonusDiscAccGUID
+    public Guid FirstPaymentAccountId { get; private set; }  // FPayAccGUID
+    public Guid CostCenterId { get; private set; }  // CostGUID
+    public Guid UserId { get; private set; }  // UserGUID
+    public Guid ChequeTypeId { get; private set; }  // CheckTypeGUID
+    public string TextField1 { get; private set; } = string.Empty;  // TextFld1
+    public string TextField2 { get; private set; } = string.Empty;  // TextFld2
+    public string TextField3 { get; private set; } = string.Empty;  // TextFld3
+    public string TextField4 { get; private set; } = string.Empty;  // TextFld4
+    public int ReconciliationState { get; private set; }  // RecState
+    public decimal ItemsExtra { get; private set; }
+    public Guid ItemsExtraAccountId { get; private set; }  // ItemsExtraAccGUID
+    public Guid CostAccountId { get; private set; }  // CostAccGUID
+    public Guid StockAccountId { get; private set; }  // StockAccGUID
+    public Guid VatAccountId { get; private set; }  // VATAccGUID
+    public Guid BonusAccountId { get; private set; }  // BonusAccGUID
+    public Guid BonusContraAccountId { get; private set; }  // BonusContraAccGUID
+    public bool IsPrinted { get; private set; }
+    public bool IsGeneratedByPocket { get; private set; }
+    public decimal TotalSalesTax { get; private set; }
+
+    private Bill() { }
+
+    public Bill(Guid billTypeId, DateTime date)
+    {
+        BillTypeId = NotEmpty(billTypeId);
+        Date = date;
+    }
+
+    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
+    public void Update(
+        int? number = null, string? customerName = null, decimal? currencyRate = null, string? notes = null,
+        PaymentMethod? paymentMethod = null, decimal? firstPayment = null, int? security = null,
+        long? vendorNumber = null, long? salesmanNumber = null, Guid? branchId = null, Guid? customerId = null,
+        Guid? currencyId = null, Guid? storeId = null, Guid? customerAccountId = null, Guid? materialAccountId = null,
+        Guid? itemsDiscountAccountId = null, Guid? bonusDiscountAccountId = null, Guid? firstPaymentAccountId = null,
+        Guid? costCenterId = null, Guid? userId = null, Guid? chequeTypeId = null, string? textField1 = null,
+        string? textField2 = null, string? textField3 = null, string? textField4 = null,
+        int? reconciliationState = null, Guid? itemsExtraAccountId = null, Guid? costAccountId = null,
+        Guid? stockAccountId = null, Guid? vatAccountId = null, Guid? bonusAccountId = null,
+        Guid? bonusContraAccountId = null, bool? isPrinted = null, bool? isGeneratedByPocket = null,
+        decimal? totalSalesTax = null)
+    {
+        EnsureNotPosted();
+        Number = number ?? Number;
+        CustomerName = Limit(customerName, CustomerName, 250);
+        CurrencyRate = currencyRate ?? CurrencyRate;
+        Notes = Limit(notes, Notes, 1000);
+        PaymentMethod = paymentMethod ?? PaymentMethod;
+        FirstPayment = firstPayment ?? FirstPayment;
+        Security = security ?? Security;
+        VendorNumber = vendorNumber ?? VendorNumber;
+        SalesmanNumber = salesmanNumber ?? SalesmanNumber;
+        BranchId = branchId ?? BranchId;
+        CustomerId = customerId ?? CustomerId;
+        CurrencyId = currencyId ?? CurrencyId;
+        StoreId = storeId ?? StoreId;
+        CustomerAccountId = customerAccountId ?? CustomerAccountId;
+        MaterialAccountId = materialAccountId ?? MaterialAccountId;
+        ItemsDiscountAccountId = itemsDiscountAccountId ?? ItemsDiscountAccountId;
+        BonusDiscountAccountId = bonusDiscountAccountId ?? BonusDiscountAccountId;
+        FirstPaymentAccountId = firstPaymentAccountId ?? FirstPaymentAccountId;
+        CostCenterId = costCenterId ?? CostCenterId;
+        UserId = userId ?? UserId;
+        ChequeTypeId = chequeTypeId ?? ChequeTypeId;
+        TextField1 = Limit(textField1, TextField1, 100);
+        TextField2 = Limit(textField2, TextField2, 100);
+        TextField3 = Limit(textField3, TextField3, 100);
+        TextField4 = Limit(textField4, TextField4, 100);
+        ReconciliationState = reconciliationState ?? ReconciliationState;
+        ItemsExtraAccountId = itemsExtraAccountId ?? ItemsExtraAccountId;
+        CostAccountId = costAccountId ?? CostAccountId;
+        StockAccountId = stockAccountId ?? StockAccountId;
+        VatAccountId = vatAccountId ?? VatAccountId;
+        BonusAccountId = bonusAccountId ?? BonusAccountId;
+        BonusContraAccountId = bonusContraAccountId ?? BonusContraAccountId;
+        IsPrinted = isPrinted ?? IsPrinted;
+        IsGeneratedByPocket = isGeneratedByPocket ?? IsGeneratedByPocket;
+        TotalSalesTax = totalSalesTax ?? TotalSalesTax;
+    }
+
+    private readonly List<BillItem> _items = [];
+    private readonly List<BillAdjustment> _adjustments = [];
+
+    public IReadOnlyList<BillItem> Items => _items;
+    public IReadOnlyList<BillAdjustment> Adjustments => _adjustments;
+
+    /// <summary>مجموع الحسميات على مستوى الفاتورة، دون حسميات الأقلام.</summary>
+    public decimal AdjustmentsDiscount => _adjustments.Sum(a => a.Discount);
+
+    /// <summary>مجموع الإضافات على مستوى الفاتورة، دون إضافات الأقلام.</summary>
+    public decimal AdjustmentsExtra => _adjustments.Sum(a => a.Extra);
+
+    /// <summary>
+    /// صافي الفاتورة قبل ضريبة المبيعات، وهو ما يسجله قيدها على الزبون.
+    /// الضريبة تضاف في نظامي VAT و TTC لأن سعر القلم مخزّن دونها. المصدر: prcBill_genEntry.
+    /// </summary>
+    public decimal NetTotal => Total - TotalDiscount + TotalExtra + Vat;
+
+    public void ChangeDate(DateTime date)
+    {
+        EnsureNotPosted();
+        Date = date;
+    }
+
+    public BillItem AddItem(BillItem item)
+    {
+        EnsureNotPosted();
+        item.AttachTo(Id, _items.Count == 0 ? 0 : _items.Max(i => i.Number) + 1);
+        _items.Add(item);
+        return item;
+    }
+
+    /// <summary>كميات القلم وأسعاره ثابتة بعد إضافته: لتعديله احذفه وأضف قلماً جديداً.</summary>
+    public void RemoveItem(Guid itemId)
+    {
+        EnsureNotPosted();
+        _items.RemoveAll(i => i.Id == itemId);
+    }
+
+    public BillAdjustment AddAdjustment(BillAdjustment adjustment)
+    {
+        EnsureNotPosted();
+        adjustment.AttachTo(Id, _adjustments.Count == 0 ? 0 : _adjustments.Max(a => a.Number) + 1);
+        _adjustments.Add(adjustment);
+        return adjustment;
+    }
+
+    public void RemoveAdjustment(Guid adjustmentId)
+    {
+        EnsureNotPosted();
+        _adjustments.RemoveAll(a => a.Id == adjustmentId);
+    }
+
+    /// <summary>يعيد حساب المجاميع من الأقلام. المصدر: prcCheckDB_bu_Sums.</summary>
+    public void RecalculateTotals(Func<Guid, Material> findMaterial)
+    {
+        EnsureNotPosted();
+        Total = _items.Sum(i => i.Price * i.QuantityInUnit(findMaterial(i.MaterialId)));
+        ItemsDiscount = _items.Sum(i => i.Discount);
+        BonusDiscount = _items.Sum(i => i.BonusDiscount);
+        ItemsExtra = _items.Sum(i => i.Extra);
+        Vat = _items.Sum(i => i.Vat);
+        TotalDiscount = ItemsDiscount + BonusDiscount + AdjustmentsDiscount;
+        TotalExtra = ItemsExtra + AdjustmentsExtra;
+    }
+
+    /// <summary>
+    /// يحسب ضريبة كل قلم من نسبته، ثم مجاميع الفاتورة. المصدر: prcBill_rePrice.
+    /// أساس الضريبة: قيمة القلم ناقص حسمه وحصته من حسم الفاتورة، زائد الإضافات، حسب خيارات النمط.
+    /// </summary>
+    public void CalculateVat(BillType type, Func<Guid, Material> findMaterial)
+    {
+        RecalculateTotals(findMaterial);
+        foreach (var item in _items)
+        {
+            var value = item.Price * item.QuantityInUnit(findMaterial(item.MaterialId));
+            var share = Total == 0 ? 0 : value / Total;
+            var taxable = value
+                - (type.TaxBeforeDiscount ? 0 : item.Discount + AdjustmentsDiscount * share)
+                + (type.TaxBeforeExtra ? 0 : item.Extra + AdjustmentsExtra * share);
+            item.SetVat(type.VatSystem == VatSystem.None ? 0 : taxable * item.VatRatio / 100);
+        }
+        Vat = _items.Sum(i => i.Vat);
+    }
+
+    public void EnsureCanDelete(bool isLetterOfCreditBill, bool isGeneratedFromAssembly)
+    {
+        Ensure(!IsPosted, "MamE0002", Messages.BillDeletePosted, Number);
+        Ensure(!isLetterOfCreditBill, "MamE0006", Messages.BillLinkedToLetterOfCredit, Number);
+        Ensure(!isGeneratedFromAssembly, "MamE1111", Messages.BillGeneratedFromAssembly, Number);
+    }
+
+    /// <summary>المستودع الفعلي للقلم: مستودعه إن وجد، وإلا مستودع الفاتورة.</summary>
+    public Guid StoreOf(BillItem item) => item.StoreId == Guid.Empty ? StoreId : item.StoreId;
+
+    /// <summary>مركز الكلفة الفعلي للقلم: مركزه إن وجد، وإلا مركز الفاتورة.</summary>
+    public Guid CostCenterOf(BillItem item) => item.CostCenterId == Guid.Empty ? CostCenterId : item.CostCenterId;
+
+    internal void MarkPosted(bool posted, decimal profits)
+    {
+        IsPosted = posted;
+        Profits = profits;
+    }
+
+    private void EnsureNotPosted() =>
+        Ensure(!IsPosted, "MamE0012", Messages.BillModifyPosted, Number);
+}

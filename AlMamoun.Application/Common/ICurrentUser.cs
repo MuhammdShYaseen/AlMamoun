@@ -1,0 +1,8 @@
+﻿namespace AlMamoun.Application.Common;
+
+/// <summary>المستخدم الذي ينفذ العملية. تنفذه طبقة الـ API، لأنها هي التي تعرف من سجّل الدخول.</summary>
+public interface ICurrentUser
+{
+    /// <summary>معرّف المستخدم في us000، أو Guid.Empty إذا لم يكن معروفاً.</summary>
+    Guid UserId { get; }
+}
