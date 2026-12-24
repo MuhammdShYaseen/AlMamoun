@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
 using AlMamoun.Application.Common;
+using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Common;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,8 @@ public class UsageChecker(AlMamounContext context) : IUsageChecker
         foreach (var entity in context.Model.GetEntityTypes().Where(e => typeof(Entity).IsAssignableFrom(e.ClrType) && !ignored.Contains(e.ClrType)))
         {
             var references = entity.GetProperties()
-                .Where(p => p.ClrType == typeof(Guid) && p.Name != nameof(Entity.Id) && p.Name.Contains(word) && p.Name.EndsWith("Id"))
+                .Where(p => p.ClrType == typeof(Guid) && p.Name != nameof(Entity.Id)
+                    && (p.Name.Contains(word) || p.Name == nameof(DistributionRatioOverride.ItemId)))
                 .ToList();
             if (references.Count == 0)
                 continue;

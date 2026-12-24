@@ -18,6 +18,17 @@ public sealed record StatementRow(
 public sealed record AccountStatement(
     Guid AccountId, string Code, string Name, decimal PreviousBalance, IReadOnlyList<StatementRow> Rows, decimal Balance);
 
+/// <summary>رصيد حساب محسوب من القيود، ويشمل أبناءه، أو ما يجمعه إذا كان تجميعياً.</summary>
+/// <param name="CurrencyRate">سعر العملة اليوم. المبالغ محوّلة بسعر كل سطر أو بسعر يومه.</param>
+public sealed record AccountBalance(Guid AccountId, Guid CurrencyId, decimal CurrencyRate, decimal Debit, decimal Credit)
+{
+    public decimal Balance => Debit - Credit;
+}
+
+/// <summary>كمية مادة من الفواتير المرحّلة. الحقل الذي لم يُطلب التجميع حسبه يأتي null.</summary>
+public sealed record MaterialQuantityRow(Guid? StoreId, string? StoreName, DateTime? ExpireDate, string? ClassName,
+    Guid? CostCenterId, string? CostCenterName, decimal Quantity);
+
 public sealed record StockRow(
     Guid MaterialId, string Code, string Name, string Unit, Guid StoreId, string StoreName, decimal Quantity, decimal AveragePrice)
 {

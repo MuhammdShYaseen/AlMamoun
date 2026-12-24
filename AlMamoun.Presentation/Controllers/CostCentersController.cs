@@ -14,6 +14,11 @@ public sealed class CostCentersController(ICostCenterService service) : Controll
     public Task<IReadOnlyList<CostCenterResponse>> GetAll(CancellationToken ct) =>
         service.GetAllAsync(ct);
 
+    /// <summary>بطاقة مركز واحد كاملة.</summary>
+    [HttpGet("{id:guid}")]
+    public Task<CostCenterDetails> Get(Guid id, CancellationToken ct) =>
+        service.GetAsync(id, ct);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]
     public Task<Guid> Create(CostCenterRequest request, CancellationToken ct) =>

@@ -95,6 +95,8 @@ public class Customer : AggregateRoot
         Head = Limit(head, Head, 250);
     }
 
+    public void ChangeAccount(Guid accountId) => AccountId = NotEmpty(accountId);
+
     /// <summary>العنوان ووسائل الاتصال. يعدّل القيم الممررة فقط.</summary>
     public void SetContact(
         string? address = null, string? phone1 = null, string? phone2 = null, string? fax = null,

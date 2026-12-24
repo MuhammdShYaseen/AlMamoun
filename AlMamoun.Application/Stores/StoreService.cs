@@ -1,15 +1,36 @@
 ﻿using AlMamoun.Contracts.DTOs.Stores;
+using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Inventory.Stores;
 
 namespace AlMamoun.Application.Stores;
 
 /// <summary>المستودعات.</summary>
-public sealed class StoreService(IRepository<Store> stores, IUsageChecker usage, IUnitOfWork unitOfWork) : IStoreService
+public sealed class StoreService(
+    IRepository<Store> stores,
+    IRepository<StoreItem> storeItems,
+    IRepository<Account> accounts,
+    CardScope scope,
+    IUsageChecker usage,
+    IUnitOfWork unitOfWork) : IStoreService
 {
     public async Task<IReadOnlyList<StoreResponse>> GetAllAsync(CancellationToken ct = default) =>
         await stores.Query().AsNoTracking().OrderBy(s => s.Code)
-            .Select(s => new StoreResponse(s.Id, s.Code, s.Name, s.LatinName, s.ParentId, s.Keeper, s.Address, s.Notes))
+            .Select(s => new StoreResponse(s.Id, s.Code, s.Name, s.LatinName, s.ParentId, s.Kind, s.IsActive, s.Keeper, s.Address, s.Notes))
             .ToListAsync(ct);
+
+    public async Task<StoreDetails> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var s = await stores.GetRequiredAsync(id, ct);
+        var items = await (
+            from i in storeItems.Query().AsNoTracking()
+            join x in stores.Query() on i.StoreId equals x.Id
+            where i.ParentId == id
+            orderby x.Code
+            select new { x.Id, x.Code, x.Name, x.LatinName }).ToListAsync(ct);
+        return new StoreDetails(s.Id, s.Number, s.Code, s.Name, s.LatinName, s.ParentId, s.Kind,
+            [.. items.Select(i => new CompositeItemResponse(i.Id, i.Code, LocalName.Of(i.Name, i.LatinName), 0))],
+            s.AccountId, s.Keeper, s.Address, s.Notes, s.StorageCapacity, s.IsActive, s.Security);
+    }
 
     public Task<Guid> CreateAsync(StoreRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
@@ -17,10 +38,11 @@ public sealed class StoreService(IRepository<Store> stores, IUsageChecker usage,
             await stores.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
             var store = new Store(request.Code ?? "", request.Name ?? "");
             store.Update(number: await stores.Query().NextNumberAsync(s => s.Number, ct), security: 1, isActive: true);
-            Apply(store, request);
+            await ApplyAsync(store, request, ct);
             if (request.ParentId is { } parentId)
                 await MoveAsync(store, parentId, ct);
             await stores.AddAsync(store, ct);
+            await SetItemsAsync(store, request.ItemIds, ct);
             return store.Id;
         }, ct);
 
@@ -28,7 +50,11 @@ public sealed class StoreService(IRepository<Store> stores, IUsageChecker usage,
         unitOfWork.ExecuteAsync(async () =>
         {
             await stores.EnsureCodeIsFreeAsync(request.Code, id, ct);
-            Apply(await stores.GetRequiredAsync(id, ct), request);
+            var store = await stores.GetRequiredAsync(id, ct);
+            if (request.Kind is { } kind && kind != store.Kind)
+                store.EnsureCanChangeKind(kind, await stores.Query().AnyAsync(s => s.ParentId == id, ct) || await IsUsedAsync(id, ct));
+            await ApplyAsync(store, request, ct);
+            await SetItemsAsync(store, request.ItemIds, ct);
             return true;
         }, ct);
 
@@ -43,15 +69,49 @@ public sealed class StoreService(IRepository<Store> stores, IUsageChecker usage,
         unitOfWork.ExecuteAsync(async () =>
         {
             var store = await stores.GetRequiredAsync(id, ct);
-            store.EnsureCanDelete(await stores.Query().AnyAsync(s => s.ParentId == id, ct), await usage.IsUsedAsync<Store>(id, ct));
+            store.EnsureCanDelete(await stores.Query().AnyAsync(s => s.ParentId == id, ct), await IsUsedAsync(id, ct));
+            storeItems.RemoveRange(await storeItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
             stores.Remove(store);
             return true;
         }, ct);
 
+    private Task<bool> IsUsedAsync(Guid id, CancellationToken ct) => usage.IsUsedAsync<Store>(id, ct);
+
     private async Task MoveAsync(Store store, Guid newParentId, CancellationToken ct) =>
         store.MoveTo(newParentId, await stores.LoadParentsAsync(s => new CardParent(s.Id, s.ParentId), ct));
 
-    private static void Apply(Store store, StoreRequest request) =>
+    /// <param name="requested">null تُبقي المستودعات الحالية.</param>
+    private async Task SetItemsAsync(Store store, IReadOnlyList<Guid>? requested, CancellationToken ct)
+    {
+        var current = await storeItems.Query().Where(i => i.ParentId == store.Id).ToListAsync(ct);
+        if (store.Kind == StoreKind.Normal)
+        {
+            if (requested is { Count: > 0 })
+                throw new DomainException("CompositeItems", Messages.CompositeItemsNotAllowed, store);
+            storeItems.RemoveRange(current);
+            return;
+        }
+        if (requested is null)
+            return;
+
+        var cards = await stores.LoadRequiredAsync(requested, ct);
+        var below = await scope.LoadStoreChildrenAsync(ct);
+        CompositeItems.EnsureValid(store, [.. requested.Select(i => (i, 0m))], isDistributive: false, below);
+        // المصدر: prcCheckCollectiveStoreItems. مستودع مشمول مرتين تُحسب كميته مرتين
+        foreach (var id in requested)
+            if (Hierarchy.Expand([id], below).Skip(1).FirstOrDefault(s => cards.ContainsKey(s.Id)) is { Level: > 0 } inner)
+                throw new DomainException("CompositeItems", Messages.StoreItemsOverlap, cards[inner.Id]);
+
+        storeItems.RemoveRange(current.Where(i => !requested.Contains(i.StoreId)));
+        await storeItems.AddRangeAsync(requested.Where(id => current.All(i => i.StoreId != id)).Select(id => new StoreItem(id, store.Id)), ct);
+    }
+
+    private async Task ApplyAsync(Store store, StoreRequest request, CancellationToken ct)
+    {
+        if (request.AccountId is { } accountId && accountId != Guid.Empty)
+            (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
         store.Update(code: request.Code, name: request.Name, latinName: request.LatinName, notes: request.Notes,
-            address: request.Address, keeper: request.Keeper);
+            address: request.Address, keeper: request.Keeper, accountId: request.AccountId, kind: request.Kind,
+            storageCapacity: request.StorageCapacity, isActive: request.IsActive, security: request.Security);
+    }
 }

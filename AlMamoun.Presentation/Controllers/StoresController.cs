@@ -14,6 +14,11 @@ public sealed class StoresController(IStoreService service) : ControllerBase
     public Task<IReadOnlyList<StoreResponse>> GetAll(CancellationToken ct) =>
         service.GetAllAsync(ct);
 
+    /// <summary>بطاقة مستودع واحد كاملة.</summary>
+    [HttpGet("{id:guid}")]
+    public Task<StoreDetails> Get(Guid id, CancellationToken ct) =>
+        service.GetAsync(id, ct);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]
     public Task<Guid> Create(StoreRequest request, CancellationToken ct) =>

@@ -8,6 +8,9 @@ public interface IStoreService
     /// <summary>كل المستودعات.</summary>
     Task<IReadOnlyList<StoreResponse>> GetAllAsync(CancellationToken ct = default);
 
+    /// <summary>بطاقة مستودع واحد كاملة.</summary>
+    Task<StoreDetails> GetAsync(Guid id, CancellationToken ct = default);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     Task<Guid> CreateAsync(StoreRequest request, CancellationToken ct = default);
 

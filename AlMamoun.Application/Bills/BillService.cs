@@ -7,6 +7,7 @@ using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.FixedAssets.Assets;
 using AlMamoun.Domain.Inventory.Materials;
+using AlMamoun.Domain.Inventory.Stores;
 
 namespace AlMamoun.Application.Bills;
 
@@ -22,13 +23,18 @@ public sealed class BillService(
     IRepository<Customer> customers,
     IRepository<MaterialAccounts> materialAccounts,
     IRepository<Asset> assets,
+    IRepository<Store> stores,
     IRepository<JournalEntrySource> sources,
     BillStock stock,
     Ledger ledger,
+    DocumentDistributions distributions,
     CurrencyService currencies,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillService
 {
+    private static readonly DistributionField[] DistributionFields =
+        [DistributionField.BillMaterialAccount, DistributionField.BillCostCenter, DistributionField.BillAdjustmentAccount];
+
     // ── القراءة ──────────────────────────────────────────────────────────────
 
     public async Task<BillResponse> GetAsync(Guid id, CancellationToken ct = default)
@@ -51,7 +57,8 @@ public sealed class BillService(
                     [.. serials.Where(s => s.Movements.Any(x => x.BillItemId == i.Id)).Select(s => s.Value)], i.Notes);
             })],
             [.. b.Adjustments.OrderBy(a => a.Number).Select(a =>
-                new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))]);
+                new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
+            await distributions.GetAsync(id, DistributionFields, ct));
     }
 
     public Task<PagedResult<BillSummary>> GetListAsync(
@@ -133,6 +140,7 @@ public sealed class BillService(
 
             await ledger.DeleteByDocumentAsync(id, ct);
             await stock.RemoveSerialsAsync(id, ct);
+            await distributions.DeleteAsync(id, ct);
             relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
             bills.Remove(bill);
             return true;
@@ -198,6 +206,9 @@ public sealed class BillService(
         var storeId = request.StoreId ?? type.DefaultStoreId;
         if (storeId == Guid.Empty && request.Items.Any(i => i.StoreId is null))
             throw new DomainException("StoreRequired", Messages.BillStoreRequired, type.Name);
+        var storeIds = request.Items.Select(i => i.StoreId ?? storeId).Append(storeId).Where(i => i != Guid.Empty);
+        foreach (var store in (await stores.LoadRequiredAsync(storeIds, ct)).Values)
+            store.EnsureHoldsMaterials();
 
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId ?? type.DefaultCurrencyId, request.CurrencyRate, bill.Date, ct);
         bill.Update(customerId: customer?.Id ?? Guid.Empty, customerName: customer?.CustomerName ?? "", customerAccountId: accountId,
@@ -228,6 +239,7 @@ public sealed class BillService(
                 currencyId: currencyId, costCenterId: bill.CostCenterId, contraAccountId: a.ContraAccountId));
 
         bill.CalculateVat(type, id => materials[id]);
+        await distributions.SetAsync(bill.Id, request.Distributions, DistributionFields, ct);
         foreach (var (item, line) in items)
             await stock.AddSerialsAsync(bill, item, type, line.SerialNumbers, ct);
     }

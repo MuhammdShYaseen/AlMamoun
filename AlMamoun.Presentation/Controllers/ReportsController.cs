@@ -19,6 +19,20 @@ public sealed class ReportsController(IReportService service) : ControllerBase
     public Task<AccountStatement> GetAccountStatement(Guid accountId, DateTime? from = null, DateTime? to = null, CancellationToken ct = default) =>
         service.GetAccountStatementAsync(accountId, from, to, ct);
 
+    /// <summary>رصيد حساب في فترة، بأي عملة، ولمركز كلفة أو حساب مقابل محدد إذا طُلب.</summary>
+    [HttpGet("account-balance/{accountId:guid}")]
+    public Task<AccountBalance> GetAccountBalance(
+        Guid accountId, DateTime? from = null, DateTime? to = null, Guid? currencyId = null, Guid? costCenterId = null,
+        Guid? contraAccountId = null, bool includeUnposted = false, CancellationToken ct = default) =>
+        service.GetAccountBalanceAsync(accountId, from, to, currencyId, costCenterId, contraAccountId, includeUnposted, ct);
+
+    /// <summary>كمية مادة واحدة مفصّلة حسب المستودع أو الصلاحية أو الفئة أو مركز الكلفة.</summary>
+    [HttpGet("material-quantities/{materialId:guid}")]
+    public Task<IReadOnlyList<MaterialQuantityRow>> GetMaterialQuantities(
+        Guid materialId, Guid? storeId = null, bool byStore = true, bool byExpireDate = false, bool byClass = false,
+        bool byCostCenter = false, CancellationToken ct = default) =>
+        service.GetMaterialQuantitiesAsync(materialId, storeId, byStore, byExpireDate, byClass, byCostCenter, ct);
+
     /// <summary>رصيد المواد في المستودعات.</summary>
     [HttpGet("stock")]
     public Task<IReadOnlyList<StockRow>> GetStock(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default) =>

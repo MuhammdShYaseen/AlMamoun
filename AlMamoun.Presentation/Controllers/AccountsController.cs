@@ -1,6 +1,8 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Kernel.Primitives;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -12,13 +14,29 @@ public sealed class AccountsController(IAccountService service) : ControllerBase
 {
     /// <summary>قائمة الحسابات مرتبة حسب الرمز.</summary>
     [HttpGet]
-    public Task<PagedResult<AccountResponse>> GetList(string? search = null, Guid? parentId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(search, parentId, page, pageSize, ct);
+    public Task<PagedResult<AccountResponse>> GetList(
+        string? search = null, Guid? parentId = null, AccountType? type = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        service.GetListAsync(search, parentId, type, page, pageSize, ct);
 
-    /// <summary>حساب واحد مع رصيده.</summary>
+    /// <summary>بطاقة حساب واحد كاملة.</summary>
     [HttpGet("{id:guid}")]
-    public Task<AccountResponse> Get(Guid id, CancellationToken ct) =>
+    public Task<AccountDetails> Get(Guid id, CancellationToken ct) =>
         service.GetAsync(id, ct);
+
+    /// <summary>الحساب وكل ما يدخل في رصيده: أبناؤه بكل مستوياتهم، وفروعه إذا كان تجميعياً.</summary>
+    [HttpGet("{id:guid}/descendants")]
+    public Task<IReadOnlyList<AccountNode>> GetDescendants(Guid id, CancellationToken ct) =>
+        service.GetDescendantsAsync(id, ct);
+
+    /// <summary>الرمز المقترح لحساب جديد تحت هذا الأب.</summary>
+    [HttpGet("next-code")]
+    public Task<string> GetNextCode(Guid? parentId = null, CancellationToken ct = default) =>
+        service.GetNextCodeAsync(parentId, ct);
+
+    /// <summary>هل يتجاوز الحساب سقفه إذا سُجّل عليه هذا المبلغ؟ القائمة الفارغة تعني أنه ضمن السقف.</summary>
+    [HttpGet("{id:guid}/limit-check")]
+    public Task<IReadOnlyList<DomainWarning>> CheckLimit(Guid id, decimal debit = 0, decimal credit = 0, CancellationToken ct = default) =>
+        service.CheckLimitAsync(id, debit, credit, ct);
 
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]

@@ -37,6 +37,16 @@ public class CostCenter : CardEntity
 
     public decimal Balance => Debit - Credit;
 
+    public bool HasItems => Type is CostCenterType.Composite or CostCenterType.Distributive;
+
+    /// <param name="inUse">هل للمركز أبناء أو عليه أسطر قيود؟</param>
+    public void EnsureCanChangeType(CostCenterType newType, bool inUse) =>
+        Ensure(newType == Type || !inUse, "CardType", Messages.CardTypeLocked, this);
+
+    /// <summary>الفروع مراكز عادية فقط: التوزيع والتجميع على مستوى واحد. المصدر: fnGetCostsList و prcNote_genEntry.</summary>
+    public void EnsureCanContain(CostCenter item) =>
+        Ensure(item.Type == CostCenterType.Normal, "CompositeItems", Messages.CompositeItemNotAllowed, item, this);
+
     public void MoveTo(Guid newParentId, Func<Guid, Guid?> parentOf)
     {
         Hierarchy.EnsureValidParent(Id, newParentId, parentOf, "MamE0091", "MamE0092");

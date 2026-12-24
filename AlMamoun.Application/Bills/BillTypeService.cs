@@ -1,11 +1,13 @@
-﻿using AlMamoun.Contracts.DTOs.Bills;
+﻿using AlMamoun.Application.JournalEntries;
+using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Billing.Bills;
 
 namespace AlMamoun.Application.Bills;
 
 /// <summary>أنماط الفواتير: مبيعات، مشتريات، مرتجعات...</summary>
-public sealed class BillTypeService(IRepository<BillType> types, IRepository<Bill> bills, IUnitOfWork unitOfWork) : IBillTypeService
+public sealed class BillTypeService(
+    IRepository<BillType> types, IRepository<Bill> bills, DocumentDistributions distributions, IUnitOfWork unitOfWork) : IBillTypeService
 {
     public async Task<IReadOnlyList<BillTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
         await types.Query().AsNoTracking().OrderBy(t => t.SortNumber)
@@ -38,6 +40,7 @@ public sealed class BillTypeService(IRepository<BillType> types, IRepository<Bil
         {
             var type = await types.GetRequiredAsync(id, ct);
             type.EnsureCanDelete(await bills.Query().AnyAsync(b => b.BillTypeId == id, ct));
+            await distributions.DeleteAsync(id, ct);
             types.Remove(type);
             return true;
         }, ct);

@@ -13,10 +13,17 @@ public sealed class ChequeService(
     IRepository<Cheque> cheques,
     IRepository<ChequeType> types,
     Ledger ledger,
+    DocumentDistributions distributions,
     CurrencyService currencies,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IChequeService
 {
+    private static readonly DistributionField[] DistributionFields =
+    [
+        DistributionField.ChequeAccount, DistributionField.ChequePortfolioAccount,
+        DistributionField.ChequeCostCenter, DistributionField.ChequePortfolioCostCenter
+    ];
+
     // ── القراءة ──────────────────────────────────────────────────────────────
 
     public async Task<ChequeResponse> GetAsync(Guid id, CancellationToken ct = default)
@@ -28,7 +35,8 @@ public sealed class ChequeService(
             c.CurrencyId, c.CurrencyRate, c.IssuerName, c.Notes,
             [.. c.History.OrderBy(h => h.Number).Select(h =>
                 new ChequeHistoryResponse(h.Number, h.EventNumber, h.EventNumber.ToText(), h.Date, h.EventValue, h.EntryId))],
-            [.. c.AvailableOperations(type).Select(o => new ChequeOperationOption(o.Event, o.Title))]);
+            [.. c.AvailableOperations(type).Select(o => new ChequeOperationOption(o.Event, o.Title))],
+            await distributions.GetAsync(id, DistributionFields, ct));
     }
 
     public Task<PagedResult<ChequeSummary>> GetListAsync(
@@ -41,7 +49,10 @@ public sealed class ChequeService(
             .Where(c => (dueFrom == null || c.DueDate >= dueFrom) && (dueTo == null || c.DueDate <= dueTo))
             .OrderBy(c => c.DueDate).ThenBy(c => c.Number)
             .Select(c => new ChequeSummary(c.Id, c.Number, c.ChequeNumber, c.Direction, c.State, c.Date, c.DueDate, c.Value,
-                c.CollectedValue, c.AccountId))
+                c.State == ChequeState.Settled || c.State == ChequeState.Collected
+                    || c.State == ChequeState.SettledByEndorsement || c.State == ChequeState.SettledByDiscounting
+                    ? c.Value : c.CollectedValue,
+                c.AccountId))
             .ToPagedAsync(page, pageSize, ct);
 
     // ── العمليات ─────────────────────────────────────────────────────────────
@@ -58,6 +69,9 @@ public sealed class ChequeService(
                 costCenter1Id: request.CostCenterId, branchId: request.BranchId, bankId: request.BankId,
                 number: await cheques.Query().Where(c => c.ChequeTypeId == type.Id).NextNumberAsync(c => c.Number, ct));
             await cheques.AddAsync(cheque, ct);
+            await distributions.SetAsync(cheque.Id, request.Distributions, DistributionFields, ct);
+            // حفظ ضمن الـ transaction نفسها، لأن توليد القيد يقرأ النسب من القاعدة
+            await unitOfWork.SaveChangesAsync(ct);
 
             var generator = await CreateGeneratorAsync(cheque, type, [], ct);
             var entry = generator.Issue(cheque, type, await ledger.NextNumberAsync(cheque.BranchId, ct));
@@ -111,6 +125,7 @@ public sealed class ChequeService(
         {
             var cheque = await cheques.GetRequiredAsync(id, ct);
             await ledger.DeleteByDocumentAsync(id, ct);
+            await distributions.DeleteAsync(id, ct);
             cheques.Remove(cheque);
             return true;
         }, ct);

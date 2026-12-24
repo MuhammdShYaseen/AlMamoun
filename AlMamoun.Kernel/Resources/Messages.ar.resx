@@ -841,4 +841,55 @@
   <data name="VoucherHasNoLines" xml:space="preserve">
     <value>السند {0} بلا أسطر.</value>
   </data>
+  <data name="AccountNotForEntries" xml:space="preserve">
+    <value>الحساب {0} لا يقبل القيود.</value>
+  </data>
+  <data name="BaseCurrencyRateFixed" xml:space="preserve">
+    <value>سعر العملة الأساسية {0} هو 1 دائماً.</value>
+  </data>
+  <data name="CardTypeLocked" xml:space="preserve">
+    <value>لا يمكن تغيير نوع {0} لأن له فروعاً أو عليه حركات.</value>
+  </data>
+  <data name="CollectiveStoreNotAllowed" xml:space="preserve">
+    <value>المستودع {0} تجميعي، ولا تُسجّل عليه مواد.</value>
+  </data>
+  <data name="CompositeItemCycle" xml:space="preserve">
+    <value>لا يمكن أن يحتوي {0} على نفسه، مباشرة أو عبر فروعه.</value>
+  </data>
+  <data name="CompositeItemDuplicated" xml:space="preserve">
+    <value>يوجد فرع مكرر في {0}.</value>
+  </data>
+  <data name="CompositeItemNotAllowed" xml:space="preserve">
+    <value>لا يمكن أن يكون {0} فرعاً في {1}.</value>
+  </data>
+  <data name="CompositeItemsNotAllowed" xml:space="preserve">
+    <value>{0} بطاقة عادية، فلا تكون لها فروع تجميع أو توزيع.</value>
+  </data>
+  <data name="CustomerBarcodeUsed" xml:space="preserve">
+    <value>الباركود {0} مستخدم عند {1}.</value>
+  </data>
+  <data name="DistributionRatioTotal" xml:space="preserve">
+    <value>يجب أن تكون نسب {0} موجبة ومجموعها 100. المجموع الآن {1}.</value>
+  </data>
+  <data name="RateAlreadyExists" xml:space="preserve">
+    <value>للعملة {0} سعر مسجّل بتاريخ {1}.</value>
+  </data>
+  <data name="RatiosNotChangeable" xml:space="preserve">
+    <value>لا يُسمح بتغيير نسب {0} داخل المستند.</value>
+  </data>
+  <data name="StoreItemsOverlap" xml:space="preserve">
+    <value>المستودع {0} مشمول أصلاً ضمن فرع آخر في المستودع التجميعي.</value>
+  </data>
+  <data name="Entity_CurrencyRate" xml:space="preserve">
+    <value>سعر العملة</value>
+  </data>
+  <data name="Entity_BalanceSheetSection" xml:space="preserve">
+    <value>بند المركز المالي</value>
+  </data>
+  <data name="DistributionFieldNotAllowed" xml:space="preserve">
+    <value>الحقل {0} لا تُحدد له نسب توزيع في هذا المستند.</value>
+  </data>
+  <data name="DistributionItemUnknown" xml:space="preserve">
+    <value>في نسب {0} بطاقة ليست من فروعه.</value>
+  </data>
 </root>

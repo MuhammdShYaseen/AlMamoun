@@ -21,6 +21,21 @@ public static class Hierarchy
         }
     }
 
+    /// <summary>البطاقات المطلوبة وكل ما تحتها، دون تكرار، مع مستوى كل منها. المصدر: fnGetAccountsList و fnGetStoresListByLevel.</summary>
+    /// <param name="childrenOf">ما تحت البطاقة مباشرة: أبناؤها في الشجرة، أو فروعها إذا كانت تجميعية، أو كلاهما.</param>
+    public static List<(Guid Id, int Level)> Expand(IEnumerable<Guid> roots, Func<Guid, IEnumerable<Guid>> childrenOf)
+    {
+        var result = new List<(Guid Id, int Level)>();
+        var visited = new HashSet<Guid>();
+        Add(roots, 0);
+        for (var i = 0; i < result.Count; i++)
+            Add(childrenOf(result[i].Id), result[i].Level + 1);
+        return result;
+
+        void Add(IEnumerable<Guid> ids, int level) =>
+            result.AddRange(ids.Where(visited.Add).Select(id => (id, level)));
+    }
+
     /// <summary>يجمع كل مبلغ على بطاقته وعلى كل آبائها. المصدر: prcEntry_post.</summary>
     /// <param name="parentOf">يعيد أب البطاقة، أو Guid.Empty للجذر، أو null إذا لم تكن البطاقة موجودة.</param>
     public static Dictionary<Guid, (decimal Debit, decimal Credit)> SumWithParents(

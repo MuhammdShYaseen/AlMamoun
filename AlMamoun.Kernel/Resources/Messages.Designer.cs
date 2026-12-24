@@ -2408,5 +2408,107 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("VoucherHasNoLines", resourceCulture);
             }
         }
+
+        public static string AccountNotForEntries {
+            get {
+                return ResourceManager.GetString("AccountNotForEntries", resourceCulture);
+            }
+        }
+
+        public static string BaseCurrencyRateFixed {
+            get {
+                return ResourceManager.GetString("BaseCurrencyRateFixed", resourceCulture);
+            }
+        }
+
+        public static string CardTypeLocked {
+            get {
+                return ResourceManager.GetString("CardTypeLocked", resourceCulture);
+            }
+        }
+
+        public static string CollectiveStoreNotAllowed {
+            get {
+                return ResourceManager.GetString("CollectiveStoreNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CompositeItemCycle {
+            get {
+                return ResourceManager.GetString("CompositeItemCycle", resourceCulture);
+            }
+        }
+
+        public static string CompositeItemDuplicated {
+            get {
+                return ResourceManager.GetString("CompositeItemDuplicated", resourceCulture);
+            }
+        }
+
+        public static string CompositeItemNotAllowed {
+            get {
+                return ResourceManager.GetString("CompositeItemNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CompositeItemsNotAllowed {
+            get {
+                return ResourceManager.GetString("CompositeItemsNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CustomerBarcodeUsed {
+            get {
+                return ResourceManager.GetString("CustomerBarcodeUsed", resourceCulture);
+            }
+        }
+
+        public static string DistributionRatioTotal {
+            get {
+                return ResourceManager.GetString("DistributionRatioTotal", resourceCulture);
+            }
+        }
+
+        public static string RateAlreadyExists {
+            get {
+                return ResourceManager.GetString("RateAlreadyExists", resourceCulture);
+            }
+        }
+
+        public static string RatiosNotChangeable {
+            get {
+                return ResourceManager.GetString("RatiosNotChangeable", resourceCulture);
+            }
+        }
+
+        public static string StoreItemsOverlap {
+            get {
+                return ResourceManager.GetString("StoreItemsOverlap", resourceCulture);
+            }
+        }
+
+        public static string DistributionFieldNotAllowed {
+            get {
+                return ResourceManager.GetString("DistributionFieldNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string DistributionItemUnknown {
+            get {
+                return ResourceManager.GetString("DistributionItemUnknown", resourceCulture);
+            }
+        }
+
+        public static string Entity_CurrencyRate {
+            get {
+                return ResourceManager.GetString("Entity_CurrencyRate", resourceCulture);
+            }
+        }
+
+        public static string Entity_BalanceSheetSection {
+            get {
+                return ResourceManager.GetString("Entity_BalanceSheetSection", resourceCulture);
+            }
+        }
     }
 }

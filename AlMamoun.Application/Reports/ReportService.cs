@@ -1,9 +1,14 @@
 ﻿using AlMamoun.Application.JournalEntries;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.CostCenters;
+using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
+using AlMamoun.Domain.Billing.Bills;
+using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
+using AlMamoun.Kernel.Rules;
 
 namespace AlMamoun.Application.Reports;
 
@@ -13,7 +18,13 @@ public sealed class ReportService(
     IRepository<JournalEntry> entries,
     IRepository<StoreBalance> balances,
     IRepository<Material> materials,
-    IRepository<Store> stores) : IReportService
+    IRepository<Store> stores,
+    IRepository<Bill> bills,
+    IRepository<BillType> billTypes,
+    IRepository<CostCenter> costCenters,
+    IRepository<Currency> currencies,
+    IRepository<CurrencyRate> rates,
+    CardScope scope) : IReportService
 {
     public async Task<TrialBalance> GetTrialBalanceAsync(DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
     {
@@ -56,10 +67,7 @@ public sealed class ReportService(
         var cards = await accounts.Query().AsNoTracking()
             .Select(a => new { a.Id, a.Code, a.Name, a.LatinName, a.ParentId }).ToDictionaryAsync(a => a.Id, ct);
         var root = cards.GetValueOrDefault(accountId) ?? throw RepositoryExtensions.NotFound<Account>();
-        var children = cards.Values.ToLookup(a => a.ParentId, a => a.Id);
-        var ids = new List<Guid> { accountId };
-        for (var i = 0; i < ids.Count; i++)
-            ids.AddRange(children[ids[i]]);
+        var ids = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
 
         var previous = from is null
             ? 0
@@ -82,12 +90,82 @@ public sealed class ReportService(
         return new AccountStatement(root.Id, root.Code, LocalName.Of(root.Name, root.LatinName), previous, rows, balance);
     }
 
-    public async Task<IReadOnlyList<StockRow>> GetStockAsync(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default) =>
-        await (
+    // المصدر: prcAccount_getBalance و fnAccount_getBalance و prcGetAccBalance
+    public async Task<AccountBalance> GetAccountBalanceAsync(
+        Guid accountId, DateTime? from = null, DateTime? to = null, Guid? currencyId = null, Guid? costCenterId = null,
+        Guid? contraAccountId = null, bool includeUnposted = false, CancellationToken ct = default)
+    {
+        var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
+        var centerIds = costCenterId is { } center && center != Guid.Empty ? await scope.OfCostCenterAsync(center, ct) : null;
+        var currency = currencyId is { } wanted && wanted != Guid.Empty
+            ? await currencies.GetRequiredAsync(wanted, ct)
+            : await currencies.Query().OrderBy(c => c.Number).FirstOrDefaultAsync(ct)
+                ?? throw new DomainException("NotFound", Messages.DefaultCurrencyMissing);
+
+        var query = entries.Query().Where(e => e.IsPosted || includeUnposted).SelectMany(e => e.Lines)
+            .Where(l => accountIds.Contains(l.AccountId))
+            .Where(l => (from == null || l.Date >= from) && (to == null || l.Date <= to))
+            .Where(l => contraAccountId == null || l.ContraAccountId == contraAccountId);
+        if (centerIds is not null)
+            query = query.Where(l => centerIds.Contains(l.CostCenterId));
+        var lines = await query.GroupBy(l => new { l.CurrencyId, l.CurrencyRate, l.Date })
+            .Select(g => new { g.Key, Debit = g.Sum(l => l.Debit), Credit = g.Sum(l => l.Credit) }).ToListAsync(ct);
+
+        var history = await rates.Query().AsNoTracking().Where(r => r.CurrencyId == currency.Id).ToListAsync(ct);
+        return new AccountBalance(accountId, currency.Id, CurrencyConverter.RateAt(currency, DateTime.Now, history),
+            lines.Sum(l => Convert(l.Debit, l.Key.CurrencyId, l.Key.CurrencyRate, l.Key.Date)),
+            lines.Sum(l => Convert(l.Credit, l.Key.CurrencyId, l.Key.CurrencyRate, l.Key.Date)));
+
+        decimal Convert(decimal amount, Guid lineCurrencyId, decimal lineRate, DateTime date) =>
+            CurrencyConverter.FromBase(amount, lineCurrencyId, lineRate, currency, date, history);
+    }
+
+    // المصدر: prcMaterial_GetStoreQty
+    public async Task<IReadOnlyList<MaterialQuantityRow>> GetMaterialQuantitiesAsync(
+        Guid materialId, Guid? storeId = null, bool byStore = true, bool byExpireDate = false, bool byClass = false,
+        bool byCostCenter = false, CancellationToken ct = default)
+    {
+        var material = await materials.GetRequiredAsync(materialId, ct);
+        var storeIds = storeId is { } store ? await scope.OfStoreAsync(store, ct) : null;
+        var moves = await (
+            from b in bills.Query().Where(b => b.IsPosted)
+            from i in b.Items
+            join t in billTypes.Query() on b.BillTypeId equals t.Id
+            where i.MaterialId == materialId
+            select new
+            {
+                StoreId = i.StoreId == Guid.Empty ? b.StoreId : i.StoreId,
+                CostCenterId = i.CostCenterId == Guid.Empty ? b.CostCenterId : i.CostCenterId,
+                i.ExpireDate, i.ClassName, t.IsInput, Quantity = i.Quantity + i.BonusQuantity
+            }).ToListAsync(ct);
+
+        var storeNames = await stores.Query().Select(s => new { s.Id, s.Name, s.LatinName })
+            .ToDictionaryAsync(s => s.Id, s => LocalName.Of(s.Name, s.LatinName), ct);
+        var centerNames = await costCenters.Query().Select(c => new { c.Id, c.Name, c.LatinName })
+            .ToDictionaryAsync(c => c.Id, c => LocalName.Of(c.Name, c.LatinName), ct);
+        return [.. moves.Where(m => storeIds is null || storeIds.Contains(m.StoreId))
+            .GroupBy(m => (
+                Store: byStore ? m.StoreId : (Guid?)null,
+                Expire: byExpireDate && material.HasExpireDate ? m.ExpireDate : (DateTime?)null,
+                Class: byClass ? m.ClassName : null,
+                Center: byCostCenter ? m.CostCenterId : (Guid?)null))
+            .Select(g => new MaterialQuantityRow(g.Key.Store, Name(storeNames, g.Key.Store), g.Key.Expire, g.Key.Class,
+                g.Key.Center, Name(centerNames, g.Key.Center), g.Sum(m => m.IsInput ? m.Quantity : -m.Quantity)))
+            .Where(r => Math.Abs(r.Quantity) > Tolerance.Quantity)
+            .OrderBy(r => r.ExpireDate).ThenBy(r => r.ClassName).ThenBy(r => r.StoreName)];
+
+        static string? Name(Dictionary<Guid, string> names, Guid? id) => id is { } key ? names.GetValueOrDefault(key, "") : null;
+    }
+
+    public async Task<IReadOnlyList<StockRow>> GetStockAsync(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default)
+    {
+        var storeIds = storeId is { } store ? await scope.OfStoreAsync(store, ct) : [];
+        return await (
             from b in balances.Query().AsNoTracking()
             join m in materials.Query() on b.MaterialId equals m.Id
             join s in stores.Query() on b.StoreId equals s.Id
-            where b.Quantity != 0 && (storeId == null || b.StoreId == storeId) && (materialId == null || b.MaterialId == materialId)
+            where b.Quantity != 0 && (storeId == null || storeIds.Contains(b.StoreId)) && (materialId == null || b.MaterialId == materialId)
             orderby m.Code, s.Code
             select new StockRow(m.Id, m.Code, m.Name, m.Unit1, s.Id, s.Name, b.Quantity, m.AveragePrice)).ToListAsync(ct);
+    }
 }

@@ -10,7 +10,7 @@ public class Store : CardEntity
     public Guid AccountId { get; private set; }  // AccountGUID
     public int Type { get; private set; }
     public long BranchMask { get; private set; }  // branchMask
-    public byte Kind { get; private set; }
+    public StoreKind Kind { get; private set; }
     public decimal StorageCapacity { get; private set; }
     public bool IsActive { get; private set; }
 
@@ -25,7 +25,7 @@ public class Store : CardEntity
     public void Update(
         string? code = null, string? name = null, string? latinName = null, int? number = null, int? security = null,
         string? notes = null, string? address = null, string? keeper = null, Guid? accountId = null, int? type = null,
-        long? branchMask = null, byte? kind = null, decimal? storageCapacity = null, bool? isActive = null)
+        long? branchMask = null, StoreKind? kind = null, decimal? storageCapacity = null, bool? isActive = null)
     {
         SetCard(code, name, latinName, number, security);
         Notes = Limit(notes, Notes, 250);
@@ -44,6 +44,13 @@ public class Store : CardEntity
         Hierarchy.EnsureValidParent(Id, newParentId, parentOf, "MamE0110", "MamE0111");
         ParentId = newParentId;
     }
+
+    /// <param name="inUse">هل للمستودع أبناء أو فيه مواد؟</param>
+    public void EnsureCanChangeKind(StoreKind newKind, bool inUse) =>
+        Ensure(newKind == Kind || !inUse, "CardType", Messages.CardTypeLocked, this);
+
+    public void EnsureHoldsMaterials() =>
+        Ensure(Kind == StoreKind.Normal, "StoreKind", Messages.CollectiveStoreNotAllowed, this);
 
     public void EnsureCanDelete(bool hasChildren, bool isUsed)
     {

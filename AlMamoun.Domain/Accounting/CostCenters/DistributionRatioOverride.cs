@@ -19,6 +19,21 @@ public class DistributionRatioOverride : AggregateRoot
         ParentId = NotEmpty(parentId);
     }
 
+    /// <summary>اسم الحقل كما يُخزّن في ControlDbColumn. سطر الحسميات يُخزّن برقمه.</summary>
+    /// <param name="adjustmentNumber">رقم سطر الحسميات، ويبدأ من 0.</param>
+    public static string ColumnOf(DistributionField field, int adjustmentNumber = 0) => field switch
+    {
+        DistributionField.BillMaterialAccount => "MatAccGUID",
+        DistributionField.BillCostCenter => "DefCostGUID",
+        DistributionField.BillAdjustmentAccount => adjustmentNumber.ToString(),
+        DistributionField.BillTypeMaterialAccount => "DefBillAccGUID",
+        DistributionField.ChequeAccount => "AccountGUID",
+        DistributionField.ChequePortfolioAccount => "Account2GUID",
+        DistributionField.ChequeCostCenter => "Cost1GUID",
+        DistributionField.ChequePortfolioCostCenter => "Cost2GUID",
+        _ => throw new ArgumentOutOfRangeException(nameof(field))
+    };
+
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(
         Guid? distributiveId = null, Guid? itemId = null, decimal? ratio = null, string? controlDbColumn = null,

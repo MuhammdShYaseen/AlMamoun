@@ -8,6 +8,9 @@ public interface ICostCenterService
     /// <summary>كل المراكز مرتبة حسب الرمز.</summary>
     Task<IReadOnlyList<CostCenterResponse>> GetAllAsync(CancellationToken ct = default);
 
+    /// <summary>بطاقة مركز واحد كاملة.</summary>
+    Task<CostCenterDetails> GetAsync(Guid id, CancellationToken ct = default);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     Task<Guid> CreateAsync(CostCenterRequest request, CancellationToken ct = default);
 

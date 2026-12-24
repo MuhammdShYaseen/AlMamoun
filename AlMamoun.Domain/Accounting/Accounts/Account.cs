@@ -100,11 +100,39 @@ public class Account : CardEntity
     /// <summary>القيود لا تسجَّل مباشرة على الحسابات الختامية والتجميعية والتوزيعية.</summary>
     public bool AcceptsEntries => Type == AccountType.Normal;
 
+    /// <summary>التجميعي يجمع حسابات في التقارير، والتوزيعي يوزع المبلغ على فروعه عند توليد القيد.</summary>
+    public bool HasItems => Type is AccountType.Composite or AccountType.Distributive;
+
+    /// <summary>الحساب الذي يُختار لزبون أو مستودع أو سطر قيد: عادي وليس له أبناء.</summary>
+    public void EnsureAcceptsEntries() =>
+        Ensure(AcceptsEntries && IsLeaf, "MamE0045", Messages.AccountNotForEntries, this);
+
+    /// <param name="inUse">هل للحساب أبناء أو عليه أسطر قيود؟</param>
+    public void EnsureCanChangeType(AccountType newType, bool inUse) =>
+        Ensure(newType == Type || !inUse, "CardType", Messages.CardTypeLocked, this);
+
+    /// <summary>الختامي لا يكون فرعاً. وفرع التوزيعي يستقبل القيد، فإما أن يقبل القيود أو يكون توزيعياً هو أيضاً.</summary>
+    public void EnsureCanContain(Account item) =>
+        Ensure(Type == AccountType.Distributive
+                ? item.Type == AccountType.Distributive || (item.AcceptsEntries && item.IsLeaf)
+                : item.Type != AccountType.Final,
+            "CompositeItems", Messages.CompositeItemNotAllowed, item, this);
+
     /// <summary>الرصيد كما يقارَن بالسقف، مع الشيكات المعلّقة إذا كان الحساب يحتسبها.</summary>
     public decimal LimitedBalance(decimal pendingReceivedCheques = 0, decimal pendingPaidCheques = 0)
     {
         var cheques = ConsiderChecksInBudget ? pendingReceivedCheques - pendingPaidCheques : 0;
         return BalanceLimitSide == BalanceLimitSide.Debit ? Balance + cheques : -Balance - cheques;
+    }
+
+    /// <summary>ينبّه إذا كان المبلغ سيتجاوز سقف الرصيد، دون أن يغيّر الرصيد. المصدر: prcCheckIfAccExceededBalance.</summary>
+    public DomainWarning? CheckLimit(decimal debit, decimal credit)
+    {
+        var change = BalanceLimitSide == BalanceLimitSide.Debit ? debit - credit : credit - debit;
+        var over = LimitedBalance() + change - BalanceLimit;
+        return BalanceLimitSide == BalanceLimitSide.None || over <= 0
+            ? null
+            : new DomainWarning("MamW0055", Id, Messages.AccountLimitExceeded, this, over);
     }
 
     /// <param name="newParentHasMovements">هل الأب الجديد مستخدم في قيود أو أنماط؟</param>

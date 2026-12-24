@@ -841,4 +841,55 @@
   <data name="VoucherHasNoLines" xml:space="preserve">
     <value>Voucher {0} has no lines.</value>
   </data>
+  <data name="AccountNotForEntries" xml:space="preserve">
+    <value>Account {0} does not accept entries.</value>
+  </data>
+  <data name="BaseCurrencyRateFixed" xml:space="preserve">
+    <value>The rate of the base currency {0} is always 1.</value>
+  </data>
+  <data name="CardTypeLocked" xml:space="preserve">
+    <value>The type of {0} cannot be changed because it has sub-cards or movements.</value>
+  </data>
+  <data name="CollectiveStoreNotAllowed" xml:space="preserve">
+    <value>Warehouse {0} is collective and cannot hold materials.</value>
+  </data>
+  <data name="CompositeItemCycle" xml:space="preserve">
+    <value>{0} cannot contain itself, directly or through its items.</value>
+  </data>
+  <data name="CompositeItemDuplicated" xml:space="preserve">
+    <value>An item is repeated in {0}.</value>
+  </data>
+  <data name="CompositeItemNotAllowed" xml:space="preserve">
+    <value>{0} cannot be an item of {1}.</value>
+  </data>
+  <data name="CompositeItemsNotAllowed" xml:space="preserve">
+    <value>{0} is a normal card, so it cannot have items.</value>
+  </data>
+  <data name="CustomerBarcodeUsed" xml:space="preserve">
+    <value>Barcode {0} is already used by {1}.</value>
+  </data>
+  <data name="DistributionRatioTotal" xml:space="preserve">
+    <value>The ratios of {0} must be positive and total 100. The total now is {1}.</value>
+  </data>
+  <data name="RateAlreadyExists" xml:space="preserve">
+    <value>Currency {0} already has a rate on {1}.</value>
+  </data>
+  <data name="RatiosNotChangeable" xml:space="preserve">
+    <value>The ratios of {0} cannot be changed in a document.</value>
+  </data>
+  <data name="StoreItemsOverlap" xml:space="preserve">
+    <value>Warehouse {0} is already included in another item of the collective warehouse.</value>
+  </data>
+  <data name="Entity_CurrencyRate" xml:space="preserve">
+    <value>Currency rate</value>
+  </data>
+  <data name="Entity_BalanceSheetSection" xml:space="preserve">
+    <value>Balance sheet section</value>
+  </data>
+  <data name="DistributionFieldNotAllowed" xml:space="preserve">
+    <value>The field {0} cannot be distributed in this document.</value>
+  </data>
+  <data name="DistributionItemUnknown" xml:space="preserve">
+    <value>The ratios of {0} contain a card that is not one of its items.</value>
+  </data>
 </root>

@@ -12,13 +12,19 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
 {
     /// <summary>قائمة الزبائن مع أرصدتهم. البحث في الاسم والهاتف.</summary>
     [HttpGet]
-    public Task<PagedResult<CustomerResponse>> GetList(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(search, page, pageSize, ct);
+    public Task<PagedResult<CustomerResponse>> GetList(
+        string? search = null, Guid? accountId = null, bool includeHidden = true, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        service.GetListAsync(search, accountId, includeHidden, page, pageSize, ct);
 
-    /// <summary>زبون واحد.</summary>
+    /// <summary>بطاقة زبون واحد كاملة.</summary>
     [HttpGet("{id:guid}")]
-    public Task<CustomerResponse> Get(Guid id, CancellationToken ct) =>
+    public Task<CustomerDetails> Get(Guid id, CancellationToken ct) =>
         service.GetAsync(id, ct);
+
+    /// <summary>آخر سعر لكل مادة عند الزبون.</summary>
+    [HttpGet("{id:guid}/prices")]
+    public Task<IReadOnlyList<CustomerPriceResponse>> GetPrices(Guid id, CancellationToken ct) =>
+        service.GetPricesAsync(id, ct);
 
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]
@@ -30,8 +36,8 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
     public Task Update(Guid id, CustomerRequest request, CancellationToken ct) =>
         service.UpdateAsync(id, request, ct);
 
-    /// <summary>حذف. يُرفض إذا كان السجل مستخدماً.</summary>
+    /// <summary>حذف. يُرفض إذا كان السجل مستخدماً. حسابه يبقى إلا إذا أُرسل withAccount = true.</summary>
     [HttpDelete("{id:guid}")]
-    public Task Delete(Guid id, CancellationToken ct) =>
-        service.DeleteAsync(id, ct);
+    public Task Delete(Guid id, bool withAccount = false, CancellationToken ct = default) =>
+        service.DeleteAsync(id, withAccount, ct);
 }

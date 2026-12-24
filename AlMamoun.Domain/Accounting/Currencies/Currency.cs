@@ -30,5 +30,12 @@ public class Currency : CardEntity
         Date = date ?? Date;
         LatinPartName = Limit(latinPartName, LatinPartName, 250);
         BranchMask = branchMask ?? BranchMask;
+        EnsureBaseRate(Rate);
     }
+
+    /// <summary>العملة الأساسية رقمها 1، وكل المبالغ مخزّنة بها، فسعرها ثابت. المصدر: prcCheckDB_ac_Fields.</summary>
+    public bool IsBase => Number == 1;
+
+    public void EnsureBaseRate(decimal rate) =>
+        Ensure(!IsBase || rate == 1, "CurrencyRate", Messages.BaseCurrencyRateFixed, this);
 }

@@ -98,7 +98,10 @@ public class Cheque : AggregateRoot
     /// <summary>سجل العمليات بالترتيب.</summary>
     public IReadOnlyList<ChequeHistoryEntry> History => _history;
 
-    public decimal Remaining => Value - CollectedValue;
+    /// <summary>ما لم يُقبض أو يُدفع بعد. صفر إذا انتهت الورقة أو أُعيدت. المصدر: تقرير حركة الأوراق المالية.</summary>
+    public decimal Remaining => State is ChequeState.Pending or ChequeState.PartiallySettled or ChequeState.Undelivered
+        or ChequeState.Endorsed or ChequeState.UnderCollection or ChequeState.UnderDiscounting or ChequeState.Discounted
+        ? Value - CollectedValue : 0;
 
     /// <summary>الدفعات التي غطت كامل القيمة تُبقي الحالة PartiallySettled. المصدر: fnGetChequesByState.</summary>
     public bool IsClosed => State is ChequeState.Settled or ChequeState.Collected

@@ -841,4 +841,55 @@
   <data name="VoucherHasNoLines" xml:space="preserve">
     <value>{0} numaralı fişte satır yok.</value>
   </data>
+  <data name="AccountNotForEntries" xml:space="preserve">
+    <value>{0} hesabı kayıt kabul etmez.</value>
+  </data>
+  <data name="BaseCurrencyRateFixed" xml:space="preserve">
+    <value>Temel para birimi {0} kuru her zaman 1 olmalıdır.</value>
+  </data>
+  <data name="CardTypeLocked" xml:space="preserve">
+    <value>{0} kartının alt kartları veya hareketleri olduğu için türü değiştirilemez.</value>
+  </data>
+  <data name="CollectiveStoreNotAllowed" xml:space="preserve">
+    <value>{0} deposu toplu depodur, üzerine malzeme kaydedilemez.</value>
+  </data>
+  <data name="CompositeItemCycle" xml:space="preserve">
+    <value>{0} kendisini doğrudan veya alt öğeleri üzerinden içeremez.</value>
+  </data>
+  <data name="CompositeItemDuplicated" xml:space="preserve">
+    <value>{0} içinde tekrarlanan bir öğe var.</value>
+  </data>
+  <data name="CompositeItemNotAllowed" xml:space="preserve">
+    <value>{0}, {1} kartının öğesi olamaz.</value>
+  </data>
+  <data name="CompositeItemsNotAllowed" xml:space="preserve">
+    <value>{0} normal bir karttır, öğeleri olamaz.</value>
+  </data>
+  <data name="CustomerBarcodeUsed" xml:space="preserve">
+    <value>{0} barkodu {1} tarafından kullanılıyor.</value>
+  </data>
+  <data name="DistributionRatioTotal" xml:space="preserve">
+    <value>{0} oranları pozitif olmalı ve toplamı 100 olmalıdır. Şu anki toplam {1}.</value>
+  </data>
+  <data name="RateAlreadyExists" xml:space="preserve">
+    <value>{0} para biriminin {1} tarihinde zaten bir kuru var.</value>
+  </data>
+  <data name="RatiosNotChangeable" xml:space="preserve">
+    <value>{0} oranları belge içinde değiştirilemez.</value>
+  </data>
+  <data name="StoreItemsOverlap" xml:space="preserve">
+    <value>{0} deposu, toplu deponun başka bir öğesine zaten dahildir.</value>
+  </data>
+  <data name="Entity_CurrencyRate" xml:space="preserve">
+    <value>Döviz kuru</value>
+  </data>
+  <data name="Entity_BalanceSheetSection" xml:space="preserve">
+    <value>Bilanço kalemi</value>
+  </data>
+  <data name="DistributionFieldNotAllowed" xml:space="preserve">
+    <value>{0} alanı bu belgede dağıtılamaz.</value>
+  </data>
+  <data name="DistributionItemUnknown" xml:space="preserve">
+    <value>{0} oranlarında, onun öğelerinden olmayan bir kart var.</value>
+  </data>
 </root>

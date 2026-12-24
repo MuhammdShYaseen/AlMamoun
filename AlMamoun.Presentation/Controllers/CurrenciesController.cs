@@ -24,10 +24,30 @@ public sealed class CurrenciesController(ICurrencyService service) : ControllerB
     public Task Update(Guid id, CurrencyRequest request, CancellationToken ct) =>
         service.UpdateAsync(id, request, ct);
 
-    /// <summary>تسجيل سعر العملة من تاريخ معيّن فصاعداً.</summary>
+    /// <summary>سجل أسعار العملة، الأحدث أولاً.</summary>
+    [HttpGet("{id:guid}/rates")]
+    public Task<IReadOnlyList<CurrencyRateResponse>> GetRates(Guid id, DateTime? from = null, DateTime? to = null, CancellationToken ct = default) =>
+        service.GetRatesAsync(id, from, to, ct);
+
+    /// <summary>السعر المعتمد في تاريخ معيّن، أو اليوم.</summary>
+    [HttpGet("{id:guid}/rate")]
+    public Task<decimal> GetRate(Guid id, DateTime? date = null, CancellationToken ct = default) =>
+        service.GetRateAsync(id, date, ct);
+
+    /// <summary>تسجيل سعر العملة من تاريخ معيّن فصاعداً. إذا كان للتاريخ سعر يلزم overwrite = true.</summary>
     [HttpPost("{id:guid}/rates")]
-    public Task AddRate(Guid id, DateTime date, decimal rate, CancellationToken ct) =>
-        service.AddRateAsync(id, date, rate, ct);
+    public Task SetRate(Guid id, DateTime date, decimal rate, bool overwrite = false, CancellationToken ct = default) =>
+        service.SetRateAsync(id, date, rate, overwrite, ct);
+
+    /// <summary>حذف سعر من السجل.</summary>
+    [HttpDelete("{id:guid}/rates/{rateId:guid}")]
+    public Task DeleteRate(Guid id, Guid rateId, CancellationToken ct) =>
+        service.DeleteRateAsync(id, rateId, ct);
+
+    /// <summary>ملء سجل الأسعار من أسعار العملات المستعملة في القيود. يعيد عدد الأسعار المسجّلة.</summary>
+    [HttpPost("rates/generate")]
+    public Task<int> GenerateRates(GenerateRatesRequest request, CancellationToken ct) =>
+        service.GenerateRatesAsync(request, ct);
 
     /// <summary>حذف. يُرفض إذا كان السجل مستخدماً.</summary>
     [HttpDelete("{id:guid}")]

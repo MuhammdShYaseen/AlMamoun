@@ -3,6 +3,8 @@ using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.DTOs.Customers;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Customers;
+using AlMamoun.Domain.Distribution.Visits;
+using AlMamoun.Domain.Inventory.Materials;
 
 namespace AlMamoun.Application.Customers;
 
@@ -10,34 +12,76 @@ namespace AlMamoun.Application.Customers;
 public sealed class CustomerService(
     IRepository<Customer> customers,
     IRepository<Account> accounts,
+    IRepository<CustomerMaterialPrice> prices,
+    IRepository<Material> materials,
+    IRepository<DistributionRoute> routes,
     AccountService accountService,
+    CardScope scope,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICustomerService
 {
-    public async Task<CustomerResponse> GetAsync(Guid id, CancellationToken ct = default) =>
-        await Responses(customers.Query().Where(c => c.Id == id)).FirstOrDefaultAsync(ct)
-            ?? throw RepositoryExtensions.NotFound<Customer>();
+    // ── القراءة ──────────────────────────────────────────────────────────────
 
-    public Task<PagedResult<CustomerResponse>> GetListAsync(
-        string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        Responses(customers.Query()
-                .Where(c => search == null || c.CustomerName.Contains(search) || c.LatinName.Contains(search)
-                    || c.Phone1.Contains(search) || c.Mobile.Contains(search))
-                .OrderBy(c => c.CustomerName))
-            .ToPagedAsync(page, pageSize, ct);
+    public async Task<CustomerDetails> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var c = await customers.GetRequiredAsync(id, ct);
+        var account = await accounts.GetByIdAsync(c.AccountId, ct);
+        return new CustomerDetails
+        {
+            Id = c.Id, Number = c.Number, Name = c.CustomerName, LatinName = c.LatinName, Notes = c.Notes, Security = c.Security,
+            AccountId = c.AccountId, AccountCode = account?.Code ?? "", Debit = account?.Debit ?? 0, Credit = account?.Credit ?? 0,
+            DefaultPrice = c.DefaultPrice, DiscountRatio = c.DiscountRatio, ContraDiscountAccountId = c.ContraDiscountAccountId,
+            ConditionalContraDiscountAccountId = c.ConditionalContraDiscountAccountId, AddedValueAccountId = c.AddedValueAccountId,
+            CostCenterId = c.CostCenterId, Barcode = c.Barcode, Head = c.Head, PictureId = c.PictureId, IsHidden = c.Hide,
+            Phone = c.Phone1, Phone2 = c.Phone2, Mobile = c.Mobile, Fax = c.Fax, Telex = c.Telex, Pager = c.Pager, Email = c.Email,
+            HomePage = c.HomePage, Country = c.Country, City = c.City, Area = c.Area, Street = c.Street, Address = c.Address,
+            PostBox = c.PostBox, ZipCode = c.ZipCode, GpsX = c.GpsX, GpsY = c.GpsY, GpsZ = c.GpsZ,
+            Prefix = c.Prefix, Suffix = c.Suffix, Nationality = c.Nationality, Gender = c.Gender, Certificate = c.Certificate,
+            Job = c.Job, JobCategory = c.JobCategory, Hobbies = c.Hobbies,
+            DateOfBirth = c.DateOfBirth == Entity.NoDate ? null : c.DateOfBirth,
+            UserField1 = c.UserField1, UserField2 = c.UserField2, UserField3 = c.UserField3, UserField4 = c.UserField4
+        };
+    }
+
+    public async Task<PagedResult<CustomerResponse>> GetListAsync(
+        string? search = null, Guid? accountId = null, bool includeHidden = true, int page = 1, int pageSize = 100, CancellationToken ct = default)
+    {
+        var accountIds = accountId is { } id ? (await scope.OfAccountAsync(id, ct)).ConvertAll(a => a.Id) : null;
+        var query = customers.Query().AsNoTracking()
+            .Where(c => search == null || c.CustomerName.Contains(search) || c.LatinName.Contains(search)
+                || c.Phone1.Contains(search) || c.Phone2.Contains(search) || c.Mobile.Contains(search) || c.Barcode == search)
+            .Where(c => includeHidden || !c.Hide);
+        if (accountIds is not null)
+            query = query.Where(c => accountIds.Contains(c.AccountId));
+        return await (
+            from c in query
+            join a in accounts.Query() on c.AccountId equals a.Id
+            orderby c.CustomerName
+            select new CustomerResponse(c.Id, c.Number, c.CustomerName, c.LatinName, c.AccountId, a.Code, a.Debit, a.Credit,
+                c.Phone1, c.Mobile, c.Email, c.Address, c.City, c.Country, c.Hide, c.Notes)).ToPagedAsync(page, pageSize, ct);
+    }
+
+    public async Task<IReadOnlyList<CustomerPriceResponse>> GetPricesAsync(Guid id, CancellationToken ct = default) =>
+        await (
+            from p in prices.Query().AsNoTracking()
+            join m in materials.Query() on p.MaterialId equals m.Id
+            where p.CustomerId == id
+            orderby m.Code, p.Unit
+            select new CustomerPriceResponse(m.Id, m.Code, m.Name, p.Unit, p.Price, p.DiscountValue, p.ExtraValue,
+                p.CurrencyId, p.CurrencyRate, p.Date)).ToListAsync(ct);
+
+    // ── التعديل ──────────────────────────────────────────────────────────────
 
     public Task<Guid> CreateAsync(CustomerRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            Guid accountId;
+            await EnsureBarcodeIsFreeAsync(request.Barcode, Guid.Empty, ct);
             if (request.AccountId is { } existing)
-                accountId = (await accounts.GetRequiredAsync(existing, ct)).Id;
-            else
-                accountId = await accountService.AddAsync(new AccountRequest
-                {
-                    Code = request.AccountCode, Name = request.Name, LatinName = request.LatinName,
-                    ParentId = request.ParentAccountId
-                }, ct);
+                (await accounts.GetRequiredAsync(existing, ct)).EnsureAcceptsEntries();
+            var accountId = request.AccountId ?? await accountService.AddAsync(new AccountRequest
+            {
+                Code = request.AccountCode, Name = request.Name, LatinName = request.LatinName, ParentId = request.ParentAccountId
+            }, ct);
 
             var customer = new Customer(request.Name ?? "", accountId);
             customer.Update(number: await customers.Query().NextNumberAsync(c => c.Number, ct), security: 1);
@@ -49,32 +93,56 @@ public sealed class CustomerService(
     public Task UpdateAsync(Guid id, CustomerRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            Apply(await customers.GetRequiredAsync(id, ct), request);
+            await EnsureBarcodeIsFreeAsync(request.Barcode, id, ct);
+            var customer = await customers.GetRequiredAsync(id, ct);
+            if (request.AccountId is { } accountId && accountId != customer.AccountId)
+            {
+                (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
+                customer.ChangeAccount(accountId);
+            }
+            Apply(customer, request);
             return true;
         }, ct);
 
-    public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
+    // المصدر: prcAccount_delete و trg_cu000_DistLines
+    public Task DeleteAsync(Guid id, bool withAccount = false, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
             var customer = await customers.GetRequiredAsync(id, ct);
-            if (await usage.IsUsedAsync<Customer>(id, ct))
+            if (await usage.IsUsedAsync<Customer>(id, ct, typeof(CustomerMaterialPrice), typeof(DistributionRoute)))
                 throw new DomainException("InUse", Messages.CardInUse, customer.CustomerName);
+
+            prices.RemoveRange(await prices.Query().Where(p => p.CustomerId == id).ToListAsync(ct));
+            routes.RemoveRange(await routes.Query().Where(r => r.CustomerId == id).ToListAsync(ct));
             customers.Remove(customer);
+            if (withAccount)
+            {
+                // حفظ ضمن الـ transaction نفسها، حتى لا يُعدّ الحساب مستخدماً في بطاقة الزبون المحذوفة
+                await unitOfWork.SaveChangesAsync(ct);
+                await accountService.RemoveAsync(customer.AccountId, ct);
+            }
             return true;
         }, ct);
 
-    private IQueryable<CustomerResponse> Responses(IQueryable<Customer> query) =>
-        from c in query.AsNoTracking()
-        join a in accounts.Query() on c.AccountId equals a.Id
-        select new CustomerResponse(c.Id, c.Number, c.CustomerName, c.LatinName, c.AccountId, a.Code, a.Debit, a.Credit,
-            c.Phone1, c.Mobile, c.Email, c.Address, c.City, c.Country, c.Notes);
-
-    private static void Apply(Customer customer, CustomerRequest request)
+    // المصدر: trg_cu000_Barcode
+    private async Task EnsureBarcodeIsFreeAsync(string? barcode, Guid customerId, CancellationToken ct)
     {
-        customer.Update(customerName: request.Name, latinName: request.LatinName, notes: request.Notes,
-            defaultPrice: request.DefaultPrice, discountRatio: request.DiscountRatio,
-            addedValueAccountId: request.AddedValueAccountId, costCenterId: request.CostCenterId);
-        customer.SetContact(address: request.Address, phone1: request.Phone, email: request.Email, mobile: request.Mobile,
-            city: request.City, country: request.Country);
+        if (!string.IsNullOrEmpty(barcode)
+            && await customers.Query().FirstOrDefaultAsync(c => c.Barcode == barcode && c.Id != customerId, ct) is { } other)
+            throw new DomainException("MamE0550", Messages.CustomerBarcodeUsed, barcode, other.CustomerName);
+    }
+
+    private static void Apply(Customer customer, CustomerRequest r)
+    {
+        customer.Update(customerName: r.Name, latinName: r.LatinName, notes: r.Notes, security: r.Security,
+            defaultPrice: r.DefaultPrice, discountRatio: r.DiscountRatio, contraDiscountAccountId: r.ContraDiscountAccountId,
+            conditionalContraDiscountAccountId: r.ConditionalContraDiscountAccountId, addedValueAccountId: r.AddedValueAccountId,
+            costCenterId: r.CostCenterId, barcode: r.Barcode, head: r.Head, pictureId: r.PictureId, hide: r.IsHidden);
+        customer.SetContact(address: r.Address, phone1: r.Phone, phone2: r.Phone2, fax: r.Fax, telex: r.Telex, email: r.Email,
+            homePage: r.HomePage, gpsX: r.GpsX, gpsY: r.GpsY, gpsZ: r.GpsZ, area: r.Area, city: r.City, street: r.Street,
+            postBox: r.PostBox, zipCode: r.ZipCode, mobile: r.Mobile, pager: r.Pager, country: r.Country);
+        customer.SetPersonal(nationality: r.Nationality, prefix: r.Prefix, suffix: r.Suffix, hobbies: r.Hobbies, gender: r.Gender,
+            certificate: r.Certificate, dateOfBirth: r.DateOfBirth, job: r.Job, jobCategory: r.JobCategory,
+            userField1: r.UserField1, userField2: r.UserField2, userField3: r.UserField3, userField4: r.UserField4);
     }
 }

@@ -15,4 +15,6 @@ public class CurrencyRate : AggregateRoot
         Date = date;
         Rate = rate;
     }
+
+    public void ChangeRate(decimal rate) => Rate = rate;
 }

@@ -54,6 +54,8 @@ public sealed record BillRequest
     public Guid? CurrencyId { get; init; }
     public decimal? CurrencyRate { get; init; }
     public string? Notes { get; init; }
+    /// <summary>نسب توزيع خاصة بهذه الفاتورة، إذا كان أحد حساباتها أو مركز كلفتها توزيعياً ويسمح بتغيير نسبه. في التعديل: null تُبقي النسب كما هي.</summary>
+    public IReadOnlyList<DocumentDistribution>? Distributions { get; init; }
 }
 
 public sealed record BillItemResponse(
@@ -69,7 +71,8 @@ public sealed record BillResponse(
     Guid AccountId, PaymentMethod PaymentMethod, Guid StoreId, Guid CurrencyId, decimal CurrencyRate,
     decimal Total, decimal TotalDiscount, decimal TotalExtra, decimal Vat, decimal NetTotal, decimal FirstPayment,
     decimal Profits, bool IsPosted, bool HasEntry, string Notes,
-    IReadOnlyList<BillItemResponse> Items, IReadOnlyList<BillAdjustmentResponse> Adjustments);
+    IReadOnlyList<BillItemResponse> Items, IReadOnlyList<BillAdjustmentResponse> Adjustments,
+    IReadOnlyList<DocumentDistribution> Distributions);
 
 public sealed record BillSummary(
     Guid Id, int Number, DateTime Date, Guid BillTypeId, Guid CustomerId, string CustomerName, PaymentMethod PaymentMethod,

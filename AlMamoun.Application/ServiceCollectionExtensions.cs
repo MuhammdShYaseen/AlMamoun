@@ -48,6 +48,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AccountService>();
         services.AddScoped<CurrencyService>();
         services.AddScoped<Ledger>();
+        services.AddScoped<DocumentDistributions>();
+        services.AddScoped<CardScope>();
         services.AddScoped<BillStock>();
         return services;
     }

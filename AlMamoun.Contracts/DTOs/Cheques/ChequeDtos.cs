@@ -18,6 +18,8 @@ public sealed record ChequeRequest
     public decimal? CurrencyRate { get; init; }
     public Guid? CostCenterId { get; init; }
     public Guid? BranchId { get; init; }
+    /// <summary>نسب توزيع خاصة بهذه الورقة، إذا كان حسابها أو مركز كلفتها توزيعياً ويسمح بتغيير نسبه.</summary>
+    public IReadOnlyList<DocumentDistribution>? Distributions { get; init; }
 }
 
 /// <summary>عملية على الشيك، مثل التحصيل أو التظهير أو الخصم.</summary>
@@ -45,8 +47,10 @@ public sealed record ChequeResponse(
     Guid Id, int Number, string ChequeNumber, Guid TypeId, string TypeName, ChequeDirection Direction,
     ChequeState State, string StateName, bool IsClosed, DateTime Date, DateTime DueDate, decimal Value, decimal Remaining,
     Guid AccountId, Guid EndorseAccountId, Guid CurrencyId, decimal CurrencyRate, string IssuerName, string Notes,
-    IReadOnlyList<ChequeHistoryResponse> History, IReadOnlyList<ChequeOperationOption> AvailableOperations);
+    IReadOnlyList<ChequeHistoryResponse> History, IReadOnlyList<ChequeOperationOption> AvailableOperations,
+    IReadOnlyList<DocumentDistribution> Distributions);
 
+/// <param name="CollectedValue">ما قُبض أو دُفع حتى الآن بالعملة الأساسية: كامل القيمة إذا انتهت الورقة، ومجموع الدفعات إذا كانت جزئية.</param>
 public sealed record ChequeSummary(
     Guid Id, int Number, string ChequeNumber, ChequeDirection Direction, ChequeState State, DateTime Date, DateTime DueDate,
     decimal Value, decimal CollectedValue, Guid AccountId);
