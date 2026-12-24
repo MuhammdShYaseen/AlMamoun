@@ -973,4 +973,7 @@
   <data name="BillTypeSystemDelete" xml:space="preserve">
     <value>{0} sistem türü silinemez, çünkü son raporlar onu kullanır.</value>
   </data>
+  <data name="EntryColumnsInvalid" xml:space="preserve">
+    <value>{0} sütunları tekrarlanamaz ve hesabı içermelidir.</value>
+  </data>
 </root>

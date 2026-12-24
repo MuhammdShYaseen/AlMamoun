@@ -126,8 +126,8 @@ public class JournalEntryTypeConfiguration : IEntityTypeConfiguration<JournalEnt
         builder.Column(x => x.FieldNotes, "FldNotes", "int", "(0)");
         builder.Column(x => x.FieldCurrencyName, "FldCurName", "int", "(0)");
         builder.Column(x => x.FieldCurrencyRate, "FldCurVal", "int", "(0)");
-        builder.Column(x => x.FieldStat, "FldStat", "int", "(0)");
-        builder.Column(x => x.FieldCostNumber, "FldCostPtr", "int", "(0)");
+        builder.Column(x => x.FieldClass, "FldStat", "int", "(0)");
+        builder.Column(x => x.FieldCostCenter, "FldCostPtr", "int", "(0)");
         builder.Column(x => x.FieldDate, "FldDate", "int", "(0)");
         builder.Column(x => x.FieldVendor, "FldVendor", "int", "(0)");
         builder.Column(x => x.FieldSalesman, "FldSalesMan", "int", "(0)");

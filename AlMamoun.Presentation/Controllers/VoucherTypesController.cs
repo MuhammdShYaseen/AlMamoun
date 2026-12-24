@@ -14,6 +14,11 @@ public sealed class VoucherTypesController(IVoucherTypeService service) : Contro
     public Task<IReadOnlyList<VoucherTypeResponse>> GetAll(CancellationToken ct) =>
         service.GetAllAsync(ct);
 
+    /// <summary>بطاقة نمط كاملة.</summary>
+    [HttpGet("{id:guid}")]
+    public Task<VoucherTypeDetails> Get(Guid id, CancellationToken ct) =>
+        service.GetAsync(id, ct);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]
     public Task<Guid> Create(VoucherTypeRequest request, CancellationToken ct) =>

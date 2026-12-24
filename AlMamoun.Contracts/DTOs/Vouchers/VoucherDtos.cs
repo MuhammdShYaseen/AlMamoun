@@ -21,23 +21,3 @@ public sealed record VoucherRequest
 public sealed record VoucherResponse(
     Guid Id, int Number, DateTime Date, Guid TypeId, string TypeName, Guid AccountId, string Notes,
     Guid CurrencyId, decimal CurrencyRate);
-
-/// <summary>نمط السند. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
-public sealed record VoucherTypeRequest
-{
-    public string? Name { get; init; }
-    public string? LatinName { get; init; }
-    /// <summary>الحساب الرئيسي الافتراضي، مثل الصندوق.</summary>
-    public Guid? DefaultAccountId { get; init; }
-    /// <summary>true: لكل سطر سطر مقابل على الحساب الرئيسي. false: سطر واحد بالمجموع.</summary>
-    public bool? Detailed { get; init; }
-    public bool? AutoPost { get; init; }
-    public bool? ForceCostCenter { get; init; }
-    /// <summary>هل يُكتب مركز الكلفة على سطر الحساب الرئيسي أيضاً؟</summary>
-    public bool? CostForBothAccounts { get; init; }
-    /// <summary>هل تُفصل الضريبة من المبلغ للحسابات التي لها ضريبة؟</summary>
-    public bool? UsesVat { get; init; }
-}
-
-public sealed record VoucherTypeResponse(
-    Guid Id, string Name, string LatinName, Guid DefaultAccountId, bool Detailed, bool AutoPost, bool ForceCostCenter, bool UsesVat);

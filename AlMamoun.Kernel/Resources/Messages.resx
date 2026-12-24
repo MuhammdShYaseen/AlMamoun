@@ -973,4 +973,7 @@
   <data name="BillTypeSystemDelete" xml:space="preserve">
     <value>The system type {0} cannot be deleted, because the final reports use it.</value>
   </data>
+  <data name="EntryColumnsInvalid" xml:space="preserve">
+    <value>The columns of {0} must not repeat, and must include the account.</value>
+  </data>
 </root>

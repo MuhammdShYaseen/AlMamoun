@@ -2672,5 +2672,11 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("BillTypeSystemDelete", resourceCulture);
             }
         }
+
+        public static string EntryColumnsInvalid {
+            get {
+                return ResourceManager.GetString("EntryColumnsInvalid", resourceCulture);
+            }
+        }
     }
 }

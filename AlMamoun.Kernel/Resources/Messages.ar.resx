@@ -973,4 +973,7 @@
   <data name="BillTypeSystemDelete" xml:space="preserve">
     <value>لا يمكن حذف نمط النظام {0}، لأن التقارير الختامية تعتمد عليه.</value>
   </data>
+  <data name="EntryColumnsInvalid" xml:space="preserve">
+    <value>أعمدة النمط {0} لا تتكرر، ويجب أن يكون فيها اسم الحساب.</value>
+  </data>
 </root>

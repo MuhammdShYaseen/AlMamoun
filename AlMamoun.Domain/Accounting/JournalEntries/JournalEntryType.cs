@@ -1,4 +1,7 @@
-﻿namespace AlMamoun.Domain.Accounting.JournalEntries;
+﻿using System.Reflection;
+using AlMamoun.Domain.Accounting.Accounts;
+
+namespace AlMamoun.Domain.Accounting.JournalEntries;
 
 /// <summary>نمط سند. الجدول: et000</summary>
 public class JournalEntryType : AggregateRoot
@@ -23,8 +26,8 @@ public class JournalEntryType : AggregateRoot
     public int FieldNotes { get; private set; }  // FldNotes
     public int FieldCurrencyName { get; private set; }  // FldCurName
     public int FieldCurrencyRate { get; private set; }  // FldCurVal
-    public int FieldStat { get; private set; }  // FldStat
-    public int FieldCostNumber { get; private set; }  // FldCostPtr
+    public int FieldClass { get; private set; }  // FldStat
+    public int FieldCostCenter { get; private set; }  // FldCostPtr
     public int FieldDate { get; private set; }  // FldDate
     public int FieldVendor { get; private set; }  // FldVendor
     public int FieldSalesman { get; private set; }  // FldSalesMan
@@ -108,34 +111,32 @@ public class JournalEntryType : AggregateRoot
         IsUsingAddedValue = isUsingAddedValue ?? IsUsingAddedValue;
     }
 
-    /// <summary>الحقول الظاهرة في شاشة السند. يعدّل القيم الممررة فقط.</summary>
-    public void SetFields(
-        int? fieldAccountName = null, int? fieldDebit = null, int? fieldCredit = null, int? fieldNotes = null,
-        int? fieldCurrencyName = null, int? fieldCurrencyRate = null, int? fieldStat = null,
-        int? fieldCostNumber = null, int? fieldDate = null, int? fieldVendor = null, int? fieldSalesman = null,
-        int? fieldAccountParent = null, int? fieldAccountFinal = null, int? fieldAccountCredit = null,
-        int? fieldAccountDebit = null, int? fieldAccountBalance = null, int? fieldContraAccount = null,
-        int? fieldCurrencyEquivalent = null, int? fieldAddedValue = null)
+    /// <summary>لكل عمود خاصية باسمه تبدأ بـ Field، قيمتها ترتيبه في شاشة السند، والصفر يعني أنه مخفي.</summary>
+    private static readonly Dictionary<EntryColumn, PropertyInfo> ColumnProperties =
+        Enum.GetValues<EntryColumn>().ToDictionary(c => c, c => typeof(JournalEntryType).GetProperty($"Field{c}")!);
+
+    /// <summary>أعمدة شاشة السند الظاهرة، مرتبة كما تظهر.</summary>
+    public IReadOnlyList<EntryColumn> GetColumns() =>
+        [.. ColumnProperties.Select(p => (Column: p.Key, Position: (int)p.Value.GetValue(this)!))
+            .Where(c => c.Position > 0).OrderBy(c => c.Position).Select(c => c.Column)];
+
+    public void SetColumns(IReadOnlyList<EntryColumn> columns)
     {
-        FieldAccountName = fieldAccountName ?? FieldAccountName;
-        FieldDebit = fieldDebit ?? FieldDebit;
-        FieldCredit = fieldCredit ?? FieldCredit;
-        FieldNotes = fieldNotes ?? FieldNotes;
-        FieldCurrencyName = fieldCurrencyName ?? FieldCurrencyName;
-        FieldCurrencyRate = fieldCurrencyRate ?? FieldCurrencyRate;
-        FieldStat = fieldStat ?? FieldStat;
-        FieldCostNumber = fieldCostNumber ?? FieldCostNumber;
-        FieldDate = fieldDate ?? FieldDate;
-        FieldVendor = fieldVendor ?? FieldVendor;
-        FieldSalesman = fieldSalesman ?? FieldSalesman;
-        FieldAccountParent = fieldAccountParent ?? FieldAccountParent;
-        FieldAccountFinal = fieldAccountFinal ?? FieldAccountFinal;
-        FieldAccountCredit = fieldAccountCredit ?? FieldAccountCredit;
-        FieldAccountDebit = fieldAccountDebit ?? FieldAccountDebit;
-        FieldAccountBalance = fieldAccountBalance ?? FieldAccountBalance;
-        FieldContraAccount = fieldContraAccount ?? FieldContraAccount;
-        FieldCurrencyEquivalent = fieldCurrencyEquivalent ?? FieldCurrencyEquivalent;
-        FieldAddedValue = fieldAddedValue ?? FieldAddedValue;
+        Ensure(columns.Distinct().Count() == columns.Count && columns.Contains(EntryColumn.AccountName),
+            "EntryColumns", Messages.EntryColumnsInvalid, Name);
+        var positions = columns.Select((c, i) => (c, i)).ToDictionary(c => c.c, c => c.i + 1);
+        foreach (var (column, property) in ColumnProperties)
+            property.SetValue(this, positions.GetValueOrDefault(column));
+    }
+
+    /// <summary>الحساب الافتراضي للسند حساب فرعي، أو توزيعي يوزع القيد مبلغه.</summary>
+    public static void EnsureDefaultAccountUsable(Account account)
+    {
+        if (account.Type != AccountType.Distributive)
+        {
+            account.EnsureLeaf();
+            account.EnsureAcceptsEntries();
+        }
     }
 
     public void EnsureCanDelete(bool isUsed) =>
