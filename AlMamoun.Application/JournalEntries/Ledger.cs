@@ -67,8 +67,10 @@ public sealed class Ledger(
         return data;
     }
 
-    internal Task<int> NextNumberAsync(Guid branchId, CancellationToken ct) =>
-        entries.Query().Where(e => branchId == Guid.Empty || e.BranchId == branchId).NextNumberAsync(e => e.Number, ct);
+    internal Task<int> NextNumberAsync(Guid branchId, CancellationToken ct) => NumberOrNextAsync(null, branchId, ct);
+
+    internal Task<int> NumberOrNextAsync(int? wanted, Guid branchId, CancellationToken ct) =>
+        entries.Query().Where(e => branchId == Guid.Empty || e.BranchId == branchId).NumberOrNextAsync(wanted, e => e.Number, ct);
 
     /// <summary>يضيف القيد المولّد مع ربطه بالمستند، ويرحّله إذا طُلب ذلك.</summary>
     internal async Task<IReadOnlyList<DomainWarning>> AddAsync(

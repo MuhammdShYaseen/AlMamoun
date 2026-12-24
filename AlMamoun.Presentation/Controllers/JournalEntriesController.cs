@@ -10,11 +10,11 @@ namespace AlMamoun.Presentation.Controllers;
 [Route("api/journal-entries")]
 public sealed class JournalEntriesController(IJournalEntryService service) : ControllerBase
 {
-    /// <summary>قائمة القيود، الأحدث أولاً.</summary>
+    /// <summary>قائمة القيود المطابقة للشروط، الأحدث أولاً.</summary>
     [HttpGet]
-    public Task<PagedResult<JournalEntrySummary>> GetList(DateTime? from = null, DateTime? to = null, bool? isPosted = null,
+    public Task<PagedResult<JournalEntrySummary>> GetList([FromQuery] JournalEntryFilter filter,
         int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(from, to, isPosted, page, pageSize, ct);
+        service.GetListAsync(filter, page, pageSize, ct);
 
     /// <summary>قيد كامل مع أسطره.</summary>
     [HttpGet("{id:guid}")]
@@ -35,6 +35,21 @@ public sealed class JournalEntriesController(IJournalEntryService service) : Con
     [HttpPut("{id:guid}")]
     public Task<SaveResult> Replace(Guid id, JournalEntryRequest request, CancellationToken ct) =>
         service.ReplaceAsync(id, request, ct);
+
+    /// <summary>تعديل بيان القيد أو أسطره دون فك ترحيله. يتعدل معه بيان سند القبض أو الدفع.</summary>
+    [HttpPut("{id:guid}/notes")]
+    public Task UpdateNotes(Guid id, EntryNotesRequest request, CancellationToken ct) =>
+        service.UpdateNotesAsync(id, request, ct);
+
+    /// <summary>استنتاج الحساب المقابل لأسطر القيد. يعيد عدد الأسطر التي تغيّرت.</summary>
+    [HttpPost("{id:guid}/contra-accounts")]
+    public Task<int> AssignContraAccounts(Guid id, bool overwrite = false, CancellationToken ct = default) =>
+        service.AssignContraAccountsAsync(id, overwrite, ct);
+
+    /// <summary>تعليم القيد بأنه طُبع.</summary>
+    [HttpPost("{id:guid}/printed")]
+    public Task MarkPrinted(Guid id, CancellationToken ct) =>
+        service.MarkPrintedAsync(id, ct);
 
     /// <summary>ترحيل القيد إلى الحسابات.</summary>
     [HttpPost("{id:guid}/post")]

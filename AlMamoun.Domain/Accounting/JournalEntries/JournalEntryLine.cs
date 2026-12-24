@@ -61,5 +61,7 @@ public class JournalEntryLine : Entity
 
     internal void UseCostCenter(Guid costCenterId) => CostCenterId = costCenterId;
 
+    internal void ChangeNotes(string notes) => Notes = Limit(notes, Notes, 1000);
+
     internal void SetContraAccount(Guid accountId) => ContraAccountId = accountId;
 }

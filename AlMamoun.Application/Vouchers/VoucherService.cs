@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
@@ -10,6 +11,9 @@ namespace AlMamoun.Application.Vouchers;
 public sealed class VoucherService(
     IRepository<PaymentVoucher> vouchers,
     IRepository<JournalEntryType> types,
+    IRepository<JournalEntry> entries,
+    IRepository<JournalEntrySource> sources,
+    JournalEntrySelector selector,
     Ledger ledger,
     CurrencyService currencies,
     IUnitOfWork unitOfWork) : IVoucherService
@@ -18,12 +22,9 @@ public sealed class VoucherService(
         await Responses(vouchers.Query().Where(v => v.Id == id)).FirstOrDefaultAsync(ct)
             ?? throw RepositoryExtensions.NotFound<PaymentVoucher>();
 
-    public Task<PagedResult<VoucherResponse>> GetListAsync(
-        Guid? typeId = null, DateTime? from = null, DateTime? to = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        Responses(vouchers.Query()
-                .Where(v => typeId == null || v.TypeId == typeId)
-                .Where(v => (from == null || v.Date >= from) && (to == null || v.Date <= to))
-                .OrderByDescending(v => v.Date).ThenByDescending(v => v.Number))
+    public async Task<PagedResult<VoucherResponse>> GetListAsync(
+        VoucherFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        await Responses((await SelectAsync(filter ?? new VoucherFilter(), ct)).OrderByDescending(v => v.Date).ThenByDescending(v => v.Number))
             .ToPagedAsync(page, pageSize, ct);
 
     public Task<SaveResult> CreateAsync(VoucherRequest request, CancellationToken ct = default) =>
@@ -31,7 +32,7 @@ public sealed class VoucherService(
         {
             var type = await types.GetRequiredAsync(request.TypeId, ct);
             var voucher = new PaymentVoucher(type.Id);
-            voucher.Update(security: 1, number: await vouchers.Query().Where(v => v.TypeId == type.Id).NextNumberAsync(v => v.Number, ct));
+            voucher.Update(security: 1, number: await NumberOrNextAsync(request.Number, type.Id, ct));
             await vouchers.AddAsync(voucher, ct);
             return await SaveAsync(voucher, type, request, null, ct);
         }, ct);
@@ -41,6 +42,8 @@ public sealed class VoucherService(
         {
             var voucher = await vouchers.GetRequiredAsync(id, ct);
             var type = await types.GetRequiredAsync(voucher.TypeId, ct);
+            if (request.Number is { } number && number != voucher.Number)
+                voucher.Update(number: await NumberOrNextAsync(number, type.Id, ct));
             var oldNumber = await ledger.DeleteByDocumentAsync(id, ct);
             return await SaveAsync(voucher, type, request, oldNumber, ct);
         }, ct);
@@ -59,9 +62,9 @@ public sealed class VoucherService(
     {
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId ?? type.DefaultCurrencyId, request.CurrencyRate, request.Date, ct);
         voucher.Update(date: request.Date, notes: request.Notes, accountId: request.AccountId ?? type.DefaultAccountId,
-            currencyId: currencyId, currencyRate: rate, branchId: request.BranchId ?? type.DefaultBranchId);
+            currencyId: currencyId, currencyRate: rate, branchId: request.BranchId ?? type.DefaultBranchId, security: request.Security);
 
-        var lines = request.Lines.Select(l => JournalEntryService.ToLine(l, request.Date, currencyId, rate)).ToList();
+        var lines = await JournalEntryService.ToLinesAsync(currencies, request.Lines, request.Date, currencyId, rate, ct);
         var data = await ledger.LoadAsync(lines.Select(l => l.AccountId), [], [], ct);
         var generated = new PaymentVoucherEntryGenerator(data.FindAccount)
             .Generate(voucher, type, lines, entryNumber ?? await ledger.NextNumberAsync(voucher.BranchId, ct));
@@ -70,8 +73,52 @@ public sealed class VoucherService(
         return new SaveResult(voucher.Id, voucher.Number, warnings);
     }
 
+    private Task<int> NumberOrNextAsync(int? wanted, Guid typeId, CancellationToken ct) =>
+        vouchers.Query().Where(v => v.TypeId == typeId).NumberOrNextAsync(wanted, v => v.Number, ct);
+
+    private async Task<IQueryable<PaymentVoucher>> SelectAsync(VoucherFilter f, CancellationToken ct)
+    {
+        var query = vouchers.Query();
+        if (f.TypeId is { } typeId)
+            query = query.Where(v => v.TypeId == typeId);
+        if (f.Numbers is { Count: > 0 } numbers)
+            query = query.Where(v => numbers.Contains(v.Number));
+        if (f.From is { } from)
+            query = query.Where(v => v.Date >= from);
+        if (f.To is { } to)
+            query = query.Where(v => v.Date <= to);
+        if (f.BranchId is { } branchId)
+            query = query.Where(v => v.BranchId == branchId);
+        if (f.CurrencyId is { } currencyId)
+            query = query.Where(v => v.CurrencyId == currencyId);
+
+        // بقية الشروط على القيد. وبدونها يظهر السند حتى لو لم يكن له قيد
+        var entryFilter = new JournalEntryFilter
+        {
+            IsPosted = f.IsPosted, AccountId = f.AccountId, CostCenterId = f.CostCenterId, Class = f.Class,
+            AmountFrom = f.AmountFrom, AmountTo = f.AmountTo, Search = f.Search
+        };
+        if (entryFilter == new JournalEntryFilter())
+            return query;
+
+        var selected = from e in await selector.SelectAsync(entryFilter, ct)
+                       join s in Links on e.Id equals s.JournalEntryId
+                       select s.SourceId;
+        return query.Where(v => selected.Contains(v.Id));
+    }
+
+    private IQueryable<JournalEntrySource> Links =>
+        sources.Query().Where(s => s.SourceType == JournalEntrySourceType.PaymentVoucher);
+
     private IQueryable<VoucherResponse> Responses(IQueryable<PaymentVoucher> query) =>
         from v in query.AsNoTracking()
         join t in types.Query() on v.TypeId equals t.Id
-        select new VoucherResponse(v.Id, v.Number, v.Date, v.TypeId, t.Name, v.AccountId, v.Notes, v.CurrencyId, v.CurrencyRate);
+        join x in from s in Links
+                  join e in entries.Query().IgnoreAutoIncludes() on s.JournalEntryId equals e.Id
+                  select new { s.SourceId, e.Id, e.Number, e.Debit, e.IsPosted }
+            on v.Id equals x.SourceId into found
+        from x in found.DefaultIfEmpty()
+        select new VoucherResponse(v.Id, v.Number, v.Date, v.TypeId, LocalName.Of(t.Name, t.LatinName), v.AccountId, v.Notes,
+            v.CurrencyId, v.CurrencyRate, v.BranchId, v.Security,
+            (Guid?)x.Id ?? Guid.Empty, (int?)x.Number ?? 0, (decimal?)x.Debit ?? 0, (bool?)x.IsPosted ?? false);
 }

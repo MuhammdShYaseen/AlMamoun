@@ -10,4 +10,11 @@ public interface IMaintenanceService
 
     /// <summary>يعيد حساب الأرصدة من القيود المرحّلة، ويسجل العملية في سجل الصيانة. يعيد ما صحّحه.</summary>
     Task<BalanceCheck> RebuildBalancesAsync(CancellationToken ct = default);
+
+    /// <summary>يعيد ترقيم القيود والسندات، ويسجل العملية في سجل الصيانة.</summary>
+    Task<RenumberResult> RenumberAsync(RenumberRequest request, CancellationToken ct = default);
+
+    /// <summary>يملأ الحساب المقابل الفارغ في كل القيود التي فيها مدين واحد أو دائن واحد. لا يغيّر المملوء.</summary>
+    /// <returns>عدد الأسطر التي مُلئت.</returns>
+    Task<int> AssignContraAccountsAsync(CancellationToken ct = default);
 }

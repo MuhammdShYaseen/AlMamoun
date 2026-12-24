@@ -10,11 +10,11 @@ namespace AlMamoun.Presentation.Controllers;
 [Route("api/vouchers")]
 public sealed class VouchersController(IVoucherService service) : ControllerBase
 {
-    /// <summary>قائمة السندات، الأحدث أولاً.</summary>
+    /// <summary>قائمة السندات المطابقة للشروط، الأحدث أولاً.</summary>
     [HttpGet]
-    public Task<PagedResult<VoucherResponse>> GetList(Guid? typeId = null, DateTime? from = null, DateTime? to = null,
+    public Task<PagedResult<VoucherResponse>> GetList([FromQuery] VoucherFilter filter,
         int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(typeId, from, to, page, pageSize, ct);
+        service.GetListAsync(filter, page, pageSize, ct);
 
     /// <summary>سند واحد. أسطره في قيده: journal-entries/by-document.</summary>
     [HttpGet("{id:guid}")]

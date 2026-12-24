@@ -41,6 +41,17 @@ internal static class RepositoryExtensions
         this IQueryable<TEntity> query, Expression<Func<TEntity, int>> number, CancellationToken ct) where TEntity : AggregateRoot =>
         await query.IgnoreAutoIncludes().OrderByDescending(number).Select(number).FirstOrDefaultAsync(ct) + 1;
 
+    /// <summary>الرقم الذي طلبه المستخدم إذا لم يكن مستعملاً، أو الرقم التالي إذا لم يطلب رقماً.</summary>
+    public static async Task<int> NumberOrNextAsync<TEntity>(
+        this IQueryable<TEntity> query, int? wanted, Expression<Func<TEntity, int>> number, CancellationToken ct) where TEntity : AggregateRoot
+    {
+        if (wanted is not > 0)
+            return await query.NextNumberAsync(number, ct);
+        if (await query.IgnoreAutoIncludes().Select(number).AnyAsync(n => n == wanted, ct))
+            throw new DomainException("NumberUsed", Messages.NumberAlreadyUsed, wanted);
+        return wanted.Value;
+    }
+
     /// <summary>رمز البطاقة لا يتكرر.</summary>
     public static async Task EnsureCodeIsFreeAsync<TCard>(
         this IRepository<TCard> repository, string? code, Guid cardId, CancellationToken ct) where TCard : CardEntity

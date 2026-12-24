@@ -8,9 +8,9 @@ public interface IVoucherService
     /// <summary>سند واحد. أسطره في قيده: journal-entries/by-document.</summary>
     Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default);
 
-    /// <summary>قائمة السندات، الأحدث أولاً.</summary>
+    /// <summary>قائمة السندات المطابقة للشروط، الأحدث أولاً.</summary>
     Task<PagedResult<VoucherResponse>> GetListAsync(
-        Guid? typeId = null, DateTime? from = null, DateTime? to = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
+        VoucherFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
 
     /// <summary>إضافة سند مع قيده.</summary>
     Task<SaveResult> CreateAsync(VoucherRequest request, CancellationToken ct = default);

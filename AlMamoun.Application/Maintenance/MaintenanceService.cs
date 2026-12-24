@@ -4,22 +4,26 @@ using AlMamoun.Contracts.DTOs.Maintenance;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
+using AlMamoun.Domain.Accounting.Payments;
 using AlMamoun.Domain.Settings;
 using AlMamoun.Kernel.Rules;
 
 namespace AlMamoun.Application.Maintenance;
 
-/// <summary>صيانة البيانات. المصدر: prcEntry_rePost.</summary>
+/// <summary>صيانة البيانات. المصدر: prcEntry_rePost و prcEntry_reNumber و prcEntry_assignContraAcc.</summary>
 public sealed class MaintenanceService(
     IRepository<Account> accounts,
     IRepository<CostCenter> costCenters,
     IRepository<JournalEntry> entries,
+    IRepository<JournalEntrySource> sources,
+    IRepository<PaymentVoucher> vouchers,
     IRepository<MaintenanceLog> logs,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IMaintenanceService
 {
     // القيم نفسها التي يكتبها البرنامج الأصلي في سجل الصيانة
     private const int RebuildBalances = 7;
+    private const int RenumberDocuments = 16;
     private const int AccountSource = 0x10017000;
     private const byte Corrected = 2;
     private const string Completed = "3";
@@ -41,9 +45,77 @@ public sealed class MaintenanceService(
             foreach (var d in wrong.CostCenters)
                 allCostCenters[d.Id].CorrectBalance(d.CorrectDebit, d.CorrectCredit);
 
-            await logs.AddAsync(CreateLog(wrong, started), ct);
+            var log = CreateLog(RebuildBalances, started);
+            AddItems(log, wrong);
+            await logs.AddAsync(log, ct);
             return wrong;
         }, ct);
+
+    public Task<RenumberResult> RenumberAsync(RenumberRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var started = DateTime.Now;
+            var from = request.From.Date;
+
+            List<(JournalEntry Entry, int Number)> newEntries = [];
+            if (request.JournalEntries)
+            {
+                var all = entries.Query().IgnoreAutoIncludes();
+                var last = await all.Where(e => e.Date < from).NextNumberAsync(e => e.Number, ct) - 1;
+                newEntries = Renumber(await all.Where(e => e.Date >= from).OrderBy(e => e.Date).ThenBy(e => e.Number).ToListAsync(ct),
+                    e => e.BranchId, e => e.Number, last);
+            }
+
+            List<(PaymentVoucher Voucher, int Number)> newVouchers = [];
+            foreach (var typeId in request.VoucherTypeIds.Distinct())
+            {
+                var all = vouchers.Query().Where(v => v.TypeId == typeId);
+                var last = await all.Where(v => v.Date < from).NextNumberAsync(v => v.Number, ct) - 1;
+                newVouchers.AddRange(Renumber(await all.Where(v => v.Date >= from).OrderBy(v => v.Date).ThenBy(v => v.Number).ToListAsync(ct),
+                    v => v.BranchId, v => v.Number, last));
+            }
+
+            // الرقم فريد في القاعدة، وقد يكون الرقم الجديد ما زال مع مستند آخر. فتأخذ المستندات أرقاماً سالبة أولاً
+            foreach (var (entry, number) in newEntries)
+                entry.ChangeNumber(-number);
+            foreach (var (voucher, number) in newVouchers)
+                voucher.Update(number: -number);
+            await unitOfWork.SaveChangesAsync(ct);
+
+            foreach (var (entry, number) in newEntries)
+                entry.ChangeNumber(number);
+            foreach (var (voucher, number) in newVouchers)
+                voucher.Update(number: number);
+            await UpdateSourceNumbersAsync(newVouchers, request.VoucherTypeIds, ct);
+
+            await logs.AddAsync(CreateLog(RenumberDocuments, started), ct);
+            return new RenumberResult(newEntries.Count, newVouchers.Count);
+        }, ct);
+
+    public Task<int> AssignContraAccountsAsync(CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+            (await entries.Query().Where(e => e.Lines.Any(l => l.ContraAccountId == Guid.Empty)).ToListAsync(ct))
+                .Sum(e => e.AssignContraAccounts(matchAmounts: false)), ct);
+
+    /// <summary>أرقام متتالية في كل فرع، تبدأ بعد آخر رقم قبل التاريخ. يعيد ما يتغير رقمه فقط.</summary>
+    private static List<(T Document, int Number)> Renumber<T>(List<T> sorted, Func<T, Guid> branchOf, Func<T, int> numberOf, int last) =>
+        [.. sorted.GroupBy(branchOf).SelectMany(g => g.Select((d, i) => (Document: d, Number: last + i + 1)))
+            .Where(x => numberOf(x.Document) != x.Number)];
+
+    /// <summary>رقم السند محفوظ أيضاً في ربطه بالقيد.</summary>
+    private async Task UpdateSourceNumbersAsync(
+        List<(PaymentVoucher Voucher, int Number)> changed, IReadOnlyList<Guid> typeIds, CancellationToken ct)
+    {
+        if (changed.Count == 0)
+            return;
+        var ofTypes = vouchers.Query().Where(v => typeIds.Contains(v.TypeId));
+        var links = await sources.Query().Where(s => s.SourceType == JournalEntrySourceType.PaymentVoucher)
+            .Where(s => ofTypes.Any(v => v.Id == s.SourceId)).ToListAsync(ct);
+        var numbers = changed.ToDictionary(c => c.Voucher.Id, c => c.Number);
+        foreach (var link in links)
+            if (numbers.TryGetValue(link.SourceId, out var number))
+                link.Update(number);
+    }
 
     private async Task<(List<(Guid, decimal, decimal)> Accounts, List<(Guid, decimal, decimal)> CostCenters)> SumAsync(CancellationToken ct)
     {
@@ -73,11 +145,16 @@ public sealed class MaintenanceService(
             select new BalanceDifference(card.Id, card.Code, LocalName.Of(card.Name, card.LatinName),
                 old.Debit, old.Credit, correct.Debit, correct.Credit)];
 
-    private MaintenanceLog CreateLog(BalanceCheck corrected, DateTime started)
+    private MaintenanceLog CreateLog(int operation, DateTime started)
     {
         var log = new MaintenanceLog();
-        log.Update(startLogTime: started, endLogTime: DateTime.Now, sequenceNumber: RebuildBalances,
+        log.Update(startLogTime: started, endLogTime: DateTime.Now, sequenceNumber: operation,
             userId: currentUser.UserId, computer: Environment.MachineName, closeReason: Completed);
+        return log;
+    }
+
+    private static void AddItems(MaintenanceLog log, BalanceCheck corrected)
+    {
         foreach (var d in corrected.Accounts)
         {
             var item = new MaintenanceLogItem();
@@ -86,6 +163,5 @@ public sealed class MaintenanceService(
                     $"{d.Code}-{d.Name} debit {d.CorrectDebit}:{d.StoredDebit} credit {d.CorrectCredit}:{d.StoredCredit}"));
             log.AddItem(item);
         }
-        return log;
     }
 }

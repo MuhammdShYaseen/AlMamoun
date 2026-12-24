@@ -1000,4 +1000,10 @@
   <data name="ChequeNoteBank" xml:space="preserve">
     <value>, bank {0}</value>
   </data>
+  <data name="NumberAlreadyUsed" xml:space="preserve">
+    <value>Number {0} is already used.</value>
+  </data>
+  <data name="EntryLineNotFound" xml:space="preserve">
+    <value>The line was not found in entry {0}.</value>
+  </data>
 </root>

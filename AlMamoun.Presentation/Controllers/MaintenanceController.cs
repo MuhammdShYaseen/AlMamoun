@@ -18,4 +18,14 @@ public sealed class MaintenanceController(IMaintenanceService service) : Control
     [HttpPost("balances/rebuild")]
     public Task<BalanceCheck> RebuildBalances(CancellationToken ct) =>
         service.RebuildBalancesAsync(ct);
+
+    /// <summary>إعادة ترقيم القيود أو السندات أو كليهما من تاريخ محدد. خذ نسخة احتياطية قبلها، فلا يمكن التراجع عنها.</summary>
+    [HttpPost("renumber")]
+    public Task<RenumberResult> Renumber(RenumberRequest request, CancellationToken ct) =>
+        service.RenumberAsync(request, ct);
+
+    /// <summary>ملء الحساب المقابل الفارغ في كل القيود. يعيد عدد الأسطر التي مُلئت.</summary>
+    [HttpPost("contra-accounts")]
+    public Task<int> AssignContraAccounts(CancellationToken ct) =>
+        service.AssignContraAccountsAsync(ct);
 }

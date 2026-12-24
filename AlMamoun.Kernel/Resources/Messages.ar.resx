@@ -1000,4 +1000,10 @@
   <data name="ChequeNoteBank" xml:space="preserve">
     <value>، المصرف {0}</value>
   </data>
+  <data name="NumberAlreadyUsed" xml:space="preserve">
+    <value>الرقم {0} مستعمل.</value>
+  </data>
+  <data name="EntryLineNotFound" xml:space="preserve">
+    <value>السطر المطلوب غير موجود في القيد {0}.</value>
+  </data>
 </root>

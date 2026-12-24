@@ -54,6 +54,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AccountService>();
         services.AddScoped<CurrencyService>();
         services.AddScoped<Ledger>();
+        services.AddScoped<JournalEntrySelector>();
         services.AddScoped<DocumentDistributions>();
         services.AddScoped<CardScope>();
         services.AddScoped<BillStock>();

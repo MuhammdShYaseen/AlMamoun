@@ -2726,5 +2726,17 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("ChequeNoteBank", resourceCulture);
             }
         }
+
+        public static string NumberAlreadyUsed {
+            get {
+                return ResourceManager.GetString("NumberAlreadyUsed", resourceCulture);
+            }
+        }
+
+        public static string EntryLineNotFound {
+            get {
+                return ResourceManager.GetString("EntryLineNotFound", resourceCulture);
+            }
+        }
     }
 }

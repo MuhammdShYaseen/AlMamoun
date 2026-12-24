@@ -1000,4 +1000,10 @@
   <data name="ChequeNoteBank" xml:space="preserve">
     <value>, banka {0}</value>
   </data>
+  <data name="NumberAlreadyUsed" xml:space="preserve">
+    <value>{0} numarası zaten kullanılıyor.</value>
+  </data>
+  <data name="EntryLineNotFound" xml:space="preserve">
+    <value>Satır {0} numaralı fişte bulunamadı.</value>
+  </data>
 </root>

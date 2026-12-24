@@ -2,6 +2,7 @@
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
+using AlMamoun.Domain.Accounting.Payments;
 
 namespace AlMamoun.Application.JournalEntries;
 
@@ -11,7 +12,10 @@ namespace AlMamoun.Application.JournalEntries;
 public sealed class JournalEntryService(
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
+    IRepository<JournalEntryType> types,
+    IRepository<PaymentVoucher> vouchers,
     IRepository<Account> accounts,
+    JournalEntrySelector selector,
     Ledger ledger,
     CurrencyService currencies,
     IUnitOfWork unitOfWork) : IJournalEntryService
@@ -28,34 +32,68 @@ public sealed class JournalEntryService(
     public async Task<IReadOnlyList<JournalEntryResponse>> GetByDocumentAsync(Guid documentId, CancellationToken ct = default) =>
         await ToResponsesAsync(await ledger.GetByDocumentAsync(documentId, ct), ct);
 
-    public Task<PagedResult<JournalEntrySummary>> GetListAsync(
-        DateTime? from = null, DateTime? to = null, bool? isPosted = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        entries.Query().AsNoTracking().IgnoreAutoIncludes()
-            .Where(e => (from == null || e.Date >= from) && (to == null || e.Date <= to))
-            .Where(e => isPosted == null || e.IsPosted == isPosted)
-            .OrderByDescending(e => e.Date).ThenByDescending(e => e.Number)
-            .Select(e => new JournalEntrySummary(e.Id, e.Number, e.Date, e.Notes, e.Debit, e.Credit, e.IsPosted))
+    public async Task<PagedResult<JournalEntrySummary>> GetListAsync(
+        JournalEntryFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        await (
+            from e in await selector.SelectAsync(filter, ct)
+            join s in sources.Query() on e.Id equals s.JournalEntryId into links
+            from s in links.DefaultIfEmpty()
+            orderby e.Date descending, e.Number descending
+            select new JournalEntrySummary(e.Id, e.Number, e.Date, e.Notes, e.Debit, e.Credit, e.IsPosted, e.IsPrinted,
+                s == null ? Guid.Empty : s.SourceId, s == null ? JournalEntrySourceType.None : s.SourceType,
+                s == null ? 0 : s.SourceNumber))
             .ToPagedAsync(page, pageSize, ct);
 
     // ── التعديل ──────────────────────────────────────────────────────────────
 
     public Task<SaveResult> CreateAsync(JournalEntryRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
-            await AddAsync(request, await ledger.NextNumberAsync(request.BranchId ?? Guid.Empty, ct), ct), ct);
+            await AddAsync(request, await ledger.NumberOrNextAsync(request.Number, request.BranchId ?? Guid.Empty, ct), null, ct), ct);
 
     public Task<SaveResult> ReplaceAsync(Guid id, JournalEntryRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
             var old = await GetManualAsync(id, ct);
+            var branchId = request.BranchId ?? old.BranchId;
+            var number = branchId == old.BranchId && (request.Number is null || request.Number == old.Number)
+                ? old.Number
+                : await ledger.NumberOrNextAsync(request.Number, branchId, ct);
             await ledger.DeleteAsync(old, ct);
-            return await AddAsync(request, old.Number, ct);
+            return await AddAsync(request, number, old, ct);
+        }, ct);
+
+    public Task UpdateNotesAsync(Guid id, EntryNotesRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var entry = await entries.GetRequiredAsync(id, ct);
+            foreach (var line in request.Lines ?? [])
+                entry.ChangeLineNotes(line.LineId, line.Notes);
+            if (request.Notes is { } notes)
+            {
+                entry.ChangeNotes(notes);
+                (await FindVoucherAsync(id, ct))?.Update(notes: notes);
+            }
+            return true;
+        }, ct);
+
+    public Task<int> AssignContraAccountsAsync(Guid id, bool overwrite = false, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () => (await entries.GetRequiredAsync(id, ct)).AssignContraAccounts(overwrite), ct);
+
+    public Task MarkPrintedAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            (await entries.GetRequiredAsync(id, ct)).MarkPrinted();
+            return true;
         }, ct);
 
     public Task<SaveResult> PostAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
             var entry = await entries.GetRequiredAsync(id, ct);
-            return new SaveResult(entry.Id, entry.Number, await ledger.PostAsync(entry, ct));
+            // إلزام مركز الكلفة يأتي من نمط السند أيضاً، ولا يشمل حسابه الرئيسي
+            var voucher = await FindVoucherAsync(id, ct);
+            var type = voucher is null ? null : await types.GetByIdAsync(voucher.TypeId, ct);
+            return new SaveResult(entry.Id, entry.Number, await ledger.PostAsync(entry, ct, type, voucher?.AccountId ?? Guid.Empty));
         }, ct);
 
     public Task UnpostAsync(Guid id, CancellationToken ct = default) =>
@@ -74,23 +112,48 @@ public sealed class JournalEntryService(
 
     // ── أدوات ────────────────────────────────────────────────────────────────
 
-    private async Task<SaveResult> AddAsync(JournalEntryRequest request, int number, CancellationToken ct)
+    /// <param name="old">القيد المستبدَل: يؤخذ منه ما لم يُرسل من حقول الرأس.</param>
+    private async Task<SaveResult> AddAsync(JournalEntryRequest request, int number, JournalEntry? old, CancellationToken ct)
     {
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
         var entry = new JournalEntry(request.Date);
-        entry.Update(type: 1, number: number, notes: request.Notes, currencyRate: rate, security: 1,
-            branchId: request.BranchId, currencyId: currencyId);
-        foreach (var line in request.Lines)
-            entry.AddLine(ToLine(line, request.Date, currencyId, rate));
+        entry.Update(type: 1, number: number, notes: request.Notes ?? old?.Notes, currencyRate: rate, state: old?.State,
+            security: request.Security ?? old?.Security ?? 1, number1: old?.Number1, number2: old?.Number2,
+            branchId: request.BranchId ?? old?.BranchId, currencyId: currencyId);
+        foreach (var line in await ToLinesAsync(currencies, request.Lines, request.Date, currencyId, rate, ct))
+            entry.AddLine(line);
 
         await entries.AddAsync(entry, ct);
         return new SaveResult(entry.Id, number, request.Post ? await ledger.PostAsync(entry, ct) : []);
     }
 
-    /// <summary>المبالغ تُخزّن بالعملة الأساسية.</summary>
-    internal static JournalEntryLine ToLine(EntryLineRequest line, DateTime date, Guid currencyId, decimal rate) =>
-        new(line.AccountId, date, line.Debit * rate, line.Credit * rate, line.Notes, rate,
-            currencyId: currencyId, costCenterId: line.CostCenterId, contraAccountId: line.ContraAccountId);
+    /// <summary>المبالغ تُخزّن بالعملة الأساسية. السطر الذي لا يحدد عملته أو سعره يأخذهما من المستند.</summary>
+    internal static async Task<List<JournalEntryLine>> ToLinesAsync(
+        CurrencyService currencies, IReadOnlyList<EntryLineRequest> lines, DateTime date, Guid currencyId, decimal rate, CancellationToken ct)
+    {
+        var result = new List<JournalEntryLine>();
+        foreach (var line in lines)
+        {
+            var lineDate = line.Date ?? date;
+            var (lineCurrencyId, lineRate) = (currencyId, rate);
+            if (line.CurrencyId is { } other && other != Guid.Empty && other != currencyId)
+                (lineCurrencyId, lineRate) = await currencies.ResolveAsync(other, line.CurrencyRate, lineDate, ct);
+            else if (line.CurrencyRate is { } own)
+                (lineCurrencyId, lineRate) = await currencies.ResolveAsync(currencyId, own, lineDate, ct);
+
+            result.Add(new(line.AccountId, lineDate, line.Debit * lineRate, line.Credit * lineRate, line.Notes, lineRate, line.Class,
+                vendorNumber: line.VendorNumber, salesmanNumber: line.SalesmanNumber, currencyId: lineCurrencyId,
+                costCenterId: line.CostCenterId, contraAccountId: line.ContraAccountId, addedValue: line.AddedValue));
+        }
+        return result;
+    }
+
+    /// <summary>سند القبض أو الدفع الذي ولّد القيد، إن وُجد.</summary>
+    private async Task<PaymentVoucher?> FindVoucherAsync(Guid entryId, CancellationToken ct)
+    {
+        var links = sources.Query().Where(s => s.JournalEntryId == entryId && s.SourceType == JournalEntrySourceType.PaymentVoucher);
+        return await vouchers.Query().FirstOrDefaultAsync(v => links.Any(s => s.SourceId == v.Id), ct);
+    }
 
     private async Task<JournalEntry> GetManualAsync(Guid id, CancellationToken ct)
     {
@@ -111,15 +174,26 @@ public sealed class JournalEntryService(
         return [.. list.Select(e =>
         {
             var link = links.Find(s => s.JournalEntryId == e.Id);
-            return new JournalEntryResponse(e.Id, e.Number, e.Date, e.Notes, e.Debit, e.Credit, e.IsPosted, e.CurrencyId, e.CurrencyRate,
-                link?.SourceId ?? Guid.Empty, link?.SourceType.ToString() ?? "",
-                [.. e.Lines.OrderBy(l => l.Number).Select(l =>
+            return new JournalEntryResponse
+            {
+                Id = e.Id, Number = e.Number, Date = e.Date, Notes = e.Notes, Debit = e.Debit, Credit = e.Credit,
+                IsPosted = e.IsPosted, PostedDate = e.PostedDate == Entity.NoDate ? null : e.PostedDate, IsPrinted = e.IsPrinted,
+                CurrencyId = e.CurrencyId, CurrencyRate = e.CurrencyRate, BranchId = e.BranchId, Security = e.Security,
+                TypeId = e.JournalEntryTypeId, SourceId = link?.SourceId ?? Guid.Empty,
+                SourceType = link?.SourceType ?? JournalEntrySourceType.None, SourceNumber = link?.SourceNumber ?? 0,
+                Lines = [.. e.Lines.OrderBy(l => l.Number).Select(l =>
                 {
                     var account = names.GetValueOrDefault(l.AccountId);
-                    return new EntryLineResponse(l.Number, l.AccountId, account?.Code ?? "",
-                        account is null ? "" : LocalName.Of(account.Name, account.LatinName),
-                        l.Debit, l.Credit, l.Notes, l.CostCenterId, l.ContraAccountId);
-                })]);
+                    return new EntryLineResponse
+                    {
+                        Id = l.Id, Number = l.Number, Date = l.Date, AccountId = l.AccountId, AccountCode = account?.Code ?? "",
+                        AccountName = account is null ? "" : LocalName.Of(account.Name, account.LatinName),
+                        Debit = l.Debit, Credit = l.Credit, Notes = l.Notes, CurrencyId = l.CurrencyId, CurrencyRate = l.CurrencyRate,
+                        CostCenterId = l.CostCenterId, ContraAccountId = l.ContraAccountId, Class = l.Class,
+                        VendorNumber = l.VendorNumber, SalesmanNumber = l.SalesmanNumber, AddedValue = l.AddedValue
+                    };
+                })]
+            };
         })];
     }
 }

@@ -9,15 +9,45 @@ public sealed record VoucherRequest
     public required DateTime Date { get; init; }
     /// <summary>الأسطر دون الحساب الرئيسي، لأن سطوره تُضاف آلياً. المقبوض من زبون دائن، والمدفوع لمورد مدين.</summary>
     public required IReadOnlyList<EntryLineRequest> Lines { get; init; }
+    /// <summary>إذا لم يُرسل يأخذ السند الجديد الرقم التالي في نمطه، ويبقى للسند المعدّل رقمه.</summary>
+    public int? Number { get; init; }
     /// <summary>الحساب الرئيسي، مثل الصندوق. إذا لم يُرسل يؤخذ حساب النمط الافتراضي.</summary>
     public Guid? AccountId { get; init; }
     public string? Notes { get; init; }
     public Guid? CurrencyId { get; init; }
     public decimal? CurrencyRate { get; init; }
     public Guid? BranchId { get; init; }
+    /// <summary>مستوى السرية.</summary>
+    public int? Security { get; init; }
 }
 
-/// <summary>المبالغ في قيد السند: IJournalEntryService.GetByDocumentAsync.</summary>
+/// <summary>اختيار السندات في القائمة. الحقل الذي لا يُرسل لا يقيّد الاختيار.</summary>
+public sealed record VoucherFilter
+{
+    public Guid? TypeId { get; init; }
+    public IReadOnlyList<int>? Numbers { get; init; }
+    public DateTime? From { get; init; }
+    public DateTime? To { get; init; }
+    public Guid? BranchId { get; init; }
+    public Guid? CurrencyId { get; init; }
+    public bool? IsPosted { get; init; }
+    /// <summary>السندات التي فيها سطر على الحساب أو على أحد أبنائه، ومنها الحساب الرئيسي.</summary>
+    public Guid? AccountId { get; init; }
+    /// <summary>السندات التي فيها سطر على مركز الكلفة أو على أحد أبنائه. مع AccountId يجب أن يجتمعا في سطر واحد.</summary>
+    public Guid? CostCenterId { get; init; }
+    /// <summary>كامل فئة أحد الأسطر.</summary>
+    public string? Class { get; init; }
+    /// <summary>مجموع السند بالعملة الأساسية.</summary>
+    public decimal? AmountFrom { get; init; }
+    public decimal? AmountTo { get; init; }
+    /// <summary>جزء من بيان السند أو من بيان أحد أسطره.</summary>
+    public string? Search { get; init; }
+}
+
+/// <summary>الأسطر في قيد السند: IJournalEntryService.GetAsync(EntryId).</summary>
+/// <param name="EntryId">قيد السند، أو Guid.Empty إذا لم يكن له قيد.</param>
+/// <param name="Total">مجموع القيد بالعملة الأساسية.</param>
 public sealed record VoucherResponse(
     Guid Id, int Number, DateTime Date, Guid TypeId, string TypeName, Guid AccountId, string Notes,
-    Guid CurrencyId, decimal CurrencyRate);
+    Guid CurrencyId, decimal CurrencyRate, Guid BranchId, int Security,
+    Guid EntryId, int EntryNumber, decimal Total, bool IsPosted);
