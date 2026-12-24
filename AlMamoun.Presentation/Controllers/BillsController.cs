@@ -13,8 +13,8 @@ public sealed class BillsController(IBillService service) : ControllerBase
     /// <summary>قائمة الفواتير، الأحدث أولاً.</summary>
     [HttpGet]
     public Task<PagedResult<BillSummary>> GetList(Guid? billTypeId = null, Guid? customerId = null, DateTime? from = null,
-        DateTime? to = null, bool? isPosted = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(billTypeId, customerId, from, to, isPosted, page, pageSize, ct);
+        DateTime? to = null, bool? isPosted = null, Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        service.GetListAsync(billTypeId, customerId, from, to, isPosted, branchId, page, pageSize, ct);
 
     /// <summary>فاتورة كاملة مع أقلامها.</summary>
     [HttpGet("{id:guid}")]

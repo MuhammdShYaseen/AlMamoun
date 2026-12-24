@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Exchange.Operations;
 
 /// <summary>إغلاق صندوق. الجدول: TrnCloseCashier000</summary>
-public class CashierClosing : AggregateRoot
+public class CashierClosing : AggregateRoot, IBranchDocument
 {
     public long Number { get; private set; }
     public Guid BranchId { get; private set; }  // BranchGUID
@@ -27,6 +27,8 @@ public class CashierClosing : AggregateRoot
     {
         AccountId = NotEmpty(accountId);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

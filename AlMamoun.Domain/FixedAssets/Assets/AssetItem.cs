@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.FixedAssets.Assets;
 
 /// <summary>بطاقة أصل فرعية (قطعة برقم تسلسلي). الجدول: ad000</summary>
-public class AssetItem : AggregateRoot
+public class AssetItem : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }  // Number (float)
     public string SerialNumber { get; private set; } = string.Empty;  // SN
@@ -62,6 +62,8 @@ public class AssetItem : AggregateRoot
     {
         ParentId = NotEmpty(parentId);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

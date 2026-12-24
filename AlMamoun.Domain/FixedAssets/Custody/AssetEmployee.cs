@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.FixedAssets.Custody;
 
 /// <summary>موظف يستلم عهدة. الجدول: AssetEmployee000</summary>
-public class AssetEmployee : AggregateRoot
+public class AssetEmployee : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }
     public int Security { get; private set; }
@@ -17,6 +17,8 @@ public class AssetEmployee : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

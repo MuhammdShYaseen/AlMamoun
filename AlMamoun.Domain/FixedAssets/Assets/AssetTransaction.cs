@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.FixedAssets.Assets;
 
 /// <summary>إضافة أو استبعاد أو صيانة على أصل. الجدول: ax000</summary>
-public class AssetTransaction : AggregateRoot
+public class AssetTransaction : AggregateRoot, IBranchDocument
 {
     public AssetTransactionType Type { get; private set; }
     public int Number { get; private set; }  // Number (float)
@@ -27,6 +27,8 @@ public class AssetTransaction : AggregateRoot
     {
         AssetItemId = NotEmpty(assetItemId);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

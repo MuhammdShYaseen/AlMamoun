@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Inventory.Stores;
 
 /// <summary>مستودع. الجدول: st000</summary>
-public class Store : CardEntity
+public class Store : CardEntity, IBranchCard
 {
     public string Notes { get; private set; } = string.Empty;
     public string Address { get; private set; } = string.Empty;
@@ -20,6 +20,8 @@ public class Store : CardEntity
     {
         SetCard(code, name);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

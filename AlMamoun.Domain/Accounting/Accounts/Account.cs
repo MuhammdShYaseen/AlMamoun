@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Accounting.Accounts;
 
 /// <summary>حساب في شجرة الحسابات. الجدول: ac000</summary>
-public class Account : CardEntity
+public class Account : CardEntity, IBranchCard
 {
     public DateTime CreatedDate { get; private set; } = NoDate;  // CDate
     public int ChildrenCount { get; private set; }  // NSons
@@ -46,6 +46,8 @@ public class Account : CardEntity
     {
         SetCard(code, name);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

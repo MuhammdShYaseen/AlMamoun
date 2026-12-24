@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Exchange.Operations;
 
 /// <summary>نمط صرافة. الجدول: TrnExchangeTypes000</summary>
-public class ExchangeType : AggregateRoot
+public class ExchangeType : AggregateRoot, IBranchCard
 {
     public int SortNumber { get; private set; }  // SortNum
     public string Name { get; private set; } = string.Empty;
@@ -43,6 +43,8 @@ public class ExchangeType : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

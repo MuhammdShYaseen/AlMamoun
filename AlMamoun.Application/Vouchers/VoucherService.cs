@@ -17,6 +17,7 @@ public sealed class VoucherService(
     Ledger ledger,
     CurrencyService currencies,
     MainCards mainCards,
+    BranchAccess branches,
     IUnitOfWork unitOfWork) : IVoucherService
 {
     public async Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default) =>
@@ -33,7 +34,8 @@ public sealed class VoucherService(
         {
             var type = await types.GetRequiredAsync(request.TypeId, ct);
             var voucher = new PaymentVoucher(type.Id);
-            voucher.Update(security: 1, number: await NumberOrNextAsync(request.Number, type.Id, ct));
+            var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
+            voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
             await vouchers.AddAsync(voucher, ct);
             return await SaveAsync(voucher, type, request, null, ct);
         }, ct);
@@ -43,10 +45,13 @@ public sealed class VoucherService(
         {
             var voucher = await vouchers.GetRequiredAsync(id, ct);
             var type = await types.GetRequiredAsync(voucher.TypeId, ct);
-            if (request.Number is { } number && number != voucher.Number)
-                voucher.Update(number: await NumberOrNextAsync(number, type.Id, ct));
+            var branchId = await branches.ResolveAsync(request.BranchId, voucher.BranchId, ct);
+            // لكل فرع أرقامه
+            var isMoved = branchId != voucher.BranchId;
+            if (isMoved || (request.Number is { } number && number != voucher.Number))
+                voucher.Update(branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
             var oldNumber = await ledger.DeleteByDocumentAsync(id, ct);
-            return await SaveAsync(voucher, type, request, oldNumber, ct);
+            return await SaveAsync(voucher, type, request, isMoved ? null : oldNumber, ct);
         }, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
@@ -63,9 +68,10 @@ public sealed class VoucherService(
     {
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId ?? type.DefaultCurrencyId, request.CurrencyRate, request.Date, ct);
         voucher.Update(date: request.Date, notes: request.Notes, accountId: request.AccountId ?? type.DefaultAccountId,
-            currencyId: currencyId, currencyRate: rate, branchId: request.BranchId ?? type.DefaultBranchId, security: request.Security);
+            currencyId: currencyId, currencyRate: rate, security: request.Security);
 
         var lines = await JournalEntryService.ToLinesAsync(currencies, request.Lines, request.Date, currencyId, rate, ct);
+        await branches.EnsureCardsAllowedAsync(voucher.BranchId, [type], ct);
         await mainCards.EnsureCostCentersAllowedAsync(lines.Select(l => l.CostCenterId), ct);
         var data = await ledger.LoadAsync(lines.Select(l => l.AccountId), [], [], ct);
         var generated = new PaymentVoucherEntryGenerator(data.FindAccount)
@@ -75,8 +81,8 @@ public sealed class VoucherService(
         return new SaveResult(voucher.Id, voucher.Number, warnings);
     }
 
-    private Task<int> NumberOrNextAsync(int? wanted, Guid typeId, CancellationToken ct) =>
-        vouchers.Query().Where(v => v.TypeId == typeId).NumberOrNextAsync(wanted, v => v.Number, ct);
+    private Task<int> NumberOrNextAsync(int? wanted, Guid typeId, Guid branchId, CancellationToken ct) =>
+        vouchers.Query().Where(v => v.TypeId == typeId && (branchId == Guid.Empty || v.BranchId == branchId)).NumberOrNextAsync(wanted, v => v.Number, ct);
 
     private async Task<IQueryable<PaymentVoucher>> SelectAsync(VoucherFilter f, CancellationToken ct)
     {

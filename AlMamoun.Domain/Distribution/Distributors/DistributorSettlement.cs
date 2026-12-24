@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Distribution.Distributors;
 
 /// <summary>تسوية يومية لموزع. الجدول: DistPaid000</summary>
-public class DistributorSettlement : AggregateRoot
+public class DistributorSettlement : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }
     public Guid DistributorId { get; private set; }  // DistGUID
@@ -27,6 +27,8 @@ public class DistributorSettlement : AggregateRoot
     {
         DistributorId = NotEmpty(distributorId);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

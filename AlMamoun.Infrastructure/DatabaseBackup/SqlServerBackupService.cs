@@ -141,7 +141,10 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
         try
         {
             if (prepared)
+            {
                 await SetTriggersAsync(connection, enabled: true, ct);
+                await connection.ExecuteAsync(BranchViews.Synchronize, ct);
+            }
             await connection.ExecuteAsync(
                 $"BACKUP DATABASE {Quote(_database)} TO DISK = @path WITH INIT, CHECKSUM, NAME = @name, DESCRIPTION = @notes", ct,
                 ("@path", path), ("@name", _database), ("@notes", Notes(notes, fileName, server, version, now)));

@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Manufacturing.Operations;
 
 /// <summary>عملية تصنيع أو نموذجها المعياري. الجدول: MN000</summary>
-public class ManufacturingOperation : AggregateRoot
+public class ManufacturingOperation : AggregateRoot, IBranchDocument
 {
     public ManufacturingOperationType Type { get; private set; }
     public int Number { get; private set; }  // Number (float)
@@ -39,6 +39,8 @@ public class ManufacturingOperation : AggregateRoot
     {
         FormId = NotEmpty(formId);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

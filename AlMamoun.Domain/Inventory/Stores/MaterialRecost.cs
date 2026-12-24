@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Inventory.Stores;
 
 /// <summary>بطاقة إعادة تكليف مواد. الجدول: RecostMaterials000</summary>
-public class MaterialRecost : AggregateRoot
+public class MaterialRecost : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }
     public Guid InBillId { get; private set; }  // InBillGuid
@@ -10,6 +10,8 @@ public class MaterialRecost : AggregateRoot
     public Guid BranchId { get; private set; }  // BranchGuid
     public int Security { get; private set; }
     public DateTime Date { get; private set; } = NoDate;
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

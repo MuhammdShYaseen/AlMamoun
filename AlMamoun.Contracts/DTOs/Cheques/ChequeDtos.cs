@@ -51,9 +51,9 @@ public sealed record ChequeResponse(
     ChequeState State, string StateName, bool IsClosed, DateTime Date, DateTime DueDate, decimal Value, decimal Remaining,
     Guid AccountId, Guid EndorseAccountId, Guid CurrencyId, decimal CurrencyRate, string IssuerName, string Notes,
     IReadOnlyList<ChequeHistoryResponse> History, IReadOnlyList<ChequeOperationOption> AvailableOperations,
-    IReadOnlyList<DocumentDistribution> Distributions, Guid BankId, Guid CostCenterId, Guid PortfolioCostCenterId);
+    IReadOnlyList<DocumentDistribution> Distributions, Guid BankId, Guid CostCenterId, Guid PortfolioCostCenterId, Guid BranchId);
 
 /// <param name="CollectedValue">ما قُبض أو دُفع حتى الآن بالعملة الأساسية: كامل القيمة إذا انتهت الورقة، ومجموع الدفعات إذا كانت جزئية.</param>
 public sealed record ChequeSummary(
     Guid Id, int Number, string ChequeNumber, ChequeDirection Direction, ChequeState State, DateTime Date, DateTime DueDate,
-    decimal Value, decimal CollectedValue, Guid AccountId);
+    decimal Value, decimal CollectedValue, Guid AccountId, Guid BranchId);

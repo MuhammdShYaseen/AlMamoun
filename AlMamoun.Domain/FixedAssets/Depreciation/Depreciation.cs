@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.FixedAssets.Depreciation;
 
 /// <summary>مذكرة اهتلاك. الجدول: dp000</summary>
-public class Depreciation : AggregateRoot
+public class Depreciation : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }  // Number (float)
     public DateTime Date { get; private set; } = NoDate;
@@ -24,6 +24,8 @@ public class Depreciation : AggregateRoot
     public Guid AssetItemId { get; private set; }  // Ad_Guid
     public Guid SourceId { get; private set; }  // SrcGuid
     public bool IsEntryDetailed { get; private set; }  // isEntryDetailed
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

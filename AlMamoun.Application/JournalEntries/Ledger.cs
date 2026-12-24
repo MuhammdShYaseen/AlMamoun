@@ -17,7 +17,8 @@ public sealed class Ledger(
     IRepository<CompositeAccountItem> accountItems,
     IRepository<CostCenter> costCenters,
     IRepository<CostCenterItem> costCenterItems,
-    IRepository<DistributionRatioOverride> documentRatios)
+    IRepository<DistributionRatioOverride> documentRatios,
+    BranchAccess branches)
 {
     /// <summary>
     /// يحمّل الحسابات المطلوبة ومعها كل ما يتصل بها: الآباء (لتحديث أرصدتهم)، وفروع الحساب التوزيعي، وحساب الضريبة.
@@ -83,8 +84,12 @@ public sealed class Ledger(
     }
 
     internal async Task<IReadOnlyList<DomainWarning>> PostAsync(
-        JournalEntry entry, CancellationToken ct, JournalEntryType? type = null, Guid voucherAccountId = default) =>
-        (await LoadForAsync(entry, ct)).Posting.Post(entry, DateTime.Now, type, voucherAccountId);
+        JournalEntry entry, CancellationToken ct, JournalEntryType? type = null, Guid voucherAccountId = default)
+    {
+        var data = await LoadForAsync(entry, ct);
+        await branches.EnsureCardsAllowedAsync(entry.BranchId, entry.Lines.Select(l => l.AccountId).Distinct().Select(data.FindAccount).OfType<IBranchCard>(), ct);
+        return data.Posting.Post(entry, DateTime.Now, type, voucherAccountId);
+    }
 
     internal async Task UnpostAsync(JournalEntry entry, CancellationToken ct) =>
         (await LoadForAsync(entry, ct)).Posting.Unpost(entry);

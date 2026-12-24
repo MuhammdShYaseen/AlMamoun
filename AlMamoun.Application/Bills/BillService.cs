@@ -32,6 +32,7 @@ public sealed class BillService(
     DocumentDistributions distributions,
     CurrencyService currencies,
     MainCards mainCards,
+    BranchAccess branches,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillService
 {
@@ -61,20 +62,21 @@ public sealed class BillService(
             })],
             [.. b.Adjustments.OrderBy(a => a.Number).Select(a =>
                 new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
-            await distributions.GetAsync(id, DistributionFields, ct));
+            await distributions.GetAsync(id, DistributionFields, ct), b.BranchId);
     }
 
     public Task<PagedResult<BillSummary>> GetListAsync(
         Guid? billTypeId = null, Guid? customerId = null, DateTime? from = null, DateTime? to = null, bool? isPosted = null,
-        int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
         bills.Query().AsNoTracking().IgnoreAutoIncludes()
             .Where(b => billTypeId == null || b.BillTypeId == billTypeId)
             .Where(b => customerId == null || b.CustomerId == customerId)
             .Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to))
             .Where(b => isPosted == null || b.IsPosted == isPosted)
+            .Where(b => branchId == null || b.BranchId == branchId)
             .OrderByDescending(b => b.Date).ThenByDescending(b => b.Number)
             .Select(b => new BillSummary(b.Id, b.Number, b.Date, b.BillTypeId, b.CustomerId, b.CustomerName, b.PaymentMethod,
-                b.Total, b.TotalDiscount, b.TotalExtra, b.Vat, b.IsPosted))
+                b.Total, b.TotalDiscount, b.TotalExtra, b.Vat, b.IsPosted, b.BranchId))
             .ToPagedAsync(page, pageSize, ct);
 
     // ── الحفظ والحذف ─────────────────────────────────────────────────────────
@@ -83,13 +85,10 @@ public sealed class BillService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var type = await types.GetRequiredAsync(request.BillTypeId, ct);
-            var branchId = request.BranchId ?? type.DefaultBranchId;
+            var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
 
             var bill = new Bill(type.Id, request.Date);
-            bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId,
-                number: await bills.Query()
-                    .Where(b => b.BillTypeId == type.Id && (branchId == Guid.Empty || b.BranchId == branchId))
-                    .NextNumberAsync(b => b.Number, ct));
+            bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: await NextNumberAsync(type.Id, branchId, ct));
             await FillAsync(bill, type, request, ct);
             await bills.AddAsync(bill, ct);
             // حفظ ضمن الـ transaction نفسها، لأن الترحيل يقرأ الأرقام التسلسلية من القاعدة
@@ -108,6 +107,8 @@ public sealed class BillService(
         {
             var bill = await bills.GetRequiredAsync(id, ct);
             var type = await types.GetRequiredAsync(bill.BillTypeId, ct);
+            var branchId = await branches.ResolveAsync(request.BranchId, bill.BranchId, ct);
+            var isMoved = branchId != bill.BranchId;
             var wasPosted = bill.IsPosted;
             if (wasPosted)
                 await stock.UnpostAsync(bill, type, ct);
@@ -119,6 +120,9 @@ public sealed class BillService(
             foreach (var adjustment in bill.Adjustments.ToList())
                 bill.RemoveAdjustment(adjustment.Id);
             bill.ChangeDate(request.Date);
+            // لكل فرع أرقامه
+            if (isMoved)
+                bill.Update(branchId: branchId, number: await NextNumberAsync(type.Id, branchId, ct));
             // الحفظان ضمن الـ transaction نفسها: يجب أن تختفي النسخة القديمة من القاعدة قبل أن يقرأ الترحيل الأرصدة منها
             await unitOfWork.SaveChangesAsync(ct);
             await FillAsync(bill, type, request, ct);
@@ -128,7 +132,7 @@ public sealed class BillService(
             if (wasPosted)
                 warnings.AddRange(await stock.PostAsync(bill, type, ct));
             if (entryNumber is not null)
-                warnings.AddRange(await GenerateEntryAsync(bill, type, entryNumber, ct));
+                warnings.AddRange(await GenerateEntryAsync(bill, type, isMoved ? null : entryNumber, ct));
             return new SaveResult(bill.Id, bill.Number, warnings);
         }, ct);
 
@@ -192,6 +196,9 @@ public sealed class BillService(
     // ── أدوات ────────────────────────────────────────────────────────────────
 
     /// <summary>ينقل بيانات الطلب إلى الفاتورة. المبالغ تُخزّن بالعملة الأساسية، والسعر دون ضريبة.</summary>
+    private Task<int> NextNumberAsync(Guid typeId, Guid branchId, CancellationToken ct) =>
+        bills.Query().Where(b => b.BillTypeId == typeId && (branchId == Guid.Empty || b.BranchId == branchId)).NextNumberAsync(b => b.Number, ct);
+
     private async Task FillAsync(Bill bill, BillType type, BillRequest request, CancellationToken ct)
     {
         if (type.IsOrder || type.Group is BillTypeGroup.TransferInput or BillTypeGroup.TransferOutput)
@@ -210,7 +217,8 @@ public sealed class BillService(
         if (storeId == Guid.Empty && request.Items.Any(i => i.StoreId is null))
             throw new DomainException("StoreRequired", Messages.BillStoreRequired, type.Name);
         var storeIds = request.Items.Select(i => i.StoreId ?? storeId).Append(storeId).Where(i => i != Guid.Empty);
-        foreach (var store in (await stores.LoadRequiredAsync(storeIds, ct)).Values)
+        var loadedStores = (await stores.LoadRequiredAsync(storeIds, ct)).Values;
+        foreach (var store in loadedStores)
             store.EnsureHoldsMaterials();
         await mainCards.EnsureStoresAllowedAsync(storeIds, ct);
 
@@ -224,6 +232,7 @@ public sealed class BillService(
 
         var items = new List<(BillItem Item, BillItemRequest Request)>();
         var materials = await stock.LoadMaterialsAsync(request.Items.Select(i => i.MaterialId), ct);
+        await branches.EnsureCardsAllowedAsync(bill.BranchId, [type, .. loadedStores, .. materials.Values], ct);
         foreach (var line in request.Items)
         {
             var material = materials[line.MaterialId];

@@ -77,11 +77,11 @@ public sealed record BillResponse(
     decimal Total, decimal TotalDiscount, decimal TotalExtra, decimal Vat, decimal NetTotal, decimal FirstPayment,
     decimal Profits, bool IsPosted, bool HasEntry, string Notes,
     IReadOnlyList<BillItemResponse> Items, IReadOnlyList<BillAdjustmentResponse> Adjustments,
-    IReadOnlyList<DocumentDistribution> Distributions);
+    IReadOnlyList<DocumentDistribution> Distributions, Guid BranchId);
 
 public sealed record BillSummary(
     Guid Id, int Number, DateTime Date, Guid BillTypeId, Guid CustomerId, string CustomerName, PaymentMethod PaymentMethod,
-    decimal Total, decimal TotalDiscount, decimal TotalExtra, decimal Vat, bool IsPosted)
+    decimal Total, decimal TotalDiscount, decimal TotalExtra, decimal Vat, bool IsPosted, Guid BranchId)
 {
     public decimal NetTotal => Total - TotalDiscount + TotalExtra + Vat;
 }

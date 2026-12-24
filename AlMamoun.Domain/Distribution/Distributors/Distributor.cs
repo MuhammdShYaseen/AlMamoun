@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Distribution.Distributors;
 
 /// <summary>موزع وإعداداته. الجدول: Distributor000</summary>
-public class Distributor : CardEntity
+public class Distributor : CardEntity, IBranchCard
 {
     public Guid HierarchyId { get; private set; }  // HierarchyGUID
     public Guid VanId { get; private set; }  // VanGUID
@@ -105,6 +105,8 @@ public class Distributor : CardEntity
     {
         SetCard(code, name);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

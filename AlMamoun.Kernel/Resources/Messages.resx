@@ -1027,4 +1027,22 @@
   <data name="Entity_User" xml:space="preserve">
     <value>User</value>
   </data>
+  <data name="BranchLimitReached" xml:space="preserve">
+    <value>A file cannot have more than {0} branches.</value>
+  </data>
+  <data name="BranchUsedCannotBeMain" xml:space="preserve">
+    <value>Branch {0} is already used by documents or cards, so no branches can be added under it.</value>
+  </data>
+  <data name="BranchCardNotAllowed" xml:space="preserve">
+    <value>{0} is not available in branch {1}.</value>
+  </data>
+  <data name="CardNeedsBranch" xml:space="preserve">
+    <value>{0} must stay linked to at least one branch.</value>
+  </data>
+  <data name="StockNegativeInBranch" xml:space="preserve">
+    <value>The quantity of {0} in branch {1} is below zero: {2}.</value>
+  </data>
+  <data name="Entity_Branch" xml:space="preserve">
+    <value>Branch</value>
+  </data>
 </root>

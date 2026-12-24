@@ -78,12 +78,13 @@ internal static class DataScript
 
         foreach (var (table, _) in tables)
             await writer.WriteLineAsync($"ALTER TABLE {DatabasePreparation.Quote(table)} CHECK CONSTRAINT ALL;");
-        await writer.WriteAsync("""
+        await writer.WriteAsync($"""
             DECLARE @sql nvarchar(max);
             SET @sql = N'';
             SELECT @sql = @sql + N'ENABLE TRIGGER ' + trigger_name + N' ON ' + table_name + N';' FROM #active;
             EXEC sp_executesql @sql;
             DROP TABLE #active;
+            {BranchViews.Synchronize}
             COMMIT TRANSACTION;
             GO
             SET NOEXEC OFF;

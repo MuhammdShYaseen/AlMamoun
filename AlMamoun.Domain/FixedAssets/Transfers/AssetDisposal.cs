@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.FixedAssets.Transfers;
 
 /// <summary>إخراج أصول. الجدول: assetExclude000</summary>
-public class AssetDisposal : AggregateRoot
+public class AssetDisposal : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }  // Number (float)
     public Guid AccountId { get; private set; }  // AccGuid
@@ -16,6 +16,8 @@ public class AssetDisposal : AggregateRoot
     public DateTime Date { get; private set; } = NoDate;
     public Guid EntryId { get; private set; }  // EntryGuid
     public Guid BillTypeId { get; private set; }  // BillTypeGuid
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

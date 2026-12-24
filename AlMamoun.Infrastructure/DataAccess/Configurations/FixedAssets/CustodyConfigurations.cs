@@ -18,7 +18,7 @@ public class AssetCustodyFormConfiguration : IEntityTypeConfiguration<AssetCusto
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.Security, "Security", "int", "(0)");
         builder.Column(x => x.Employee, "Employee", "uniqueidentifier", "0x00");
-        builder.Column(x => x.Branch, "Branch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.BranchId, "Branch", "uniqueidentifier", "0x00");
         builder.Column(x => x.OperationType, "OperationType", "int", "(0)");
         builder.Column(x => x.Date, "Date", "datetime", "'1/1/1980'");
         builder.Column(x => x.Notes, "Notes", "nvarchar(250)", "''");

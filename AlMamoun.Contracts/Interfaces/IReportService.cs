@@ -18,11 +18,11 @@ public interface IReportService
         Guid accountId, DateTime? from = null, DateTime? to = null, Guid? currencyId = null, Guid? costCenterId = null,
         Guid? contraAccountId = null, bool includeUnposted = false, CancellationToken ct = default);
 
-    /// <summary>كمية مادة واحدة مفصّلة حسب المستودع أو الصلاحية أو الفئة أو مركز الكلفة. الكميات بالوحدة الأولى.</summary>
+    /// <summary>كمية مادة واحدة مفصّلة حسب المستودع أو الصلاحية أو الفئة أو مركز الكلفة أو الفرع. الكميات بالوحدة الأولى.</summary>
     /// <param name="storeId">إذا كان تجميعياً أو له أبناء يشملهم كلهم.</param>
     Task<IReadOnlyList<MaterialQuantityRow>> GetMaterialQuantitiesAsync(
         Guid materialId, Guid? storeId = null, bool byStore = true, bool byExpireDate = false, bool byClass = false,
-        bool byCostCenter = false, CancellationToken ct = default);
+        bool byCostCenter = false, Guid? branchId = null, bool byBranch = false, CancellationToken ct = default);
 
     /// <summary>رصيد المواد في المستودعات. القيمة بالسعر الوسطي الحالي.</summary>
     Task<IReadOnlyList<StockRow>> GetStockAsync(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default);

@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Cheques;
 
 /// <summary>ورقة مالية (شيك). الجدول: ch000</summary>
-public class Cheque : AggregateRoot
+public class Cheque : AggregateRoot, IBranchDocument
 {
     /// <summary>طول البيان كما في قاعدة البيانات.</summary>
     public const int NotesLength = 250;
@@ -38,6 +38,8 @@ public class Cheque : AggregateRoot
     public decimal TransferState { get; private set; }
     public Guid BankId { get; private set; }  // BankGUID
     public Guid EndorseAccountId { get; private set; }  // EndorseAccGUID
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

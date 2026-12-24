@@ -21,6 +21,7 @@ public sealed class ChequeService(
     DocumentDistributions distributions,
     CurrencyService currencies,
     MainCards mainCards,
+    BranchAccess branches,
     IRepository<Option> options,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IChequeService
@@ -43,23 +44,24 @@ public sealed class ChequeService(
             [.. c.History.OrderBy(h => h.Number).Select(h =>
                 new ChequeHistoryResponse(h.Number, h.EventNumber, h.EventNumber.ToText(), h.Date, h.EventValue, h.EntryId))],
             [.. c.AvailableOperations(type).Select(o => new ChequeOperationOption(o.Event, o.Title))],
-            await distributions.GetAsync(id, DistributionFields, ct), c.BankId, c.CostCenter1Id, c.CostCenter2Id);
+            await distributions.GetAsync(id, DistributionFields, ct), c.BankId, c.CostCenter1Id, c.CostCenter2Id, c.BranchId);
     }
 
     public Task<PagedResult<ChequeSummary>> GetListAsync(
         ChequeDirection? direction = null, ChequeState? state = null, Guid? accountId = null, DateTime? dueFrom = null,
-        DateTime? dueTo = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        DateTime? dueTo = null, Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
         cheques.Query().AsNoTracking().IgnoreAutoIncludes()
             .Where(c => direction == null || c.Direction == direction)
             .Where(c => state == null || c.State == state)
             .Where(c => accountId == null || c.AccountId == accountId)
+            .Where(c => branchId == null || c.BranchId == branchId)
             .Where(c => (dueFrom == null || c.DueDate >= dueFrom) && (dueTo == null || c.DueDate <= dueTo))
             .OrderBy(c => c.DueDate).ThenBy(c => c.Number)
             .Select(c => new ChequeSummary(c.Id, c.Number, c.ChequeNumber, c.Direction, c.State, c.Date, c.DueDate, c.Value,
                 c.State == ChequeState.Settled || c.State == ChequeState.Collected
                     || c.State == ChequeState.SettledByEndorsement || c.State == ChequeState.SettledByDiscounting
                     ? c.Value : c.CollectedValue,
-                c.AccountId))
+                c.AccountId, c.BranchId))
             .ToPagedAsync(page, pageSize, ct);
 
     // ── العمليات ─────────────────────────────────────────────────────────────
@@ -74,9 +76,10 @@ public sealed class ChequeService(
             cheque.Update(security: 1, dueDate: request.DueDate, chequeNumber: request.ChequeNumber, issuerName: request.IssuerName,
                 notes: request.Notes, notes2: request.Notes, accountId: request.AccountId, currencyId: currencyId,
                 costCenter1Id: request.CostCenterId ?? type.CostCenterId, costCenter2Id: request.PortfolioCostCenterId ?? type.DefaultCostCenterId,
-                branchId: request.BranchId, bankId: request.BankId ?? type.BankId,
+                branchId: await branches.ResolveAsync(request.BranchId, Guid.Empty, ct), bankId: request.BankId ?? type.BankId,
                 number: await cheques.Query().Where(c => c.ChequeTypeId == type.Id).NextNumberAsync(c => c.Number, ct));
             cheque.EnsureComplete(type);
+            await branches.EnsureCardsAllowedAsync(cheque.BranchId, [type], ct);
             await mainCards.EnsureCostCentersAllowedAsync([cheque.CostCenter1Id, cheque.CostCenter2Id], ct);
             var repeated = await FindRepeatedNumberAsync(cheque, ct);
             await DescribeAsync(cheque, type, ct);

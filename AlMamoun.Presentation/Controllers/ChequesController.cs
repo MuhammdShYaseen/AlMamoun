@@ -14,8 +14,8 @@ public sealed class ChequesController(IChequeService service) : ControllerBase
     /// <summary>قائمة الشيكات حسب تاريخ الاستحقاق.</summary>
     [HttpGet]
     public Task<PagedResult<ChequeSummary>> GetList(ChequeDirection? direction = null, ChequeState? state = null, Guid? accountId = null,
-        DateTime? dueFrom = null, DateTime? dueTo = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(direction, state, accountId, dueFrom, dueTo, page, pageSize, ct);
+        DateTime? dueFrom = null, DateTime? dueTo = null, Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        service.GetListAsync(direction, state, accountId, dueFrom, dueTo, branchId, page, pageSize, ct);
 
     /// <summary>شيك واحد مع سجل عملياته والعمليات الممكنة الآن.</summary>
     [HttpGet("{id:guid}")]

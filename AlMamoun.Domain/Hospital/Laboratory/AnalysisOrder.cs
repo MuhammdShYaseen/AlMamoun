@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Hospital.Laboratory;
 
 /// <summary>طلب تحاليل. الجدول: hosAnalysisOrder000</summary>
-public class AnalysisOrder : AggregateRoot
+public class AnalysisOrder : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }  // Number (float)
     public string Code { get; private set; } = string.Empty;
@@ -17,7 +17,7 @@ public class AnalysisOrder : AggregateRoot
     public Guid BillId { get; private set; }  // BillGuid
     public Guid CurrencyId { get; private set; }  // CurrencyGuid
     public decimal CurrencyRate { get; private set; }  // CurrencyVal
-    public Guid Branch { get; private set; }
+    public Guid BranchId { get; private set; }
 
     private AnalysisOrder() { }
 
@@ -26,11 +26,13 @@ public class AnalysisOrder : AggregateRoot
         PatientId = NotEmpty(patientId);
     }
 
+    public void SetBranch(Guid branchId) => BranchId = branchId;
+
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(
         int? number = null, string? code = null, Guid? fileId = null, Guid? accountId = null, DateTime? date = null,
         int? status = null, string? notes = null, int? security = null, Guid? payId = null, decimal? total = null,
-        Guid? billId = null, Guid? currencyId = null, decimal? currencyRate = null, Guid? branch = null)
+        Guid? billId = null, Guid? currencyId = null, decimal? currencyRate = null, Guid? branchId = null)
     {
         Number = number ?? Number;
         Code = Limit(code, Code, 100);
@@ -45,7 +47,7 @@ public class AnalysisOrder : AggregateRoot
         BillId = billId ?? BillId;
         CurrencyId = currencyId ?? CurrencyId;
         CurrencyRate = currencyRate ?? CurrencyRate;
-        Branch = branch ?? Branch;
+        BranchId = branchId ?? BranchId;
     }
 
     private readonly List<AnalysisOrderItem> _items = [];

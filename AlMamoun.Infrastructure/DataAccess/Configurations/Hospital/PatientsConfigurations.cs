@@ -242,7 +242,7 @@ public class PatientFileConfiguration : IEntityTypeConfiguration<PatientFile>
         builder.Column(x => x.ConsumedBillId, "ConsumedBillGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.BedId, "BedGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.FirstStayId, "FirstStayGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.Branch, "Branch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.BranchId, "Branch", "uniqueidentifier", "0x00");
         builder.Column(x => x.ReservationId, "ReservationGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.ClinicalTestSecurity, "ClinicalTestSecurity", "int", "(0)");
         builder.Column(x => x.StaySecurity, "StaySecurity", "int", "(0)");

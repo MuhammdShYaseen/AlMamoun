@@ -22,6 +22,7 @@ public sealed class BillTypeService(
     IRepository<CostCenter> costCenters,
     IRepository<Currency> currencies,
     DocumentDistributions distributions,
+    BranchAccess branches,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IBillTypeService
 {
@@ -43,7 +44,7 @@ public sealed class BillTypeService(
             Name = t.Name, LatinName = t.LatinName, Abbreviation = t.Abbreviation, LatinAbbreviation = t.LatinAbbreviation,
             SortNumber = t.SortNumber, PostingPriority = t.SortFlag, MenuName = t.MenuName, MenuLatinName = t.MenuLatinName,
             Color1 = t.Color1, Color2 = t.Color2, StoreId = t.DefaultStoreId, CostCenterId = t.DefaultCostCenterId,
-            CurrencyId = t.DefaultCurrencyId, DefaultPrice = t.DefaultPrice, CostPrice = t.DefaultCostPrice,
+            CurrencyId = t.DefaultCurrencyId, BranchId = t.DefaultBranchId, DefaultPrice = t.DefaultPrice, CostPrice = t.DefaultCostPrice,
             BonusPrice = t.DefaultBonusPrice, MaterialAccountId = t.DefaultBillAccountId, CashAccountId = t.DefaultCashAccountId,
             DiscountAccountId = t.DefaultDiscountAccountId, ExtraAccountId = t.DefaultExtraAccountId,
             VatAccountId = t.DefaultVatAccountId, CostAccountId = t.DefaultCostAccountId, StockAccountId = t.DefaultStockAccountId,
@@ -127,6 +128,7 @@ public sealed class BillTypeService(
             purchaseMaxLimit: r.PurchaseMaxLimit, repeatedPhrase: r.RepeatsNotes, showItemsCount: r.ShowsItemsCount,
             barCodeBill: r.IsBarcodeBill, isPosBill: r.IsPosBill, printReceipt: r.PrintsReceipt);
         type.SetDefaults(defaultStoreId: r.StoreId, defaultCostCenterId: r.CostCenterId, defaultCurrencyId: r.CurrencyId,
+            defaultBranchId: r.BranchId,
             defaultPrice: r.DefaultPrice, defaultCostPrice: r.CostPrice, defaultBonusPrice: r.BonusPrice,
             defaultBillAccountId: r.MaterialAccountId, defaultCashAccountId: r.CashAccountId,
             defaultDiscountAccountId: r.DiscountAccountId, defaultExtraAccountId: r.ExtraAccountId,
@@ -167,6 +169,7 @@ public sealed class BillTypeService(
             await costCenters.GetRequiredAsync(costCenterId, ct);
         if (r.CurrencyId is { } currencyId && currencyId != Guid.Empty)
             await currencies.GetRequiredAsync(currencyId, ct);
+        await branches.EnsureUsableAsync(r.BranchId, ct);
     }
 
     /// <param name="requested">null تُبقي الضرائب الحالية.</param>

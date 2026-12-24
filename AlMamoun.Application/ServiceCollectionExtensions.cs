@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Accounts;
 using AlMamoun.Application.Bills;
+using AlMamoun.Application.Branches;
 using AlMamoun.Application.Cheques;
 using AlMamoun.Application.CostCenters;
 using AlMamoun.Application.Currencies;
@@ -35,6 +36,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAlternativeMaterialService, AlternativeMaterialService>();
         services.AddScoped<IStoreService, StoreService>();
         services.AddScoped<IBankService, BankService>();
+        services.AddScoped<IBranchService, BranchService>();
         services.AddScoped<IChequePortfolioService, ChequePortfolioService>();
 
         // ── الأنماط ───────────────────────────────────────────────────────────
@@ -60,6 +62,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentDistributions>();
         services.AddScoped<CardScope>();
         services.AddScoped<MainCards>();
+        services.AddScoped<BranchAccess>();
+        services.AddScoped<BranchCards>();
         services.AddScoped<BillStock>();
         services.AddScoped<MaterialSelector>();
         services.AddScoped<MaterialParts>();

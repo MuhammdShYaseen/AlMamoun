@@ -4,7 +4,7 @@ using AlMamoun.Domain.Inventory.Materials;
 namespace AlMamoun.Domain.Billing.Bills;
 
 /// <summary>فاتورة. الجدول: bu000</summary>
-public class Bill : AggregateRoot
+public class Bill : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }
     public string CustomerName { get; private set; } = string.Empty;  // Cust_Name
@@ -60,6 +60,8 @@ public class Bill : AggregateRoot
         BillTypeId = NotEmpty(billTypeId);
         Date = date;
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

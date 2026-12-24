@@ -10,6 +10,7 @@ public sealed class VoucherTypeService(
     IRepository<JournalEntryType> types,
     IRepository<Account> accounts,
     IRepository<Currency> currencies,
+    BranchAccess branches,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IVoucherTypeService
 {
@@ -73,6 +74,7 @@ public sealed class VoucherTypeService(
             (await accounts.GetRequiredAsync(accountId, ct)).EnsureUsableAsDefault();
         if (r.DefaultCurrencyId is { } currencyId && currencyId != Guid.Empty)
             await currencies.GetRequiredAsync(currencyId, ct);
+        await branches.EnsureUsableAsync(r.DefaultBranchId, ct);
 
         type.Update(name: r.Name, latinName: r.LatinName, abbreviation: r.Abbreviation, latinAbbreviation: r.LatinAbbreviation,
             sortNumber: r.SortNumber, entryGroup: r.EntryGroup, entryType: r.EntryType, dbTerm: r.DebitTerm, crTerm: r.CreditTerm,

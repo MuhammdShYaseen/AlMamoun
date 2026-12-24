@@ -18,6 +18,7 @@ public sealed class JournalEntryService(
     JournalEntrySelector selector,
     Ledger ledger,
     CurrencyService currencies,
+    BranchAccess branches,
     MainCards mainCards,
     IUnitOfWork unitOfWork) : IJournalEntryService
 {
@@ -49,18 +50,21 @@ public sealed class JournalEntryService(
 
     public Task<SaveResult> CreateAsync(JournalEntryRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
-            await AddAsync(request, await ledger.NumberOrNextAsync(request.Number, request.BranchId ?? Guid.Empty, ct), null, ct), ct);
+        {
+            var branchId = await branches.ResolveAsync(request.BranchId, Guid.Empty, ct);
+            return await AddAsync(request, branchId, await ledger.NumberOrNextAsync(request.Number, branchId, ct), null, ct);
+        }, ct);
 
     public Task<SaveResult> ReplaceAsync(Guid id, JournalEntryRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
             var old = await GetManualAsync(id, ct);
-            var branchId = request.BranchId ?? old.BranchId;
+            var branchId = await branches.ResolveAsync(request.BranchId, old.BranchId, ct);
             var number = branchId == old.BranchId && (request.Number is null || request.Number == old.Number)
                 ? old.Number
                 : await ledger.NumberOrNextAsync(request.Number, branchId, ct);
             await ledger.DeleteAsync(old, ct);
-            return await AddAsync(request, number, old, ct);
+            return await AddAsync(request, branchId, number, old, ct);
         }, ct);
 
     public Task UpdateNotesAsync(Guid id, EntryNotesRequest request, CancellationToken ct = default) =>
@@ -114,13 +118,14 @@ public sealed class JournalEntryService(
     // ── أدوات ────────────────────────────────────────────────────────────────
 
     /// <param name="old">القيد المستبدَل: يؤخذ منه ما لم يُرسل من حقول الرأس.</param>
-    private async Task<SaveResult> AddAsync(JournalEntryRequest request, int number, JournalEntry? old, CancellationToken ct)
+    private async Task<SaveResult> AddAsync(
+        JournalEntryRequest request, Guid branchId, int number, JournalEntry? old, CancellationToken ct)
     {
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
         var entry = new JournalEntry(request.Date);
         entry.Update(type: 1, number: number, notes: request.Notes ?? old?.Notes, currencyRate: rate, state: old?.State,
             security: request.Security ?? old?.Security ?? 1, number1: old?.Number1, number2: old?.Number2,
-            branchId: request.BranchId ?? old?.BranchId, currencyId: currencyId);
+            branchId: branchId, currencyId: currencyId);
         foreach (var line in await ToLinesAsync(currencies, request.Lines, request.Date, currencyId, rate, ct))
             entry.AddLine(line);
         await mainCards.EnsureCostCentersAllowedAsync(entry.Lines.Select(l => l.CostCenterId), ct);

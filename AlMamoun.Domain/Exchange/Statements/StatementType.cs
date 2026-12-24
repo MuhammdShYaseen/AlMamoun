@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Exchange.Statements;
 
 /// <summary>نمط كشف. الجدول: TrnStatementTypes000</summary>
-public class StatementType : AggregateRoot
+public class StatementType : AggregateRoot, IBranchCard
 {
     public int SortNumber { get; private set; }  // SortNum
     public string Name { get; private set; } = string.Empty;
@@ -47,6 +47,8 @@ public class StatementType : AggregateRoot
     {
         Name = NotBlank(name, Name, 100);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

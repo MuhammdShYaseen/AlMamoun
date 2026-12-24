@@ -13,7 +13,7 @@ public interface IChequeService
     /// <param name="dueTo">الشيكات المستحقة حتى هذا التاريخ.</param>
     Task<PagedResult<ChequeSummary>> GetListAsync(
         ChequeDirection? direction = null, ChequeState? state = null, Guid? accountId = null, DateTime? dueFrom = null,
-        DateTime? dueTo = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
+        DateTime? dueTo = null, Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
 
     /// <summary>إضافة شيك مع قيده، إلا إذا كان نمطه يترك توليد القيد للمستخدم.</summary>
     Task<SaveResult> CreateAsync(ChequeRequest request, CancellationToken ct = default);

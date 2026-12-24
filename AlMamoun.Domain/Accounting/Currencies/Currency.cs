@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Accounting.Currencies;
 
 /// <summary>عملة. الجدول: my000</summary>
-public class Currency : CardEntity
+public class Currency : CardEntity, IBranchCard
 {
     public decimal Rate { get; private set; }  // CurrencyVal
     public string PartName { get; private set; } = string.Empty;
@@ -16,6 +16,8 @@ public class Currency : CardEntity
     {
         SetCard(code, name);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

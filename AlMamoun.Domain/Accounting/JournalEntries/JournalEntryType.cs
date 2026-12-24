@@ -3,7 +3,7 @@
 namespace AlMamoun.Domain.Accounting.JournalEntries;
 
 /// <summary>نمط سند. الجدول: et000</summary>
-public class JournalEntryType : AggregateRoot
+public class JournalEntryType : AggregateRoot, IBranchCard
 {
     public int SortNumber { get; private set; }  // SortNum
     public int EntryGroup { get; private set; }
@@ -63,6 +63,10 @@ public class JournalEntryType : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public override string ToString() => Name;
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

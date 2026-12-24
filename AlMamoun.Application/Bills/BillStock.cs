@@ -1,9 +1,11 @@
 ﻿using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Branches;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.SerialNumbers;
 using AlMamoun.Domain.Inventory.Stores;
 using AlMamoun.Domain.Settings;
+using AlMamoun.Kernel.Rules;
 
 namespace AlMamoun.Application.Bills;
 
@@ -18,6 +20,7 @@ public sealed class BillStock(
     IRepository<StoreBalance> balances,
     IRepository<SerialNumber> serialNumbers,
     IRepository<CustomerMaterialPrice> customerPrices,
+    IRepository<Branch> branches,
     IRepository<Option> options)
 {
     internal Task<Dictionary<Guid, Material>> LoadMaterialsAsync(Bill bill, CancellationToken ct) =>
@@ -30,6 +33,7 @@ public sealed class BillStock(
     {
         var posting = await PrepareAsync(bill, type, ct);
         var warnings = posting.Post(bill, type).ToList();
+        warnings.AddRange(await CheckBranchStockAsync(bill, type, ct));
         await UpdateCustomerPricesAsync(bill, type, ct);
         warnings.AddRange(await CheckLaterBillsAsync(bill, type, ct));
         return warnings;
@@ -97,6 +101,35 @@ public sealed class BillStock(
             item => expiring.GetValueOrDefault(item.Id),
             await options.IsOnAsync(OptionNames.StockIsCheckedPerStore, ct),
             await options.IsOnAsync(OptionNames.NegativeStockIsPrevented, ct));
+    }
+
+    /// <summary>
+    /// المادة قد تكون متوفرة في المستودع لكن من فرع آخر. يُفحص إذا كانت الفروع مفعّلة والكمية تُفحص لكل مستودع.
+    /// المصدر: trg_bu000_post و fnMatGetQtyByBranch.
+    /// </summary>
+    private async Task<IReadOnlyList<DomainWarning>> CheckBranchStockAsync(Bill bill, BillType type, CancellationToken ct)
+    {
+        if (!type.IsOutput || bill.BranchId == Guid.Empty
+            || !await options.IsOnAsync(OptionNames.BranchesAreEnabled, ct) || !await options.IsOnAsync(OptionNames.StockIsCheckedPerStore, ct))
+            return [];
+
+        var branch = await branches.GetRequiredAsync(bill.BranchId, ct);
+        var loaded = await LoadMaterialsAsync(bill, ct);
+        var warnings = new List<DomainWarning>();
+        foreach (var items in bill.Items.Where(i => !loaded[i.MaterialId].IsService).GroupBy(i => (Store: bill.StoreOf(i), i.MaterialId)))
+        {
+            var ((storeId, materialId), material) = (items.Key, loaded[items.Key.MaterialId]);
+            var others = await (
+                from b in bills.Query().Where(b => b.IsPosted && b.Id != bill.Id && b.BranchId == bill.BranchId)
+                from i in b.Items
+                join t in types.Query() on b.BillTypeId equals t.Id
+                where i.MaterialId == materialId && (i.StoreId == storeId || (i.StoreId == Guid.Empty && b.StoreId == storeId))
+                select new { t.IsInput, i.Quantity, i.BonusQuantity }).ToListAsync(ct);
+            var quantity = others.Sum(m => (m.IsInput ? 1 : -1) * (m.Quantity + m.BonusQuantity)) - items.Sum(i => i.Quantity + i.BonusQuantity);
+            if (quantity < -Tolerance.Quantity)
+                warnings.Add(new("MamW0062", materialId, Messages.StockNegativeInBranch, material, branch, quantity));
+        }
+        return warnings;
     }
 
     private async Task<Dictionary<(Guid Store, Guid Material), StoreBalance>> LoadBalancesAsync(Bill bill, CancellationToken ct)

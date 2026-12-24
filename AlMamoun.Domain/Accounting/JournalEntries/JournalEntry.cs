@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Accounting.JournalEntries;
 
 /// <summary>سند قيد. الجدول: ce000</summary>
-public class JournalEntry : AggregateRoot
+public class JournalEntry : AggregateRoot, IBranchDocument
 {
     public int Type { get; private set; }
     public int Number { get; private set; }
@@ -27,6 +27,8 @@ public class JournalEntry : AggregateRoot
     {
         Date = date;
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

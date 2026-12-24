@@ -33,7 +33,8 @@ public sealed class OptionService(
             IsOn(OptionNames.MaterialBarcodeIsUnique), IsOn(OptionNames.MaterialNameCanRepeat),
             IsOn(OptionNames.CustomerAccountIsAutomatic), OptionReader.ToGuid(Value(OptionNames.CustomerParentAccount)),
             IsOn(OptionNames.ChequeNumberCanRepeat), IsOn(OptionNames.StockIsCheckedPerStore), IsOn(OptionNames.NegativeStockIsPrevented),
-            IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented));
+            IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented),
+            IsOn(OptionNames.BranchesAreEnabled));
 
         string? Value(string name) => values[name].FirstOrDefault();
         bool IsOn(string name) => Value(name) == "1";
@@ -66,7 +67,8 @@ public sealed class OptionService(
                 (OptionNames.NegativeStockIsPrevented, Flag(request.NegativeStockIsPrevented)),
                 (OptionNames.MainStoreIsPrevented, Flag(request.MainStoreIsPrevented)),
                 (OptionNames.MainCostCenterIsPrevented, Flag(request.MainCostCenterIsPrevented)),
-                (OptionNames.MainGroupIsPrevented, Flag(request.MainGroupIsPrevented))
+                (OptionNames.MainGroupIsPrevented, Flag(request.MainGroupIsPrevented)),
+                (OptionNames.BranchesAreEnabled, Flag(request.BranchesAreEnabled))
             })
                 if (value is not null)
                     await SetGeneralAsync(new OptionOwner(), name, value, ct);

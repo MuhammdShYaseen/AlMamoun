@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Billing.Discounts;
 
 /// <summary>نمط بطاقة حسم. الجدول: DiscountTypesCard000</summary>
-public class DiscountCardType : AggregateRoot
+public class DiscountCardType : AggregateRoot, IBranchCard
 {
     public int Number { get; private set; }  // Number (float)
     public string Name { get; private set; } = string.Empty;
@@ -23,6 +23,8 @@ public class DiscountCardType : AggregateRoot
     {
         Name = NotBlank(name, Name, 100);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

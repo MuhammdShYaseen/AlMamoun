@@ -5,7 +5,7 @@ using AlMamoun.Domain.Customers;
 namespace AlMamoun.Domain.Billing.BillTypes;
 
 /// <summary>نمط فاتورة. الجدول: bt000</summary>
-public class BillType : AggregateRoot
+public class BillType : AggregateRoot, IBranchCard
 {
     public BillTypeGroup Group { get; private set; } = BillTypeGroup.Standard;  // Type
     public int SortNumber { get; private set; }  // SortNum
@@ -165,6 +165,10 @@ public class BillType : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public override string ToString() => Name;
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

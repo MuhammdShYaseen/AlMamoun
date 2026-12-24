@@ -14,7 +14,7 @@ public interface IBillService
     /// <summary>قائمة الفواتير، الأحدث أولاً.</summary>
     Task<PagedResult<BillSummary>> GetListAsync(
         Guid? billTypeId = null, Guid? customerId = null, DateTime? from = null, DateTime? to = null, bool? isPosted = null,
-        int page = 1, int pageSize = 100, CancellationToken ct = default);
+        Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
 
     /// <summary>إضافة فاتورة. تُرحّل ويُولّد قيدها حسب خيارات النمط.</summary>
     Task<SaveResult> CreateAsync(BillRequest request, CancellationToken ct = default);

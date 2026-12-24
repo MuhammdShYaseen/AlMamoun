@@ -78,7 +78,7 @@ public class RadiographyOrderConfiguration : IEntityTypeConfiguration<Radiograph
         builder.Column(x => x.StatusId, "StatusGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.CurrencyId, "CurrencyGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.CurrencyRate, "CurrencyVal", "int", "(0)");
-        builder.Column(x => x.Branch, "Branch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.BranchId, "Branch", "uniqueidentifier", "0x00");
         builder.Column(x => x.EntryId, "EntryGuid", "uniqueidentifier", "0x00");
 
         builder.HasIndex(x => x.Number, "hosRadioGraphyOrder000_ndx_418");

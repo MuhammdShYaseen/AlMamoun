@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Inventory.PackingLists;
 
 /// <summary>قائمة تعبئة. الجدول: km000</summary>
-public class PackingList : AggregateRoot
+public class PackingList : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }  // Number (float)
     public string Code { get; private set; } = string.Empty;
@@ -24,6 +24,8 @@ public class PackingList : AggregateRoot
     public DateTime Date3 { get; private set; } = NoDate;
     public Guid BillId { get; private set; }  // BillGUID
     public Guid BranchId { get; private set; }  // BranchGUID
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

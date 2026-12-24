@@ -10,6 +10,12 @@ public class Branch : CardEntity
     public string Prefix { get; private set; } = string.Empty;
     public Guid ParentId { get; private set; }  // ParentGUID
 
+    /// <summary>خانة الفرع في BranchMask البطاقات. المصدر: fnGetBranchMask.</summary>
+    public long Mask => Number is >= 1 and <= MaxCount ? 1L << (Number - 1) : 0;
+
+    /// <summary>عدد خانات BranchMask.</summary>
+    private const int MaxCount = 63;
+
     private Branch() { }
 
     public Branch(string code, string name)
@@ -19,17 +25,48 @@ public class Branch : CardEntity
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(
-        string? code = null, string? name = null, string? latinName = null, int? number = null, int? security = null,
+        string? code = null, string? name = null, string? latinName = null, int? security = null,
         string? phone1 = null, string? phone2 = null, string? address = null, string? notes = null,
         string? prefix = null)
     {
-        SetCard(code, name, latinName, number, security);
+        SetCard(code, name, latinName, security: security);
         Phone1 = Limit(phone1, Phone1, 100);
         Phone2 = Limit(phone2, Phone2, 100);
         Address = Limit(address, Address, 250);
         Notes = Limit(notes, Notes, 250);
         Prefix = Limit(prefix, Prefix, 100);
     }
+
+    /// <summary>يأخذ أصغر رقم غير مستعمل، لأن الرقم يحدد خانة الفرع في البطاقات. المصدر: fnGetNewBranchNumber.</summary>
+    public void TakeFreeNumber(IReadOnlyCollection<int> used)
+    {
+        var number = Enumerable.Range(1, MaxCount).FirstOrDefault(n => !used.Contains(n));
+        Ensure(number > 0, "BranchLimit", Messages.BranchLimitReached, MaxCount);
+        SetCard(number: number);
+    }
+
+    /// <summary>الفرع الذي حُذف آخر أبنائه يأخذ رقم الابن، فتبقى بطاقات الابن ظاهرة فيه. المصدر: trg_br000_delete.</summary>
+    public void TakeNumberOf(Branch lastChild) => SetCard(number: lastChild.Number);
+
+    /// <summary>هل تظهر البطاقة في هذا الفرع؟ البطاقة التي لم تُربط بفرع تظهر في كل الفروع.</summary>
+    public bool Includes(IBranchCard card) => card.BranchMask == 0 || (card.BranchMask & Mask) != 0;
+
+    /// <summary>
+    /// الفرع الذي يأخذه ما لم يُحدَّد فرعه: صاحب أصغر رقم من الفروع التي ليس تحتها فروع.
+    /// ويعيد null إذا كان في الملف أقل من فرعين، لأن الفروع لا تعمل قبل ذلك. المصدر: fnBranch_getDefaultGuid و prcBranch_Optimize.
+    /// </summary>
+    public static Branch? DefaultOf(IReadOnlyCollection<Branch> all) =>
+        all.Count < 2 ? null : all.Where(b => !b.IsMainIn(all)).MinBy(b => b.Number);
+
+    /// <summary>الفرع الرئيسي تحته فروع، والمستندات والبطاقات تُربط بفروعه لا به.</summary>
+    public bool IsMainIn(IEnumerable<Branch> all) => all.Any(b => b.ParentId == Id);
+
+    public void EnsureNotMain(IEnumerable<Branch> all) =>
+        Ensure(!IsMainIn(all), "MainCard", Messages.MainCardNotAllowed, this);
+
+    /// <summary>الفرع المستعمل لا يصبح رئيسياً. المصدر: trg_br000_general.</summary>
+    public void EnsureCanBecomeMain(bool isUsed) =>
+        Ensure(!isUsed, "MamE0083", Messages.BranchUsedCannotBeMain, this);
 
     public void MoveTo(Guid newParentId, Func<Guid, Guid?> parentOf)
     {

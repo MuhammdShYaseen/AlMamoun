@@ -11,6 +11,10 @@ public sealed record FileSettingsRequest
     /// <summary>آخر يوم في السنة المالية.</summary>
     public DateTime? PeriodEnd { get; init; }
 
+    // ── الفروع ────────────────────────────────────────────────────────────
+    /// <summary>المستند لا يقبل إلا بطاقات فرعه، والكمية تُفحص في كل فرع أيضاً. لا أثر له قبل إضافة فرعين.</summary>
+    public bool? BranchesAreEnabled { get; init; }
+
     // ── العرض ─────────────────────────────────────────────────────────────
     /// <summary>عدد المنازل العشرية عند عرض الأسعار والمبالغ.</summary>
     [Range(0, 9)] public int? PriceDecimals { get; init; }
@@ -48,4 +52,4 @@ public sealed record FileSettingsResponse(
     int PriceDecimals, int QuantityDecimals, int CurrencyRateDecimals,
     bool MaterialBarcodeIsUnique, bool MaterialNameCanRepeat, bool CustomerAccountIsAutomatic, Guid CustomerParentAccountId,
     bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented,
-    bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented);
+    bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented, bool BranchesAreEnabled);

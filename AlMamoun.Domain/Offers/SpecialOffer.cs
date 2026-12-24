@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Offers;
 
 /// <summary>عرض خاص. الجدول: SpecialOffers000</summary>
-public class SpecialOffer : AggregateRoot
+public class SpecialOffer : AggregateRoot, IBranchCard
 {
     public int Number { get; private set; }
     public string Code { get; private set; } = string.Empty;
@@ -34,6 +34,8 @@ public class SpecialOffer : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

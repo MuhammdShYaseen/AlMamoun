@@ -26,6 +26,7 @@ public sealed record BillTypeRequest
     public Guid? StoreId { get; init; }
     public Guid? CostCenterId { get; init; }
     public Guid? CurrencyId { get; init; }
+    public Guid? BranchId { get; init; }
     /// <summary>السعر الذي يؤخذ للقلم إذا لم يُرسل سعره.</summary>
     public EntryPriceSource? DefaultPrice { get; init; }
     /// <summary>السعر الذي تُقيّم به كلفة المواد في قيد الجرد المستمر.</summary>
@@ -184,6 +185,7 @@ public sealed record BillTypeDetails
     public required Guid StoreId { get; init; }
     public required Guid CostCenterId { get; init; }
     public required Guid CurrencyId { get; init; }
+    public required Guid BranchId { get; init; }
     /// <summary>السعر الذي يؤخذ للقلم إذا لم يُرسل سعره.</summary>
     public required EntryPriceSource DefaultPrice { get; init; }
     /// <summary>السعر الذي تُقيّم به كلفة المواد في قيد الجرد المستمر.</summary>

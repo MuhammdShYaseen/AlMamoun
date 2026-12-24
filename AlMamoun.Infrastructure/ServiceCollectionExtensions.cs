@@ -26,6 +26,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsageChecker, UsageChecker>();
+        services.AddScoped<IBranchLinks, BranchLinks>();
         services.AddSingleton(provider => ActivatorUtilities.CreateInstance<SqlServerBackupService>(
             provider, connectionString, backup));
         services.AddSingleton<IBackupService>(provider => provider.GetRequiredService<SqlServerBackupService>());

@@ -27,21 +27,24 @@ internal static class OptionNames
     /// <summary>خيار الأجهزة المحمولة: الحساب الذي يضاف تحته زبائنها. المصدر: trg_ac000_CheckConstraints.</summary>
     public const string PocketCustomersAccount = "Orders_PocketNewCustomersParentAccount";
 
+    /// <summary>تفعيل الفروع. قاعدة البرنامج الأصلي تتبعه عند النسخ: BranchViews.</summary>
+    public const string BranchesAreEnabled = "EnableBranches";
+
     /// <summary>خيارات لها قواعد، فتُعدّل من شاشة الإعدادات لا بالاسم.</summary>
     public static readonly string[] InSettings =
     [
         PeriodStart, PeriodEnd, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
         ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented,
-        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented
+        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled
     ];
 
     /// <summary>
-    /// خيارات تغيّر بنية القاعدة نفسها (دقة الصفر، والفروع، وسرية البطاقات)، فتغيير قيمتها وحدها يفسد عملها.
-    /// المصدر: prc_InstallZeroValue و prcBranch_Optimize و prcItemSecurityExtended_Optimize.
+    /// خيارات تغيّر بنية القاعدة نفسها (دقة الصفر، وسرية البطاقات)، فتغيير قيمتها وحدها يفسد عملها.
+    /// المصدر: prc_InstallZeroValue و prcItemSecurityExtended_Optimize.
     /// </summary>
     public static readonly string[] Structural =
-        ["AmnCfgZerAccuracy", "AmnCfgZerAccuracyQty", "EnableBranches", "EnableItemSecurity"];
+        ["AmnCfgZerAccuracy", "AmnCfgZerAccuracyQty", "EnableItemSecurity"];
 }
 
 /// <summary>قراءة خيارات الملف. المصدر: fnOption_Get.</summary>

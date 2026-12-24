@@ -26,12 +26,12 @@ public sealed class ReportsController(IReportService service) : ControllerBase
         Guid? contraAccountId = null, bool includeUnposted = false, CancellationToken ct = default) =>
         service.GetAccountBalanceAsync(accountId, from, to, currencyId, costCenterId, contraAccountId, includeUnposted, ct);
 
-    /// <summary>كمية مادة واحدة مفصّلة حسب المستودع أو الصلاحية أو الفئة أو مركز الكلفة.</summary>
+    /// <summary>كمية مادة واحدة مفصّلة حسب المستودع أو الصلاحية أو الفئة أو مركز الكلفة أو الفرع.</summary>
     [HttpGet("material-quantities/{materialId:guid}")]
     public Task<IReadOnlyList<MaterialQuantityRow>> GetMaterialQuantities(
         Guid materialId, Guid? storeId = null, bool byStore = true, bool byExpireDate = false, bool byClass = false,
-        bool byCostCenter = false, CancellationToken ct = default) =>
-        service.GetMaterialQuantitiesAsync(materialId, storeId, byStore, byExpireDate, byClass, byCostCenter, ct);
+        bool byCostCenter = false, Guid? branchId = null, bool byBranch = false, CancellationToken ct = default) =>
+        service.GetMaterialQuantitiesAsync(materialId, storeId, byStore, byExpireDate, byClass, byCostCenter, branchId, byBranch, ct);
 
     /// <summary>رصيد المواد في المستودعات.</summary>
     [HttpGet("stock")]

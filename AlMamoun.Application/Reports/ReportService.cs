@@ -6,6 +6,7 @@ using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Branches;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
 using AlMamoun.Kernel.Rules;
@@ -24,6 +25,7 @@ public sealed class ReportService(
     IRepository<CostCenter> costCenters,
     IRepository<Currency> currencies,
     IRepository<CurrencyRate> rates,
+    IRepository<Branch> branches,
     CardScope scope) : IReportService
 {
     public async Task<TrialBalance> GetTrialBalanceAsync(DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
@@ -120,15 +122,15 @@ public sealed class ReportService(
             CurrencyConverter.FromBase(amount, lineCurrencyId, lineRate, currency, date, history);
     }
 
-    // المصدر: prcMaterial_GetStoreQty
+    // المصدر: prcMaterial_GetStoreQty و prcGetStoreQntByBranch
     public async Task<IReadOnlyList<MaterialQuantityRow>> GetMaterialQuantitiesAsync(
         Guid materialId, Guid? storeId = null, bool byStore = true, bool byExpireDate = false, bool byClass = false,
-        bool byCostCenter = false, CancellationToken ct = default)
+        bool byCostCenter = false, Guid? branchId = null, bool byBranch = false, CancellationToken ct = default)
     {
         var material = await materials.GetRequiredAsync(materialId, ct);
         var storeIds = storeId is { } store ? await scope.OfStoreAsync(store, ct) : null;
         var moves = await (
-            from b in bills.Query().Where(b => b.IsPosted)
+            from b in bills.Query().Where(b => b.IsPosted && (branchId == null || b.BranchId == branchId))
             from i in b.Items
             join t in billTypes.Query() on b.BillTypeId equals t.Id
             where i.MaterialId == materialId
@@ -136,23 +138,27 @@ public sealed class ReportService(
             {
                 StoreId = i.StoreId == Guid.Empty ? b.StoreId : i.StoreId,
                 CostCenterId = i.CostCenterId == Guid.Empty ? b.CostCenterId : i.CostCenterId,
-                i.ExpireDate, i.ClassName, t.IsInput, Quantity = i.Quantity + i.BonusQuantity
+                b.BranchId, i.ExpireDate, i.ClassName, t.IsInput, Quantity = i.Quantity + i.BonusQuantity
             }).ToListAsync(ct);
 
         var storeNames = await stores.Query().Select(s => new { s.Id, s.Name, s.LatinName })
             .ToDictionaryAsync(s => s.Id, s => LocalName.Of(s.Name, s.LatinName), ct);
         var centerNames = await costCenters.Query().Select(c => new { c.Id, c.Name, c.LatinName })
             .ToDictionaryAsync(c => c.Id, c => LocalName.Of(c.Name, c.LatinName), ct);
+        var branchNames = !byBranch ? [] : await branches.Query().Select(b => new { b.Id, b.Name, b.LatinName })
+            .ToDictionaryAsync(b => b.Id, b => LocalName.Of(b.Name, b.LatinName), ct);
         return [.. moves.Where(m => storeIds is null || storeIds.Contains(m.StoreId))
             .GroupBy(m => (
                 Store: byStore ? m.StoreId : (Guid?)null,
                 Expire: byExpireDate && material.HasExpireDate ? m.ExpireDate : (DateTime?)null,
                 Class: byClass ? m.ClassName : null,
-                Center: byCostCenter ? m.CostCenterId : (Guid?)null))
+                Center: byCostCenter ? m.CostCenterId : (Guid?)null,
+                Branch: byBranch ? m.BranchId : (Guid?)null))
             .Select(g => new MaterialQuantityRow(g.Key.Store, Name(storeNames, g.Key.Store), g.Key.Expire, g.Key.Class,
-                g.Key.Center, Name(centerNames, g.Key.Center), g.Sum(m => m.IsInput ? m.Quantity : -m.Quantity)))
+                g.Key.Center, Name(centerNames, g.Key.Center),
+                g.Key.Branch, Name(branchNames, g.Key.Branch), g.Sum(m => m.IsInput ? m.Quantity : -m.Quantity)))
             .Where(r => Math.Abs(r.Quantity) > Tolerance.Quantity)
-            .OrderBy(r => r.ExpireDate).ThenBy(r => r.ClassName).ThenBy(r => r.StoreName)];
+            .OrderBy(r => r.ExpireDate).ThenBy(r => r.ClassName).ThenBy(r => r.StoreName).ThenBy(r => r.BranchName)];
 
         static string? Name(Dictionary<Guid, string> names, Guid? id) => id is { } key ? names.GetValueOrDefault(key, "") : null;
     }

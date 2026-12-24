@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Hospital.Radiology;
 
 /// <summary>طلب أشعة. الجدول: hosRadioGraphyOrder000</summary>
-public class RadiographyOrder : AggregateRoot
+public class RadiographyOrder : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }  // Number (float)
     public string Code { get; private set; } = string.Empty;
@@ -18,7 +18,7 @@ public class RadiographyOrder : AggregateRoot
     public Guid StatusId { get; private set; }  // StatusGUID
     public Guid CurrencyId { get; private set; }  // CurrencyGuid
     public int CurrencyRate { get; private set; }  // CurrencyVal
-    public Guid Branch { get; private set; }
+    public Guid BranchId { get; private set; }
     public Guid EntryId { get; private set; }  // EntryGuid
 
     private RadiographyOrder() { }
@@ -28,12 +28,14 @@ public class RadiographyOrder : AggregateRoot
         PatientId = NotEmpty(patientId);
     }
 
+    public void SetBranch(Guid branchId) => BranchId = branchId;
+
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(
         int? number = null, string? code = null, Guid? fileId = null, Guid? accountId = null, DateTime? date = null,
         int? status = null, string? notes = null, int? security = null, Guid? payId = null, Guid? doctorId = null,
         Guid? billId = null, Guid? statusId = null, Guid? currencyId = null, int? currencyRate = null,
-        Guid? branch = null, Guid? entryId = null)
+        Guid? branchId = null, Guid? entryId = null)
     {
         Number = number ?? Number;
         Code = Limit(code, Code, 100);
@@ -49,7 +51,7 @@ public class RadiographyOrder : AggregateRoot
         StatusId = statusId ?? StatusId;
         CurrencyId = currencyId ?? CurrencyId;
         CurrencyRate = currencyRate ?? CurrencyRate;
-        Branch = branch ?? Branch;
+        BranchId = branchId ?? BranchId;
         EntryId = entryId ?? EntryId;
     }
 

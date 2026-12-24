@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Accounting.CostCenters;
 
 /// <summary>مركز كلفة. الجدول: co000</summary>
-public class CostCenter : CardEntity
+public class CostCenter : CardEntity, IBranchCard
 {
     public string Notes { get; private set; } = string.Empty;
     public decimal Debit { get; private set; }
@@ -19,6 +19,8 @@ public class CostCenter : CardEntity
     {
         SetCard(code, name);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

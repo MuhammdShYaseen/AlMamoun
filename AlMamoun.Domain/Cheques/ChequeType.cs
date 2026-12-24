@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Cheques;
 
 /// <summary>نمط أوراق مالية. الجدول: nt000</summary>
-public class ChequeType : AggregateRoot
+public class ChequeType : AggregateRoot, IBranchCard
 {
     public int SortNumber { get; private set; }  // SortNum
     public int NoteGroup { get; private set; }
@@ -66,6 +66,10 @@ public class ChequeType : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public override string ToString() => Name;
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

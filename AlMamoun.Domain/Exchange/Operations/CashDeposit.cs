@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Exchange.Operations;
 
 /// <summary>إيداع صندوق. الجدول: TrnDeposit000</summary>
-public class CashDeposit : AggregateRoot
+public class CashDeposit : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }
     public Guid BranchId { get; private set; }  // BranchGUID
@@ -21,6 +21,8 @@ public class CashDeposit : AggregateRoot
     {
         TypeId = NotEmpty(typeId);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

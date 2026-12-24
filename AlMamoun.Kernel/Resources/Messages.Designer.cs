@@ -2780,5 +2780,41 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_User", resourceCulture);
             }
         }
+
+        public static string BranchLimitReached {
+            get {
+                return ResourceManager.GetString("BranchLimitReached", resourceCulture);
+            }
+        }
+
+        public static string BranchUsedCannotBeMain {
+            get {
+                return ResourceManager.GetString("BranchUsedCannotBeMain", resourceCulture);
+            }
+        }
+
+        public static string BranchCardNotAllowed {
+            get {
+                return ResourceManager.GetString("BranchCardNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CardNeedsBranch {
+            get {
+                return ResourceManager.GetString("CardNeedsBranch", resourceCulture);
+            }
+        }
+
+        public static string StockNegativeInBranch {
+            get {
+                return ResourceManager.GetString("StockNegativeInBranch", resourceCulture);
+            }
+        }
+
+        public static string Entity_Branch {
+            get {
+                return ResourceManager.GetString("Entity_Branch", resourceCulture);
+            }
+        }
     }
 }

@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Accounting.Payments;
 
 /// <summary>سند دفع أو قبض أو يومية. الجدول: py000</summary>
-public class PaymentVoucher : AggregateRoot
+public class PaymentVoucher : AggregateRoot, IBranchDocument
 {
     public int Number { get; private set; }
     public DateTime Date { get; private set; } = NoDate;
@@ -22,6 +22,8 @@ public class PaymentVoucher : AggregateRoot
     {
         TypeId = NotEmpty(typeId);
     }
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

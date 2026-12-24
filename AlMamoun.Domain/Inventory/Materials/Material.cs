@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Inventory.Materials;
 
 /// <summary>مادة. الجدول: mt000</summary>
-public class Material : CardEntity
+public class Material : CardEntity, IBranchCard
 {
     public string Barcode { get; private set; } = string.Empty;  // BarCode
     public string CodedCode { get; private set; } = string.Empty;
@@ -91,6 +91,8 @@ public class Material : CardEntity
     {
         SetCard(code, name);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

@@ -1027,4 +1027,22 @@
   <data name="Entity_User" xml:space="preserve">
     <value>Kullanıcı</value>
   </data>
+  <data name="BranchLimitReached" xml:space="preserve">
+    <value>Bir dosyada en fazla {0} şube olabilir.</value>
+  </data>
+  <data name="BranchUsedCannotBeMain" xml:space="preserve">
+    <value>{0} şubesi belgelerde veya kartlarda kullanıldığı için altına şube eklenemez.</value>
+  </data>
+  <data name="BranchCardNotAllowed" xml:space="preserve">
+    <value>{0}, {1} şubesinde kullanılamaz.</value>
+  </data>
+  <data name="CardNeedsBranch" xml:space="preserve">
+    <value>{0} en az bir şubeye bağlı kalmalıdır.</value>
+  </data>
+  <data name="StockNegativeInBranch" xml:space="preserve">
+    <value>{0} malzemesinin {1} şubesindeki miktarı sıfırın altına düştü: {2}.</value>
+  </data>
+  <data name="Entity_Branch" xml:space="preserve">
+    <value>Şube</value>
+  </data>
 </root>

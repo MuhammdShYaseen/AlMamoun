@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Manufacturing.Forms;
 
 /// <summary>نموذج تصنيع. الجدول: FM000</summary>
-public class ManufacturingForm : AggregateRoot
+public class ManufacturingForm : AggregateRoot, IBranchCard
 {
     public int Number { get; private set; }  // Number (float)
     public string Code { get; private set; } = string.Empty;
@@ -19,6 +19,8 @@ public class ManufacturingForm : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

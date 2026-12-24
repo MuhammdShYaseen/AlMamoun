@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Billing.Discounts;
 
 /// <summary>حالة بطاقات الحسم. الجدول: DiscountCardStatus000</summary>
-public class DiscountCardStatus : AggregateRoot
+public class DiscountCardStatus : AggregateRoot, IBranchCard
 {
     public int Number { get; private set; }  // Number (float)
     public string Name { get; private set; } = string.Empty;
@@ -15,6 +15,8 @@ public class DiscountCardStatus : AggregateRoot
     {
         Name = NotBlank(name, Name, 250);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

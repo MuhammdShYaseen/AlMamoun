@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Exchange.Statements;
 
 /// <summary>كشف حوالات. الجدول: TrnStatement000</summary>
-public class Statement : AggregateRoot
+public class Statement : AggregateRoot, IBranchCard
 {
     public int Number { get; private set; }
     public Guid TypeId { get; private set; }  // TypeGUID
@@ -39,6 +39,8 @@ public class Statement : AggregateRoot
     {
         TypeId = NotEmpty(typeId);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

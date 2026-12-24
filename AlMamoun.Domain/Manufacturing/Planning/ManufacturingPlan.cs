@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Manufacturing.Planning;
 
 /// <summary>خطة تصنيع. الجدول: MNPS000</summary>
-public class ManufacturingPlan : AggregateRoot
+public class ManufacturingPlan : AggregateRoot, IBranchDocument
 {
     public string Code { get; private set; } = string.Empty;
     public DateTime StartDate { get; private set; } = NoDate;
@@ -11,6 +11,8 @@ public class ManufacturingPlan : AggregateRoot
     public int Security { get; private set; }
     public Guid BranchId { get; private set; }  // BranchGuid
     public int Number { get; private set; }  // Number (float)
+
+    public void SetBranch(Guid branchId) => BranchId = branchId;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

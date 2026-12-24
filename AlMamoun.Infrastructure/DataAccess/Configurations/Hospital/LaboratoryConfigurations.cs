@@ -136,7 +136,7 @@ public class AnalysisOrderConfiguration : IEntityTypeConfiguration<AnalysisOrder
         builder.Column(x => x.BillId, "BillGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.CurrencyId, "CurrencyGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.CurrencyRate, "CurrencyVal", "float", "(0)");
-        builder.Column(x => x.Branch, "Branch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.BranchId, "Branch", "uniqueidentifier", "0x00");
 
         builder.HasIndex(x => x.Number, "hosAnalysisOrder000_ndx_409");
         builder.HasIndex(x => x.Code, "hosAnalysisOrder000_ndx_410");

@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Exchange.Transfers;
 
 /// <summary>حوالة. الجدول: TrnTransferVoucher000</summary>
-public class TransferVoucher : AggregateRoot
+public class TransferVoucher : AggregateRoot, IBranchCard
 {
     public int Type { get; private set; }
     public int Number { get; private set; }
@@ -96,6 +96,8 @@ public class TransferVoucher : AggregateRoot
         SourceBranch = NotEmpty(sourceBranch);
         DestinationBranch = NotEmpty(destinationBranch);
     }
+
+    public void SetBranches(long mask) => BranchMask = mask;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(

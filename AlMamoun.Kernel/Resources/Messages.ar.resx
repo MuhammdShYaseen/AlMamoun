@@ -1027,4 +1027,22 @@
   <data name="Entity_User" xml:space="preserve">
     <value>المستخدم</value>
   </data>
+  <data name="BranchLimitReached" xml:space="preserve">
+    <value>لا يمكن أن يزيد عدد الفروع على {0}.</value>
+  </data>
+  <data name="BranchUsedCannotBeMain" xml:space="preserve">
+    <value>الفرع {0} مستعمل في مستندات أو بطاقات، فلا يمكن وضع فروع تحته.</value>
+  </data>
+  <data name="BranchCardNotAllowed" xml:space="preserve">
+    <value>{0} غير متاح في الفرع {1}.</value>
+  </data>
+  <data name="CardNeedsBranch" xml:space="preserve">
+    <value>يجب أن يبقى {0} مربوطاً بفرع واحد على الأقل.</value>
+  </data>
+  <data name="StockNegativeInBranch" xml:space="preserve">
+    <value>كمية المادة {0} في الفرع {1} أصبحت أقل من الصفر: {2}.</value>
+  </data>
+  <data name="Entity_Branch" xml:space="preserve">
+    <value>الفرع</value>
+  </data>
 </root>
