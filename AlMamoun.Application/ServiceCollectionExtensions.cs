@@ -28,6 +28,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<IMaterialService, MaterialService>();
         services.AddScoped<IMaterialGroupService, MaterialGroupService>();
+        services.AddScoped<IMaterialPriceService, MaterialPriceService>();
+        services.AddScoped<IMaterialCodeService, MaterialCodeService>();
+        services.AddScoped<IMaterialTargetService, MaterialTargetService>();
+        services.AddScoped<IAlternativeMaterialService, AlternativeMaterialService>();
         services.AddScoped<IStoreService, StoreService>();
 
         // ── الأنماط ───────────────────────────────────────────────────────────
@@ -51,6 +55,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentDistributions>();
         services.AddScoped<CardScope>();
         services.AddScoped<BillStock>();
+        services.AddScoped<MaterialSelector>();
+        services.AddScoped<MaterialParts>();
+        services.AddScoped<MaterialAccountsEditor>();
         return services;
     }
 }

@@ -99,13 +99,23 @@ public class BillItem : Entity
     /// <summary>معامل وحدة القلم. إذا كان متغيراً يحسب من الكميتين المدخلتين.</summary>
     public decimal UnitFactor(Material material) => Unit switch
     {
-        MaterialUnit.Second when material.IsUnit2FactorVariable => Quantity / (Quantity2 == 0 ? 1 : Quantity2),
-        MaterialUnit.Third when material.IsUnit3FactorVariable => Quantity / (Quantity3 == 0 ? 1 : Quantity3),
+        MaterialUnit.Second when material.HasVariableFactor(Unit) => Quantity / (Quantity2 == 0 ? 1 : Quantity2),
+        MaterialUnit.Third when material.HasVariableFactor(Unit) => Quantity / (Quantity3 == 0 ? 1 : Quantity3),
         _ => material.UnitFactor(Unit)
     };
 
     /// <summary>الكمية بوحدة القلم. الخاصية Quantity مخزّنة دائماً بالوحدة الأولى.</summary>
-    public decimal QuantityInUnit(Material material) => Quantity / material.UnitFactor(Unit);
+    public decimal QuantityInUnit(Material material) => Quantity / FactorOrCard(material);
+
+    /// <summary>كمية الهدايا بوحدة القلم.</summary>
+    public decimal BonusInUnit(Material material) => BonusQuantity / FactorOrCard(material);
+
+    /// <summary>قلم الهدايا وحدها لا كمية فيه يُحسب منها المعامل المتغير، فيؤخذ معامل البطاقة.</summary>
+    private decimal FactorOrCard(Material material)
+    {
+        var factor = UnitFactor(material);
+        return factor == 0 ? material.UnitFactor(Unit) : factor;
+    }
 
     /// <summary>سعر الوحدة الأولى.</summary>
     public decimal UnitPrice(Material material)

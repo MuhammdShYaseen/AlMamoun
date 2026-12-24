@@ -52,7 +52,7 @@ public sealed class BillService(
             {
                 var m = materials[i.MaterialId];
                 return new BillItemResponse(i.Number, m.Id, m.Code, LocalName.Of(m.Name, m.LatinName), i.Unit, i.QuantityInUnit(m),
-                    i.BonusQuantity / m.UnitFactor(i.Unit), i.Price, i.Discount, i.Extra, i.VatRatio, i.Vat, i.Profits, b.StoreOf(i),
+                    i.BonusInUnit(m), i.Price, i.Discount, i.Extra, i.VatRatio, i.Vat, i.Profits, b.StoreOf(i),
                     i.ExpireDate == Entity.NoDate ? null : i.ExpireDate,
                     [.. serials.Where(s => s.Movements.Any(x => x.BillItemId == i.Id)).Select(s => s.Value)], i.Notes);
             })],
@@ -221,18 +221,25 @@ public sealed class BillService(
         var materials = await stock.LoadMaterialsAsync(request.Items.Select(i => i.MaterialId), ct);
         foreach (var line in request.Items)
         {
-            if (line.Quantity < 0 || line.BonusQuantity < 0 || line.Quantity + line.BonusQuantity == 0)
-                throw new DomainException("Quantity", Messages.QuantityNotPositive);
-
             var material = materials[line.MaterialId];
-            var factor = material.UnitFactor(line.Unit);
+            // قلم الهدايا وحدها مقبول، فتُفحص كمية الهدايا بدل الكمية
+            material.EnsureQuantity(line.Quantity == 0 ? line.BonusQuantity : line.Quantity);
+            if (line.BonusQuantity != 0)
+                material.EnsureQuantity(line.BonusQuantity);
+            var factor = line.UnitFactor ?? material.UnitFactor(line.Unit);
+            material.EnsureFactorAllowed(line.Unit, line.UnitFactor);
             var vatRatio = type.VatSystem == VatSystem.None ? 0 : line.VatRatio ?? material.Vat;
             var price = line.Price * rate / (type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1);
             var item = bill.AddItem(new BillItem(material.Id, quantity: line.Quantity * factor, bonusQuantity: line.BonusQuantity * factor,
-                unit: line.Unit, price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
+                unit: line.Unit, quantity2: QuantityIn(MaterialUnit.Second, line.Quantity2), quantity3: QuantityIn(MaterialUnit.Third, line.Quantity3),
+                price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
                 currencyId: currencyId, currencyRate: rate, storeId: line.StoreId, costCenterId: line.CostCenterId,
                 expireDate: line.ExpireDate, notes: line.Notes));
             items.Add((item, line));
+
+            // الكمية بالوحدة الثانية والثالثة تُخزَّن إذا كان معاملها متغيراً، لأنها لا تُستنتج من البطاقة
+            decimal? QuantityIn(MaterialUnit unit, decimal? sent) =>
+                !material.HasVariableFactor(unit) ? null : line.Unit == unit ? line.Quantity : sent;
         }
         foreach (var a in request.Adjustments)
             bill.AddAdjustment(new BillAdjustment(a.AccountId, a.Discount * rate, a.Extra * rate, rate, a.Notes,

@@ -8,6 +8,11 @@ public sealed record BillItemRequest
     /// <summary>سعر وحدة القلم. في نظام TTC أرسله شاملاً الضريبة.</summary>
     public required decimal Price { get; init; }
     public MaterialUnit Unit { get; init; } = MaterialUnit.First;
+    /// <summary>كم وحدة أولى في وحدة هذا القلم. يُقبل فقط إذا كان معامل الوحدة متغيراً في بطاقة المادة.</summary>
+    public decimal? UnitFactor { get; init; }
+    /// <summary>كمية القلم بالوحدة الثانية، إذا كان معاملها متغيراً ولم تكن هي وحدة القلم.</summary>
+    public decimal? Quantity2 { get; init; }
+    public decimal? Quantity3 { get; init; }
     /// <summary>كمية الهدايا.</summary>
     public decimal BonusQuantity { get; init; }
     /// <summary>حسم القلم كله، لا حسم الوحدة.</summary>

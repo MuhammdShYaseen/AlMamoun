@@ -19,7 +19,7 @@ public class Material : CardEntity
     public decimal MaxPrice { get; private set; }
     public decimal AveragePrice { get; private set; }  // AvgPrice
     public decimal LastPrice { get; private set; }
-    public int PriceType { get; private set; }
+    public MaterialPriceBasis PriceBasis { get; private set; }  // PriceType
     public int SellType { get; private set; }
     public decimal BonusOne { get; private set; }
     public decimal CurrencyRate { get; private set; }  // CurrencyVal
@@ -69,7 +69,7 @@ public class Material : CardEntity
     public Guid GroupId { get; private set; }  // GroupGUID
     public Guid PictureId { get; private set; }  // PictureGUID
     public Guid CurrencyId { get; private set; }  // CurrencyGUID
-    public int DefaultUnit { get; private set; }  // DefUnit
+    public MaterialUnit DefaultUnit { get; private set; } = MaterialUnit.First;  // DefUnit
     public bool Hide { get; private set; }  // bHide
     public long BranchMask { get; private set; }  // branchMask
     public Guid OldId { get; private set; }  // OldGUID
@@ -81,6 +81,7 @@ public class Material : CardEntity
     public bool ForceExpireOnOutput { get; private set; }  // ForceOutExpire
     public DateTime CreateDate { get; private set; } = NoDate;
     public bool IsIntegerQuantity { get; private set; }
+    /// <summary>آخر سعر جاء من فاتورة، فلا يُعدّل يدوياً.</summary>
     public bool DisableLastPrice { get; private set; }
     public decimal LastPriceCurrencyRate { get; private set; }  // LastPriceCurVal
 
@@ -130,7 +131,7 @@ public class Material : CardEntity
     public void SetUnits(
         string? barcode = null, string? unit1 = null, string? unit2 = null, decimal? unit2Factor = null,
         string? unit3 = null, decimal? unit3Factor = null, bool? isUnit2FactorVariable = null,
-        bool? isUnit3FactorVariable = null, string? barcode2 = null, string? barcode3 = null, int? defaultUnit = null)
+        bool? isUnit3FactorVariable = null, string? barcode2 = null, string? barcode3 = null, MaterialUnit? defaultUnit = null)
     {
         Barcode = Limit(barcode, Barcode, 100);
         Unit1 = Limit(unit1, Unit1, 100);
@@ -143,47 +144,85 @@ public class Material : CardEntity
         Barcode2 = Limit(barcode2, Barcode2, 100);
         Barcode3 = Limit(barcode3, Barcode3, 100);
         DefaultUnit = defaultUnit ?? DefaultUnit;
+        Ensure(Unit2Factor >= 0 && Unit3Factor >= 0, "MaterialUnit", Messages.UnitFactorNegative, this);
+        // المصدر: prcUpdateMatAcc. حذف الوحدة الافتراضية يعيد الافتراضية إلى الأولى
+        if (defaultUnit is { } unit)
+            EnsureHasUnit(unit);
+        else if (!HasUnit(DefaultUnit))
+            DefaultUnit = MaterialUnit.First;
     }
 
-    /// <summary>أسعار البيع. يعدّل القيم الممررة فقط.</summary>
-    public void SetPrices(
-        decimal? whole = null, decimal? half = null, decimal? retail = null, decimal? endUser = null,
-        decimal? export = null, decimal? vendor = null, int? priceType = null, int? sellType = null,
-        decimal? bonusOne = null, decimal? currencyRate = null, decimal? bonus = null, decimal? whole2 = null,
-        decimal? half2 = null, decimal? retail2 = null, decimal? endUser2 = null, decimal? export2 = null,
-        decimal? vendor2 = null, decimal? whole3 = null, decimal? half3 = null, decimal? retail3 = null,
-        decimal? endUser3 = null, decimal? export3 = null, decimal? vendor3 = null, Guid? currencyId = null,
-        bool? calculatePriceFromComponents = null, bool? disableLastPrice = null,
-        decimal? lastPriceCurrencyRate = null)
+    /// <summary>الفواتير المسجلة تحسب سعر وحدتها من معامل البطاقة، فتغييره يغيّرها. المصدر: prc_Used_Mat.</summary>
+    /// <param name="isUsed">هل الوحدة مستعملة في فاتورة أو عملية تصنيع؟</param>
+    public void EnsureCanChangeFactor(MaterialUnit unit, decimal? newFactor, bool isUsed)
     {
-        Whole = whole ?? Whole;
-        Half = half ?? Half;
-        Retail = retail ?? Retail;
-        EndUser = endUser ?? EndUser;
-        Export = export ?? Export;
-        Vendor = vendor ?? Vendor;
-        PriceType = priceType ?? PriceType;
+        var (current, isVariable) = unit == MaterialUnit.Second
+            ? (Unit2Factor, IsUnit2FactorVariable)
+            : (Unit3Factor, IsUnit3FactorVariable);
+        Ensure(newFactor is null || newFactor == current || isVariable || !isUsed, "MaterialUnit", Messages.UnitFactorLocked, this);
+    }
+
+    /// <summary>طريقة التسعير والعملة. يعدّل القيم الممررة فقط.</summary>
+    public void SetPricing(
+        MaterialPriceBasis? priceBasis = null, int? sellType = null, decimal? bonusOne = null, decimal? bonus = null,
+        Guid? currencyId = null, decimal? currencyRate = null, bool? calculatePriceFromComponents = null)
+    {
+        PriceBasis = priceBasis ?? PriceBasis;
         SellType = sellType ?? SellType;
         BonusOne = bonusOne ?? BonusOne;
-        CurrencyRate = currencyRate ?? CurrencyRate;
         Bonus = bonus ?? Bonus;
-        Whole2 = whole2 ?? Whole2;
-        Half2 = half2 ?? Half2;
-        Retail2 = retail2 ?? Retail2;
-        EndUser2 = endUser2 ?? EndUser2;
-        Export2 = export2 ?? Export2;
-        Vendor2 = vendor2 ?? Vendor2;
-        Whole3 = whole3 ?? Whole3;
-        Half3 = half3 ?? Half3;
-        Retail3 = retail3 ?? Retail3;
-        EndUser3 = endUser3 ?? EndUser3;
-        Export3 = export3 ?? Export3;
-        Vendor3 = vendor3 ?? Vendor3;
         CurrencyId = currencyId ?? CurrencyId;
+        CurrencyRate = currencyRate ?? CurrencyRate;
         CalculatePriceFromComponents = calculatePriceFromComponents ?? CalculatePriceFromComponents;
-        DisableLastPrice = disableLastPrice ?? DisableLastPrice;
-        LastPriceCurrencyRate = lastPriceCurrencyRate ?? LastPriceCurrencyRate;
     }
+
+    /// <summary>يغيّر سعر بيع واحد لوحدة واحدة. السعر الوسطي لا يُغيَّر من هنا، لأنه ينتج عن الفواتير.</summary>
+    public void SetPrice(MaterialPriceType priceType, MaterialUnit unit, decimal value)
+    {
+        Ensure(value >= 0 || (PriceBasis != MaterialPriceBasis.Fixed && priceType != MaterialPriceType.LastPrice),
+            "MaterialPrice", Messages.PriceNegative, this);
+        switch (priceType, unit)
+        {
+            case (MaterialPriceType.Whole, MaterialUnit.First): Whole = value; break;
+            case (MaterialPriceType.Whole, MaterialUnit.Second): Whole2 = value; break;
+            case (MaterialPriceType.Whole, _): Whole3 = value; break;
+            case (MaterialPriceType.Half, MaterialUnit.First): Half = value; break;
+            case (MaterialPriceType.Half, MaterialUnit.Second): Half2 = value; break;
+            case (MaterialPriceType.Half, _): Half3 = value; break;
+            case (MaterialPriceType.Export, MaterialUnit.First): Export = value; break;
+            case (MaterialPriceType.Export, MaterialUnit.Second): Export2 = value; break;
+            case (MaterialPriceType.Export, _): Export3 = value; break;
+            case (MaterialPriceType.Vendor, MaterialUnit.First): Vendor = value; break;
+            case (MaterialPriceType.Vendor, MaterialUnit.Second): Vendor2 = value; break;
+            case (MaterialPriceType.Vendor, _): Vendor3 = value; break;
+            case (MaterialPriceType.Retail, MaterialUnit.First): Retail = value; break;
+            case (MaterialPriceType.Retail, MaterialUnit.Second): Retail2 = value; break;
+            case (MaterialPriceType.Retail, _): Retail3 = value; break;
+            case (MaterialPriceType.EndUser, MaterialUnit.First): EndUser = value; break;
+            case (MaterialPriceType.EndUser, MaterialUnit.Second): EndUser2 = value; break;
+            case (MaterialPriceType.EndUser, _): EndUser3 = value; break;
+            case (MaterialPriceType.LastPrice, _): SetLastPrice(value / UnitFactor(unit)); break;
+            default: throw new DomainException("MaterialPrice", Messages.PriceNotEditable, this);
+        }
+    }
+
+    /// <summary>آخر سعر يُدخل يدوياً ما دامت لا توجد فاتورة تحدده.</summary>
+    private void SetLastPrice(decimal unitPrice)
+    {
+        Ensure(!DisableLastPrice, "MaterialPrice", Messages.LastPriceFromBills, this);
+        LastPrice = unitPrice;
+        LastPrice2 = unitPrice * Unit2Factor;
+        LastPrice3 = unitPrice * Unit3Factor;
+        LastPriceDate = DateTime.Today;
+        LastPriceCurrencyRate = CurrencyRate;
+    }
+
+    /// <summary>
+    /// يحسب أسعار الوحدة الثانية أو الثالثة من أسعار الأولى: السعر الحقيقي يُضرب بالمعامل، ونسبة الربح تبقى كما هي.
+    /// </summary>
+    public decimal PriceFromFirstUnit(MaterialPriceType priceType, MaterialUnit unit) =>
+        GetPrice(priceType, MaterialUnit.First)
+            * (PriceBasis != MaterialPriceBasis.Fixed ? 1 : unit == MaterialUnit.Second ? Unit2Factor : Unit3Factor);
 
     /// <summary>الأرقام التسلسلية والصلاحية وحدود الرصيد. يعدّل القيم الممررة فقط.</summary>
     public void SetTracking(
@@ -194,17 +233,67 @@ public class Material : CardEntity
     {
         HighLimit = highLimit ?? HighLimit;
         LowLimit = lowLimit ?? LowLimit;
-        HasExpireDate = hasExpireDate ?? HasExpireDate;
-        HasProductionDate = hasProductionDate ?? HasProductionDate;
-        HasSerialNumbers = hasSerialNumbers ?? HasSerialNumbers;
-        ForceSerialOnInput = forceSerialOnInput ?? ForceSerialOnInput;
-        ForceSerialOnOutput = forceSerialOnOutput ?? ForceSerialOnOutput;
         OrderLimit = orderLimit ?? OrderLimit;
-        ForceExpireOnInput = forceExpireOnInput ?? ForceExpireOnInput;
-        ForceExpireOnOutput = forceExpireOnOutput ?? ForceExpireOnOutput;
+        // المصدر: prcUpdateMatAcc. الصفر يعني أن الحد غير محدد
+        if (highLimit is not null || lowLimit is not null || orderLimit is not null)
+            Ensure((HighLimit == 0 || HighLimit >= LowLimit)
+                    && (OrderLimit == 0 || (OrderLimit >= LowLimit && (HighLimit == 0 || OrderLimit <= HighLimit))),
+                "MaterialLimits", Messages.MaterialLimitsOrder, this);
+
+        HasSerialNumbers = hasSerialNumbers ?? HasSerialNumbers;
+        ForceSerialOnInput = HasSerialNumbers && (forceSerialOnInput ?? hasSerialNumbers ?? ForceSerialOnInput);
+        ForceSerialOnOutput = HasSerialNumbers && (forceSerialOnOutput ?? hasSerialNumbers ?? ForceSerialOnOutput);
+        HasExpireDate = hasExpireDate ?? HasExpireDate;
+        ForceExpireOnInput = HasExpireDate && (forceExpireOnInput ?? hasExpireDate ?? ForceExpireOnInput);
+        ForceExpireOnOutput = HasExpireDate && (forceExpireOnOutput ?? hasExpireDate ?? ForceExpireOnOutput);
+        HasProductionDate = hasProductionDate ?? HasProductionDate;
     }
 
     public bool IsService => Type == MaterialType.Service;
+
+    /// <summary>للوحدة معامل، أو معاملها متغير يُدخل في كل قلم.</summary>
+    public bool HasUnit(MaterialUnit unit) => unit switch
+    {
+        MaterialUnit.First => true,
+        MaterialUnit.Second => Unit2Factor != 0 || IsUnit2FactorVariable,
+        MaterialUnit.Third => Unit3Factor != 0 || IsUnit3FactorVariable,
+        _ => false
+    };
+
+    public bool HasVariableFactor(MaterialUnit unit) =>
+        (unit == MaterialUnit.Second && IsUnit2FactorVariable) || (unit == MaterialUnit.Third && IsUnit3FactorVariable);
+
+    /// <param name="factor">المعامل المدخل في القلم.</param>
+    public void EnsureFactorAllowed(MaterialUnit unit, decimal? factor) =>
+        Ensure(factor is null || (factor > 0 && HasVariableFactor(unit)), "MaterialUnit", Messages.UnitFactorNotAllowed, this);
+
+    /// <summary>الوحدة الافتراضية، أو الأولى إذا كانت الافتراضية غير معرّفة.</summary>
+    public MaterialUnit MainUnit => HasUnit(DefaultUnit) ? DefaultUnit : MaterialUnit.First;
+
+    public string UnitName(MaterialUnit unit) => unit switch
+    {
+        MaterialUnit.Second => Unit2,
+        MaterialUnit.Third => Unit3,
+        _ => Unit1
+    };
+
+    /// <summary>الوحدة التي باركودها في البطاقة هو القيمة المطلوبة، أو null.</summary>
+    public MaterialUnit? UnitOfBarcode(string barcode)
+    {
+        return Same(Barcode) ? MaterialUnit.First : Same(Barcode2) ? MaterialUnit.Second : Same(Barcode3) ? MaterialUnit.Third : null;
+
+        bool Same(string own) => own.Length > 0 && string.Equals(own, barcode, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public void EnsureHasUnit(MaterialUnit unit) =>
+        Ensure(HasUnit(unit), "MaterialUnit", Messages.UnitNotDefined, this, (int)unit);
+
+    /// <summary>كمية القلم أو المكوّن: موجبة، وبلا كسور إذا كانت البطاقة تشترط ذلك.</summary>
+    public void EnsureQuantity(decimal quantity)
+    {
+        Ensure(quantity > 0, "Quantity", Messages.QuantityNotPositive);
+        Ensure(!IsIntegerQuantity || decimal.Truncate(quantity) == quantity, "Quantity", Messages.QuantityNotInteger, this);
+    }
 
     /// <summary>كم وحدة أولى في الوحدة المطلوبة. المعامل الصفري يعامل كأنه 1.</summary>
     public decimal UnitFactor(MaterialUnit unit)
@@ -218,7 +307,7 @@ public class Material : CardEntity
         return factor == 0 ? 1 : factor;
     }
 
-    /// <summary>سعر البيع حسب نوعه ووحدته.</summary>
+    /// <summary>السعر كما هو مخزّن في البطاقة. إذا كانت المادة تُسعّر بالنسبة فهو نسبة الربح، والسعر الفعلي في SellingPrice.</summary>
     public decimal GetPrice(MaterialPriceType priceType, MaterialUnit unit) => (priceType, unit) switch
     {
         (MaterialPriceType.Cost, _) => AveragePrice * UnitFactor(unit),
@@ -240,8 +329,34 @@ public class Material : CardEntity
         (MaterialPriceType.EndUser, MaterialUnit.First) => EndUser,
         (MaterialPriceType.EndUser, MaterialUnit.Second) => EndUser2,
         (MaterialPriceType.EndUser, _) => EndUser3,
+        (MaterialPriceType.LastPrice, MaterialUnit.First) => LastPrice,
+        (MaterialPriceType.LastPrice, MaterialUnit.Second) => LastPrice2,
+        (MaterialPriceType.LastPrice, _) => LastPrice3,
         _ => throw new ArgumentOutOfRangeException(nameof(priceType), priceType, Messages.UnknownPriceType)
     };
+
+    /// <summary>هل القيمة المخزّنة نسبة ربح لا سعر؟</summary>
+    public bool IsPercent(MaterialPriceType priceType) =>
+        PriceBasis != MaterialPriceBasis.Fixed && priceType is not (MaterialPriceType.Cost or MaterialPriceType.LastPrice);
+
+    /// <summary>
+    /// سعر البيع الفعلي. المصدر: vwMtPrices و fnExtended_mt.
+    /// الوسطي هناك لا يُضرب بمعامل الوحدة الثانية والثالثة، فيخرج سعر الصندوق مساوياً لسعر القطعة. هنا يُضرب.
+    /// </summary>
+    public decimal SellingPrice(MaterialPriceType priceType, MaterialUnit unit)
+    {
+        var value = GetPrice(priceType, unit);
+        if (!IsPercent(priceType))
+            return value;
+
+        var basis = PriceBasis switch
+        {
+            MaterialPriceBasis.AveragePrice => GetPrice(MaterialPriceType.Cost, unit),
+            MaterialPriceBasis.LastPrice => GetPrice(MaterialPriceType.LastPrice, unit),
+            _ => unit switch { MaterialUnit.Second => MaxPrice2, MaterialUnit.Third => MaxPrice3, _ => MaxPrice }
+        };
+        return basis * (1 + value / 100);
+    }
 
     public void EnsureCanDelete(bool isUsed) =>
         Ensure(!isUsed, "MamE0060", Messages.MaterialInUse, this);
@@ -275,10 +390,14 @@ public class Material : CardEntity
     /// <summary>
     /// يسجّل آخر سعر وأعلى سعر للوحدة الأولى. عند فك الترحيل يجب إعادة حساب آخر سعر من الفواتير المرحّلة.
     /// </summary>
-    internal void RecordLastPrice(decimal unitPrice, DateTime date)
+    /// <param name="currencyRate">سعر عملة المادة بتاريخ الفاتورة.</param>
+    internal void RecordLastPrice(decimal unitPrice, DateTime date, decimal currencyRate)
     {
-        if (unitPrice == 0 || date < LastPriceDate)
+        // السعر المدخل يدوياً لا يمنع سعر الفاتورة مهما كان تاريخها
+        if (unitPrice == 0 || (DisableLastPrice && date < LastPriceDate))
             return;
+        DisableLastPrice = true;
+        LastPriceCurrencyRate = currencyRate;
         LastPrice = unitPrice;
         LastPrice2 = unitPrice * Unit2Factor;
         LastPrice3 = unitPrice * Unit3Factor;

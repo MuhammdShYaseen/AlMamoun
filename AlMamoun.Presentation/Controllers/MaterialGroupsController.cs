@@ -14,6 +14,11 @@ public sealed class MaterialGroupsController(IMaterialGroupService service) : Co
     public Task<IReadOnlyList<MaterialGroupResponse>> GetAll(CancellationToken ct) =>
         service.GetAllAsync(ct);
 
+    /// <summary>بطاقة مجموعة كاملة.</summary>
+    [HttpGet("{id:guid}")]
+    public Task<MaterialGroupDetails> Get(Guid id, CancellationToken ct) =>
+        service.GetAsync(id, ct);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]
     public Task<Guid> Create(MaterialGroupRequest request, CancellationToken ct) =>
@@ -28,6 +33,11 @@ public sealed class MaterialGroupsController(IMaterialGroupService service) : Co
     [HttpPost("{id:guid}/move")]
     public Task Move(Guid id, Guid newParentId, CancellationToken ct) =>
         service.MoveAsync(id, newParentId, ct);
+
+    /// <summary>تعميم حسابات المجموعة على موادها وعلى المجموعات تحتها. تعيد عدد البطاقات المعدّلة.</summary>
+    [HttpPost("{id:guid}/apply-accounts")]
+    public Task<int> ApplyAccounts(Guid id, bool toMaterials = true, bool toGroups = false, CancellationToken ct = default) =>
+        service.ApplyAccountsAsync(id, toMaterials, toGroups, ct);
 
     /// <summary>حذف. يُرفض إذا كان السجل مستخدماً.</summary>
     [HttpDelete("{id:guid}")]

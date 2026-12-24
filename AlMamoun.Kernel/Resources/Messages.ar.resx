@@ -892,4 +892,67 @@
   <data name="DistributionItemUnknown" xml:space="preserve">
     <value>في نسب {0} بطاقة ليست من فروعه.</value>
   </data>
+  <data name="UnitFactorNegative" xml:space="preserve">
+    <value>لا يمكن أن يكون معامل الوحدة سالباً في {0}.</value>
+  </data>
+  <data name="UnitFactorLocked" xml:space="preserve">
+    <value>هذه الوحدة من {0} مستعملة في مستندات مسجلة، فلا يمكن تغيير معاملها.</value>
+  </data>
+  <data name="UnitFactorNotAllowed" xml:space="preserve">
+    <value>لا يُدخل معامل للوحدة في {0} إلا إذا كان معاملها متغيراً، ويجب أن يكون موجباً.</value>
+  </data>
+  <data name="UnitNotDefined" xml:space="preserve">
+    <value>ليس للمادة {0} وحدة رقم {1}.</value>
+  </data>
+  <data name="PriceNegative" xml:space="preserve">
+    <value>لا يمكن أن يكون السعر سالباً في {0}.</value>
+  </data>
+  <data name="PriceNotEditable" xml:space="preserve">
+    <value>السعر الوسطي للمادة {0} ينتج عن الفواتير، ولا يُعدّل يدوياً.</value>
+  </data>
+  <data name="LastPriceFromBills" xml:space="preserve">
+    <value>آخر سعر للمادة {0} جاء من فاتورة، ولا يُعدّل يدوياً.</value>
+  </data>
+  <data name="MaterialLimitsOrder" xml:space="preserve">
+    <value>حدود {0} غير مرتبة: الحد الأدنى أولاً، ثم حد الطلب، ثم الحد الأعلى.</value>
+  </data>
+  <data name="QuantityNotInteger" xml:space="preserve">
+    <value>يجب أن تكون كمية {0} عدداً صحيحاً.</value>
+  </data>
+  <data name="CollectiveGroupNotAllowed" xml:space="preserve">
+    <value>المجموعة {0} تجميعية، ولا توضع تحتها مواد أو مجموعات.</value>
+  </data>
+  <data name="CodingFieldNotAllowed" xml:space="preserve">
+    <value>الحقل {0} لا تُحدد له رموز.</value>
+  </data>
+  <data name="MaterialCodeValueUsed" xml:space="preserve">
+    <value>للقيمة {0} رمز مسجّل.</value>
+  </data>
+  <data name="MaterialNameUsed" xml:space="preserve">
+    <value>الاسم {0} مستخدم في مادة أخرى.</value>
+  </data>
+  <data name="MaterialBarcodeUsed" xml:space="preserve">
+    <value>الباركود مكرر في المادة {0}.</value>
+  </data>
+  <data name="MaterialHasAlternatives" xml:space="preserve">
+    <value>المادة {0} موجودة أصلاً في بطاقة بدائل.</value>
+  </data>
+  <data name="BillTypeRepeated" xml:space="preserve">
+    <value>يوجد نمط فاتورة مكرر في الحسابات.</value>
+  </data>
+  <data name="FieldNotForManyMaterials" xml:space="preserve">
+    <value>لا يمكن تغيير الرمز أو الاسم أو الباركود لعدة مواد معاً.</value>
+  </data>
+  <data name="TargetNegative" xml:space="preserve">
+    <value>لا يمكن أن يكون الهدف سالباً.</value>
+  </data>
+  <data name="Entity_AlternativeMaterialGroup" xml:space="preserve">
+    <value>بطاقة المواد البديلة</value>
+  </data>
+  <data name="Entity_MaterialCodingRule" xml:space="preserve">
+    <value>رمز خاصية المادة</value>
+  </data>
+  <data name="Entity_BudgetPeriod" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
 </root>

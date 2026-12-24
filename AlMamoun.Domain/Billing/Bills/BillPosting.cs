@@ -73,7 +73,8 @@ public sealed class BillPosting(
                 serial.Move(direction);
             material.ApplyMovement(direction, item.Quantity, item.BonusQuantity, unitCost, type.AffectsCostPrice);
             if (posting && type.AffectsLastPrice)
-                material.RecordLastPrice(price, bill.Date);
+                material.RecordLastPrice(price, bill.Date,
+                    bill.CurrencyId == material.CurrencyId ? bill.CurrencyRate : material.CurrencyRate);
 
             // المصدر: fnGetProfit
             item.SetProfits(item.Quantity * (price - material.AveragePrice

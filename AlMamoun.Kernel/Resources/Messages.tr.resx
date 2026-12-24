@@ -892,4 +892,67 @@
   <data name="DistributionItemUnknown" xml:space="preserve">
     <value>{0} oranlarında, onun öğelerinden olmayan bir kart var.</value>
   </data>
+  <data name="UnitFactorNegative" xml:space="preserve">
+    <value>{0} için birim katsayısı negatif olamaz.</value>
+  </data>
+  <data name="UnitFactorLocked" xml:space="preserve">
+    <value>{0} malzemesinin bu birimi belgelerde kullanıldığı için katsayısı değiştirilemez.</value>
+  </data>
+  <data name="UnitFactorNotAllowed" xml:space="preserve">
+    <value>{0} için katsayı yalnızca birimin katsayısı değişkense girilebilir ve pozitif olmalıdır.</value>
+  </data>
+  <data name="UnitNotDefined" xml:space="preserve">
+    <value>{0} malzemesinin {1} numaralı birimi yok.</value>
+  </data>
+  <data name="PriceNegative" xml:space="preserve">
+    <value>{0} için fiyat negatif olamaz.</value>
+  </data>
+  <data name="PriceNotEditable" xml:space="preserve">
+    <value>{0} malzemesinin ortalama fiyatı faturalardan gelir ve elle değiştirilemez.</value>
+  </data>
+  <data name="LastPriceFromBills" xml:space="preserve">
+    <value>{0} malzemesinin son fiyatı bir faturadan gelir ve elle değiştirilemez.</value>
+  </data>
+  <data name="MaterialLimitsOrder" xml:space="preserve">
+    <value>{0} limitleri sıralı değil: önce alt limit, sonra sipariş limiti, sonra üst limit.</value>
+  </data>
+  <data name="QuantityNotInteger" xml:space="preserve">
+    <value>{0} miktarı tam sayı olmalıdır.</value>
+  </data>
+  <data name="CollectiveGroupNotAllowed" xml:space="preserve">
+    <value>{0} toplu bir gruptur, altına malzeme veya grup konulamaz.</value>
+  </data>
+  <data name="CodingFieldNotAllowed" xml:space="preserve">
+    <value>{0} alanı için kod tanımlanamaz.</value>
+  </data>
+  <data name="MaterialCodeValueUsed" xml:space="preserve">
+    <value>{0} değerinin zaten bir kodu var.</value>
+  </data>
+  <data name="MaterialNameUsed" xml:space="preserve">
+    <value>{0} adı başka bir malzemede kullanılıyor.</value>
+  </data>
+  <data name="MaterialBarcodeUsed" xml:space="preserve">
+    <value>Barkod {0} malzemesinde tekrarlanıyor.</value>
+  </data>
+  <data name="MaterialHasAlternatives" xml:space="preserve">
+    <value>{0} malzemesi zaten bir alternatif kartında.</value>
+  </data>
+  <data name="BillTypeRepeated" xml:space="preserve">
+    <value>Hesaplarda tekrarlanan bir fatura türü var.</value>
+  </data>
+  <data name="FieldNotForManyMaterials" xml:space="preserve">
+    <value>Kod, ad ve barkodlar birden çok malzeme için birlikte değiştirilemez.</value>
+  </data>
+  <data name="TargetNegative" xml:space="preserve">
+    <value>Hedef negatif olamaz.</value>
+  </data>
+  <data name="Entity_AlternativeMaterialGroup" xml:space="preserve">
+    <value>Alternatif malzeme kartı</value>
+  </data>
+  <data name="Entity_MaterialCodingRule" xml:space="preserve">
+    <value>Malzeme özellik kodu</value>
+  </data>
+  <data name="Entity_BudgetPeriod" xml:space="preserve">
+    <value>Dönem</value>
+  </data>
 </root>

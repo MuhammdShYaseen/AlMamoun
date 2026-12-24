@@ -301,7 +301,7 @@ public sealed class BillEntryGenerator(
         var own = Find(material.Id);
         var group = Find(material.GroupId);
 
-        var bonus = item.BonusQuantity / material.UnitFactor(item.Unit);
+        var bonus = item.BonusInUnit(material);
         var quantity = item.QuantityInUnit(material) + (type.ConsideredGiftsOfSales ? bonus : 0);
 
         return new Row(item, material, quantity, bonus, bill.CostCenterOf(item),

@@ -7,36 +7,39 @@ public class MaterialComponent : AggregateRoot
     public Guid ParentId { get; private set; }  // ParentGUID
     public Guid MaterialId { get; private set; }  // MatGUID
     public decimal Quantity { get; private set; }  // Qty
-    public int Unit { get; private set; }  // Unity
-    public int Flexible { get; private set; }  // bFlexible
-    public int Required { get; private set; }  // bRequired
-    public int PrintInBill { get; private set; }  // bPrintInBill
-    public int PrintPriceInBill { get; private set; }  // bPrintPriceInBill
-    public int SharedField { get; private set; }  // bSharedFld
+    public MaterialUnit Unit { get; private set; }  // Unity
+
+    /// <summary>يمكن استبداله أو تغيير كميته في الفاتورة.</summary>
+    public bool IsFlexible { get; private set; }  // bFlexible
+    public bool IsRequired { get; private set; }  // bRequired
+    public bool PrintInBill { get; private set; }  // bPrintInBill
+    public bool PrintPriceInBill { get; private set; }  // bPrintPriceInBill
+    public bool SharedField { get; private set; }  // bSharedFld
     public decimal BonusValue { get; private set; }  // BounsFld
 
     private MaterialComponent() { }
 
-    public MaterialComponent(Guid parentId)
+    public MaterialComponent(
+        Guid parentId, Material material, int number, decimal quantity, MaterialUnit unit, bool isFlexible = false,
+        bool isRequired = false, bool printInBill = false, bool printPriceInBill = false, bool sharedField = false, decimal bonusValue = 0)
     {
+        material.EnsureHasUnit(unit);
+        material.EnsureQuantity(quantity);
         ParentId = NotEmpty(parentId);
+        MaterialId = material.Id;
+        Number = number;
+        Quantity = quantity;
+        Unit = unit;
+        IsFlexible = isFlexible;
+        IsRequired = isRequired;
+        PrintInBill = printInBill;
+        PrintPriceInBill = printPriceInBill;
+        SharedField = sharedField;
+        BonusValue = bonusValue;
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        int? number = null, Guid? materialId = null, decimal? quantity = null, int? unit = null, int? flexible = null,
-        int? required = null, int? printInBill = null, int? printPriceInBill = null, int? sharedField = null,
-        decimal? bonusValue = null)
-    {
-        Number = number ?? Number;
-        MaterialId = materialId ?? MaterialId;
-        Quantity = quantity ?? Quantity;
-        Unit = unit ?? Unit;
-        Flexible = flexible ?? Flexible;
-        Required = required ?? Required;
-        PrintInBill = printInBill ?? PrintInBill;
-        PrintPriceInBill = printPriceInBill ?? PrintPriceInBill;
-        SharedField = sharedField ?? SharedField;
-        BonusValue = bonusValue ?? BonusValue;
-    }
+    /// <summary>المادة لا تدخل في تركيب نفسها، مباشرة أو عبر مكوّناتها.</summary>
+    /// <param name="componentsOf">مكوّنات أي مادة أخرى.</param>
+    public static void EnsureNoCycle(Material material, IEnumerable<Guid> componentIds, Func<Guid, IEnumerable<Guid>> componentsOf) =>
+        Ensure(Hierarchy.Expand(componentIds, componentsOf).All(c => c.Id != material.Id), "CompositeItems", Messages.CompositeItemCycle, material);
 }

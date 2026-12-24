@@ -892,4 +892,67 @@
   <data name="DistributionItemUnknown" xml:space="preserve">
     <value>The ratios of {0} contain a card that is not one of its items.</value>
   </data>
+  <data name="UnitFactorNegative" xml:space="preserve">
+    <value>The unit factors of {0} cannot be negative.</value>
+  </data>
+  <data name="UnitFactorLocked" xml:space="preserve">
+    <value>This unit of {0} is already used in documents, so its factor cannot be changed.</value>
+  </data>
+  <data name="UnitFactorNotAllowed" xml:space="preserve">
+    <value>A factor can be entered for {0} only if the unit has a variable factor, and it must be positive.</value>
+  </data>
+  <data name="UnitNotDefined" xml:space="preserve">
+    <value>{0} has no unit number {1}.</value>
+  </data>
+  <data name="PriceNegative" xml:space="preserve">
+    <value>A price of {0} cannot be negative.</value>
+  </data>
+  <data name="PriceNotEditable" xml:space="preserve">
+    <value>The average price of {0} comes from bills and cannot be edited.</value>
+  </data>
+  <data name="LastPriceFromBills" xml:space="preserve">
+    <value>The last price of {0} comes from a bill and cannot be edited.</value>
+  </data>
+  <data name="MaterialLimitsOrder" xml:space="preserve">
+    <value>The limits of {0} are not in order: the low limit first, then the order limit, then the high limit.</value>
+  </data>
+  <data name="QuantityNotInteger" xml:space="preserve">
+    <value>The quantity of {0} must be a whole number.</value>
+  </data>
+  <data name="CollectiveGroupNotAllowed" xml:space="preserve">
+    <value>Group {0} is collective, so no materials or groups can be placed under it.</value>
+  </data>
+  <data name="CodingFieldNotAllowed" xml:space="preserve">
+    <value>The field {0} has no codes.</value>
+  </data>
+  <data name="MaterialCodeValueUsed" xml:space="preserve">
+    <value>The value {0} already has a code.</value>
+  </data>
+  <data name="MaterialNameUsed" xml:space="preserve">
+    <value>The name {0} is already used by another material.</value>
+  </data>
+  <data name="MaterialBarcodeUsed" xml:space="preserve">
+    <value>The barcode is repeated in material {0}.</value>
+  </data>
+  <data name="MaterialHasAlternatives" xml:space="preserve">
+    <value>Material {0} is already in an alternatives card.</value>
+  </data>
+  <data name="BillTypeRepeated" xml:space="preserve">
+    <value>A bill type is repeated in the accounts.</value>
+  </data>
+  <data name="FieldNotForManyMaterials" xml:space="preserve">
+    <value>The code, the name and the barcodes cannot be changed for many materials together.</value>
+  </data>
+  <data name="TargetNegative" xml:space="preserve">
+    <value>A target cannot be negative.</value>
+  </data>
+  <data name="Entity_AlternativeMaterialGroup" xml:space="preserve">
+    <value>Alternative materials card</value>
+  </data>
+  <data name="Entity_MaterialCodingRule" xml:space="preserve">
+    <value>Material code</value>
+  </data>
+  <data name="Entity_BudgetPeriod" xml:space="preserve">
+    <value>Period</value>
+  </data>
 </root>

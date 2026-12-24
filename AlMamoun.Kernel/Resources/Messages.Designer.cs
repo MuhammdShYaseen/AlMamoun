@@ -2510,5 +2510,131 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_BalanceSheetSection", resourceCulture);
             }
         }
+
+        public static string UnitFactorNegative {
+            get {
+                return ResourceManager.GetString("UnitFactorNegative", resourceCulture);
+            }
+        }
+
+        public static string UnitFactorLocked {
+            get {
+                return ResourceManager.GetString("UnitFactorLocked", resourceCulture);
+            }
+        }
+
+        public static string UnitFactorNotAllowed {
+            get {
+                return ResourceManager.GetString("UnitFactorNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string UnitNotDefined {
+            get {
+                return ResourceManager.GetString("UnitNotDefined", resourceCulture);
+            }
+        }
+
+        public static string PriceNegative {
+            get {
+                return ResourceManager.GetString("PriceNegative", resourceCulture);
+            }
+        }
+
+        public static string PriceNotEditable {
+            get {
+                return ResourceManager.GetString("PriceNotEditable", resourceCulture);
+            }
+        }
+
+        public static string LastPriceFromBills {
+            get {
+                return ResourceManager.GetString("LastPriceFromBills", resourceCulture);
+            }
+        }
+
+        public static string MaterialLimitsOrder {
+            get {
+                return ResourceManager.GetString("MaterialLimitsOrder", resourceCulture);
+            }
+        }
+
+        public static string QuantityNotInteger {
+            get {
+                return ResourceManager.GetString("QuantityNotInteger", resourceCulture);
+            }
+        }
+
+        public static string CollectiveGroupNotAllowed {
+            get {
+                return ResourceManager.GetString("CollectiveGroupNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CodingFieldNotAllowed {
+            get {
+                return ResourceManager.GetString("CodingFieldNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string MaterialCodeValueUsed {
+            get {
+                return ResourceManager.GetString("MaterialCodeValueUsed", resourceCulture);
+            }
+        }
+
+        public static string MaterialNameUsed {
+            get {
+                return ResourceManager.GetString("MaterialNameUsed", resourceCulture);
+            }
+        }
+
+        public static string MaterialBarcodeUsed {
+            get {
+                return ResourceManager.GetString("MaterialBarcodeUsed", resourceCulture);
+            }
+        }
+
+        public static string MaterialHasAlternatives {
+            get {
+                return ResourceManager.GetString("MaterialHasAlternatives", resourceCulture);
+            }
+        }
+
+        public static string BillTypeRepeated {
+            get {
+                return ResourceManager.GetString("BillTypeRepeated", resourceCulture);
+            }
+        }
+
+        public static string FieldNotForManyMaterials {
+            get {
+                return ResourceManager.GetString("FieldNotForManyMaterials", resourceCulture);
+            }
+        }
+
+        public static string TargetNegative {
+            get {
+                return ResourceManager.GetString("TargetNegative", resourceCulture);
+            }
+        }
+
+        public static string Entity_AlternativeMaterialGroup {
+            get {
+                return ResourceManager.GetString("Entity_AlternativeMaterialGroup", resourceCulture);
+            }
+        }
+
+        public static string Entity_MaterialCodingRule {
+            get {
+                return ResourceManager.GetString("Entity_MaterialCodingRule", resourceCulture);
+            }
+        }
+
+        public static string Entity_BudgetPeriod {
+            get {
+                return ResourceManager.GetString("Entity_BudgetPeriod", resourceCulture);
+            }
+        }
     }
 }

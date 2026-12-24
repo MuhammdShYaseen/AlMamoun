@@ -2,15 +2,18 @@
 
 namespace AlMamoun.Contracts.Interfaces;
 
-/// <summary>بطاقات المواد. الكمية والسعر الوسطي وآخر سعر يغيّرها ترحيل الفواتير فقط.</summary>
+/// <summary>بطاقات المواد. الكمية والسعر الوسطي يغيّرهما ترحيل الفواتير فقط.</summary>
 public interface IMaterialService
 {
-    /// <summary>مادة واحدة مع كميتها وسعرها الوسطي.</summary>
-    Task<MaterialResponse> GetAsync(Guid id, CancellationToken ct = default);
+    /// <summary>بطاقة مادة كاملة مع أسعار بيعها الفعلية.</summary>
+    Task<MaterialDetails> GetAsync(Guid id, CancellationToken ct = default);
 
-    /// <param name="search">جزء من الرمز أو الاسم، أو الباركود كاملاً.</param>
+    /// <summary>قائمة المواد مرتبة حسب الرمز.</summary>
     Task<PagedResult<MaterialResponse>> GetListAsync(
-        string? search = null, Guid? groupId = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
+        MaterialFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
+
+    /// <summary>المادة ووحدتها من الباركود، أو من كامل الرمز أو الاسم.</summary>
+    Task<IReadOnlyList<MaterialMatch>> FindAsync(string value, CancellationToken ct = default);
 
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     Task<Guid> CreateAsync(MaterialRequest request, CancellationToken ct = default);
@@ -18,6 +21,15 @@ public interface IMaterialService
     /// <summary>تعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
     Task UpdateAsync(Guid id, MaterialRequest request, CancellationToken ct = default);
 
-    /// <summary>حذف. يُرفض إذا كان السجل مستخدماً.</summary>
+    /// <summary>تعديل حقول كل المواد المختارة معاً، وإعادة توليد رموزها وأسمائها.</summary>
+    Task<MaterialBulkResult> UpdateManyAsync(MaterialBulkRequest request, CancellationToken ct = default);
+
+    /// <summary>نسخ حسابات مادة أخرى بدل حسابات المادة الحالية.</summary>
+    Task CopyAccountsAsync(Guid id, Guid sourceId, CancellationToken ct = default);
+
+    /// <summary>استبدال حساب بآخر في حسابات كل المواد والمجموعات. تعيد عدد السجلات المعدّلة.</summary>
+    Task<int> ReplaceAccountAsync(Guid accountId, Guid newAccountId, CancellationToken ct = default);
+
+    /// <summary>حذف. يُرفض إذا كانت المادة مستخدمة في فاتورة أو تصنيع أو عرض أو تركيب مادة أخرى.</summary>
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 }

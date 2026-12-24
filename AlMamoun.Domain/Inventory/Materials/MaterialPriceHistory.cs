@@ -11,7 +11,7 @@ public class MaterialPriceHistory : AggregateRoot
     public decimal Retail { get; private set; }
     public decimal EndUser { get; private set; }
     public decimal Export { get; private set; }
-    public int Vendor { get; private set; }  // Vendor (float)
+    public decimal Vendor { get; private set; }
     public decimal Whole2 { get; private set; }
     public decimal Half2 { get; private set; }
     public decimal Retail2 { get; private set; }
@@ -27,37 +27,17 @@ public class MaterialPriceHistory : AggregateRoot
 
     private MaterialPriceHistory() { }
 
-    public MaterialPriceHistory(Guid materialId, DateTime date)
+    private MaterialPriceHistory(Guid materialId, DateTime date)
     {
         MaterialId = NotEmpty(materialId);
         Date = date;
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        decimal? whole = null, decimal? half = null, decimal? retail = null, decimal? endUser = null,
-        decimal? export = null, int? vendor = null, decimal? whole2 = null, decimal? half2 = null,
-        decimal? retail2 = null, decimal? endUser2 = null, decimal? export2 = null, decimal? vendor2 = null,
-        decimal? whole3 = null, decimal? half3 = null, decimal? retail3 = null, decimal? endUser3 = null,
-        decimal? export3 = null, decimal? vendor3 = null)
+    /// <summary>ينسخ أسعار بطاقة المادة كما هي الآن.</summary>
+    public MaterialPriceHistory(Material m, DateTime date) : this(m.Id, date)
     {
-        Whole = whole ?? Whole;
-        Half = half ?? Half;
-        Retail = retail ?? Retail;
-        EndUser = endUser ?? EndUser;
-        Export = export ?? Export;
-        Vendor = vendor ?? Vendor;
-        Whole2 = whole2 ?? Whole2;
-        Half2 = half2 ?? Half2;
-        Retail2 = retail2 ?? Retail2;
-        EndUser2 = endUser2 ?? EndUser2;
-        Export2 = export2 ?? Export2;
-        Vendor2 = vendor2 ?? Vendor2;
-        Whole3 = whole3 ?? Whole3;
-        Half3 = half3 ?? Half3;
-        Retail3 = retail3 ?? Retail3;
-        EndUser3 = endUser3 ?? EndUser3;
-        Export3 = export3 ?? Export3;
-        Vendor3 = vendor3 ?? Vendor3;
+        (Whole, Half, Retail, EndUser, Export, Vendor) = (m.Whole, m.Half, m.Retail, m.EndUser, m.Export, m.Vendor);
+        (Whole2, Half2, Retail2, EndUser2, Export2, Vendor2) = (m.Whole2, m.Half2, m.Retail2, m.EndUser2, m.Export2, m.Vendor2);
+        (Whole3, Half3, Retail3, EndUser3, Export3, Vendor3) = (m.Whole3, m.Half3, m.Retail3, m.EndUser3, m.Export3, m.Vendor3);
     }
 }

@@ -1,28 +1,29 @@
 ﻿namespace AlMamoun.Domain.Inventory.Materials;
 
-/// <summary>باركود إضافي لمادة. الجدول: MatExBarcode000</summary>
+/// <summary>باركود لمادة. الجدول: MatExBarcode000</summary>
+/// <remarks>يحتوي الجدول كل باركودات المادة: الأساسية الموجودة في بطاقتها، والإضافية. المصدر: prcInsertMainBarcodeIntoExtended.</remarks>
 public class MaterialBarcode : AggregateRoot
 {
     public int Number { get; private set; }
     public Guid MaterialId { get; private set; }  // MatGuid
-    public int MaterialUnit { get; private set; }  // MatUnit
+    public MaterialUnit MaterialUnit { get; private set; }  // MatUnit
     public string Barcode { get; private set; } = string.Empty;
-    public int IsDefault { get; private set; }
+
+    /// <summary>هو نفسه باركود الوحدة في بطاقة المادة.</summary>
+    public bool IsDefault { get; private set; }
 
     private MaterialBarcode() { }
 
-    public MaterialBarcode(Guid materialId)
+    public MaterialBarcode(Guid materialId, string barcode, MaterialUnit unit, bool isDefault = false)
     {
         MaterialId = NotEmpty(materialId);
+        Barcode = NotBlank(barcode, Barcode, 250);
+        SetUnit(unit, isDefault);
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        int? number = null, int? materialUnit = null, string? barcode = null, int? isDefault = null)
+    public void SetUnit(MaterialUnit unit, bool isDefault)
     {
-        Number = number ?? Number;
-        MaterialUnit = materialUnit ?? MaterialUnit;
-        Barcode = Limit(barcode, Barcode, 250);
-        IsDefault = isDefault ?? IsDefault;
+        MaterialUnit = unit;
+        IsDefault = isDefault;
     }
 }

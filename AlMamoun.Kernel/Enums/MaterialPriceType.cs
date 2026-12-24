@@ -9,5 +9,7 @@ public enum MaterialPriceType
     Export = 0x10,
     Vendor = 0x20,
     Retail = 0x40,
-    EndUser = 0x80
+    EndUser = 0x80,
+    /// <summary>آخر سعر شراء</summary>
+    LastPrice = 0x200
 }

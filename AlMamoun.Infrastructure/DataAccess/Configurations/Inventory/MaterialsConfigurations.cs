@@ -93,7 +93,7 @@ public class MaterialConfiguration : IEntityTypeConfiguration<Material>
         builder.Column(x => x.MaxPrice, "MaxPrice", "float", "(0)");
         builder.Column(x => x.AveragePrice, "AvgPrice", "float", "(0)");
         builder.Column(x => x.LastPrice, "LastPrice", "float", "(0)");
-        builder.Column(x => x.PriceType, "PriceType", "int", "(0)");
+        builder.Column(x => x.PriceBasis, "PriceType", "int", "(0)");
         builder.Column(x => x.SellType, "SellType", "int", "(0)");
         builder.Column(x => x.BonusOne, "BonusOne", "float", "(0)");
         builder.Column(x => x.CurrencyRate, "CurrencyVal", "float", "(0)");
@@ -252,8 +252,8 @@ public class MaterialComponentConfiguration : IEntityTypeConfiguration<MaterialC
         builder.Column(x => x.MaterialId, "MatGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.Quantity, "Qty", "float", "(0)");
         builder.Column(x => x.Unit, "Unity", "int", "(0)");
-        builder.Column(x => x.Flexible, "bFlexible", "int", "(0)");
-        builder.Column(x => x.Required, "bRequired", "int", "(0)");
+        builder.Column(x => x.IsFlexible, "bFlexible", "int", "(0)");
+        builder.Column(x => x.IsRequired, "bRequired", "int", "(0)");
         builder.Column(x => x.PrintInBill, "bPrintInBill", "int", "(0)");
         builder.Column(x => x.PrintPriceInBill, "bPrintPriceInBill", "int", "(0)");
         builder.Column(x => x.SharedField, "bSharedFld", "int", "(0)");
@@ -363,7 +363,7 @@ public class MaterialTargetConfiguration : IEntityTypeConfiguration<MaterialTarg
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.MaterialId, "mtGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.StoreId, "stGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.BdpId, "bdpGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.PeriodId, "bdpGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.TargetQuantity, "TargetQuantity", "float", "(0)");
         builder.Column(x => x.SalesPrice, "SalesPrice", "float", "(0)");
         builder.Column(x => x.TargetPrice, "TargetPrice", "float", "(0)");
