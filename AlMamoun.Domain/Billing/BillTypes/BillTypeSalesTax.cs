@@ -6,29 +6,25 @@ public class BillTypeSalesTax : AggregateRoot
     public int Number { get; private set; }
     public Guid BillTypeId { get; private set; }  // BillTypeGuid
     public string Name { get; private set; } = string.Empty;
-    public bool ValueType { get; private set; }
+    /// <summary>القيمة نسبة مئوية من قيمة القلم، وإلا فهي مبلغ ثابت على الفاتورة.</summary>
+    public bool IsPercent { get; private set; }  // ValueType
     public decimal Value { get; private set; }
     public Guid AccountId { get; private set; }  // AccountGuid
-    public bool TaxType { get; private set; }
+    /// <summary>ضريبة يقتطعها الزبون من قيمة الفاتورة بدل أن تضاف عليه.</summary>
+    public bool IsWithheld { get; private set; }  // TaxType
 
     private BillTypeSalesTax() { }
 
-    public BillTypeSalesTax(string name)
+    public BillTypeSalesTax(
+        Guid billTypeId, int number, string name, bool isPercent, decimal value, Guid accountId, bool isWithheld = false)
     {
+        Ensure(value >= 0 && (!isPercent || value <= 100), "SalesTax", Messages.SalesTaxValueInvalid, name);
+        BillTypeId = NotEmpty(billTypeId);
+        Number = number;
         Name = NotBlank(name, Name, 100);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        int? number = null, Guid? billTypeId = null, string? name = null, bool? valueType = null,
-        decimal? value = null, Guid? accountId = null, bool? taxType = null)
-    {
-        Number = number ?? Number;
-        BillTypeId = billTypeId ?? BillTypeId;
-        Name = NotBlank(name, Name, 100);
-        ValueType = valueType ?? ValueType;
-        Value = value ?? Value;
-        AccountId = accountId ?? AccountId;
-        TaxType = taxType ?? TaxType;
+        IsPercent = isPercent;
+        Value = value;
+        AccountId = NotEmpty(accountId);
+        IsWithheld = isWithheld;
     }
 }

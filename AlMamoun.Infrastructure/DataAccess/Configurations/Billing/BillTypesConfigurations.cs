@@ -84,17 +84,17 @@ public class BillTypeConfiguration : IEntityTypeConfiguration<BillType>
         builder.Column(x => x.FieldName, "FldName", "int", "(0)");
         builder.Column(x => x.FieldCode, "FldCode", "int", "(0)");
         builder.Column(x => x.FieldLatinName, "FldLatinName", "int", "(0)");
-        builder.Column(x => x.FieldBarCode, "FldBarCode", "int", "(0)");
-        builder.Column(x => x.FieldBarCode2, "FldBarCode2", "int", "(0)");
-        builder.Column(x => x.FieldBarCode3, "FldBarCode3", "int", "(0)");
+        builder.Column(x => x.FieldBarcode, "FldBarCode", "int", "(0)");
+        builder.Column(x => x.FieldBarcode2, "FldBarCode2", "int", "(0)");
+        builder.Column(x => x.FieldBarcode3, "FldBarCode3", "int", "(0)");
         builder.Column(x => x.FieldUnit, "FldUnity", "int", "(0)");
         builder.Column(x => x.FieldUnitPrice, "FldUnitPrice", "int", "(0)");
         builder.Column(x => x.FieldTotalPrice, "FldTotalPrice", "int", "(0)");
         builder.Column(x => x.FieldBonus, "FldBonus", "int", "(0)");
         builder.Column(x => x.FieldBonusDiscount, "FldBonusDisc", "int", "(0)");
         builder.Column(x => x.FieldStore, "FldStore", "int", "(0)");
-        builder.Column(x => x.FieldCostNumber, "FldCostPtr", "int", "(0)");
-        builder.Column(x => x.FieldStat, "FldStat", "int", "(0)");
+        builder.Column(x => x.FieldCostCenter, "FldCostPtr", "int", "(0)");
+        builder.Column(x => x.FieldClass, "FldStat", "int", "(0)");
         builder.Column(x => x.FieldLength, "FldLength", "int", "(0)");
         builder.Column(x => x.FieldWidth, "FldWidth", "int", "(0)");
         builder.Column(x => x.FieldHeight, "FldHeight", "int", "(0)");
@@ -105,15 +105,15 @@ public class BillTypeConfiguration : IEntityTypeConfiguration<BillType>
         builder.Column(x => x.FieldQuantity, "FldQty", "int", "(0)");
         builder.Column(x => x.FieldQuantity2, "FldQty2", "int", "(0)");
         builder.Column(x => x.FieldQuantity3, "FldQty3", "int", "(0)");
-        builder.Column(x => x.FieldProdDate, "FldProdDate", "int", "(0)");
+        builder.Column(x => x.FieldProductionDate, "FldProdDate", "int", "(0)");
         builder.Column(x => x.FieldExpireDate, "FldExpireDate", "int", "(0)");
         builder.Column(x => x.FieldNotes, "FldNotes", "int", "(0)");
         builder.Column(x => x.FieldVat, "FldVAT", "int", "(0)");
         builder.Column(x => x.FieldVatRatio, "FldVATR", "int", "(0)");
-        builder.Column(x => x.FieldSpec, "FldSpec", "int", "(0)");
+        builder.Column(x => x.FieldSpecification, "FldSpec", "int", "(0)");
         builder.Column(x => x.FieldGroup, "FldGroup", "int", "(0)");
         builder.Column(x => x.FieldSize, "FldSize", "int", "(0)");
-        builder.Column(x => x.FieldPos, "FldPos", "int", "(0)");
+        builder.Column(x => x.FieldPosition, "FldPos", "int", "(0)");
         builder.Column(x => x.FieldOrigin, "FldOrigin", "int", "(0)");
         builder.Column(x => x.FieldCompany, "FldCompany", "int", "(0)");
         builder.Column(x => x.FieldColor, "FldColor", "int", "(0)");
@@ -121,7 +121,7 @@ public class BillTypeConfiguration : IEntityTypeConfiguration<BillType>
         builder.Column(x => x.FieldQuality, "FldQuality", "int", "(0)");
         builder.Column(x => x.FieldModel, "FldModel", "int", "(0)");
         builder.Column(x => x.FieldWholePrice, "FldWholePrice", "int", "(0)");
-        builder.Column(x => x.FieldSpecialPrice, "FldSpecialPrice", "int", "(0)");
+        builder.Column(x => x.FieldHalfPrice, "FldSpecialPrice", "int", "(0)");
         builder.Column(x => x.FieldVendorPrice, "FldVendorPrice", "int", "(0)");
         builder.Column(x => x.FieldExportPrice, "FldExportPrice", "int", "(0)");
         builder.Column(x => x.FieldRetailPrice, "FldRetailPrice", "int", "(0)");
@@ -247,10 +247,10 @@ public class BillTypeSalesTaxConfiguration : IEntityTypeConfiguration<BillTypeSa
         builder.Column(x => x.Id, "Guid", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.BillTypeId, "BillTypeGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Name, "Name", "nvarchar(100)", "''");
-        builder.Column(x => x.ValueType, "ValueType", "bit", "(0)");
+        builder.Column(x => x.IsPercent, "ValueType", "bit", "(0)");
         builder.Column(x => x.Value, "Value", "float", "(0)");
         builder.Column(x => x.AccountId, "AccountGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.TaxType, "TaxType", "bit", "(0)");
+        builder.Column(x => x.IsWithheld, "TaxType", "bit", "(0)");
     }
 }
 

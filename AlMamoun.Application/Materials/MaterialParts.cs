@@ -88,6 +88,13 @@ public sealed class MaterialParts(
             orderby c.Number
             select new { c, m }).ToListAsync(ct)).Select(x => (x.c, x.m))];
 
+    /// <summary>سعر البيع الفعلي. المادة المجمّعة التي يُحسب سعرها من مكوّناتها سعرها مجموع أسعارهم.</summary>
+    internal static decimal SellingPrice(
+        Material material, List<(MaterialComponent Row, Material Material)> components, MaterialPriceType type, MaterialUnit unit) =>
+        material.CalculatePriceFromComponents && components.Count > 0
+            ? components.Sum(c => c.Material.SellingPrice(type, c.Row.Unit) * c.Row.Quantity) * material.UnitFactor(unit)
+            : material.SellingPrice(type, unit);
+
     /// <param name="requested">null تُبقي المكوّنات الحالية.</param>
     internal async Task SetComponentsAsync(Material material, IReadOnlyList<MaterialComponentRequest>? requested, CancellationToken ct)
     {

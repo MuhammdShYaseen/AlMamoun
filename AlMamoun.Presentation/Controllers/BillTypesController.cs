@@ -14,6 +14,11 @@ public sealed class BillTypesController(IBillTypeService service) : ControllerBa
     public Task<IReadOnlyList<BillTypeResponse>> GetAll(CancellationToken ct) =>
         service.GetAllAsync(ct);
 
+    /// <summary>بطاقة نمط كاملة.</summary>
+    [HttpGet("{id:guid}")]
+    public Task<BillTypeDetails> Get(Guid id, CancellationToken ct) =>
+        service.GetAsync(id, ct);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]
     public Task<Guid> Create(BillTypeRequest request, CancellationToken ct) =>
@@ -24,7 +29,7 @@ public sealed class BillTypesController(IBillTypeService service) : ControllerBa
     public Task Update(Guid id, BillTypeRequest request, CancellationToken ct) =>
         service.UpdateAsync(id, request, ct);
 
-    /// <summary>حذف. يُرفض إذا كان السجل مستخدماً.</summary>
+    /// <summary>حذف. يُرفض إذا كان النمط مستخدماً، أو كان من أنماط النظام.</summary>
     [HttpDelete("{id:guid}")]
     public Task Delete(Guid id, CancellationToken ct) =>
         service.DeleteAsync(id, ct);

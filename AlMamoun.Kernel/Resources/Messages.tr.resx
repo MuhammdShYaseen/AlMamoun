@@ -955,4 +955,22 @@
   <data name="Entity_BudgetPeriod" xml:space="preserve">
     <value>Dönem</value>
   </data>
+  <data name="BillColumnsInvalid" xml:space="preserve">
+    <value>{0} sütunları tekrarlanamaz ve malzeme adını veya kodunu içermelidir.</value>
+  </data>
+  <data name="BillCostCenterRequired" xml:space="preserve">
+    <value>{0} türündeki faturalar için maliyet merkezi gereklidir.</value>
+  </data>
+  <data name="BillPriceRequired" xml:space="preserve">
+    <value>{0} için fiyat girin. Fatura türünün varsayılan fiyatı yok.</value>
+  </data>
+  <data name="BillTypeSystemNumber" xml:space="preserve">
+    <value>{0} sistem türünün numarası değiştirilemez, çünkü son raporlar onu kullanır.</value>
+  </data>
+  <data name="SalesTaxValueInvalid" xml:space="preserve">
+    <value>{0} vergisinin değeri pozitif olmalı, yüzde ise 100 değerini aşmamalıdır.</value>
+  </data>
+  <data name="BillTypeSystemDelete" xml:space="preserve">
+    <value>{0} sistem türü silinemez, çünkü son raporlar onu kullanır.</value>
+  </data>
 </root>

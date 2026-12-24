@@ -955,4 +955,22 @@
   <data name="Entity_BudgetPeriod" xml:space="preserve">
     <value>الفترة</value>
   </data>
+  <data name="BillColumnsInvalid" xml:space="preserve">
+    <value>أعمدة النمط {0} لا تتكرر، ويجب أن يكون فيها اسم المادة أو رمزها.</value>
+  </data>
+  <data name="BillCostCenterRequired" xml:space="preserve">
+    <value>فواتير النمط {0} يلزمها مركز كلفة.</value>
+  </data>
+  <data name="BillPriceRequired" xml:space="preserve">
+    <value>أدخل سعر {0}، لأن نمط الفاتورة بلا سعر افتراضي.</value>
+  </data>
+  <data name="BillTypeSystemNumber" xml:space="preserve">
+    <value>لا يمكن تغيير رقم نمط النظام {0}، لأن التقارير الختامية تعتمد عليه.</value>
+  </data>
+  <data name="SalesTaxValueInvalid" xml:space="preserve">
+    <value>يجب أن تكون قيمة الضريبة {0} موجبة، وألا تتجاوز النسبة 100.</value>
+  </data>
+  <data name="BillTypeSystemDelete" xml:space="preserve">
+    <value>لا يمكن حذف نمط النظام {0}، لأن التقارير الختامية تعتمد عليه.</value>
+  </data>
 </root>

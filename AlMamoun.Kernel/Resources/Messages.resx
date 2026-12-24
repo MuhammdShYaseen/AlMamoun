@@ -955,4 +955,22 @@
   <data name="Entity_BudgetPeriod" xml:space="preserve">
     <value>Period</value>
   </data>
+  <data name="BillColumnsInvalid" xml:space="preserve">
+    <value>The columns of {0} must not repeat, and must include the material name or code.</value>
+  </data>
+  <data name="BillCostCenterRequired" xml:space="preserve">
+    <value>Bills of type {0} need a cost center.</value>
+  </data>
+  <data name="BillPriceRequired" xml:space="preserve">
+    <value>Enter a price for {0}. The bill type has no default price.</value>
+  </data>
+  <data name="BillTypeSystemNumber" xml:space="preserve">
+    <value>The number of the system type {0} cannot be changed, because the final reports use it.</value>
+  </data>
+  <data name="SalesTaxValueInvalid" xml:space="preserve">
+    <value>The value of tax {0} must be positive, and a percentage cannot exceed 100.</value>
+  </data>
+  <data name="BillTypeSystemDelete" xml:space="preserve">
+    <value>The system type {0} cannot be deleted, because the final reports use it.</value>
+  </data>
 </root>

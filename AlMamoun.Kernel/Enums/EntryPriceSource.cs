@@ -1,11 +1,13 @@
 ﻿namespace AlMamoun.Kernel.Enums;
 
 /// <summary>
-/// السعر الذي تُقيّم به كلفة المادة أو الهدايا في قيد الفاتورة: BillType.DefaultCostPrice و DefaultBonusPrice.
+/// السعر الذي يُقترح في الفاتورة (BillType.DefaultPrice)، أو تُقيّم به كلفة المادة أو الهدايا في قيدها (DefaultCostPrice و DefaultBonusPrice).
 /// المصدر: prcBill_genEntry.
 /// </summary>
 public enum EntryPriceSource
 {
+    /// <summary>بلا سعر</summary>
+    None = 1,
     /// <summary>الكلفة: السعر الوسطي عند ترحيل الفاتورة</summary>
     Cost = 2,
     Whole = 4,

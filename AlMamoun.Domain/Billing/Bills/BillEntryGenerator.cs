@@ -58,7 +58,7 @@ public sealed class BillEntryGenerator(
         AddAdjustments(work, rows);
         if (type.ContinuousInventory && bill.IsPosted)
             AddCost(work, rows);
-        if (type.DefaultBonusPrice > 1 || type.ConsideredGiftsOfSales)
+        if (type.DefaultBonusPrice > EntryPriceSource.None || type.ConsideredGiftsOfSales)
             AddBonus(work, rows);
         if (type.UseSalesTax)
             AddSalesTaxes(work, rows, taxes);
@@ -167,7 +167,7 @@ public sealed class BillEntryGenerator(
     {
         foreach (var r in rows)
         {
-            var price = AveragePrice(rows, r, x => PriceOf(w, x, (EntryPriceSource)w.Type.DefaultCostPrice));
+            var price = AveragePrice(rows, r, x => PriceOf(w, x, w.Type.DefaultCostPrice));
             var note = r.Item.Notes.Length == 0 ? r.Name : $"{r.Name}-{r.Item.Notes}";
             if (w.Type.ConsideredGiftsOfSales)
             {
@@ -208,14 +208,13 @@ public sealed class BillEntryGenerator(
         foreach (var t in taxes.Where(t => t.BillTypeId == w.Type.Id))
         foreach (var r in rows)
         {
-            // TaxType = 1 ضريبة تُخصم من الزبون بدل أن تضاف عليه
-            var sign = t.TaxType ? -w.Direction : w.Direction;
+            var sign = t.IsWithheld ? -w.Direction : w.Direction;
             var amount = sign * TaxAmount(w, r, t);
             var note = string.Format(Messages.NoteSalesTax, t.Name, r.Name);
             w.AddTaxLine(section, t, amount, t.AccountId, r.CashAccount, note);
             w.AddTaxLine(section, t, -amount, r.CashAccount, t.AccountId, Messages.NoteSalesTaxTotal);
 
-            if (!t.ValueType || !w.Type.IsApplyTaxOnGifts || r.Bonus == 0)
+            if (!t.IsPercent || !w.Type.IsApplyTaxOnGifts || r.Bonus == 0)
                 continue;
             var giftTax = sign * BonusPrice(w, rows, r) * r.Bonus * t.Value / 100;
             var giftNote = w.Note(string.Format(Messages.NoteBonus, note));
@@ -224,11 +223,11 @@ public sealed class BillEntryGenerator(
         }
     }
 
-    /// <summary>ValueType = 0 مبلغ ثابت على الفاتورة يوزع على الأقلام، و 1 نسبة مئوية من قيمة القلم.</summary>
+    /// <summary>المبلغ الثابت على الفاتورة يوزع على الأقلام، والنسبة من قيمة كل قلم.</summary>
     private static decimal TaxAmount(Work w, Row r, BillTypeSalesTax tax)
     {
         var value = r.Item.Price * w.SoldQuantity(r);
-        if (!tax.ValueType)
+        if (!tax.IsPercent)
             return w.Bill.Total == 0 ? 0 : tax.Value * value / w.Bill.Total;
 
         if (!w.Type.TaxBeforeDiscount)
@@ -244,7 +243,7 @@ public sealed class BillEntryGenerator(
         ? row.Item.Price
         : AveragePrice(rows, row, r =>
         {
-            var price = PriceOf(w, r, (EntryPriceSource)w.Type.DefaultBonusPrice);
+            var price = PriceOf(w, r, w.Type.DefaultBonusPrice);
             return w.Type.VatSystem == VatSystem.Included ? price / (1 + r.Material.Vat / 100) : price;
         });
 
@@ -274,13 +273,7 @@ public sealed class BillEntryGenerator(
                     _ => r.Material.LastPrice
                 };
             case EntryPriceSource.CustomerPrice:
-                MaterialPriceType[] customerPrices =
-                [
-                    MaterialPriceType.Whole, MaterialPriceType.Half, MaterialPriceType.Export,
-                    MaterialPriceType.Vendor, MaterialPriceType.Retail, MaterialPriceType.EndUser
-                ];
-                var index = w.Customer?.DefaultPrice ?? 0;
-                return index >= 0 && index < customerPrices.Length ? r.Material.GetPrice(customerPrices[index], unit) : 0;
+                return w.Customer?.PriceType is { } customerPrice ? r.Material.GetPrice(customerPrice, unit) : 0;
             case >= EntryPriceSource.Whole and <= EntryPriceSource.EndUser when Enum.IsDefined(source):
                 return r.Material.GetPrice((MaterialPriceType)source, unit);
             default:

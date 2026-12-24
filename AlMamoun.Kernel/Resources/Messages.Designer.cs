@@ -2636,5 +2636,41 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_BudgetPeriod", resourceCulture);
             }
         }
+
+        public static string BillColumnsInvalid {
+            get {
+                return ResourceManager.GetString("BillColumnsInvalid", resourceCulture);
+            }
+        }
+
+        public static string BillCostCenterRequired {
+            get {
+                return ResourceManager.GetString("BillCostCenterRequired", resourceCulture);
+            }
+        }
+
+        public static string BillPriceRequired {
+            get {
+                return ResourceManager.GetString("BillPriceRequired", resourceCulture);
+            }
+        }
+
+        public static string BillTypeSystemNumber {
+            get {
+                return ResourceManager.GetString("BillTypeSystemNumber", resourceCulture);
+            }
+        }
+
+        public static string SalesTaxValueInvalid {
+            get {
+                return ResourceManager.GetString("SalesTaxValueInvalid", resourceCulture);
+            }
+        }
+
+        public static string BillTypeSystemDelete {
+            get {
+                return ResourceManager.GetString("BillTypeSystemDelete", resourceCulture);
+            }
+        }
     }
 }

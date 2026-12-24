@@ -18,6 +18,17 @@ public class Customer : AggregateRoot
     public int Type { get; private set; }
     public decimal DiscountRatio { get; private set; }  // DiscRatio
     public int DefaultPrice { get; private set; }  // DefPrice
+    /// <summary>سعر البيع الذي يعنيه الرقم في DefaultPrice، أو null إذا لم يكن أحد الأسعار الستة.</summary>
+    public MaterialPriceType? PriceType => DefaultPrice switch
+    {
+        0 => MaterialPriceType.Whole,
+        1 => MaterialPriceType.Half,
+        2 => MaterialPriceType.Export,
+        3 => MaterialPriceType.Vendor,
+        4 => MaterialPriceType.Retail,
+        5 => MaterialPriceType.EndUser,
+        _ => null
+    };
     public int State { get; private set; }
     public string LatinName { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;  // EMail

@@ -1,29 +1,90 @@
 ﻿using AlMamoun.Application.JournalEntries;
 using AlMamoun.Contracts.DTOs.Bills;
+using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.CostCenters;
+using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Billing.BillTypes;
-using AlMamoun.Domain.Billing.Bills;
+using AlMamoun.Domain.Billing.Discounts;
+using AlMamoun.Domain.Inventory.Materials;
+using AlMamoun.Domain.Inventory.Stores;
 
 namespace AlMamoun.Application.Bills;
 
 /// <summary>أنماط الفواتير: مبيعات، مشتريات، مرتجعات...</summary>
 public sealed class BillTypeService(
-    IRepository<BillType> types, IRepository<Bill> bills, DocumentDistributions distributions, IUnitOfWork unitOfWork) : IBillTypeService
+    IRepository<BillType> types,
+    IRepository<BillTypeSalesTax> salesTaxes,
+    IRepository<BillTypeMaturityAlert> maturityAlerts,
+    IRepository<MaterialAccounts> materialAccounts,
+    IRepository<UserDiscountLimit> discountLimits,
+    IRepository<Account> accounts,
+    IRepository<Store> stores,
+    IRepository<CostCenter> costCenters,
+    IRepository<Currency> currencies,
+    DocumentDistributions distributions,
+    IUsageChecker usage,
+    IUnitOfWork unitOfWork) : IBillTypeService
 {
+    private static readonly DistributionField[] DistributionFields = [DistributionField.BillTypeMaterialAccount];
+
     public async Task<IReadOnlyList<BillTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
-        await types.Query().AsNoTracking().OrderBy(t => t.SortNumber)
-            .Select(t => new BillTypeResponse(t.Id, t.Name, t.LatinName, t.Kind, t.IsInput, t.VatSystem, t.DefaultStoreId,
-                t.DefaultBillAccountId, t.DefaultCashAccountId, t.ContinuousInventory, t.AutoPost, t.AutoEntry, t.AutoEntryPost,
-                t.NoPost, t.NoEntry))
+        await types.Query().AsNoTracking().OrderBy(t => t.Group).ThenBy(t => t.SortNumber)
+            .Select(t => new BillTypeResponse(t.Id, t.Name, t.LatinName, t.Abbreviation, t.Group, t.Kind, t.SortNumber, t.MenuName,
+                t.MenuLatinName, t.Color1, t.Color2, t.IsInput, t.VatSystem, t.DefaultStoreId, t.DefaultBillAccountId, t.DefaultCashAccountId,
+                t.ContinuousInventory, t.AutoPost, t.AutoEntry, t.AutoEntryPost, t.NoPost, t.NoEntry))
             .ToListAsync(ct);
+
+    public async Task<BillTypeDetails> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var t = await types.GetRequiredAsync(id, ct);
+        return new BillTypeDetails
+        {
+            Id = t.Id, Group = t.Group, Kind = t.Kind, IsInput = t.IsInput,
+            Name = t.Name, LatinName = t.LatinName, Abbreviation = t.Abbreviation, LatinAbbreviation = t.LatinAbbreviation,
+            SortNumber = t.SortNumber, PostingPriority = t.SortFlag, MenuName = t.MenuName, MenuLatinName = t.MenuLatinName,
+            Color1 = t.Color1, Color2 = t.Color2, StoreId = t.DefaultStoreId, CostCenterId = t.DefaultCostCenterId,
+            CurrencyId = t.DefaultCurrencyId, DefaultPrice = t.DefaultPrice, CostPrice = t.DefaultCostPrice,
+            BonusPrice = t.DefaultBonusPrice, MaterialAccountId = t.DefaultBillAccountId, CashAccountId = t.DefaultCashAccountId,
+            DiscountAccountId = t.DefaultDiscountAccountId, ExtraAccountId = t.DefaultExtraAccountId,
+            VatAccountId = t.DefaultVatAccountId, CostAccountId = t.DefaultCostAccountId, StockAccountId = t.DefaultStockAccountId,
+            BonusAccountId = t.DefaultBonusAccountId, BonusContraAccountId = t.DefaultBonusContraAccountId,
+            AffectsCostPrice = t.AffectsCostPrice, AffectsLastPrice = t.AffectsLastPrice,
+            AffectsCustomerPrice = t.AffectsCustomerPrice, AffectsProfit = t.AffectsProfit,
+            DiscountAffectsCost = t.DiscountAffectsCost, ExtraAffectsCost = t.ExtraAffectsCost, VatAffectsCost = t.VatAffectsCost,
+            DiscountAffectsProfit = t.DiscountAffectsProfit, ExtraAffectsProfit = t.ExtraAffectsProfit,
+            VatAffectsProfit = t.VatAffectsProfit, ConsideredGiftsOfSales = t.ConsideredGiftsOfSales, VatSystem = t.VatSystem,
+            TaxBeforeDiscount = t.TaxBeforeDiscount, TaxBeforeExtra = t.TaxBeforeExtra,
+            IncludeTaxDifferenceOnSales = t.IncludeTaxDifferenceOnSales, UseSalesTax = t.UseSalesTax,
+            ApplySalesTaxOnGifts = t.IsApplyTaxOnGifts, AutoPost = t.AutoPost, AutoEntry = t.AutoEntry,
+            AutoEntryPost = t.AutoEntryPost, NoPost = t.NoPost, NoEntry = t.NoEntry, ShortEntry = t.ShortEntry,
+            ItemNotesOnCustomerLine = t.GenerateContraAccount, ExtraToCash = t.ExtraToCash,
+            ContinuousInventory = t.ContinuousInventory, CostToItems = t.CostToItems, CostToCustomer = t.CostToCustomer,
+            RequiresCostCenter = t.ForceCost, HasPaymentTerms = t.PayTerms, RequiresPaymentMethod = t.ForcePayType,
+            RequiresDate = t.ForceDate, RequiresCustomer = t.IsDetermineCustomer, IsCashBill = t.CashBill,
+            HasFixedDefaults = t.FixedDefaultValues, NoExpiredDate = t.NoExpiredDate, UsesStopDate = t.IsStopDate,
+            StopDate = t.StopDate, UsesStopDays = t.IsTimeScheduleEnabled, StopDaysCount = t.StopDaysCount,
+            PurchaseMaxLimit = t.PurchaseMaxLimit, TotalDiscountIgnoresItemDiscounts = t.TotalDiscountRegardlessItemDiscount,
+            TotalExtraIgnoresItemExtras = t.TotalExtraRegardlessItemExtra, RepeatsNotes = t.RepeatedPhrase,
+            ShowsItemsCount = t.ShowItemsCount, IsBarcodeBill = t.BarCodeBill, IsPosBill = t.IsPosBill,
+            PrintsReceipt = t.PrintReceipt, HidesCostCenter = t.NoCostField, HidesClass = t.NoStatField,
+            HidesVendor = t.NoVendorField, HidesSalesman = t.NoSalesmanField,
+            Columns = t.GetColumns(),
+            SalesTaxes = await salesTaxes.Query().AsNoTracking().Where(x => x.BillTypeId == id).OrderBy(x => x.Number)
+                .Select(x => new BillTypeSalesTaxItem
+                {
+                    Name = x.Name, IsPercent = x.IsPercent, Value = x.Value, AccountId = x.AccountId, IsWithheld = x.IsWithheld
+                }).ToListAsync(ct),
+            Distributions = await distributions.GetAsync(id, DistributionFields, ct)
+        };
+    }
 
     public Task<Guid> CreateAsync(BillTypeRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
             var type = new BillType(request.Name ?? "");
             type.UseDefaultsOf(request.Kind);
-            type.Update(sortNumber: await types.Query().NextNumberAsync(t => t.SortNumber, ct));
-            type.SetDefaults(defaultCostPrice: (int)EntryPriceSource.Cost);
-            Apply(type, request);
+            type.Update(sortNumber: await types.Query().Where(t => t.Group == type.Group).NextNumberAsync(t => t.SortNumber, ct));
+            await ApplyAsync(type, request, ct);
             await types.AddAsync(type, ct);
             return type.Id;
         }, ct);
@@ -31,31 +92,107 @@ public sealed class BillTypeService(
     public Task UpdateAsync(Guid id, BillTypeRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            Apply(await types.GetRequiredAsync(id, ct), request);
+            await ApplyAsync(await types.GetRequiredAsync(id, ct), request, ct);
             return true;
         }, ct);
 
+    // المصدر: trg_bt000_CheckConstraints و trg_bt000_delete
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
             var type = await types.GetRequiredAsync(id, ct);
-            type.EnsureCanDelete(await bills.Query().AnyAsync(b => b.BillTypeId == id, ct));
+            type.EnsureCanDelete(await usage.IsUsedAsync<BillType>(id, ct,
+                typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit)));
             await distributions.DeleteAsync(id, ct);
+            salesTaxes.RemoveRange(await salesTaxes.Query().Where(t => t.BillTypeId == id).ToListAsync(ct));
+            maturityAlerts.RemoveRange(await maturityAlerts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
+            materialAccounts.RemoveRange(await materialAccounts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
+            discountLimits.RemoveRange(await discountLimits.Query().Where(l => l.BillTypeId == id).ToListAsync(ct));
             types.Remove(type);
             return true;
         }, ct);
 
-    private static void Apply(BillType type, BillTypeRequest request)
+    private async Task ApplyAsync(BillType type, BillTypeRequest r, CancellationToken ct)
     {
-        type.Update(name: request.Name, latinName: request.LatinName);
-        type.SetDefaults(defaultStoreId: request.StoreId, defaultBillAccountId: request.MaterialAccountId,
-            defaultCashAccountId: request.CashAccountId, defaultDiscountAccountId: request.DiscountAccountId,
-            defaultExtraAccountId: request.ExtraAccountId, defaultVatAccountId: request.VatAccountId,
-            defaultCostAccountId: request.CostAccountId, defaultStockAccountId: request.StockAccountId,
-            defaultBonusAccountId: request.BonusAccountId, defaultBonusContraAccountId: request.BonusContraAccountId);
-        type.SetEffects(vatSystem: request.VatSystem, continuousInventory: request.ContinuousInventory,
-            costToItems: request.CostToItems, costToCustomer: request.CostToCustomer);
-        type.SetPosting(autoPost: request.AutoPost, autoEntry: request.AutoEntry, autoEntryPost: request.AutoEntryPost,
-            noPost: request.NoPost, noEntry: request.NoEntry, shortEntry: request.ShortEntry);
+        await EnsureCardsUsableAsync(r, ct);
+        if (type.IsSystem && r.SortNumber is { } number && number != type.SortNumber)
+            throw new DomainException("BillTypeSystem", Messages.BillTypeSystemNumber, type.Name);
+
+        type.Update(name: r.Name, latinName: r.LatinName, abbreviation: r.Abbreviation, latinAbbreviation: r.LatinAbbreviation,
+            sortNumber: r.SortNumber, sortFlag: r.PostingPriority, menuName: r.MenuName, menuLatinName: r.MenuLatinName,
+            color1: r.Color1, color2: r.Color2, forceCost: r.RequiresCostCenter, payTerms: r.HasPaymentTerms,
+            forcePayType: r.RequiresPaymentMethod, forceDate: r.RequiresDate, isDetermineCustomer: r.RequiresCustomer,
+            cashBill: r.IsCashBill, fixedDefaultValues: r.HasFixedDefaults, noExpiredDate: r.NoExpiredDate,
+            isStopDate: r.UsesStopDate, stopDate: r.StopDate, isTimeScheduleEnabled: r.UsesStopDays, stopDaysCount: r.StopDaysCount,
+            purchaseMaxLimit: r.PurchaseMaxLimit, repeatedPhrase: r.RepeatsNotes, showItemsCount: r.ShowsItemsCount,
+            barCodeBill: r.IsBarcodeBill, isPosBill: r.IsPosBill, printReceipt: r.PrintsReceipt);
+        type.SetDefaults(defaultStoreId: r.StoreId, defaultCostCenterId: r.CostCenterId, defaultCurrencyId: r.CurrencyId,
+            defaultPrice: r.DefaultPrice, defaultCostPrice: r.CostPrice, defaultBonusPrice: r.BonusPrice,
+            defaultBillAccountId: r.MaterialAccountId, defaultCashAccountId: r.CashAccountId,
+            defaultDiscountAccountId: r.DiscountAccountId, defaultExtraAccountId: r.ExtraAccountId,
+            defaultVatAccountId: r.VatAccountId, defaultCostAccountId: r.CostAccountId, defaultStockAccountId: r.StockAccountId,
+            defaultBonusAccountId: r.BonusAccountId, defaultBonusContraAccountId: r.BonusContraAccountId);
+        type.SetEffects(affectsCostPrice: r.AffectsCostPrice, affectsLastPrice: r.AffectsLastPrice,
+            affectsCustomerPrice: r.AffectsCustomerPrice, affectsProfit: r.AffectsProfit, discountAffectsCost: r.DiscountAffectsCost,
+            extraAffectsCost: r.ExtraAffectsCost, vatAffectsCost: r.VatAffectsCost, discountAffectsProfit: r.DiscountAffectsProfit,
+            extraAffectsProfit: r.ExtraAffectsProfit, vatAffectsProfit: r.VatAffectsProfit,
+            consideredGiftsOfSales: r.ConsideredGiftsOfSales, vatSystem: r.VatSystem, taxBeforeDiscount: r.TaxBeforeDiscount,
+            taxBeforeExtra: r.TaxBeforeExtra, includeTaxDifferenceOnSales: r.IncludeTaxDifferenceOnSales, useSalesTax: r.UseSalesTax,
+            isApplyTaxOnGifts: r.ApplySalesTaxOnGifts, continuousInventory: r.ContinuousInventory, costToItems: r.CostToItems,
+            costToCustomer: r.CostToCustomer, totalDiscountRegardlessItemDiscount: r.TotalDiscountIgnoresItemDiscounts,
+            totalExtraRegardlessItemExtra: r.TotalExtraIgnoresItemExtras);
+        type.SetPosting(autoPost: r.AutoPost, autoEntry: r.AutoEntry, autoEntryPost: r.AutoEntryPost, noPost: r.NoPost,
+            noEntry: r.NoEntry, shortEntry: r.ShortEntry, generateContraAccount: r.ItemNotesOnCustomerLine, extraToCash: r.ExtraToCash);
+        type.SetFields(noCostField: r.HidesCostCenter, noStatField: r.HidesClass, noVendorField: r.HidesVendor,
+            noSalesmanField: r.HidesSalesman);
+        if (r.Columns is not null)
+            type.SetColumns(r.Columns);
+
+        await SetSalesTaxesAsync(type, r.SalesTaxes, ct);
+        await distributions.SetAsync(type.Id, r.Distributions, DistributionFields, ct);
+        await SyncMaturityAlertAsync(type, ct);
+    }
+
+    private async Task EnsureCardsUsableAsync(BillTypeRequest r, CancellationToken ct)
+    {
+        Guid?[] accountIds =
+        [
+            r.MaterialAccountId, r.CashAccountId, r.DiscountAccountId, r.ExtraAccountId, r.VatAccountId, r.CostAccountId,
+            r.StockAccountId, r.BonusAccountId, r.BonusContraAccountId
+        ];
+        var used = accountIds.OfType<Guid>().Concat(r.SalesTaxes?.Select(t => t.AccountId) ?? []).Where(id => id != Guid.Empty);
+        BillType.EnsureDefaultAccountsUsable((await accounts.LoadRequiredAsync(used, ct)).Values);
+
+        if (r.StoreId is { } storeId && storeId != Guid.Empty)
+            (await stores.GetRequiredAsync(storeId, ct)).EnsureHoldsMaterials();
+        if (r.CostCenterId is { } costCenterId && costCenterId != Guid.Empty)
+            await costCenters.GetRequiredAsync(costCenterId, ct);
+        if (r.CurrencyId is { } currencyId && currencyId != Guid.Empty)
+            await currencies.GetRequiredAsync(currencyId, ct);
+    }
+
+    /// <param name="requested">null تُبقي الضرائب الحالية.</param>
+    private async Task SetSalesTaxesAsync(BillType type, IReadOnlyList<BillTypeSalesTaxItem>? requested, CancellationToken ct)
+    {
+        if (requested is null)
+            return;
+        salesTaxes.RemoveRange(await salesTaxes.Query().Where(t => t.BillTypeId == type.Id).ToListAsync(ct));
+        await salesTaxes.AddRangeAsync(requested.Select((t, i) =>
+            new BillTypeSalesTax(type.Id, i + 1, t.Name, t.IsPercent, t.Value, t.AccountId, t.IsWithheld)), ct);
+    }
+
+    /// <summary>أنماط الطلبيات والأنماط ذات شروط الدفع لها سطر في تنبيهات الاستحقاق. المصدر: trg_bt000_MaturityBills.</summary>
+    private async Task SyncMaturityAlertAsync(BillType type, CancellationToken ct)
+    {
+        var alert = await maturityAlerts.Query().FirstOrDefaultAsync(a => a.BillTypeId == type.Id, ct);
+        if (!type.PayTerms && !type.IsOrder)
+        {
+            if (alert is not null)
+                maturityAlerts.Remove(alert);
+            return;
+        }
+        if (alert is null)
+            await maturityAlerts.AddAsync(alert = new BillTypeMaturityAlert(type.Id), ct);
+        alert.Update(billTypeName: type.Name, type: (int)type.Group);
     }
 }

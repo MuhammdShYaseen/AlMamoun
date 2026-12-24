@@ -1,4 +1,7 @@
-﻿using AlMamoun.Domain.Accounting.Accounts;
+﻿using System.Reflection;
+using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Billing.Bills;
+using AlMamoun.Domain.Customers;
 
 namespace AlMamoun.Domain.Billing.BillTypes;
 
@@ -16,8 +19,8 @@ public class BillType : AggregateRoot
     public string LatinAbbreviation { get; private set; } = string.Empty;  // LatinAbbrev
     public int Color1 { get; private set; }
     public int Color2 { get; private set; }
-    public int DefaultPrice { get; private set; }  // DefPrice
-    public int DefaultCostPrice { get; private set; }  // DefCostPrice
+    public EntryPriceSource DefaultPrice { get; private set; }  // DefPrice
+    public EntryPriceSource DefaultCostPrice { get; private set; }  // DefCostPrice
     public bool IsInput { get; private set; }  // bIsInput
     public bool IsOutput { get; private set; }  // bIsOutput
     public bool AffectsCostPrice { get; private set; }  // bAffectCostPrice
@@ -47,17 +50,17 @@ public class BillType : AggregateRoot
     public int FieldName { get; private set; }  // FldName
     public int FieldCode { get; private set; }  // FldCode
     public int FieldLatinName { get; private set; }  // FldLatinName
-    public int FieldBarCode { get; private set; }  // FldBarCode
-    public int FieldBarCode2 { get; private set; }  // FldBarCode2
-    public int FieldBarCode3 { get; private set; }  // FldBarCode3
+    public int FieldBarcode { get; private set; }  // FldBarCode
+    public int FieldBarcode2 { get; private set; }  // FldBarCode2
+    public int FieldBarcode3 { get; private set; }  // FldBarCode3
     public int FieldUnit { get; private set; }  // FldUnity
     public int FieldUnitPrice { get; private set; }  // FldUnitPrice
     public int FieldTotalPrice { get; private set; }  // FldTotalPrice
     public int FieldBonus { get; private set; }  // FldBonus
     public int FieldBonusDiscount { get; private set; }  // FldBonusDisc
     public int FieldStore { get; private set; }  // FldStore
-    public int FieldCostNumber { get; private set; }  // FldCostPtr
-    public int FieldStat { get; private set; }  // FldStat
+    public int FieldCostCenter { get; private set; }  // FldCostPtr
+    public int FieldClass { get; private set; }  // FldStat: العمود الوحيد المقابل لفئة القلم ClassPtr
     public int FieldLength { get; private set; }  // FldLength
     public int FieldWidth { get; private set; }  // FldWidth
     public int FieldHeight { get; private set; }  // FldHeight
@@ -68,15 +71,15 @@ public class BillType : AggregateRoot
     public int FieldQuantity { get; private set; }  // FldQty
     public int FieldQuantity2 { get; private set; }  // FldQty2
     public int FieldQuantity3 { get; private set; }  // FldQty3
-    public int FieldProdDate { get; private set; }  // FldProdDate
+    public int FieldProductionDate { get; private set; }  // FldProdDate
     public int FieldExpireDate { get; private set; }  // FldExpireDate
     public int FieldNotes { get; private set; }  // FldNotes
     public int FieldVat { get; private set; }  // FldVAT
     public int FieldVatRatio { get; private set; }  // FldVATR
-    public int FieldSpec { get; private set; }  // FldSpec
+    public int FieldSpecification { get; private set; }  // FldSpec
     public int FieldGroup { get; private set; }  // FldGroup
     public int FieldSize { get; private set; }  // FldSize
-    public int FieldPos { get; private set; }  // FldPos
+    public int FieldPosition { get; private set; }  // FldPos
     public int FieldOrigin { get; private set; }  // FldOrigin
     public int FieldCompany { get; private set; }  // FldCompany
     public int FieldColor { get; private set; }  // FldColor
@@ -84,7 +87,7 @@ public class BillType : AggregateRoot
     public int FieldQuality { get; private set; }  // FldQuality
     public int FieldModel { get; private set; }  // FldModel
     public int FieldWholePrice { get; private set; }  // FldWholePrice
-    public int FieldSpecialPrice { get; private set; }  // FldSpecialPrice
+    public int FieldHalfPrice { get; private set; }  // FldSpecialPrice: مكانه بين الجملة والموزع
     public int FieldVendorPrice { get; private set; }  // FldVendorPrice
     public int FieldExportPrice { get; private set; }  // FldExportPrice
     public int FieldRetailPrice { get; private set; }  // FldRetailPrice
@@ -123,7 +126,7 @@ public class BillType : AggregateRoot
     public long BranchMask { get; private set; }  // branchMask
     public Guid DefaultBonusAccountId { get; private set; }  // DefBonusAccGUID
     public Guid DefaultBonusContraAccountId { get; private set; }  // DefBonusContraAccGUID
-    public int DefaultBonusPrice { get; private set; }  // DefBonusPrice
+    public EntryPriceSource DefaultBonusPrice { get; private set; }  // DefBonusPrice
     public string MenuName { get; private set; } = string.Empty;
     public string MenuLatinName { get; private set; } = string.Empty;
     public bool CashBill { get; private set; }  // bCashBill
@@ -213,11 +216,11 @@ public class BillType : AggregateRoot
 
     /// <summary>القيم والحسابات الافتراضية. يعدّل القيم الممررة فقط.</summary>
     public void SetDefaults(
-        int? defaultPrice = null, int? defaultCostPrice = null, Guid? defaultStoreId = null,
+        EntryPriceSource? defaultPrice = null, EntryPriceSource? defaultCostPrice = null, Guid? defaultStoreId = null,
         Guid? defaultBillAccountId = null, Guid? defaultCashAccountId = null, Guid? defaultDiscountAccountId = null,
         Guid? defaultExtraAccountId = null, Guid? defaultVatAccountId = null, Guid? defaultCostAccountId = null,
         Guid? defaultStockAccountId = null, Guid? defaultCostCenterId = null, Guid? defaultBonusAccountId = null,
-        Guid? defaultBonusContraAccountId = null, int? defaultBonusPrice = null, Guid? defaultBranchId = null,
+        Guid? defaultBonusContraAccountId = null, EntryPriceSource? defaultBonusPrice = null, Guid? defaultBranchId = null,
         Guid? defaultCurrencyId = null, int? defaultDeliveryDays = null)
     {
         DefaultPrice = defaultPrice ?? DefaultPrice;
@@ -239,94 +242,32 @@ public class BillType : AggregateRoot
         DefaultDeliveryDays = defaultDeliveryDays ?? DefaultDeliveryDays;
     }
 
-    /// <summary>الحقول الظاهرة في شاشة الفاتورة. يعدّل القيم الممررة فقط.</summary>
+    /// <summary>حقول رأس الفاتورة المخفية. يعدّل القيم الممررة فقط.</summary>
     public void SetFields(
-        bool? noCostField = null, bool? noStatField = null, bool? noVendorField = null, bool? noSalesmanField = null,
-        int? fieldName = null, int? fieldCode = null, int? fieldLatinName = null, int? fieldBarCode = null,
-        int? fieldBarCode2 = null, int? fieldBarCode3 = null, int? fieldUnit = null, int? fieldUnitPrice = null,
-        int? fieldTotalPrice = null, int? fieldBonus = null, int? fieldBonusDiscount = null, int? fieldStore = null,
-        int? fieldCostNumber = null, int? fieldStat = null, int? fieldLength = null, int? fieldWidth = null,
-        int? fieldHeight = null, int? fieldDiscountValue = null, int? fieldExtraValue = null,
-        int? fieldDiscountRatio = null, int? fieldExtraRatio = null, int? fieldQuantity = null,
-        int? fieldQuantity2 = null, int? fieldQuantity3 = null, int? fieldProdDate = null,
-        int? fieldExpireDate = null, int? fieldNotes = null, int? fieldVat = null, int? fieldVatRatio = null,
-        int? fieldSpec = null, int? fieldGroup = null, int? fieldSize = null, int? fieldPos = null,
-        int? fieldOrigin = null, int? fieldCompany = null, int? fieldColor = null, int? fieldProvenance = null,
-        int? fieldQuality = null, int? fieldModel = null, int? fieldWholePrice = null, int? fieldSpecialPrice = null,
-        int? fieldVendorPrice = null, int? fieldExportPrice = null, int? fieldRetailPrice = null,
-        int? fieldEndUserPrice = null, int? fieldLastPrice = null, int? fieldMaxPrice = null,
-        int? fieldAveragePrice = null, int? fieldCustomerPrice = null, int? fieldUnit1 = null, int? fieldUnit2 = null,
-        int? fieldUnit2Factor = null, int? fieldUnit3 = null, int? fieldUnit3Factor = null,
-        int? fieldDefaultUnit = null, int? fieldDefaultUnitFactor = null, int? fieldCurrentQuantity = null,
-        int? fieldCurrentStoreQuantity = null, int? fieldMaxLimit = null, int? fieldMinLimit = null,
-        int? fieldType = null, int? fieldCount = null)
+        bool? noCostField = null, bool? noStatField = null, bool? noVendorField = null, bool? noSalesmanField = null)
     {
         NoCostField = noCostField ?? NoCostField;
         NoStatField = noStatField ?? NoStatField;
         NoVendorField = noVendorField ?? NoVendorField;
         NoSalesmanField = noSalesmanField ?? NoSalesmanField;
-        FieldName = fieldName ?? FieldName;
-        FieldCode = fieldCode ?? FieldCode;
-        FieldLatinName = fieldLatinName ?? FieldLatinName;
-        FieldBarCode = fieldBarCode ?? FieldBarCode;
-        FieldBarCode2 = fieldBarCode2 ?? FieldBarCode2;
-        FieldBarCode3 = fieldBarCode3 ?? FieldBarCode3;
-        FieldUnit = fieldUnit ?? FieldUnit;
-        FieldUnitPrice = fieldUnitPrice ?? FieldUnitPrice;
-        FieldTotalPrice = fieldTotalPrice ?? FieldTotalPrice;
-        FieldBonus = fieldBonus ?? FieldBonus;
-        FieldBonusDiscount = fieldBonusDiscount ?? FieldBonusDiscount;
-        FieldStore = fieldStore ?? FieldStore;
-        FieldCostNumber = fieldCostNumber ?? FieldCostNumber;
-        FieldStat = fieldStat ?? FieldStat;
-        FieldLength = fieldLength ?? FieldLength;
-        FieldWidth = fieldWidth ?? FieldWidth;
-        FieldHeight = fieldHeight ?? FieldHeight;
-        FieldDiscountValue = fieldDiscountValue ?? FieldDiscountValue;
-        FieldExtraValue = fieldExtraValue ?? FieldExtraValue;
-        FieldDiscountRatio = fieldDiscountRatio ?? FieldDiscountRatio;
-        FieldExtraRatio = fieldExtraRatio ?? FieldExtraRatio;
-        FieldQuantity = fieldQuantity ?? FieldQuantity;
-        FieldQuantity2 = fieldQuantity2 ?? FieldQuantity2;
-        FieldQuantity3 = fieldQuantity3 ?? FieldQuantity3;
-        FieldProdDate = fieldProdDate ?? FieldProdDate;
-        FieldExpireDate = fieldExpireDate ?? FieldExpireDate;
-        FieldNotes = fieldNotes ?? FieldNotes;
-        FieldVat = fieldVat ?? FieldVat;
-        FieldVatRatio = fieldVatRatio ?? FieldVatRatio;
-        FieldSpec = fieldSpec ?? FieldSpec;
-        FieldGroup = fieldGroup ?? FieldGroup;
-        FieldSize = fieldSize ?? FieldSize;
-        FieldPos = fieldPos ?? FieldPos;
-        FieldOrigin = fieldOrigin ?? FieldOrigin;
-        FieldCompany = fieldCompany ?? FieldCompany;
-        FieldColor = fieldColor ?? FieldColor;
-        FieldProvenance = fieldProvenance ?? FieldProvenance;
-        FieldQuality = fieldQuality ?? FieldQuality;
-        FieldModel = fieldModel ?? FieldModel;
-        FieldWholePrice = fieldWholePrice ?? FieldWholePrice;
-        FieldSpecialPrice = fieldSpecialPrice ?? FieldSpecialPrice;
-        FieldVendorPrice = fieldVendorPrice ?? FieldVendorPrice;
-        FieldExportPrice = fieldExportPrice ?? FieldExportPrice;
-        FieldRetailPrice = fieldRetailPrice ?? FieldRetailPrice;
-        FieldEndUserPrice = fieldEndUserPrice ?? FieldEndUserPrice;
-        FieldLastPrice = fieldLastPrice ?? FieldLastPrice;
-        FieldMaxPrice = fieldMaxPrice ?? FieldMaxPrice;
-        FieldAveragePrice = fieldAveragePrice ?? FieldAveragePrice;
-        FieldCustomerPrice = fieldCustomerPrice ?? FieldCustomerPrice;
-        FieldUnit1 = fieldUnit1 ?? FieldUnit1;
-        FieldUnit2 = fieldUnit2 ?? FieldUnit2;
-        FieldUnit2Factor = fieldUnit2Factor ?? FieldUnit2Factor;
-        FieldUnit3 = fieldUnit3 ?? FieldUnit3;
-        FieldUnit3Factor = fieldUnit3Factor ?? FieldUnit3Factor;
-        FieldDefaultUnit = fieldDefaultUnit ?? FieldDefaultUnit;
-        FieldDefaultUnitFactor = fieldDefaultUnitFactor ?? FieldDefaultUnitFactor;
-        FieldCurrentQuantity = fieldCurrentQuantity ?? FieldCurrentQuantity;
-        FieldCurrentStoreQuantity = fieldCurrentStoreQuantity ?? FieldCurrentStoreQuantity;
-        FieldMaxLimit = fieldMaxLimit ?? FieldMaxLimit;
-        FieldMinLimit = fieldMinLimit ?? FieldMinLimit;
-        FieldType = fieldType ?? FieldType;
-        FieldCount = fieldCount ?? FieldCount;
+    }
+
+    /// <summary>لكل عمود خاصية باسمه تبدأ بـ Field، قيمتها ترتيبه في جدول المواد، والصفر يعني أنه مخفي.</summary>
+    private static readonly Dictionary<BillColumn, PropertyInfo> ColumnProperties =
+        Enum.GetValues<BillColumn>().ToDictionary(c => c, c => typeof(BillType).GetProperty($"Field{c}")!);
+
+    /// <summary>أعمدة جدول المواد الظاهرة، مرتبة كما تظهر.</summary>
+    public IReadOnlyList<BillColumn> GetColumns() =>
+        [.. ColumnProperties.Select(p => (Column: p.Key, Position: (int)p.Value.GetValue(this)!))
+            .Where(c => c.Position > 0).OrderBy(c => c.Position).Select(c => c.Column)];
+
+    public void SetColumns(IReadOnlyList<BillColumn> columns)
+    {
+        Ensure(columns.Distinct().Count() == columns.Count && (columns.Contains(BillColumn.Name) || columns.Contains(BillColumn.Code)),
+            "BillColumns", Messages.BillColumnsInvalid, Name);
+        var positions = columns.Select((c, i) => (c, i)).ToDictionary(c => c.c, c => c.i + 1);
+        foreach (var (column, property) in ColumnProperties)
+            property.SetValue(this, positions.GetValueOrDefault(column));
     }
 
     /// <summary>أثر الفاتورة على الكلفة والأسعار والأرباح والضريبة. يعدّل القيم الممررة فقط.</summary>
@@ -390,7 +331,7 @@ public class BillType : AggregateRoot
     public int Direction => IsInput ? 1 : -1;
 
     /// <summary>
-    /// يضبط الاتجاه والأثر حسب نوع الفاتورة. القيم هي إعدادات الأنماط الجاهزة في المأمون (bt000)،
+    /// يضبط الاتجاه والأثر والأعمدة والألوان حسب نوع الفاتورة. القيم هي إعدادات الأنماط الجاهزة في المأمون (bt000)،
     /// ويمكن تعديل أي منها بعد ذلك عبر SetEffects.
     /// </summary>
     public void UseDefaultsOf(BillKind kind)
@@ -403,17 +344,54 @@ public class BillType : AggregateRoot
         AffectsLastPrice = kind == BillKind.Purchase;
         AffectsProfit = DiscountAffectsProfit = ExtraAffectsProfit = AffectsCustomerPrice = kind == BillKind.Sale;
         AutoPost = AutoEntry = AutoEntryPost = true;
+        DefaultPrice = DefaultBonusPrice = EntryPriceSource.None;
+        DefaultCostPrice = EntryPriceSource.Cost;
+
+        SetColumns([BillColumn.Name, BillColumn.Quantity, BillColumn.UnitPrice, BillColumn.TotalPrice]);
+        NoCostField = NoVendorField = true;
+        (Color1, Color2) = kind switch
+        {
+            BillKind.Purchase => (0xFFF7EC, 0xFFD097),
+            BillKind.Sale => (0xF4FBFB, 0x93C8C8),
+            BillKind.PurchaseReturn => (0xECF7FF, 0x0082EC),
+            BillKind.SaleReturn => (0xF4FBFB, 0x498F8F),
+            BillKind.Input => (0xFFFFFF, 0xFFEDED),
+            _ => (0xFFFFFF, 0x80FFFF)
+        };
     }
 
     public bool IsOrder => Group is BillTypeGroup.SalesOrder or BillTypeGroup.PurchaseOrder;
 
-    /// <summary>الحسابات الافتراضية للنمط يجب أن تكون حسابات فرعية.</summary>
-    public static void EnsureDefaultAccountsAreLeaves(IEnumerable<Account> defaultAccounts)
+    /// <summary>أنماط النظام (أول المدة وآخرها والإدخال والإخراج) تعرفها التقارير الختامية برقمها. المصدر: prcGetFinalAcc.</summary>
+    public bool IsSystem => Group == BillTypeGroup.System;
+
+    /// <summary>الحسابات الافتراضية للنمط حسابات فرعية، أو توزيعية يوزع القيد مبلغها. المصدر: trg_bt000_CheckConstraints.</summary>
+    public static void EnsureDefaultAccountsUsable(IEnumerable<Account> defaultAccounts)
     {
-        foreach (var account in defaultAccounts)
+        foreach (var account in defaultAccounts.Where(a => a.Type != AccountType.Distributive))
+        {
             account.EnsureLeaf();
+            account.EnsureAcceptsEntries();
+        }
     }
 
-    public void EnsureCanDelete(bool isUsed) =>
+    /// <summary>سعر البيع المقترح لقلم، أو null إذا كان النمط بلا سعر افتراضي.</summary>
+    /// <param name="priceOf">سعر المادة الفعلي بوحدة القلم.</param>
+    public decimal? SuggestPrice(Customer? customer, Func<MaterialPriceType, decimal> priceOf) => DefaultPrice switch
+    {
+        EntryPriceSource.CustomerPrice => customer?.PriceType is { } customerPrice ? priceOf(customerPrice) : null,
+        _ when Enum.IsDefined((MaterialPriceType)DefaultPrice) => priceOf((MaterialPriceType)DefaultPrice),
+        _ => null
+    };
+
+    /// <summary>يفحص ما يشترطه النمط في الفاتورة.</summary>
+    public void EnsureAccepts(Bill bill) =>
+        Ensure(!ForceCost || bill.CostCenterId != Guid.Empty || bill.Items.All(i => i.CostCenterId != Guid.Empty),
+            "CostCenterRequired", Messages.BillCostCenterRequired, Name);
+
+    public void EnsureCanDelete(bool isUsed)
+    {
+        Ensure(!IsSystem, "BillTypeSystem", Messages.BillTypeSystemDelete, Name);
         Ensure(!isUsed, "MamE0150", Messages.BillTypeInUse, Name);
+    }
 }

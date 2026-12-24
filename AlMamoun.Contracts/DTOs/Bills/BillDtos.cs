@@ -5,8 +5,8 @@ public sealed record BillItemRequest
 {
     public required Guid MaterialId { get; init; }
     public required decimal Quantity { get; init; }
-    /// <summary>سعر وحدة القلم. في نظام TTC أرسله شاملاً الضريبة.</summary>
-    public required decimal Price { get; init; }
+    /// <summary>سعر وحدة القلم. في نظام TTC أرسله شاملاً الضريبة. إذا لم يُرسل يؤخذ حسب السعر الافتراضي في النمط.</summary>
+    public decimal? Price { get; init; }
     public MaterialUnit Unit { get; init; } = MaterialUnit.First;
     /// <summary>كم وحدة أولى في وحدة هذا القلم. يُقبل فقط إذا كان معامل الوحدة متغيراً في بطاقة المادة.</summary>
     public decimal? UnitFactor { get; init; }
@@ -85,51 +85,3 @@ public sealed record BillSummary(
 {
     public decimal NetTotal => Total - TotalDiscount + TotalExtra + Vat;
 }
-
-/// <summary>نمط الفاتورة. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
-public sealed record BillTypeRequest
-{
-    public string? Name { get; init; }
-    public string? LatinName { get; init; }
-    /// <summary>للإضافة فقط: يحدد الاتجاه، وهل تؤثر الفاتورة في الكلفة والربح وآخر سعر.</summary>
-    public BillKind Kind { get; init; } = BillKind.Sale;
-    public VatSystem? VatSystem { get; init; }
-    public Guid? StoreId { get; init; }
-
-    /// <summary>المبيعات أو المشتريات</summary>
-    public Guid? MaterialAccountId { get; init; }
-    /// <summary>الصندوق</summary>
-    public Guid? CashAccountId { get; init; }
-    public Guid? DiscountAccountId { get; init; }
-    public Guid? ExtraAccountId { get; init; }
-    public Guid? VatAccountId { get; init; }
-    public Guid? BonusAccountId { get; init; }
-    public Guid? BonusContraAccountId { get; init; }
-
-    /// <summary>جرد مستمر: يولّد قيد الكلفة والمخزون مع كل فاتورة. يلزمه الحسابان التاليان.</summary>
-    public bool? ContinuousInventory { get; init; }
-    public Guid? CostAccountId { get; init; }
-    public Guid? StockAccountId { get; init; }
-
-    /// <summary>هل تُرحّل الفاتورة إلى المستودعات عند حفظها؟</summary>
-    public bool? AutoPost { get; init; }
-    /// <summary>هل يُولّد قيدها عند حفظها؟</summary>
-    public bool? AutoEntry { get; init; }
-    /// <summary>هل يُرحّل قيدها عند توليده؟</summary>
-    public bool? AutoEntryPost { get; init; }
-    /// <summary>لا ترحّل إلى المستودعات أبداً، مثل عرض السعر.</summary>
-    public bool? NoPost { get; init; }
-    /// <summary>لا تولّد قيداً أبداً.</summary>
-    public bool? NoEntry { get; init; }
-    /// <summary>قيد مختصر: سطر واحد لكل حساب.</summary>
-    public bool? ShortEntry { get; init; }
-    /// <summary>هل يُكتب مركز الكلفة على أسطر المواد؟</summary>
-    public bool? CostToItems { get; init; }
-    /// <summary>هل يُكتب مركز الكلفة على سطر الزبون؟</summary>
-    public bool? CostToCustomer { get; init; }
-}
-
-public sealed record BillTypeResponse(
-    Guid Id, string Name, string LatinName, BillKind Kind, bool IsInput, VatSystem VatSystem, Guid StoreId,
-    Guid MaterialAccountId, Guid CashAccountId, bool ContinuousInventory, bool AutoPost, bool AutoEntry, bool AutoEntryPost,
-    bool NoPost, bool NoEntry);

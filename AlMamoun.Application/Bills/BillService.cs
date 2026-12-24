@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Materials;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.BillTypes;
@@ -26,6 +27,7 @@ public sealed class BillService(
     IRepository<Store> stores,
     IRepository<JournalEntrySource> sources,
     BillStock stock,
+    MaterialParts parts,
     Ledger ledger,
     DocumentDistributions distributions,
     CurrencyService currencies,
@@ -229,7 +231,7 @@ public sealed class BillService(
             var factor = line.UnitFactor ?? material.UnitFactor(line.Unit);
             material.EnsureFactorAllowed(line.Unit, line.UnitFactor);
             var vatRatio = type.VatSystem == VatSystem.None ? 0 : line.VatRatio ?? material.Vat;
-            var price = line.Price * rate / (type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1);
+            var price = await PriceOfAsync(type, customer, material, line, rate, ct) / (type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1);
             var item = bill.AddItem(new BillItem(material.Id, quantity: line.Quantity * factor, bonusQuantity: line.BonusQuantity * factor,
                 unit: line.Unit, quantity2: QuantityIn(MaterialUnit.Second, line.Quantity2), quantity3: QuantityIn(MaterialUnit.Third, line.Quantity3),
                 price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
@@ -245,10 +247,22 @@ public sealed class BillService(
             bill.AddAdjustment(new BillAdjustment(a.AccountId, a.Discount * rate, a.Extra * rate, rate, a.Notes,
                 currencyId: currencyId, costCenterId: bill.CostCenterId, contraAccountId: a.ContraAccountId));
 
+        type.EnsureAccepts(bill);
         bill.CalculateVat(type, id => materials[id]);
         await distributions.SetAsync(bill.Id, request.Distributions, DistributionFields, ct);
         foreach (var (item, line) in items)
             await stock.AddSerialsAsync(bill, item, type, line.SerialNumbers, ct);
+    }
+
+    /// <summary>سعر القلم بالعملة الأساسية: المرسل، وإلا فالسعر الافتراضي في النمط.</summary>
+    private async Task<decimal> PriceOfAsync(
+        BillType type, Customer? customer, Material material, BillItemRequest line, decimal rate, CancellationToken ct)
+    {
+        if (line.Price is { } price)
+            return price * rate;
+        var components = material.CalculatePriceFromComponents ? await parts.GetComponentsAsync(material.Id, ct) : [];
+        return type.SuggestPrice(customer, t => MaterialParts.SellingPrice(material, components, t, line.Unit))
+            ?? throw new DomainException("PriceRequired", Messages.BillPriceRequired, material);
     }
 
     private async Task<IReadOnlyList<DomainWarning>> RegenerateEntryAsync(Bill bill, BillType type, CancellationToken ct)

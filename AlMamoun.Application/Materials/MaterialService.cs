@@ -55,11 +55,8 @@ public sealed class MaterialService(
 
         MaterialPrices Stored(MaterialUnit unit) => SalePrices.Read(t => m.GetPrice(t, unit));
 
-        MaterialPrices Selling(MaterialUnit unit) => SalePrices.Read(t =>
-            !m.HasUnit(unit) ? 0
-            : m.CalculatePriceFromComponents && components.Count > 0
-                ? components.Sum(c => c.Material.SellingPrice(t, c.Row.Unit) * c.Row.Quantity) * m.UnitFactor(unit)
-                : m.SellingPrice(t, unit));
+        MaterialPrices Selling(MaterialUnit unit) =>
+            SalePrices.Read(t => m.HasUnit(unit) ? MaterialParts.SellingPrice(m, components, t, unit) : 0);
     }
 
     public async Task<PagedResult<MaterialResponse>> GetListAsync(
