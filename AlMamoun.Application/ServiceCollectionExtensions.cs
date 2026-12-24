@@ -33,6 +33,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaterialTargetService, MaterialTargetService>();
         services.AddScoped<IAlternativeMaterialService, AlternativeMaterialService>();
         services.AddScoped<IStoreService, StoreService>();
+        services.AddScoped<IBankService, BankService>();
+        services.AddScoped<IChequePortfolioService, ChequePortfolioService>();
 
         // ── الأنماط ───────────────────────────────────────────────────────────
         services.AddScoped<IBillTypeService, BillTypeService>();

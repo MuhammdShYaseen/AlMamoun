@@ -16,9 +16,9 @@ public sealed record VoucherTypeRequest
     public int? EntryGroup { get; init; }
     /// <summary>نوع السند. محفوظ كما في الأصل.</summary>
     public int? EntryType { get; init; }
-    /// <summary>الكلمة التي تظهر فوق عمود المدين، مثل "له".</summary>
+    /// <summary>الكلمة التي تظهر فوق عمود المدين، مثل "منه".</summary>
     public string? DebitTerm { get; init; }
-    /// <summary>الكلمة التي تظهر فوق عمود الدائن، مثل "منه".</summary>
+    /// <summary>الكلمة التي تظهر فوق عمود الدائن، مثل "له".</summary>
     public string? CreditTerm { get; init; }
     /// <summary>اسم القائمة الفرعية التي تجمع عدة أنماط.</summary>
     public string? MenuName { get; init; }
@@ -84,9 +84,9 @@ public sealed record VoucherTypeDetails
     public required int EntryGroup { get; init; }
     /// <summary>نوع السند. محفوظ كما في الأصل.</summary>
     public required int EntryType { get; init; }
-    /// <summary>الكلمة التي تظهر فوق عمود المدين، مثل "له".</summary>
+    /// <summary>الكلمة التي تظهر فوق عمود المدين، مثل "منه".</summary>
     public required string DebitTerm { get; init; }
-    /// <summary>الكلمة التي تظهر فوق عمود الدائن، مثل "منه".</summary>
+    /// <summary>الكلمة التي تظهر فوق عمود الدائن، مثل "له".</summary>
     public required string CreditTerm { get; init; }
     /// <summary>اسم القائمة الفرعية التي تجمع عدة أنماط.</summary>
     public required string MenuName { get; init; }

@@ -41,7 +41,7 @@ public class ChequeType : AggregateRoot
     public bool AutoPrintAfterCollect { get; private set; }  // bAutoPrintAfterCollect
     public bool RepeatedPhrase { get; private set; }  // bRepeatedPhrase
     public Guid DefaultCostCenterId { get; private set; }  // DefaultCostcenter
-    public bool ForceInCostcenter { get; private set; }  // bFoceInCostcenter
+    public bool ForceCostCenter { get; private set; }  // bFoceInCostcenter
     public bool ManualReceiveOrPay { get; private set; }  // bManualRecOrPay
     public bool CanReceiveOrPay { get; private set; }  // bCanRecOrPay
     public bool CanGenerateReceiveOrPayEntry { get; private set; }  // bCanGenRecOrPayEnt
@@ -74,7 +74,7 @@ public class ChequeType : AggregateRoot
         bool? autoPost = null, bool? isActiveState = null, Guid? costCenterId = null, long? branchMask = null,
         string? menuName = null, string? menuLatinName = null, bool? autoGenerateNote = null,
         bool? autoGenerateContraNote = null, bool? autoPrintAfterAdd = null, bool? autoPrintAfterCollect = null,
-        bool? repeatedPhrase = null, bool? forceInCostcenter = null, bool? forceDestinationBank = null,
+        bool? repeatedPhrase = null, bool? forceCostCenter = null, bool? forceDestinationBank = null,
         bool? forceDefaultAccounts = null, Guid? bankId = null, Guid? exchangeRatesAccountId = null)
     {
         SortNumber = sortNumber ?? SortNumber;
@@ -95,7 +95,7 @@ public class ChequeType : AggregateRoot
         AutoPrintAfterAdd = autoPrintAfterAdd ?? AutoPrintAfterAdd;
         AutoPrintAfterCollect = autoPrintAfterCollect ?? AutoPrintAfterCollect;
         RepeatedPhrase = repeatedPhrase ?? RepeatedPhrase;
-        ForceInCostcenter = forceInCostcenter ?? ForceInCostcenter;
+        ForceCostCenter = forceCostCenter ?? ForceCostCenter;
         ForceDestinationBank = forceDestinationBank ?? ForceDestinationBank;
         ForceDefaultAccounts = forceDefaultAccounts ?? ForceDefaultAccounts;
         BankId = bankId ?? BankId;
@@ -157,6 +157,11 @@ public class ChequeType : AggregateRoot
         GenerateEntryOnDelivery = generateEntryOnDelivery ?? GenerateEntryOnDelivery;
         CanFinish = canFinish ?? CanFinish;
     }
+
+    /// <summary>
+    /// هل يُولَّد قيد الورقة عند إدخالها؟ وإلا يولّده المستخدم لاحقاً. المصدر: prcPOSGenerateChecks و repChequeOperations.
+    /// </summary>
+    public bool GeneratesEntryOnIssue => !NoEntry && AutoEntry && !ManualGenerateEntry;
 
     public void EnsureCanDelete(bool isUsed) =>
         Ensure(!isUsed, "MamE0251", Messages.ChequeTypeInUse, Name);

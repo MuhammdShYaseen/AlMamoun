@@ -199,7 +199,7 @@ public class ChequeTypeConfiguration : IEntityTypeConfiguration<ChequeType>
         builder.Column(x => x.AutoPrintAfterCollect, "bAutoPrintAfterCollect", "bit", "(0)");
         builder.Column(x => x.RepeatedPhrase, "bRepeatedPhrase", "bit", "(0)");
         builder.Column(x => x.DefaultCostCenterId, "DefaultCostcenter", "uniqueidentifier", "0x00");
-        builder.Column(x => x.ForceInCostcenter, "bFoceInCostcenter", "bit", "(0)");
+        builder.Column(x => x.ForceCostCenter, "bFoceInCostcenter", "bit", "(0)");
         builder.Column(x => x.ManualReceiveOrPay, "bManualRecOrPay", "bit", "(0)");
         builder.Column(x => x.CanReceiveOrPay, "bCanRecOrPay", "bit", "(0)");
         builder.Column(x => x.CanGenerateReceiveOrPayEntry, "bCanGenRecOrPayEnt", "bit", "(0)");

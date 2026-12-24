@@ -976,4 +976,28 @@
   <data name="EntryColumnsInvalid" xml:space="preserve">
     <value>أعمدة النمط {0} لا تتكرر، ويجب أن يكون فيها اسم الحساب.</value>
   </data>
+  <data name="Entity_Bank" xml:space="preserve">
+    <value>المصرف</value>
+  </data>
+  <data name="Entity_ChequePortfolio" xml:space="preserve">
+    <value>محفظة الأوراق المالية</value>
+  </data>
+  <data name="ChequeBankRequired" xml:space="preserve">
+    <value>أوراق النمط {0} يلزمها مصرف.</value>
+  </data>
+  <data name="ChequeCostCenterRequired" xml:space="preserve">
+    <value>أوراق النمط {0} يلزمها مركز كلفة.</value>
+  </data>
+  <data name="ChequeEntryFollowsDelivery" xml:space="preserve">
+    <value>قيد هذه الورقة تابع لعملية تسليمها. سلّم الورقة، أو ألغِ التسليم.</value>
+  </data>
+  <data name="ChequeNoteReceived" xml:space="preserve">
+    <value>قبض من {0}: {1} رقم {2}، استحقاق {3}</value>
+  </data>
+  <data name="ChequeNotePaid" xml:space="preserve">
+    <value>دفع إلى {0}: {1} رقم {2}، استحقاق {3}</value>
+  </data>
+  <data name="ChequeNoteBank" xml:space="preserve">
+    <value>، المصرف {0}</value>
+  </data>
 </root>

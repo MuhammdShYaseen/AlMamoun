@@ -3,6 +3,9 @@
 /// <summary>ورقة مالية (شيك). الجدول: ch000</summary>
 public class Cheque : AggregateRoot
 {
+    /// <summary>طول البيان كما في قاعدة البيانات.</summary>
+    public const int NotesLength = 250;
+
     public int Number { get; private set; }
     public ChequeDirection Direction { get; private set; } = ChequeDirection.Received;  // Dir
     public DateTime Date { get; private set; } = NoDate;
@@ -51,7 +54,7 @@ public class Cheque : AggregateRoot
         DueDate = dueDate ?? DueDate;
         CollectionDate = collectionDate ?? CollectionDate;
         ChequeNumber = Limit(chequeNumber, ChequeNumber, 250);
-        Notes = Limit(notes, Notes, 250);
+        Notes = Limit(notes, Notes, NotesLength);
         Security = security ?? Security;
         PreviousNumber = previousNumber ?? PreviousNumber;
         InternalNumber = Limit(internalNumber, InternalNumber, 100);
@@ -66,7 +69,7 @@ public class Cheque : AggregateRoot
         CostCenter2Id = costCenter2Id ?? CostCenter2Id;
         Account2Id = account2Id ?? Account2Id;
         BranchId = branchId ?? BranchId;
-        Notes2 = Limit(notes2, Notes2, 250);
+        Notes2 = Limit(notes2, Notes2, NotesLength);
         IsTransferred = isTransferred ?? IsTransferred;
         IsPrinted = isPrinted ?? IsPrinted;
         TransferState = transferState ?? TransferState;
@@ -116,6 +119,19 @@ public class Cheque : AggregateRoot
             "ChequeLocked", Messages.ChequeValueLocked);
         SetValue(value, currencyRate);
     }
+
+    /// <summary>ما يلزم النمط بإدخاله في كل ورقة.</summary>
+    public void EnsureComplete(ChequeType type)
+    {
+        Ensure(!type.ForceDestinationBank || BankId != Guid.Empty, "ChequeBank", Messages.ChequeBankRequired, type.Name);
+        Ensure(!type.ForceCostCenter || CostCenter1Id != Guid.Empty || CostCenter2Id != Guid.Empty,
+            "ChequeCostCenter", Messages.ChequeCostCenterRequired, type.Name);
+    }
+
+    /// <summary>ورقة الدفع التي يولَّد قيدها عند التسليم: قيدها تابع لعملية التسليم، ولا يولَّد أو يُحذف وحده.</summary>
+    public void EnsureIssueEntryEditable() =>
+        Ensure(State != ChequeState.Undelivered && _history.All(h => h.EventNumber != ChequeEvent.Deliver),
+            "ChequeEntry", Messages.ChequeEntryFollowsDelivery);
 
     /// <summary>العمليات المتاحة الآن، لعرضها في القائمة.</summary>
     public IEnumerable<ChequeOperation> AvailableOperations(ChequeType type) =>

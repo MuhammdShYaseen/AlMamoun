@@ -1,6 +1,8 @@
-﻿using AlMamoun.Application.Currencies;
+﻿using System.Globalization;
+using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Contracts.DTOs.Cheques;
+using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Cheques;
 
@@ -12,6 +14,8 @@ namespace AlMamoun.Application.Cheques;
 public sealed class ChequeService(
     IRepository<Cheque> cheques,
     IRepository<ChequeType> types,
+    IRepository<Bank> banks,
+    IRepository<Account> accounts,
     Ledger ledger,
     DocumentDistributions distributions,
     CurrencyService currencies,
@@ -36,7 +40,7 @@ public sealed class ChequeService(
             [.. c.History.OrderBy(h => h.Number).Select(h =>
                 new ChequeHistoryResponse(h.Number, h.EventNumber, h.EventNumber.ToText(), h.Date, h.EventValue, h.EntryId))],
             [.. c.AvailableOperations(type).Select(o => new ChequeOperationOption(o.Event, o.Title))],
-            await distributions.GetAsync(id, DistributionFields, ct));
+            await distributions.GetAsync(id, DistributionFields, ct), c.BankId, c.CostCenter1Id, c.CostCenter2Id);
     }
 
     public Task<PagedResult<ChequeSummary>> GetListAsync(
@@ -66,16 +70,17 @@ public sealed class ChequeService(
             var cheque = new Cheque(type, request.Direction, request.Value * rate, request.Date, rate);
             cheque.Update(security: 1, dueDate: request.DueDate, chequeNumber: request.ChequeNumber, issuerName: request.IssuerName,
                 notes: request.Notes, notes2: request.Notes, accountId: request.AccountId, currencyId: currencyId,
-                costCenter1Id: request.CostCenterId, branchId: request.BranchId, bankId: request.BankId,
+                costCenter1Id: request.CostCenterId ?? type.CostCenterId, costCenter2Id: request.PortfolioCostCenterId ?? type.DefaultCostCenterId,
+                branchId: request.BranchId, bankId: request.BankId ?? type.BankId,
                 number: await cheques.Query().Where(c => c.ChequeTypeId == type.Id).NextNumberAsync(c => c.Number, ct));
+            cheque.EnsureComplete(type);
+            await DescribeAsync(cheque, type, ct);
             await cheques.AddAsync(cheque, ct);
             await distributions.SetAsync(cheque.Id, request.Distributions, DistributionFields, ct);
             // حفظ ضمن الـ transaction نفسها، لأن توليد القيد يقرأ النسب من القاعدة
             await unitOfWork.SaveChangesAsync(ct);
 
-            var generator = await CreateGeneratorAsync(cheque, type, [], ct);
-            var entry = generator.Issue(cheque, type, await ledger.NextNumberAsync(cheque.BranchId, ct));
-            return await SaveAsync(cheque, type, entry, ct);
+            return type.GeneratesEntryOnIssue ? await IssueAsync(cheque, type, null, ct) : await SaveAsync(cheque, type, null, ct);
         }, ct);
 
     public Task<SaveResult> ExecuteAsync(Guid id, ChequeOperationRequest request, CancellationToken ct = default) =>
@@ -120,6 +125,19 @@ public sealed class ChequeService(
             return true;
         }, ct);
 
+    public Task<SaveResult> GenerateEntryAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var cheque = await cheques.GetRequiredAsync(id, ct);
+            var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
+            if (type.NoEntry)
+                throw new DomainException("NoEntry", Messages.BillTypeNoEntry, type.Name);
+            return await IssueAsync(cheque, type, await DeleteIssueEntryAsync(cheque, ct), ct);
+        }, ct);
+
+    public Task DeleteEntryAsync(Guid id, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () => await DeleteIssueEntryAsync(await cheques.GetRequiredAsync(id, ct), ct) is not null, ct);
+
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
@@ -131,6 +149,36 @@ public sealed class ChequeService(
         }, ct);
 
     // ── أدوات ────────────────────────────────────────────────────────────────
+
+    /// <param name="number">رقم القيد المحذوف إذا كان القيد الجديد بدلاً منه.</param>
+    private async Task<SaveResult> IssueAsync(Cheque cheque, ChequeType type, int? number, CancellationToken ct)
+    {
+        var generator = await CreateGeneratorAsync(cheque, type, [], ct);
+        return await SaveAsync(cheque, type, generator.Issue(cheque, type, number ?? await ledger.NextNumberAsync(cheque.BranchId, ct)), ct);
+    }
+
+    private Task<int?> DeleteIssueEntryAsync(Cheque cheque, CancellationToken ct)
+    {
+        cheque.EnsureIssueEntryEditable();
+        return ledger.DeleteByDocumentAsync(cheque.Id, ct, JournalEntrySourceType.Cheque);
+    }
+
+    /// <summary>البيان الآلي حسب خيارات النمط، وبعده ما كتبه المستخدم. المصدر: prcPOSGenerateChecks.</summary>
+    private async Task DescribeAsync(Cheque cheque, ChequeType type, CancellationToken ct)
+    {
+        if (!type.AutoGenerateNote && !type.AutoGenerateContraNote)
+            return;
+
+        var account = await accounts.GetRequiredAsync(cheque.AccountId, ct);
+        var text = string.Format(cheque.Direction == ChequeDirection.Received ? Messages.ChequeNoteReceived : Messages.ChequeNotePaid,
+            account, LocalName.Of(type.Name, type.LatinName), cheque.ChequeNumber, cheque.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        if (cheque.BankId != Guid.Empty)
+            text += string.Format(Messages.ChequeNoteBank, await banks.GetRequiredAsync(cheque.BankId, ct));
+        text = $"{text} {cheque.Notes}".Trim();
+        if (text.Length > Cheque.NotesLength)
+            text = text[..Cheque.NotesLength];
+        cheque.Update(notes: type.AutoGenerateNote ? text : null, notes2: type.AutoGenerateContraNote ? text : null);
+    }
 
     private async Task<ChequeEntryGenerator> CreateGeneratorAsync(
         Cheque cheque, ChequeType type, IEnumerable<Guid> extraAccounts, CancellationToken ct)

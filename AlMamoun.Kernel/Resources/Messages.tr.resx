@@ -976,4 +976,28 @@
   <data name="EntryColumnsInvalid" xml:space="preserve">
     <value>{0} sütunları tekrarlanamaz ve hesabı içermelidir.</value>
   </data>
+  <data name="Entity_Bank" xml:space="preserve">
+    <value>Banka</value>
+  </data>
+  <data name="Entity_ChequePortfolio" xml:space="preserve">
+    <value>Çek portföyü</value>
+  </data>
+  <data name="ChequeBankRequired" xml:space="preserve">
+    <value>{0} türündeki çekler için banka gereklidir.</value>
+  </data>
+  <data name="ChequeCostCenterRequired" xml:space="preserve">
+    <value>{0} türündeki çekler için maliyet merkezi gereklidir.</value>
+  </data>
+  <data name="ChequeEntryFollowsDelivery" xml:space="preserve">
+    <value>Bu çekin fişi teslim işlemine bağlıdır. Çeki teslim edin veya teslimi iptal edin.</value>
+  </data>
+  <data name="ChequeNoteReceived" xml:space="preserve">
+    <value>{0} hesabından alındı: {1} no {2}, vade {3}</value>
+  </data>
+  <data name="ChequeNotePaid" xml:space="preserve">
+    <value>{0} hesabına ödendi: {1} no {2}, vade {3}</value>
+  </data>
+  <data name="ChequeNoteBank" xml:space="preserve">
+    <value>, banka {0}</value>
+  </data>
 </root>

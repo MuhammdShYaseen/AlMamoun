@@ -9,6 +9,8 @@ public class Bank : AggregateRoot
     public string BankLatinName { get; private set; } = string.Empty;
     public int Security { get; private set; }
 
+    public override string ToString() => Code.Length == 0 ? BankName : $"{Code} - {BankName}";
+
     private Bank() { }
 
     public Bank(string bankName)
@@ -27,4 +29,7 @@ public class Bank : AggregateRoot
         BankLatinName = Limit(bankLatinName, BankLatinName, 250);
         Security = security ?? Security;
     }
+
+    public void EnsureCanDelete(bool isUsed) =>
+        Ensure(!isUsed, "InUse", Messages.CardInUse, this);
 }

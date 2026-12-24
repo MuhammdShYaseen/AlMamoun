@@ -70,11 +70,11 @@ public sealed class VoucherTypeService(
     private async Task ApplyAsync(JournalEntryType type, VoucherTypeRequest r, CancellationToken ct)
     {
         if (r.DefaultAccountId is { } accountId && accountId != Guid.Empty)
-            JournalEntryType.EnsureDefaultAccountUsable(await accounts.GetRequiredAsync(accountId, ct));
+            (await accounts.GetRequiredAsync(accountId, ct)).EnsureUsableAsDefault();
         if (r.DefaultCurrencyId is { } currencyId && currencyId != Guid.Empty)
             await currencies.GetRequiredAsync(currencyId, ct);
 
-                type.Update(name: r.Name, latinName: r.LatinName, abbreviation: r.Abbreviation, latinAbbreviation: r.LatinAbbreviation,
+        type.Update(name: r.Name, latinName: r.LatinName, abbreviation: r.Abbreviation, latinAbbreviation: r.LatinAbbreviation,
             sortNumber: r.SortNumber, entryGroup: r.EntryGroup, entryType: r.EntryType, dbTerm: r.DebitTerm, crTerm: r.CreditTerm,
             menuName: r.MenuName, menuLatinName: r.MenuLatinName, color1: r.Color1, color2: r.Color2,
             defaultAccountId: r.DefaultAccountId, defaultCurrencyId: r.DefaultCurrencyId, defaultBranchId: r.DefaultBranchId,

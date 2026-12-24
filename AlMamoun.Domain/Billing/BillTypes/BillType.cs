@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Customers;
 
@@ -364,16 +363,6 @@ public class BillType : AggregateRoot
 
     /// <summary>أنماط النظام (أول المدة وآخرها والإدخال والإخراج) تعرفها التقارير الختامية برقمها. المصدر: prcGetFinalAcc.</summary>
     public bool IsSystem => Group == BillTypeGroup.System;
-
-    /// <summary>الحسابات الافتراضية للنمط حسابات فرعية، أو توزيعية يوزع القيد مبلغها. المصدر: trg_bt000_CheckConstraints.</summary>
-    public static void EnsureDefaultAccountsUsable(IEnumerable<Account> defaultAccounts)
-    {
-        foreach (var account in defaultAccounts.Where(a => a.Type != AccountType.Distributive))
-        {
-            account.EnsureLeaf();
-            account.EnsureAcceptsEntries();
-        }
-    }
 
     /// <summary>سعر البيع المقترح لقلم، أو null إذا كان النمط بلا سعر افتراضي.</summary>
     /// <param name="priceOf">سعر المادة الفعلي بوحدة القلم.</param>

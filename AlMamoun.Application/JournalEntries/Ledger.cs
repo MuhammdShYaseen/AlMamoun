@@ -88,17 +88,20 @@ public sealed class Ledger(
         (await LoadForAsync(entry, ct)).Posting.Unpost(entry);
 
     /// <summary>القيود المولّدة من مستند.</summary>
-    internal async Task<List<JournalEntry>> GetByDocumentAsync(Guid documentId, CancellationToken ct)
+    /// <param name="sourceType">null لكل قيود المستند، أو نوع واحد منها. للورقة المالية قيد إصدار وقيد لكل عملية.</param>
+    internal async Task<List<JournalEntry>> GetByDocumentAsync(
+        Guid documentId, CancellationToken ct, JournalEntrySourceType? sourceType = null)
     {
-        var ids = await sources.Query().Where(s => s.SourceId == documentId).Select(s => s.JournalEntryId).ToListAsync(ct);
+        var ids = await sources.Query()
+            .Where(s => s.SourceId == documentId && (sourceType == null || s.SourceType == sourceType)).Select(s => s.JournalEntryId).ToListAsync(ct);
         return await entries.Query().Where(e => ids.Contains(e.Id)).OrderBy(e => e.Number).ToListAsync(ct);
     }
 
     /// <summary>يحذف قيود المستند.</summary>
     /// <returns>رقم أول قيد محذوف، ليأخذه القيد البديل. ويعيد null إذا لم يكن للمستند قيد.</returns>
-    internal async Task<int?> DeleteByDocumentAsync(Guid documentId, CancellationToken ct)
+    internal async Task<int?> DeleteByDocumentAsync(Guid documentId, CancellationToken ct, JournalEntrySourceType? sourceType = null)
     {
-        var generated = await GetByDocumentAsync(documentId, ct);
+        var generated = await GetByDocumentAsync(documentId, ct, sourceType);
         foreach (var entry in generated)
             await DeleteAsync(entry, ct);
         return generated.FirstOrDefault()?.Number;

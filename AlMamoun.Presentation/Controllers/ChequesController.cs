@@ -37,6 +37,16 @@ public sealed class ChequesController(IChequeService service) : ControllerBase
     public Task CancelLastOperation(Guid id, CancellationToken ct) =>
         service.CancelLastOperationAsync(id, ct);
 
+    /// <summary>توليد قيد إصدار الشيك، أو إعادة توليده.</summary>
+    [HttpPost("{id:guid}/entry")]
+    public Task<SaveResult> GenerateEntry(Guid id, CancellationToken ct) =>
+        service.GenerateEntryAsync(id, ct);
+
+    /// <summary>حذف قيد إصدار الشيك مع بقائه.</summary>
+    [HttpDelete("{id:guid}/entry")]
+    public Task DeleteEntry(Guid id, CancellationToken ct) =>
+        service.DeleteEntryAsync(id, ct);
+
     /// <summary>حذف الشيك مع كل قيوده.</summary>
     [HttpDelete("{id:guid}")]
     public Task Delete(Guid id, CancellationToken ct) =>

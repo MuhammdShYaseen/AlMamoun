@@ -14,6 +14,11 @@ public sealed class ChequeTypesController(IChequeTypeService service) : Controll
     public Task<IReadOnlyList<ChequeTypeResponse>> GetAll(CancellationToken ct) =>
         service.GetAllAsync(ct);
 
+    /// <summary>بطاقة نمط كاملة.</summary>
+    [HttpGet("{id:guid}")]
+    public Task<ChequeTypeDetails> Get(Guid id, CancellationToken ct) =>
+        service.GetAsync(id, ct);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     [HttpPost]
     public Task<Guid> Create(ChequeTypeRequest request, CancellationToken ct) =>

@@ -1,4 +1,5 @@
 ﻿using System.Linq.Expressions;
+using AlMamoun.Domain.Accounting.Accounts;
 
 namespace AlMamoun.Application.Common;
 
@@ -23,6 +24,16 @@ internal static class RepositoryExtensions
         var wanted = ids.Distinct().ToList();
         var found = await repository.Query().Where(e => wanted.Contains(e.Id)).ToDictionaryAsync(e => e.Id, ct);
         return found.Count == wanted.Count ? found : throw NotFound<TEntity>();
+    }
+
+    /// <summary>يفحص الحسابات الافتراضية لنمط أو محفظة. ما لم يُرسل منها وما أُرسل فارغاً يُتجاوز.</summary>
+    public static async Task EnsureUsableAsDefaultAsync(this IRepository<Account> accounts, CancellationToken ct, params Guid?[] accountIds)
+    {
+        var wanted = accountIds.OfType<Guid>().Where(id => id != Guid.Empty).ToList();
+        if (wanted.Count == 0)
+            return;
+        foreach (var account in (await accounts.LoadRequiredAsync(wanted, ct)).Values)
+            account.EnsureUsableAsDefault();
     }
 
     /// <summary>الرقم التالي: أكبر رقم مستخدم + 1.</summary>

@@ -2678,5 +2678,53 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("EntryColumnsInvalid", resourceCulture);
             }
         }
+
+        public static string Entity_Bank {
+            get {
+                return ResourceManager.GetString("Entity_Bank", resourceCulture);
+            }
+        }
+
+        public static string Entity_ChequePortfolio {
+            get {
+                return ResourceManager.GetString("Entity_ChequePortfolio", resourceCulture);
+            }
+        }
+
+        public static string ChequeBankRequired {
+            get {
+                return ResourceManager.GetString("ChequeBankRequired", resourceCulture);
+            }
+        }
+
+        public static string ChequeCostCenterRequired {
+            get {
+                return ResourceManager.GetString("ChequeCostCenterRequired", resourceCulture);
+            }
+        }
+
+        public static string ChequeEntryFollowsDelivery {
+            get {
+                return ResourceManager.GetString("ChequeEntryFollowsDelivery", resourceCulture);
+            }
+        }
+
+        public static string ChequeNoteReceived {
+            get {
+                return ResourceManager.GetString("ChequeNoteReceived", resourceCulture);
+            }
+        }
+
+        public static string ChequeNotePaid {
+            get {
+                return ResourceManager.GetString("ChequeNotePaid", resourceCulture);
+            }
+        }
+
+        public static string ChequeNoteBank {
+            get {
+                return ResourceManager.GetString("ChequeNoteBank", resourceCulture);
+            }
+        }
     }
 }

@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using AlMamoun.Domain.Accounting.Accounts;
 
 namespace AlMamoun.Domain.Accounting.JournalEntries;
 
@@ -127,16 +126,6 @@ public class JournalEntryType : AggregateRoot
         var positions = columns.Select((c, i) => (c, i)).ToDictionary(c => c.c, c => c.i + 1);
         foreach (var (column, property) in ColumnProperties)
             property.SetValue(this, positions.GetValueOrDefault(column));
-    }
-
-    /// <summary>الحساب الافتراضي للسند حساب فرعي، أو توزيعي يوزع القيد مبلغه.</summary>
-    public static void EnsureDefaultAccountUsable(Account account)
-    {
-        if (account.Type != AccountType.Distributive)
-        {
-            account.EnsureLeaf();
-            account.EnsureAcceptsEntries();
-        }
     }
 
     public void EnsureCanDelete(bool isUsed) =>

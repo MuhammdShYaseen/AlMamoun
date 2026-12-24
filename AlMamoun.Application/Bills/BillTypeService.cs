@@ -155,13 +155,11 @@ public sealed class BillTypeService(
 
     private async Task EnsureCardsUsableAsync(BillTypeRequest r, CancellationToken ct)
     {
-        Guid?[] accountIds =
+        await accounts.EnsureUsableAsDefaultAsync(ct,
         [
             r.MaterialAccountId, r.CashAccountId, r.DiscountAccountId, r.ExtraAccountId, r.VatAccountId, r.CostAccountId,
-            r.StockAccountId, r.BonusAccountId, r.BonusContraAccountId
-        ];
-        var used = accountIds.OfType<Guid>().Concat(r.SalesTaxes?.Select(t => t.AccountId) ?? []).Where(id => id != Guid.Empty);
-        BillType.EnsureDefaultAccountsUsable((await accounts.LoadRequiredAsync(used, ct)).Values);
+            r.StockAccountId, r.BonusAccountId, r.BonusContraAccountId, .. r.SalesTaxes?.Select(t => (Guid?)t.AccountId) ?? []
+        ]);
 
         if (r.StoreId is { } storeId && storeId != Guid.Empty)
             (await stores.GetRequiredAsync(storeId, ct)).EnsureHoldsMaterials();

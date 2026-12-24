@@ -107,6 +107,15 @@ public class Account : CardEntity
     public void EnsureAcceptsEntries() =>
         Ensure(AcceptsEntries && IsLeaf, "MamE0045", Messages.AccountNotForEntries, this);
 
+    /// <summary>الحساب الافتراضي لنمط أو محفظة: حساب فرعي، أو توزيعي يوزع القيد مبلغه. المصدر: trg_bt000_CheckConstraints.</summary>
+    public void EnsureUsableAsDefault()
+    {
+        if (Type == AccountType.Distributive)
+            return;
+        EnsureLeaf();
+        EnsureAcceptsEntries();
+    }
+
     /// <param name="inUse">هل للحساب أبناء أو عليه أسطر قيود؟</param>
     public void EnsureCanChangeType(AccountType newType, bool inUse) =>
         Ensure(newType == Type || !inUse, "CardType", Messages.CardTypeLocked, this);

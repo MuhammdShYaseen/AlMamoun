@@ -8,6 +8,9 @@ public interface IChequeTypeService
     /// <summary>كل الأنماط.</summary>
     Task<IReadOnlyList<ChequeTypeResponse>> GetAllAsync(CancellationToken ct = default);
 
+    /// <summary>بطاقة نمط كاملة.</summary>
+    Task<ChequeTypeDetails> GetAsync(Guid id, CancellationToken ct = default);
+
     /// <summary>إضافة. تعيد معرّف السجل الجديد.</summary>
     Task<Guid> CreateAsync(ChequeTypeRequest request, CancellationToken ct = default);
 

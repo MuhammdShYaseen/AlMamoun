@@ -15,7 +15,7 @@ public interface IChequeService
         ChequeDirection? direction = null, ChequeState? state = null, Guid? accountId = null, DateTime? dueFrom = null,
         DateTime? dueTo = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
 
-    /// <summary>إضافة شيك مع قيده.</summary>
+    /// <summary>إضافة شيك مع قيده، إلا إذا كان نمطه يترك توليد القيد للمستخدم.</summary>
     Task<SaveResult> CreateAsync(ChequeRequest request, CancellationToken ct = default);
 
     /// <summary>ينفذ عملية على الشيك. العمليات الممكنة موجودة في ChequeResponse.AvailableOperations.</summary>
@@ -23,6 +23,12 @@ public interface IChequeService
 
     /// <summary>يلغي آخر عملية ويحذف قيدها. إذا كانت دفعة جزئية تُلغى الدفعة الأخيرة.</summary>
     Task CancelLastOperationAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>يولّد قيد إصدار الشيك، أو يعيد توليده بالرقم نفسه. قيود العمليات لا تتأثر.</summary>
+    Task<SaveResult> GenerateEntryAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>يحذف قيد إصدار الشيك، ويبقى الشيك وقيود عملياته.</summary>
+    Task DeleteEntryAsync(Guid id, CancellationToken ct = default);
 
     /// <summary>يحذف الشيك وكل قيوده.</summary>
     Task DeleteAsync(Guid id, CancellationToken ct = default);
