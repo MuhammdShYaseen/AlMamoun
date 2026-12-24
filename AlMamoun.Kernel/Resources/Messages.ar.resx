@@ -707,7 +707,7 @@
     <value>رصيد المادة {0} أقل من حد الطلب {1}.</value>
   </data>
   <data name="StockNegative" xml:space="preserve">
-    <value>رصيد المادة {0} في المستودع أصبح سالباً: {1}.</value>
+    <value>رصيد المادة {0} أصبح سالباً: {1}.</value>
   </data>
   <data name="StoreHasChildren" xml:space="preserve">
     <value>لا يمكن حذف المستودع {0} لأن له فروعاً.</value>
@@ -1005,5 +1005,26 @@
   </data>
   <data name="EntryLineNotFound" xml:space="preserve">
     <value>السطر المطلوب غير موجود في القيد {0}.</value>
+  </data>
+  <data name="ChequeNumberRepeated" xml:space="preserve">
+    <value>الرقم {0} مستعمل لورقة أخرى من النمط نفسه (الورقة {1}).</value>
+  </data>
+  <data name="MainCardNotAllowed" xml:space="preserve">
+    <value>{0} بطاقة رئيسية. اختر إحدى البطاقات التي تحتها.</value>
+  </data>
+  <data name="OptionComputerRequired" xml:space="preserve">
+    <value>اكتب اسم الجهاز.</value>
+  </data>
+  <data name="OptionNotEditable" xml:space="preserve">
+    <value>للخيار {0} قواعد خاصة، فلا يُعدّل باسمه.</value>
+  </data>
+  <data name="OptionNotFound" xml:space="preserve">
+    <value>الخيار {0} غير مخزّن.</value>
+  </data>
+  <data name="PeriodEndBeforeStart" xml:space="preserve">
+    <value>يجب ألا تسبق نهاية الفترة بدايتها.</value>
+  </data>
+  <data name="Entity_User" xml:space="preserve">
+    <value>المستخدم</value>
   </data>
 </root>

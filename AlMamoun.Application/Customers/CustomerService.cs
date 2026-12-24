@@ -5,6 +5,7 @@ using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.Distribution.Visits;
 using AlMamoun.Domain.Inventory.Materials;
+using AlMamoun.Domain.Settings;
 
 namespace AlMamoun.Application.Customers;
 
@@ -15,6 +16,7 @@ public sealed class CustomerService(
     IRepository<CustomerMaterialPrice> prices,
     IRepository<Material> materials,
     IRepository<DistributionRoute> routes,
+    IRepository<Option> options,
     AccountService accountService,
     CardScope scope,
     IUsageChecker usage,
@@ -80,7 +82,8 @@ public sealed class CustomerService(
                 (await accounts.GetRequiredAsync(existing, ct)).EnsureAcceptsEntries();
             var accountId = request.AccountId ?? await accountService.AddAsync(new AccountRequest
             {
-                Code = request.AccountCode, Name = request.Name, LatinName = request.LatinName, ParentId = request.ParentAccountId
+                Code = request.AccountCode, Name = request.Name, LatinName = request.LatinName,
+                ParentId = request.ParentAccountId ?? await GetDefaultParentAsync(ct)
             }, ct);
 
             var customer = new Customer(request.Name ?? "", accountId);
@@ -123,6 +126,11 @@ public sealed class CustomerService(
             }
             return true;
         }, ct);
+
+    private async Task<Guid?> GetDefaultParentAsync(CancellationToken ct) =>
+        await options.IsOnAsync(OptionNames.CustomerAccountIsAutomatic, ct)
+            ? await options.GetGuidAsync(OptionNames.CustomerParentAccount, ct)
+            : null;
 
     // المصدر: trg_cu000_Barcode
     private async Task EnsureBarcodeIsFreeAsync(string? barcode, Guid customerId, CancellationToken ct)

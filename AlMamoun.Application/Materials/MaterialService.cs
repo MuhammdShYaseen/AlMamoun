@@ -18,6 +18,7 @@ public sealed class MaterialService(
     MaterialParts parts,
     MaterialAccountsEditor accounts,
     CurrencyService currencies,
+    MainCards mainCards,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IMaterialService
 {
@@ -168,8 +169,11 @@ public sealed class MaterialService(
 
     private async Task ApplyAsync(Material material, MaterialRequest request, CancellationToken ct)
     {
-        if (request.GroupId is { } groupId && groupId != Guid.Empty)
+        if (request.GroupId is { } groupId && groupId != Guid.Empty && groupId != material.GroupId)
+        {
             (await groups.GetRequiredAsync(groupId, ct)).EnsureHoldsCards();
+            await mainCards.EnsureGroupAllowedAsync(groupId, ct);
+        }
 
         material.Update(code: request.Code, name: request.Name, latinName: request.LatinName, security: request.Security,
             codedCode: request.CodedCode, specification: request.Specification, origin: request.Origin, company: request.Company,

@@ -5,6 +5,7 @@ using AlMamoun.Contracts.DTOs.Cheques;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Cheques;
+using AlMamoun.Domain.Settings;
 
 namespace AlMamoun.Application.Cheques;
 
@@ -19,6 +20,8 @@ public sealed class ChequeService(
     Ledger ledger,
     DocumentDistributions distributions,
     CurrencyService currencies,
+    MainCards mainCards,
+    IRepository<Option> options,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IChequeService
 {
@@ -74,14 +77,28 @@ public sealed class ChequeService(
                 branchId: request.BranchId, bankId: request.BankId ?? type.BankId,
                 number: await cheques.Query().Where(c => c.ChequeTypeId == type.Id).NextNumberAsync(c => c.Number, ct));
             cheque.EnsureComplete(type);
+            await mainCards.EnsureCostCentersAllowedAsync([cheque.CostCenter1Id, cheque.CostCenter2Id], ct);
+            var repeated = await FindRepeatedNumberAsync(cheque, ct);
             await DescribeAsync(cheque, type, ct);
             await cheques.AddAsync(cheque, ct);
             await distributions.SetAsync(cheque.Id, request.Distributions, DistributionFields, ct);
             // حفظ ضمن الـ transaction نفسها، لأن توليد القيد يقرأ النسب من القاعدة
             await unitOfWork.SaveChangesAsync(ct);
 
-            return type.GeneratesEntryOnIssue ? await IssueAsync(cheque, type, null, ct) : await SaveAsync(cheque, type, null, ct);
+            var result = type.GeneratesEntryOnIssue ? await IssueAsync(cheque, type, null, ct) : await SaveAsync(cheque, type, null, ct);
+            return result with { Warnings = [.. repeated, .. result.Warnings] };
         }, ct);
+
+    /// <summary>تنبيه لا منع: الرقم نفسه قد يصدر عن مصرفين.</summary>
+    private async Task<IReadOnlyList<DomainWarning>> FindRepeatedNumberAsync(Cheque cheque, CancellationToken ct)
+    {
+        if (cheque.ChequeNumber.Length == 0 || await options.IsOnAsync(OptionNames.ChequeNumberCanRepeat, ct))
+            return [];
+        var other = await cheques.Query().AsNoTracking()
+            .Where(c => c.ChequeTypeId == cheque.ChequeTypeId && c.ChequeNumber == cheque.ChequeNumber && c.Id != cheque.Id)
+            .Select(c => new { c.Id, c.Number }).FirstOrDefaultAsync(ct);
+        return other is null ? [] : [new DomainWarning("ChequeNumberRepeated", other.Id, Messages.ChequeNumberRepeated, cheque.ChequeNumber, other.Number)];
+    }
 
     public Task<SaveResult> ExecuteAsync(Guid id, ChequeOperationRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

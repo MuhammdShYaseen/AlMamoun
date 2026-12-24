@@ -707,7 +707,7 @@
     <value>The balance of material {0} is below the order limit {1}.</value>
   </data>
   <data name="StockNegative" xml:space="preserve">
-    <value>The warehouse balance of material {0} became negative: {1}.</value>
+    <value>The balance of material {0} became negative: {1}.</value>
   </data>
   <data name="StoreHasChildren" xml:space="preserve">
     <value>Warehouse {0} cannot be deleted because it has sub-warehouses.</value>
@@ -1005,5 +1005,26 @@
   </data>
   <data name="EntryLineNotFound" xml:space="preserve">
     <value>The line was not found in entry {0}.</value>
+  </data>
+  <data name="ChequeNumberRepeated" xml:space="preserve">
+    <value>Number {0} is already used by another cheque of this type (cheque {1}).</value>
+  </data>
+  <data name="MainCardNotAllowed" xml:space="preserve">
+    <value>{0} is a main card. Choose one of the cards under it.</value>
+  </data>
+  <data name="OptionComputerRequired" xml:space="preserve">
+    <value>Enter the computer name.</value>
+  </data>
+  <data name="OptionNotEditable" xml:space="preserve">
+    <value>The option {0} has its own rules and cannot be changed by name.</value>
+  </data>
+  <data name="OptionNotFound" xml:space="preserve">
+    <value>The option {0} is not stored.</value>
+  </data>
+  <data name="PeriodEndBeforeStart" xml:space="preserve">
+    <value>The end of the period must not be before its start.</value>
+  </data>
+  <data name="Entity_User" xml:space="preserve">
+    <value>User</value>
   </data>
 </root>

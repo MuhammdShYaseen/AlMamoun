@@ -137,7 +137,8 @@ public sealed class AccountService(
         var items = await accountItems.Query().Where(i => i.ParentId == id).ToListAsync(ct);
         account.SetChildrenCount(account.ChildrenCount - items.Count);
         account.EnsureCanDelete(await usage.IsUsedAsync<Account>(id, ct, typeof(FavoriteAccount))
-            || await options.Query().AnyAsync(o => o.Name == PocketCustomersAccount && o.Value.Contains(id.ToString()), ct));
+            || await options.Query().AnyAsync(o => (o.Name == OptionNames.PocketCustomersAccount || o.Name == OptionNames.CustomerParentAccount)
+                && o.Value.Contains(id.ToString()), ct));
 
         accountItems.RemoveRange(items);
         favorites.RemoveRange(await favorites.Query().Where(f => f.AccountId == id).ToListAsync(ct));
@@ -155,7 +156,7 @@ public sealed class AccountService(
 
         var account = new Account(request.Code!, request.Name ?? "");
         account.Update(number: await accounts.Query().NextNumberAsync(a => a.Number, ct),
-            createdDate: DateTime.Today, currencyId: currencyId, currencyRate: rate, security: 1);
+            createdDate: DateTime.Today, checkDate: await options.GetDateAsync(OptionNames.PeriodStart, ct), currencyId: currencyId, currencyRate: rate, security: 1);
         Apply(account, request);
 
         if (request.ParentId is { } parentId && parentId != Guid.Empty)
@@ -172,9 +173,6 @@ public sealed class AccountService(
     }
 
     // ── أدوات ────────────────────────────────────────────────────────────────
-
-    /// <summary>خيار الأجهزة المحمولة: الحساب الذي يضاف تحته زبائنها. المصدر: trg_ac000_CheckConstraints.</summary>
-    private const string PocketCustomersAccount = "Orders_PocketNewCustomersParentAccount";
 
     private async Task<bool> HasMovementsAsync(Guid accountId, CancellationToken ct) =>
         accountId != Guid.Empty && await entries.Query().AnyAsync(e => e.Lines.Any(l => l.AccountId == accountId), ct);

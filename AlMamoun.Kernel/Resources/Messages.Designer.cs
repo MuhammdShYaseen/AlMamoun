@@ -2738,5 +2738,47 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("EntryLineNotFound", resourceCulture);
             }
         }
+
+        public static string ChequeNumberRepeated {
+            get {
+                return ResourceManager.GetString("ChequeNumberRepeated", resourceCulture);
+            }
+        }
+
+        public static string MainCardNotAllowed {
+            get {
+                return ResourceManager.GetString("MainCardNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string OptionComputerRequired {
+            get {
+                return ResourceManager.GetString("OptionComputerRequired", resourceCulture);
+            }
+        }
+
+        public static string OptionNotEditable {
+            get {
+                return ResourceManager.GetString("OptionNotEditable", resourceCulture);
+            }
+        }
+
+        public static string OptionNotFound {
+            get {
+                return ResourceManager.GetString("OptionNotFound", resourceCulture);
+            }
+        }
+
+        public static string PeriodEndBeforeStart {
+            get {
+                return ResourceManager.GetString("PeriodEndBeforeStart", resourceCulture);
+            }
+        }
+
+        public static string Entity_User {
+            get {
+                return ResourceManager.GetString("Entity_User", resourceCulture);
+            }
+        }
     }
 }

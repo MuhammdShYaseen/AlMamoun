@@ -13,11 +13,15 @@ namespace AlMamoun.Domain.Billing.Bills;
 /// <param name="findBalance">رصيد المادة في المستودع: (المستودع، المادة). ينشئ رصيداً صفرياً إذا لم يوجد.</param>
 /// <param name="findSerials">الأرقام التسلسلية المدخلة على القلم.</param>
 /// <param name="findExpireQuantity">المتوفر من مادة القلم في مستودعه بتاريخ الصلاحية نفسه، قبل الترحيل.</param>
+/// <param name="checksEachStore">تُفحص الكمية في مستودع القلم وحده، وإلا ففي كل المستودعات.</param>
+/// <param name="preventsNegativeStock">فاتورة الإخراج التي تجعل الكمية سالبة تُرفض، وإلا ينبّه عليها فقط.</param>
 public sealed class BillPosting(
     Func<Guid, Material> findMaterial,
     Func<Guid, Guid, StoreBalance> findBalance,
     Func<BillItem, IReadOnlyList<SerialNumber>>? findSerials = null,
-    Func<BillItem, decimal>? findExpireQuantity = null)
+    Func<BillItem, decimal>? findExpireQuantity = null,
+    bool checksEachStore = true,
+    bool preventsNegativeStock = false)
 {
     /// <param name="customerHasOverduePayments">دفعات متأخرة على الزبون، مع تفعيل خيار إيقاف الزبائن المتأخرين.</param>
     public IReadOnlyList<DomainWarning> Post(Bill bill, BillType type, bool customerHasOverduePayments = false)
@@ -68,10 +72,13 @@ public sealed class BillPosting(
             var unitCost = price + (type.ExtraAffectsCost ? extra : 0) - (type.DiscountAffectsCost ? discount : 0);
 
             var balance = findBalance(bill.StoreOf(item), material.Id);
-            warnings.AddRange(balance.Apply(direction * (item.Quantity + item.BonusQuantity), material));
+            balance.Apply(direction * (item.Quantity + item.BonusQuantity));
             foreach (var serial in SerialsOf(item))
                 serial.Move(direction);
             material.ApplyMovement(direction, item.Quantity, item.BonusQuantity, unitCost, type.AffectsCostPrice);
+            if (direction < 0)
+                warnings.AddRange(material.CheckStock(
+                    checksEachStore ? balance.Quantity : material.Quantity, preventsNegativeStock && posting));
             if (posting && type.AffectsLastPrice)
                 material.RecordLastPrice(price, bill.Date,
                     bill.CurrencyId == material.CurrencyId ? bill.CurrencyRate : material.CurrencyRate);

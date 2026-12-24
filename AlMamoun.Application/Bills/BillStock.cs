@@ -3,6 +3,7 @@ using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.SerialNumbers;
 using AlMamoun.Domain.Inventory.Stores;
+using AlMamoun.Domain.Settings;
 
 namespace AlMamoun.Application.Bills;
 
@@ -16,7 +17,8 @@ public sealed class BillStock(
     IRepository<Material> materials,
     IRepository<StoreBalance> balances,
     IRepository<SerialNumber> serialNumbers,
-    IRepository<CustomerMaterialPrice> customerPrices)
+    IRepository<CustomerMaterialPrice> customerPrices,
+    IRepository<Option> options)
 {
     internal Task<Dictionary<Guid, Material>> LoadMaterialsAsync(Bill bill, CancellationToken ct) =>
         LoadMaterialsAsync(bill.Items.Select(i => i.MaterialId), ct);
@@ -92,7 +94,9 @@ public sealed class BillStock(
             id => loaded[id],
             (store, material) => stock[(store, material)],
             item => serials.FindAll(s => s.Movements.Any(m => m.BillItemId == item.Id)),
-            item => expiring.GetValueOrDefault(item.Id));
+            item => expiring.GetValueOrDefault(item.Id),
+            await options.IsOnAsync(OptionNames.StockIsCheckedPerStore, ct),
+            await options.IsOnAsync(OptionNames.NegativeStockIsPrevented, ct));
     }
 
     private async Task<Dictionary<(Guid Store, Guid Material), StoreBalance>> LoadBalancesAsync(Bill bill, CancellationToken ct)

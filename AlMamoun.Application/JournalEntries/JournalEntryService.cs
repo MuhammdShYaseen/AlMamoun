@@ -18,6 +18,7 @@ public sealed class JournalEntryService(
     JournalEntrySelector selector,
     Ledger ledger,
     CurrencyService currencies,
+    MainCards mainCards,
     IUnitOfWork unitOfWork) : IJournalEntryService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -122,6 +123,7 @@ public sealed class JournalEntryService(
             branchId: request.BranchId ?? old?.BranchId, currencyId: currencyId);
         foreach (var line in await ToLinesAsync(currencies, request.Lines, request.Date, currencyId, rate, ct))
             entry.AddLine(line);
+        await mainCards.EnsureCostCentersAllowedAsync(entry.Lines.Select(l => l.CostCenterId), ct);
 
         await entries.AddAsync(entry, ct);
         return new SaveResult(entry.Id, number, request.Post ? await ledger.PostAsync(entry, ct) : []);

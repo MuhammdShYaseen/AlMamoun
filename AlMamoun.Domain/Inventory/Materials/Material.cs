@@ -387,6 +387,25 @@ public class Material : CardEntity
         Quantity += direction * moved;
     }
 
+    /// <summary>يفحص الكمية بعد نقصانها. المصدر: trg_ms000_CheckBalance و trg_mt000_CheckBalance.</summary>
+    /// <param name="quantity">الكمية في المستودع، أو في كل المستودعات.</param>
+    /// <param name="preventNegative">الكمية السالبة تمنع العملية بدل التنبيه.</param>
+    internal IEnumerable<DomainWarning> CheckStock(decimal quantity, bool preventNegative)
+    {
+        if (IsService)
+            yield break;
+
+        if (quantity < -Tolerance.Quantity)
+        {
+            Ensure(!preventNegative, "MamW0062", Messages.StockNegative, this, quantity);
+            yield return new("MamW0062", Id, Messages.StockNegative, this, quantity);
+        }
+        if (quantity < LowLimit)
+            yield return new("MamW0063", Id, Messages.StockBelowLowLimit, this, LowLimit);
+        if (quantity < OrderLimit)
+            yield return new("MamW0064", Id, Messages.StockBelowOrderLimit, this, OrderLimit);
+    }
+
     /// <summary>
     /// يسجّل آخر سعر وأعلى سعر للوحدة الأولى. عند فك الترحيل يجب إعادة حساب آخر سعر من الفواتير المرحّلة.
     /// </summary>

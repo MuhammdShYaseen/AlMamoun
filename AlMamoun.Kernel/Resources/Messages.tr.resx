@@ -707,7 +707,7 @@
     <value>{0} malzemesinin bakiyesi sipariş sınırının altında: {1}.</value>
   </data>
   <data name="StockNegative" xml:space="preserve">
-    <value>{0} malzemesinin depo bakiyesi eksiye düştü: {1}.</value>
+    <value>{0} malzemesinin bakiyesi eksiye düştü: {1}.</value>
   </data>
   <data name="StoreHasChildren" xml:space="preserve">
     <value>{0} deposunun alt depoları olduğu için silinemez.</value>
@@ -1005,5 +1005,26 @@
   </data>
   <data name="EntryLineNotFound" xml:space="preserve">
     <value>Satır {0} numaralı fişte bulunamadı.</value>
+  </data>
+  <data name="ChequeNumberRepeated" xml:space="preserve">
+    <value>{0} numarası bu türdeki başka bir çekte kullanılıyor (çek {1}).</value>
+  </data>
+  <data name="MainCardNotAllowed" xml:space="preserve">
+    <value>{0} bir ana karttır. Altındaki kartlardan birini seçin.</value>
+  </data>
+  <data name="OptionComputerRequired" xml:space="preserve">
+    <value>Bilgisayar adını girin.</value>
+  </data>
+  <data name="OptionNotEditable" xml:space="preserve">
+    <value>{0} seçeneğinin kendi kuralları vardır, adıyla değiştirilemez.</value>
+  </data>
+  <data name="OptionNotFound" xml:space="preserve">
+    <value>{0} seçeneği kayıtlı değil.</value>
+  </data>
+  <data name="PeriodEndBeforeStart" xml:space="preserve">
+    <value>Dönem sonu, başlangıcından önce olamaz.</value>
+  </data>
+  <data name="Entity_User" xml:space="preserve">
+    <value>Kullanıcı</value>
   </data>
 </root>

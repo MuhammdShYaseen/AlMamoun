@@ -1,19 +1,73 @@
-﻿using AlMamoun.Domain.Settings;
+﻿using System.Globalization;
+using AlMamoun.Domain.Settings;
 
 namespace AlMamoun.Application.Common;
 
-/// <summary>أسماء الخيارات كما هي مخزّنة في القاعدة.</summary>
+/// <summary>أسماء خيارات الملف كما هي مخزّنة في القاعدة.</summary>
 internal static class OptionNames
 {
+    public const string PeriodStart = "AmnCfg_FPDate";
+    public const string PeriodEnd = "AmnCfg_EPDate";
+    public const string DefaultCurrency = "AmnCfg_DefaultCurrency";
+    public const string PriceDecimals = "AmnCfg_PricePrec";
+    public const string QuantityDecimals = "AmnCfg_QtyPrec";
+    public const string CurrencyRateDecimals = "AmnCfg_CurrPrec";
     /// <summary>منع تكرار الباركود بين المواد</summary>
     public const string MaterialBarcodeIsUnique = "AmnCfg_MatUniqueBarcode";
     /// <summary>السماح بتكرار اسم المادة</summary>
     public const string MaterialNameCanRepeat = "AmnCfg_CanDuplicateMatName";
+    public const string CustomerAccountIsAutomatic = "AmnCfg_UseAutoAcc";
+    public const string CustomerParentAccount = "AmnCfg_AutoAccPtr";
+    public const string ChequeNumberCanRepeat = "AmnCfg_CanDuplicateCheckNumber";
+    public const string StockIsCheckedPerStore = "AmnCfg_MatQtyByStore";
+    public const string NegativeStockIsPrevented = "AmnCfg_NotAllowNegativeOut";
+    public const string MainStoreIsPrevented = "AmncfNotallowmainStore";
+    public const string MainCostCenterIsPrevented = "AmncfNotallowmainCost";
+    public const string MainGroupIsPrevented = "AmncfNotallowmainGroup";
+    /// <summary>خيار الأجهزة المحمولة: الحساب الذي يضاف تحته زبائنها. المصدر: trg_ac000_CheckConstraints.</summary>
+    public const string PocketCustomersAccount = "Orders_PocketNewCustomersParentAccount";
+
+    /// <summary>خيارات لها قواعد، فتُعدّل من شاشة الإعدادات لا بالاسم.</summary>
+    public static readonly string[] InSettings =
+    [
+        PeriodStart, PeriodEnd, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
+        MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
+        ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented,
+        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented
+    ];
+
+    /// <summary>
+    /// خيارات تغيّر بنية القاعدة نفسها (دقة الصفر، والفروع، وسرية البطاقات)، فتغيير قيمتها وحدها يفسد عملها.
+    /// المصدر: prc_InstallZeroValue و prcBranch_Optimize و prcItemSecurityExtended_Optimize.
+    /// </summary>
+    public static readonly string[] Structural =
+        ["AmnCfgZerAccuracy", "AmnCfgZerAccuracyQty", "EnableBranches", "EnableItemSecurity"];
 }
 
+/// <summary>قراءة خيارات الملف. المصدر: fnOption_Get.</summary>
 internal static class OptionReader
 {
-    /// <summary>هل الخيار مفعّل؟ الخيار غير الموجود غير مفعّل. المصدر: fnOption_GetInt.</summary>
+    public static IQueryable<Option> OfFile(this IRepository<Option> options) =>
+        options.Query().Where(o => o.Type == (int)OptionScope.File);
+
+    /// <summary>هل الخيار مفعّل؟ الخيار غير الموجود غير مفعّل.</summary>
     public static Task<bool> IsOnAsync(this IRepository<Option> options, string name, CancellationToken ct) =>
-        options.Query().AnyAsync(o => o.Name == name && o.Value == "1", ct);
+        options.OfFile().AnyAsync(o => o.Name == name && o.Value == "1", ct);
+
+    public static async Task<Guid> GetGuidAsync(this IRepository<Option> options, string name, CancellationToken ct) =>
+        ToGuid(await options.OfFile().Where(o => o.Name == name).Select(o => o.Value).FirstOrDefaultAsync(ct));
+
+    public static async Task<DateTime?> GetDateAsync(this IRepository<Option> options, string name, CancellationToken ct) =>
+        ToDate(await options.OfFile().Where(o => o.Name == name).Select(o => o.Value).FirstOrDefaultAsync(ct));
+
+    public static Guid ToGuid(string? value) => Guid.TryParse(value, out var id) ? id : Guid.Empty;
+
+    public static int ToInt(string? value) =>
+        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : 0;
+
+    /// <summary>الصيغة المخزّنة yyyy-MM-dd، وفي الملفات القديمة اليوم قبل الشهر.</summary>
+    public static DateTime? ToDate(string? value) =>
+        DateTime.TryParseExact(value, ["yyyy-M-d", "d-M-yyyy", "yyyy/M/d", "d/M/yyyy"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? date
+            : null;
 }

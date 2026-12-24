@@ -33,4 +33,21 @@ public class Option : AggregateRoot
         OwnerId = ownerId ?? OwnerId;
         UserId = userId ?? UserId;
     }
+
+    /// <summary>خيار جديد لصاحبه. المصدر: prcOptionAdd.</summary>
+    /// <param name="ownerId">المستخدم الذي أضافه.</param>
+    public static Option Create(string name, string value, OptionScope scope, Guid userId, string computer, Guid ownerId, DateTime now)
+    {
+        var option = new Option(name);
+        option.Update(value: value, computer: computer, time: now, type: (int)scope, ownerId: ownerId,
+            userId: scope == OptionScope.User ? userId : Guid.Empty);
+        return option;
+    }
+
+    /// <summary>يغيّر القيمة ويحفظ السابقة. القيمة نفسها لا تُسجّل تعديلاً. المصدر: prcOptionAdd.</summary>
+    public void SetValue(string value, string computer, DateTime now)
+    {
+        if (value != Value)
+            Update(value: value, previousValue: Value, computer: computer, time: now);
+    }
 }

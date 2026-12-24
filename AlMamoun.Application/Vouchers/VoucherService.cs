@@ -16,6 +16,7 @@ public sealed class VoucherService(
     JournalEntrySelector selector,
     Ledger ledger,
     CurrencyService currencies,
+    MainCards mainCards,
     IUnitOfWork unitOfWork) : IVoucherService
 {
     public async Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default) =>
@@ -65,6 +66,7 @@ public sealed class VoucherService(
             currencyId: currencyId, currencyRate: rate, branchId: request.BranchId ?? type.DefaultBranchId, security: request.Security);
 
         var lines = await JournalEntryService.ToLinesAsync(currencies, request.Lines, request.Date, currencyId, rate, ct);
+        await mainCards.EnsureCostCentersAllowedAsync(lines.Select(l => l.CostCenterId), ct);
         var data = await ledger.LoadAsync(lines.Select(l => l.AccountId), [], [], ct);
         var generated = new PaymentVoucherEntryGenerator(data.FindAccount)
             .Generate(voucher, type, lines, entryNumber ?? await ledger.NextNumberAsync(voucher.BranchId, ct));

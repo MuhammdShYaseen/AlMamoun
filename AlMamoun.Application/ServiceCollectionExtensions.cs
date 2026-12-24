@@ -8,6 +8,7 @@ using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Reports;
+using AlMamoun.Application.Settings;
 using AlMamoun.Application.Stores;
 using AlMamoun.Application.Vouchers;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +49,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IChequeService, ChequeService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
+        services.AddScoped<IOptionService, OptionService>();
 
         // ── أدوات مشتركة بين الخدمات ──────────────────────────────────────────
         // الخدمات الأخرى تستعمل من هاتين الخدمتين دوال داخلية ليست في الواجهة
@@ -57,6 +59,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<JournalEntrySelector>();
         services.AddScoped<DocumentDistributions>();
         services.AddScoped<CardScope>();
+        services.AddScoped<MainCards>();
         services.AddScoped<BillStock>();
         services.AddScoped<MaterialSelector>();
         services.AddScoped<MaterialParts>();

@@ -31,6 +31,7 @@ public sealed class BillService(
     Ledger ledger,
     DocumentDistributions distributions,
     CurrencyService currencies,
+    MainCards mainCards,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillService
 {
@@ -211,6 +212,7 @@ public sealed class BillService(
         var storeIds = request.Items.Select(i => i.StoreId ?? storeId).Append(storeId).Where(i => i != Guid.Empty);
         foreach (var store in (await stores.LoadRequiredAsync(storeIds, ct)).Values)
             store.EnsureHoldsMaterials();
+        await mainCards.EnsureStoresAllowedAsync(storeIds, ct);
 
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId ?? type.DefaultCurrencyId, request.CurrencyRate, bill.Date, ct);
         bill.Update(customerId: customer?.Id ?? Guid.Empty, customerName: customer?.CustomerName ?? "", customerAccountId: accountId,
@@ -218,6 +220,7 @@ public sealed class BillService(
             firstPaymentAccountId: request.FirstPaymentAccountId ?? Guid.Empty, storeId: storeId,
             costCenterId: request.CostCenterId ?? type.DefaultCostCenterId, currencyId: currencyId, currencyRate: rate,
             notes: request.Notes ?? "");
+        await mainCards.EnsureCostCentersAllowedAsync(request.Items.Select(i => i.CostCenterId ?? Guid.Empty).Append(bill.CostCenterId), ct);
 
         var items = new List<(BillItem Item, BillItemRequest Request)>();
         var materials = await stock.LoadMaterialsAsync(request.Items.Select(i => i.MaterialId), ct);

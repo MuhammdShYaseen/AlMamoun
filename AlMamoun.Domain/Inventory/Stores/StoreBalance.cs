@@ -1,6 +1,4 @@
-﻿using AlMamoun.Domain.Inventory.Materials;
-
-namespace AlMamoun.Domain.Inventory.Stores;
+﻿namespace AlMamoun.Domain.Inventory.Stores;
 
 /// <summary>رصيد مادة في مستودع. الجدول: ms000</summary>
 public class StoreBalance : AggregateRoot
@@ -24,21 +22,5 @@ public class StoreBalance : AggregateRoot
         Booked = booked ?? Booked;
     }
 
-    /// <summary>يغيّر الرصيد، ويعيد التنبيهات عند النقصان فقط. المصدر: trg_ms000_CheckBalance.</summary>
-    internal List<DomainWarning> Apply(decimal change, Material material)
-    {
-        Quantity += change;
-
-        var warnings = new List<DomainWarning>();
-        if (change >= 0 || material.IsService)
-            return warnings;
-
-        if (Quantity < -Tolerance.Quantity)
-            warnings.Add(new("MamW0062", material.Id, Messages.StockNegative, material, Quantity));
-        if (Quantity < material.LowLimit)
-            warnings.Add(new("MamW0063", material.Id, Messages.StockBelowLowLimit, material, material.LowLimit));
-        if (Quantity < material.OrderLimit)
-            warnings.Add(new("MamW0064", material.Id, Messages.StockBelowOrderLimit, material, material.OrderLimit));
-        return warnings;
-    }
+    internal void Apply(decimal change) => Quantity += change;
 }

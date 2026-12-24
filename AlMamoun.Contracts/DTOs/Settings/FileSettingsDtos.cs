@@ -1,0 +1,51 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace AlMamoun.Contracts.DTOs.Settings;
+
+/// <summary>خيارات الملف التي تغيّر عمل البرنامج. الحقل الذي لا يُرسل يبقى كما هو.</summary>
+public sealed record FileSettingsRequest
+{
+    // ── الفترة ────────────────────────────────────────────────────
+    /// <summary>أول يوم في السنة المالية.</summary>
+    public DateTime? PeriodStart { get; init; }
+    /// <summary>آخر يوم في السنة المالية.</summary>
+    public DateTime? PeriodEnd { get; init; }
+
+    // ── العرض ─────────────────────────────────────────────────────────────
+    /// <summary>عدد المنازل العشرية عند عرض الأسعار والمبالغ.</summary>
+    [Range(0, 9)] public int? PriceDecimals { get; init; }
+    [Range(0, 9)] public int? QuantityDecimals { get; init; }
+    [Range(0, 9)] public int? CurrencyRateDecimals { get; init; }
+
+    // ── البطاقات ──────────────────────────────────────────────────────────
+    /// <summary>يمنع تكرار الباركود بين المواد.</summary>
+    public bool? MaterialBarcodeIsUnique { get; init; }
+    public bool? MaterialNameCanRepeat { get; init; }
+    /// <summary>الزبون الذي يُضاف دون حساب يُنشأ حسابه تحت CustomerParentAccountId.</summary>
+    public bool? CustomerAccountIsAutomatic { get; init; }
+    /// <summary>Guid.Empty يلغي الحساب.</summary>
+    public Guid? CustomerParentAccountId { get; init; }
+
+    // ── الحركات ───────────────────────────────────────────────────────────
+    /// <summary>إذا كان معطلاً ينبّه البرنامج عند تكرار رقم الورقة المالية في النمط نفسه.</summary>
+    public bool? ChequeNumberCanRepeat { get; init; }
+    /// <summary>حدود الكمية تُفحص في كل مستودع وحده، وإلا ففي مجموع المستودعات.</summary>
+    public bool? StockIsCheckedPerStore { get; init; }
+    /// <summary>يمنع ترحيل فاتورة إخراج تجعل الكمية سالبة. إذا كان معطلاً يكتفي البرنامج بالتنبيه.</summary>
+    public bool? NegativeStockIsPrevented { get; init; }
+    /// <summary>يمنع استعمال المستودع الذي تحته مستودعات.</summary>
+    public bool? MainStoreIsPrevented { get; init; }
+    /// <summary>يمنع استعمال مركز الكلفة الذي تحته مراكز.</summary>
+    public bool? MainCostCenterIsPrevented { get; init; }
+    /// <summary>يمنع وضع المواد في المجموعة التي تحتها مجموعات.</summary>
+    public bool? MainGroupIsPrevented { get; init; }
+}
+
+/// <param name="PeriodStart">null إذا لم يُسجّل في القاعدة.</param>
+/// <param name="DefaultCurrencyId">للقراءة فقط، لأن كل الأرصدة مسجّلة بها.</param>
+public sealed record FileSettingsResponse(
+    DateTime? PeriodStart, DateTime? PeriodEnd, Guid DefaultCurrencyId,
+    int PriceDecimals, int QuantityDecimals, int CurrencyRateDecimals,
+    bool MaterialBarcodeIsUnique, bool MaterialNameCanRepeat, bool CustomerAccountIsAutomatic, Guid CustomerParentAccountId,
+    bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented,
+    bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented);
