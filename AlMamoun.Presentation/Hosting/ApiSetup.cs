@@ -6,6 +6,7 @@ using AlMamoun.Kernel.Resources;
 using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.OpenApi;
 
 namespace AlMamoun.Presentation.Hosting;
@@ -16,7 +17,8 @@ public static class ApiSetup
 
     public static IServiceCollection AddApi(this IServiceCollection services)
     {
-        services.AddControllers()
+        // كل الردود JSON، حتى النص المفرد، ليقرأها الـ client بالطريقة نفسها
+        services.AddControllers(options => options.OutputFormatters.RemoveType<StringOutputFormatter>())
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = context =>
             new BadRequestObjectResult(new ApiError("Validation", Messages.RequestInvalid,
