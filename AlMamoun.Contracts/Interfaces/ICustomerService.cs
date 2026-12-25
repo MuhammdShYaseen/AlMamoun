@@ -10,8 +10,10 @@ public interface ICustomerService
 
     /// <param name="search">جزء من الاسم أو رقم الهاتف، أو الباركود كاملاً.</param>
     /// <param name="accountId">زبائن هذا الحساب وكل ما تحته، أو كل ما يجمعه إذا كان تجميعياً.</param>
+    /// <param name="conditionId">شرط زبائن محفوظ. يُطبَّق مع بقية الشروط.</param>
     Task<PagedResult<CustomerResponse>> GetListAsync(
-        string? search = null, Guid? accountId = null, bool includeHidden = true, int page = 1, int pageSize = 100, CancellationToken ct = default);
+        string? search = null, Guid? accountId = null, bool includeHidden = true, Guid? conditionId = null, int page = 1, int pageSize = 100,
+        CancellationToken ct = default);
 
     /// <summary>آخر سعر لكل مادة عند الزبون.</summary>
     Task<IReadOnlyList<CustomerPriceResponse>> GetPricesAsync(Guid id, CancellationToken ct = default);

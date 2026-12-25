@@ -201,7 +201,7 @@ public class PictureConfiguration : IEntityTypeConfiguration<Picture>
         builder.ToTable("bm000");
         builder.HasKey(x => x.Id).IsClustered(true);
 
-        builder.Column(x => x.Name, "Name", "nvarchar(260)", "''");
+        builder.Column(x => x.Path, "Name", "nvarchar(260)", "''");
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
     }
 }
@@ -220,7 +220,21 @@ public class TypeGroupConfiguration : IEntityTypeConfiguration<TypeGroup>
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
         builder.Column(x => x.Security, "Security", "int", "(0)");
-        builder.Column(x => x.Type, "Type", "int", "(0)");
+        builder.Column(x => x.Kind, "Type", "int", "(0)");
+    }
+}
+
+public class TypeGroupItemConfiguration : IEntityTypeConfiguration<TypeGroupItem>
+{
+    public void Configure(EntityTypeBuilder<TypeGroupItem> builder)
+    {
+        builder.ToTable("TypesGroupRepSrcs000");
+        builder.HasKey(x => new { x.GroupId, x.MemberId, x.Kind }).IsClustered(true);
+        builder.Ignore(x => x.Id);
+
+        builder.Column(x => x.GroupId, "Guid", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
+        builder.Column(x => x.MemberId, "TypeGuid", "uniqueidentifier", "0x00", nullable: false);
+        builder.Column(x => x.Kind, "Type", "int", "(0)", nullable: false);
     }
 }
 

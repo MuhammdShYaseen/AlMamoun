@@ -1,9 +1,11 @@
 ﻿using AlMamoun.Application.Common;
 using AlMamoun.Application.DatabaseBackup;
+using AlMamoun.Application.Pictures;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Interfaces.Repositories;
 using AlMamoun.Infrastructure.DatabaseBackup;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
+using AlMamoun.Infrastructure.Pictures;
 using AlMamoun.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,12 +14,12 @@ namespace AlMamoun.Infrastructure;
 
 public static class ServiceCollectionExtensions
 {
-    /// <summary>يسجل الاتصال بالقاعدة والمستودعات والنسخ الاحتياطي.</summary>
+    /// <summary>يسجل الاتصال بالقاعدة والمستودعات والنسخ الاحتياطي والصور.</summary>
     /// <param name="connectionString">
     /// قاعدة المأمون: أنشأها الـ migration، أو استُعيدت من نسخة احتياطية عبر IBackupService.
     /// </param>
     public static IServiceCollection AddInfrastructure(
-        this IServiceCollection services, string connectionString, BackupOptions backup)
+        this IServiceCollection services, string connectionString, BackupOptions backup, PictureOptions pictures)
     {
         services.AddDbContext<AlMamounContext>(options => options.UseSqlServer(connectionString, sql => sql
             .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)
@@ -31,6 +33,7 @@ public static class ServiceCollectionExtensions
             provider, connectionString, backup));
         services.AddSingleton<IBackupService>(provider => provider.GetRequiredService<SqlServerBackupService>());
         services.AddSingleton<IDatabaseMaintenance>(provider => provider.GetRequiredService<SqlServerBackupService>());
+        services.AddSingleton<IPictureStorage>(new PictureStorage(pictures));
         return services;
     }
 }

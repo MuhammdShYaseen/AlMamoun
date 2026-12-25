@@ -9,15 +9,10 @@ public class DepartmentGroup : AggregateRoot
 
     private DepartmentGroup() { }
 
-    public DepartmentGroup(Guid groupId)
+    public DepartmentGroup(Guid departmentId, Guid groupId, int number)
     {
+        ParentId = NotEmpty(departmentId);
         GroupId = NotEmpty(groupId);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(int? number = null, Guid? parentId = null)
-    {
-        Number = number ?? Number;
-        ParentId = parentId ?? ParentId;
+        Number = number;
     }
 }

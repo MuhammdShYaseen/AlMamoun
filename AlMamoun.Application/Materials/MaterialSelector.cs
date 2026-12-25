@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Materials;
+﻿using AlMamoun.Application.Settings;
+using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Inventory.Materials;
 
@@ -10,7 +11,8 @@ public sealed class MaterialSelector(
     IRepository<MaterialGroup> groups,
     IRepository<MaterialGroupItem> groupItems,
     IRepository<MaterialBarcode> barcodes,
-    IRepository<Bill> bills)
+    IRepository<Bill> bills,
+    ConditionFilter conditions)
 {
     internal async Task<IQueryable<Material>> SelectAsync(MaterialFilter? filter, CancellationToken ct)
     {
@@ -58,7 +60,7 @@ public sealed class MaterialSelector(
                 || m.Dimensions == search || m.Origin == search || m.Position == search || m.Company == search
                 || m.Color == search || m.Provenance == search || m.Quality == search || m.Model == search);
         }
-        return query;
+        return await conditions.ApplyAsync(query, f.ConditionId, ct);
     }
 
     /// <summary>المجموعة وكل المجموعات تحتها. المصدر: fnGetGroupsList.</summary>

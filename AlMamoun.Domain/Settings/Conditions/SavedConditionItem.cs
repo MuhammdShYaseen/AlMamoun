@@ -1,28 +1,41 @@
-﻿namespace AlMamoun.Domain.Settings.Conditions;
+﻿using System.Globalization;
 
-/// <summary>بند في الشرط. الجدول: CondItems000</summary>
+namespace AlMamoun.Domain.Settings.Conditions;
+
+/// <summary>بند في الشرط: مقارنة حقل بقيمة، أو قوس. الجدول: CondItems000</summary>
 public class SavedConditionItem : Entity
 {
     public Guid ParentId { get; private set; }  // ParentGUID
-    public string SearchStr { get; private set; } = string.Empty;
+    public string Value { get; private set; } = string.Empty;  // SearchStr
+
+    /// <summary>رقم من MaterialConditionField أو CustomerConditionField حسب نوع الشرط.</summary>
     public int FieldNumber { get; private set; }  // FieldNum
-    public int ConditionType { get; private set; }  // CondType
-    public int Link { get; private set; }
+
+    public ConditionOperator Operator { get; private set; }  // CondType
+    public ConditionLink Link { get; private set; }
     public int Number { get; private set; }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        string? searchStr = null, int? fieldNumber = null, int? conditionType = null, int? link = null)
+    public bool IsOpenBracket => FieldNumber == (int)MaterialConditionField.OpenBracket;
+    public bool IsCloseBracket => FieldNumber == (int)MaterialConditionField.CloseBracket;
+
+    /// <summary>القيمة رقماً مع إهمال فواصل الآلاف، أو null إذا لم تكن رقماً.</summary>
+    public decimal? NumericValue =>
+        decimal.TryParse(Value.Replace(",", ""), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+    private SavedConditionItem() { }
+
+    public SavedConditionItem(int fieldNumber, ConditionOperator @operator, string value, ConditionLink link)
     {
-        SearchStr = Limit(searchStr, SearchStr, 250);
-        FieldNumber = fieldNumber ?? FieldNumber;
-        ConditionType = conditionType ?? ConditionType;
-        Link = link ?? Link;
+        FieldNumber = fieldNumber;
+        Operator = @operator;
+        Value = Limit(value, Value, 250);
+        Link = link;
     }
 
-    internal void AttachTo(Guid parentId, int number)
+    internal void AttachTo(Guid parentId, int number, ConditionLink link)
     {
         ParentId = parentId;
         Number = number;
+        Link = link;
     }
 }

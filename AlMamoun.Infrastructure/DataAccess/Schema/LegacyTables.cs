@@ -1428,12 +1428,6 @@ public static class LegacyTables
             .Column("biGuid", "uniqueidentifier", nullable: false)
             .Key(true, "ID", "Guid", "biGuid");
 
-        new LegacyTable(modelBuilder, "TypesGroupRepSrcs000")
-            .Column("Guid", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("TypeGuid", "uniqueidentifier", "0x00", nullable: false)
-            .Column("Type", "int", "(0)", nullable: false)
-            .Key(true, "Guid", "TypeGuid", "Type");
-
         new LegacyTable(modelBuilder, "uix")
             .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
             .Column("UserGUID", "uniqueidentifier")

@@ -1045,4 +1045,58 @@
   <data name="Entity_Branch" xml:space="preserve">
     <value>الفرع</value>
   </data>
+  <data name="ConditionInvalid" xml:space="preserve">
+    <value>الشرط "{0}" غير صحيح: يجب أن تكون فيه بنود، وأن تتطابق أقواسه، وأن يوجد ربط بين كل بندين.</value>
+  </data>
+  <data name="ConditionFieldNotSupported" xml:space="preserve">
+    <value>في الشرط "{0}" حقل رقمه {1}، وهو غير مدعوم.</value>
+  </data>
+  <data name="ConditionValueNotNumber" xml:space="preserve">
+    <value>يجب أن تكون القيمة "{0}" رقماً، لأن الحقل رقمي.</value>
+  </data>
+  <data name="ConditionPriceUnknown" xml:space="preserve">
+    <value>لا يوجد سعر بيع اسمه "{0}".</value>
+  </data>
+  <data name="ConditionKindMismatch" xml:space="preserve">
+    <value>الشرط "{0}" من النوع الآخر: شروط المواد تُطبَّق على المواد، وشروط الزبائن على الزبائن.</value>
+  </data>
+  <data name="TypeNotFound" xml:space="preserve">
+    <value>أحد الأنماط المطلوبة غير موجود.</value>
+  </data>
+  <data name="PictureFileMissing" xml:space="preserve">
+    <value>ملف الصورة غير موجود على السيرفر: {0}</value>
+  </data>
+  <data name="PictureTypeNotSupported" xml:space="preserve">
+    <value>يجب أن يكون الملف صورة من أحد الأنواع: {0}</value>
+  </data>
+  <data name="Entity_Department" xml:space="preserve">
+    <value>القسم</value>
+  </data>
+  <data name="Entity_SavedCondition" xml:space="preserve">
+    <value>الشرط المحفوظ</value>
+  </data>
+  <data name="Entity_TypeGroup" xml:space="preserve">
+    <value>مجموعة الأنماط</value>
+  </data>
+  <data name="Entity_Picture" xml:space="preserve">
+    <value>الصورة</value>
+  </data>
+  <data name="MaterialPriceType_Whole" xml:space="preserve">
+    <value>الجملة</value>
+  </data>
+  <data name="MaterialPriceType_Half" xml:space="preserve">
+    <value>نصف الجملة</value>
+  </data>
+  <data name="MaterialPriceType_Retail" xml:space="preserve">
+    <value>المفرق</value>
+  </data>
+  <data name="MaterialPriceType_Vendor" xml:space="preserve">
+    <value>الموزع</value>
+  </data>
+  <data name="MaterialPriceType_Export" xml:space="preserve">
+    <value>التصدير</value>
+  </data>
+  <data name="MaterialPriceType_EndUser" xml:space="preserve">
+    <value>المستهلك</value>
+  </data>
 </root>

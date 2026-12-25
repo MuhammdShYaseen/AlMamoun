@@ -14,6 +14,7 @@ public sealed class MaterialService(
     IRepository<MaterialCodingRule> codes,
     IRepository<CustomerMaterialPrice> customerPrices,
     IRepository<Option> options,
+    IRepository<Picture> pictures,
     MaterialSelector selector,
     MaterialParts parts,
     MaterialAccountsEditor accounts,
@@ -33,7 +34,7 @@ public sealed class MaterialService(
             Id = m.Id, Number = m.Number, Code = m.Code, Name = m.Name, LatinName = m.LatinName, GroupId = m.GroupId, Type = m.Type,
             Specification = m.Specification, CodedCode = m.CodedCode, Origin = m.Origin, Company = m.Company, Position = m.Position,
             Dimensions = m.Dimensions, Color = m.Color, Provenance = m.Provenance, Quality = m.Quality, Model = m.Model,
-            IsHidden = m.Hide, Security = m.Security, CreateDate = m.CreateDate,
+            PictureId = m.PictureId, IsHidden = m.Hide, Security = m.Security, CreateDate = m.CreateDate,
             Unit1 = m.Unit1, Unit2 = m.Unit2, Unit2Factor = m.Unit2Factor, IsUnit2FactorVariable = m.IsUnit2FactorVariable,
             Unit3 = m.Unit3, Unit3Factor = m.Unit3Factor, IsUnit3FactorVariable = m.IsUnit3FactorVariable, DefaultUnit = m.MainUnit,
             IsIntegerQuantity = m.IsIntegerQuantity,
@@ -175,11 +176,14 @@ public sealed class MaterialService(
             await mainCards.EnsureGroupAllowedAsync(groupId, ct);
         }
 
+        if (request.PictureId is { } pictureId && pictureId != Guid.Empty)
+            await pictures.GetRequiredAsync(pictureId, ct);
+
         material.Update(code: request.Code, name: request.Name, latinName: request.LatinName, security: request.Security,
             codedCode: request.CodedCode, specification: request.Specification, origin: request.Origin, company: request.Company,
             type: request.Type, position: request.Position, dimensions: request.Dimensions, vat: request.VatRatio, color: request.Color,
             provenance: request.Provenance, quality: request.Quality, model: request.Model, groupId: request.GroupId,
-            hide: request.IsHidden, isIntegerQuantity: request.IsIntegerQuantity);
+            pictureId: request.PictureId, hide: request.IsHidden, isIntegerQuantity: request.IsIntegerQuantity);
 
         var (factor2, factor3, basis) = (material.Unit2Factor, material.Unit3Factor, material.PriceBasis);
         material.SetUnits(barcode: request.Barcode, unit1: request.Unit1, unit2: request.Unit2, unit2Factor: request.Unit2Factor,

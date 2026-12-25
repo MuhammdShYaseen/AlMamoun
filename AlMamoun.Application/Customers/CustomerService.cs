@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Accounts;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.DTOs.Customers;
 using AlMamoun.Domain.Accounting.Accounts;
@@ -17,8 +18,10 @@ public sealed class CustomerService(
     IRepository<Material> materials,
     IRepository<DistributionRoute> routes,
     IRepository<Option> options,
+    IRepository<Picture> pictures,
     AccountService accountService,
     CardScope scope,
+    ConditionFilter conditions,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICustomerService
 {
@@ -46,7 +49,8 @@ public sealed class CustomerService(
     }
 
     public async Task<PagedResult<CustomerResponse>> GetListAsync(
-        string? search = null, Guid? accountId = null, bool includeHidden = true, int page = 1, int pageSize = 100, CancellationToken ct = default)
+        string? search = null, Guid? accountId = null, bool includeHidden = true, Guid? conditionId = null, int page = 1, int pageSize = 100,
+        CancellationToken ct = default)
     {
         var accountIds = accountId is { } id ? (await scope.OfAccountAsync(id, ct)).ConvertAll(a => a.Id) : null;
         var query = customers.Query().AsNoTracking()
@@ -55,6 +59,7 @@ public sealed class CustomerService(
             .Where(c => includeHidden || !c.Hide);
         if (accountIds is not null)
             query = query.Where(c => accountIds.Contains(c.AccountId));
+        query = await conditions.ApplyAsync(query, conditionId, ct);
         return await (
             from c in query
             join a in accounts.Query() on c.AccountId equals a.Id
@@ -88,7 +93,7 @@ public sealed class CustomerService(
 
             var customer = new Customer(request.Name ?? "", accountId);
             customer.Update(number: await customers.Query().NextNumberAsync(c => c.Number, ct), security: 1);
-            Apply(customer, request);
+            await ApplyAsync(customer, request, ct);
             await customers.AddAsync(customer, ct);
             return customer.Id;
         }, ct);
@@ -103,7 +108,7 @@ public sealed class CustomerService(
                 (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
                 customer.ChangeAccount(accountId);
             }
-            Apply(customer, request);
+            await ApplyAsync(customer, request, ct);
             return true;
         }, ct);
 
@@ -140,8 +145,10 @@ public sealed class CustomerService(
             throw new DomainException("MamE0550", Messages.CustomerBarcodeUsed, barcode, other.CustomerName);
     }
 
-    private static void Apply(Customer customer, CustomerRequest r)
+    private async Task ApplyAsync(Customer customer, CustomerRequest r, CancellationToken ct)
     {
+        if (r.PictureId is { } pictureId && pictureId != Guid.Empty)
+            await pictures.GetRequiredAsync(pictureId, ct);
         customer.Update(customerName: r.Name, latinName: r.LatinName, notes: r.Notes, security: r.Security,
             defaultPrice: r.DefaultPrice, discountRatio: r.DiscountRatio, contraDiscountAccountId: r.ContraDiscountAccountId,
             conditionalContraDiscountAccountId: r.ConditionalContraDiscountAccountId, addedValueAccountId: r.AddedValueAccountId,

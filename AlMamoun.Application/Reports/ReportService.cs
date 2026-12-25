@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
@@ -26,7 +27,8 @@ public sealed class ReportService(
     IRepository<Currency> currencies,
     IRepository<CurrencyRate> rates,
     IRepository<Branch> branches,
-    CardScope scope) : IReportService
+    CardScope scope,
+    ConditionFilter conditions) : IReportService
 {
     public async Task<TrialBalance> GetTrialBalanceAsync(DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
     {
@@ -163,12 +165,14 @@ public sealed class ReportService(
         static string? Name(Dictionary<Guid, string> names, Guid? id) => id is { } key ? names.GetValueOrDefault(key, "") : null;
     }
 
-    public async Task<IReadOnlyList<StockRow>> GetStockAsync(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<StockRow>> GetStockAsync(
+        Guid? storeId = null, Guid? materialId = null, Guid? conditionId = null, CancellationToken ct = default)
     {
+        var selected = await conditions.ApplyAsync(materials.Query(), conditionId, ct);
         var storeIds = storeId is { } store ? await scope.OfStoreAsync(store, ct) : [];
         return await (
             from b in balances.Query().AsNoTracking()
-            join m in materials.Query() on b.MaterialId equals m.Id
+            join m in selected on b.MaterialId equals m.Id
             join s in stores.Query() on b.StoreId equals s.Id
             where b.Quantity != 0 && (storeId == null || storeIds.Contains(b.StoreId)) && (materialId == null || b.MaterialId == materialId)
             orderby m.Code, s.Code

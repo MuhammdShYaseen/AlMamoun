@@ -1045,4 +1045,58 @@
   <data name="Entity_Branch" xml:space="preserve">
     <value>Branch</value>
   </data>
+  <data name="ConditionInvalid" xml:space="preserve">
+    <value>Condition "{0}" is not valid: it needs items, matching brackets, and a link between every two items.</value>
+  </data>
+  <data name="ConditionFieldNotSupported" xml:space="preserve">
+    <value>Condition "{0}" uses field number {1}, which is not supported.</value>
+  </data>
+  <data name="ConditionValueNotNumber" xml:space="preserve">
+    <value>The value "{0}" must be a number, because the field is numeric.</value>
+  </data>
+  <data name="ConditionPriceUnknown" xml:space="preserve">
+    <value>No sale price is named "{0}".</value>
+  </data>
+  <data name="ConditionKindMismatch" xml:space="preserve">
+    <value>Condition "{0}" is of the other kind: material conditions apply to materials, and customer conditions to customers.</value>
+  </data>
+  <data name="TypeNotFound" xml:space="preserve">
+    <value>One of the types was not found.</value>
+  </data>
+  <data name="PictureFileMissing" xml:space="preserve">
+    <value>The picture file was not found on the server: {0}</value>
+  </data>
+  <data name="PictureTypeNotSupported" xml:space="preserve">
+    <value>The file must be a picture of one of these types: {0}</value>
+  </data>
+  <data name="Entity_Department" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="Entity_SavedCondition" xml:space="preserve">
+    <value>Condition</value>
+  </data>
+  <data name="Entity_TypeGroup" xml:space="preserve">
+    <value>Type group</value>
+  </data>
+  <data name="Entity_Picture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="MaterialPriceType_Whole" xml:space="preserve">
+    <value>Whole</value>
+  </data>
+  <data name="MaterialPriceType_Half" xml:space="preserve">
+    <value>Special</value>
+  </data>
+  <data name="MaterialPriceType_Retail" xml:space="preserve">
+    <value>Retail</value>
+  </data>
+  <data name="MaterialPriceType_Vendor" xml:space="preserve">
+    <value>Distributor</value>
+  </data>
+  <data name="MaterialPriceType_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="MaterialPriceType_EndUser" xml:space="preserve">
+    <value>End User</value>
+  </data>
 </root>

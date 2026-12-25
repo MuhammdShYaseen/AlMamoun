@@ -13,8 +13,9 @@ public sealed class CustomersController(ICustomerService service) : ControllerBa
     /// <summary>قائمة الزبائن مع أرصدتهم. البحث في الاسم والهاتف.</summary>
     [HttpGet]
     public Task<PagedResult<CustomerResponse>> GetList(
-        string? search = null, Guid? accountId = null, bool includeHidden = true, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(search, accountId, includeHidden, page, pageSize, ct);
+        string? search = null, Guid? accountId = null, bool includeHidden = true, Guid? conditionId = null, int page = 1, int pageSize = 100,
+        CancellationToken ct = default) =>
+        service.GetListAsync(search, accountId, includeHidden, conditionId, page, pageSize, ct);
 
     /// <summary>بطاقة زبون واحد كاملة.</summary>
     [HttpGet("{id:guid}")]

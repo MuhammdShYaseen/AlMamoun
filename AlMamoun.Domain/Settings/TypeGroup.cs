@@ -4,7 +4,7 @@
 public class TypeGroup : CardEntity
 {
     public Guid ParentId { get; private set; }  // ParentGUID
-    public int Type { get; private set; }
+    public TypeGroupKind Kind { get; private set; }  // Type
 
     private TypeGroup() { }
 
@@ -14,12 +14,13 @@ public class TypeGroup : CardEntity
     }
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        string? code = null, string? name = null, string? latinName = null, int? number = null, int? security = null,
-        Guid? parentId = null, int? type = null)
-    {
+    public void Update(string? code = null, string? name = null, string? latinName = null, int? number = null, int? security = null) =>
         SetCard(code, name, latinName, number, security);
-        ParentId = parentId ?? ParentId;
-        Type = type ?? Type;
+
+    public void MoveTo(Guid newParentId, Func<Guid, Guid?> parentOf)
+    {
+        Hierarchy.EnsureValidParent(Id, newParentId, parentOf, "TypeGroupParent", "TypeGroupCycle");
+        ParentId = newParentId;
+        Kind = newParentId == Guid.Empty ? TypeGroupKind.Main : TypeGroupKind.Sub;
     }
 }

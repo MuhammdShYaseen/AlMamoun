@@ -25,5 +25,7 @@ public interface IReportService
         bool byCostCenter = false, Guid? branchId = null, bool byBranch = false, CancellationToken ct = default);
 
     /// <summary>رصيد المواد في المستودعات. القيمة بالسعر الوسطي الحالي.</summary>
-    Task<IReadOnlyList<StockRow>> GetStockAsync(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default);
+    /// <param name="conditionId">شرط مواد محفوظ.</param>
+    Task<IReadOnlyList<StockRow>> GetStockAsync(
+        Guid? storeId = null, Guid? materialId = null, Guid? conditionId = null, CancellationToken ct = default);
 }

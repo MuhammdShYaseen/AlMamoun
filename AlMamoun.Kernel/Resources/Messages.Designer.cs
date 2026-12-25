@@ -2816,5 +2816,113 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_Branch", resourceCulture);
             }
         }
+
+        public static string ConditionInvalid {
+            get {
+                return ResourceManager.GetString("ConditionInvalid", resourceCulture);
+            }
+        }
+
+        public static string ConditionFieldNotSupported {
+            get {
+                return ResourceManager.GetString("ConditionFieldNotSupported", resourceCulture);
+            }
+        }
+
+        public static string ConditionValueNotNumber {
+            get {
+                return ResourceManager.GetString("ConditionValueNotNumber", resourceCulture);
+            }
+        }
+
+        public static string ConditionPriceUnknown {
+            get {
+                return ResourceManager.GetString("ConditionPriceUnknown", resourceCulture);
+            }
+        }
+
+        public static string ConditionKindMismatch {
+            get {
+                return ResourceManager.GetString("ConditionKindMismatch", resourceCulture);
+            }
+        }
+
+        public static string TypeNotFound {
+            get {
+                return ResourceManager.GetString("TypeNotFound", resourceCulture);
+            }
+        }
+
+        public static string PictureFileMissing {
+            get {
+                return ResourceManager.GetString("PictureFileMissing", resourceCulture);
+            }
+        }
+
+        public static string PictureTypeNotSupported {
+            get {
+                return ResourceManager.GetString("PictureTypeNotSupported", resourceCulture);
+            }
+        }
+
+        public static string Entity_Department {
+            get {
+                return ResourceManager.GetString("Entity_Department", resourceCulture);
+            }
+        }
+
+        public static string Entity_SavedCondition {
+            get {
+                return ResourceManager.GetString("Entity_SavedCondition", resourceCulture);
+            }
+        }
+
+        public static string Entity_TypeGroup {
+            get {
+                return ResourceManager.GetString("Entity_TypeGroup", resourceCulture);
+            }
+        }
+
+        public static string Entity_Picture {
+            get {
+                return ResourceManager.GetString("Entity_Picture", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceType_Whole {
+            get {
+                return ResourceManager.GetString("MaterialPriceType_Whole", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceType_Half {
+            get {
+                return ResourceManager.GetString("MaterialPriceType_Half", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceType_Retail {
+            get {
+                return ResourceManager.GetString("MaterialPriceType_Retail", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceType_Vendor {
+            get {
+                return ResourceManager.GetString("MaterialPriceType_Vendor", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceType_Export {
+            get {
+                return ResourceManager.GetString("MaterialPriceType_Export", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceType_EndUser {
+            get {
+                return ResourceManager.GetString("MaterialPriceType_EndUser", resourceCulture);
+            }
+        }
     }
 }

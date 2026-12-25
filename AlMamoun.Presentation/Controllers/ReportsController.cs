@@ -35,6 +35,7 @@ public sealed class ReportsController(IReportService service) : ControllerBase
 
     /// <summary>رصيد المواد في المستودعات.</summary>
     [HttpGet("stock")]
-    public Task<IReadOnlyList<StockRow>> GetStock(Guid? storeId = null, Guid? materialId = null, CancellationToken ct = default) =>
-        service.GetStockAsync(storeId, materialId, ct);
+    public Task<IReadOnlyList<StockRow>> GetStock(
+        Guid? storeId = null, Guid? materialId = null, Guid? conditionId = null, CancellationToken ct = default) =>
+        service.GetStockAsync(storeId, materialId, conditionId, ct);
 }

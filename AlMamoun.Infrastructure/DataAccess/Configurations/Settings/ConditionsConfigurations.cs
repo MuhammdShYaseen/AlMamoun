@@ -15,7 +15,7 @@ public class SavedConditionConfiguration : IEntityTypeConfiguration<SavedConditi
         builder.HasKey(x => x.Id).IsClustered(true);
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.Type, "Type", "int", "(0)");
+        builder.Column(x => x.Kind, "Type", "int", "(0)");
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
         builder.Column(x => x.Description, "Desc", "nvarchar(250)", "''");
         builder.Column(x => x.Date, "Date", "datetime", "'1/1/1980'");
@@ -34,9 +34,9 @@ public class SavedConditionItemConfiguration : IEntityTypeConfiguration<SavedCon
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.ParentId, "ParentGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.SearchStr, "SearchStr", "nvarchar(250)", "''");
+        builder.Column(x => x.Value, "SearchStr", "nvarchar(250)", "''");
         builder.Column(x => x.FieldNumber, "FieldNum", "int", "(0)");
-        builder.Column(x => x.ConditionType, "CondType", "int", "(0)");
+        builder.Column(x => x.Operator, "CondType", "int", "(0)");
         builder.Column(x => x.Link, "Link", "int", "(0)");
         builder.Column(x => x.Number, "Number", "int", "(0)");
 

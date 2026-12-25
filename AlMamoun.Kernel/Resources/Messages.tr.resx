@@ -1045,4 +1045,58 @@
   <data name="Entity_Branch" xml:space="preserve">
     <value>Şube</value>
   </data>
+  <data name="ConditionInvalid" xml:space="preserve">
+    <value>"{0}" koşulu geçerli değil: öğeleri, eşleşen parantezleri ve her iki öğe arasında bir bağlantısı olmalıdır.</value>
+  </data>
+  <data name="ConditionFieldNotSupported" xml:space="preserve">
+    <value>"{0}" koşulu, desteklenmeyen {1} numaralı alanı kullanıyor.</value>
+  </data>
+  <data name="ConditionValueNotNumber" xml:space="preserve">
+    <value>Alan sayısal olduğu için "{0}" değeri bir sayı olmalıdır.</value>
+  </data>
+  <data name="ConditionPriceUnknown" xml:space="preserve">
+    <value>"{0}" adında bir satış fiyatı yok.</value>
+  </data>
+  <data name="ConditionKindMismatch" xml:space="preserve">
+    <value>"{0}" koşulu diğer türdendir: malzeme koşulları malzemelere, müşteri koşulları müşterilere uygulanır.</value>
+  </data>
+  <data name="TypeNotFound" xml:space="preserve">
+    <value>Türlerden biri bulunamadı.</value>
+  </data>
+  <data name="PictureFileMissing" xml:space="preserve">
+    <value>Resim dosyası sunucuda bulunamadı: {0}</value>
+  </data>
+  <data name="PictureTypeNotSupported" xml:space="preserve">
+    <value>Dosya şu türlerden bir resim olmalıdır: {0}</value>
+  </data>
+  <data name="Entity_Department" xml:space="preserve">
+    <value>Bölüm</value>
+  </data>
+  <data name="Entity_SavedCondition" xml:space="preserve">
+    <value>Koşul</value>
+  </data>
+  <data name="Entity_TypeGroup" xml:space="preserve">
+    <value>Tür grubu</value>
+  </data>
+  <data name="Entity_Picture" xml:space="preserve">
+    <value>Resim</value>
+  </data>
+  <data name="MaterialPriceType_Whole" xml:space="preserve">
+    <value>Toptan</value>
+  </data>
+  <data name="MaterialPriceType_Half" xml:space="preserve">
+    <value>Yarı toptan</value>
+  </data>
+  <data name="MaterialPriceType_Retail" xml:space="preserve">
+    <value>Perakende</value>
+  </data>
+  <data name="MaterialPriceType_Vendor" xml:space="preserve">
+    <value>Dağıtıcı</value>
+  </data>
+  <data name="MaterialPriceType_Export" xml:space="preserve">
+    <value>İhracat</value>
+  </data>
+  <data name="MaterialPriceType_EndUser" xml:space="preserve">
+    <value>Son kullanıcı</value>
+  </data>
 </root>

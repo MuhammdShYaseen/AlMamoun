@@ -8,6 +8,7 @@ using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Pictures;
 using AlMamoun.Application.Reports;
 using AlMamoun.Application.Settings;
 using AlMamoun.Application.Stores;
@@ -37,12 +38,16 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStoreService, StoreService>();
         services.AddScoped<IBankService, BankService>();
         services.AddScoped<IBranchService, BranchService>();
+        services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IChequePortfolioService, ChequePortfolioService>();
+        services.AddScoped<IPictureService, PictureService>();
+        services.AddScoped<ISavedConditionService, SavedConditionService>();
 
         // ── الأنماط ───────────────────────────────────────────────────────────
         services.AddScoped<IBillTypeService, BillTypeService>();
         services.AddScoped<IVoucherTypeService, VoucherTypeService>();
         services.AddScoped<IChequeTypeService, ChequeTypeService>();
+        services.AddScoped<ITypeGroupService, TypeGroupService>();
 
         // ── الحركات ───────────────────────────────────────────────────────────
         services.AddScoped<IJournalEntryService, JournalEntryService>();
@@ -65,6 +70,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BranchAccess>();
         services.AddScoped<BranchCards>();
         services.AddScoped<BillStock>();
+        services.AddScoped<ConditionFilter>();
         services.AddScoped<MaterialSelector>();
         services.AddScoped<MaterialParts>();
         services.AddScoped<MaterialAccountsEditor>();

@@ -19,6 +19,7 @@ public sealed record MaterialRequest
     public string? Provenance { get; init; }
     public string? Quality { get; init; }
     public string? Model { get; init; }
+    public Guid? PictureId { get; init; }
     public bool? IsHidden { get; init; }
     /// <summary>درجة السرية المطلوبة لرؤية المادة.</summary>
     public int? Security { get; init; }
@@ -162,6 +163,7 @@ public sealed record MaterialDetails
     public required string Provenance { get; init; }
     public required string Quality { get; init; }
     public required string Model { get; init; }
+    public required Guid PictureId { get; init; }
     public required bool IsHidden { get; init; }
     public required int Security { get; init; }
     public required DateTime CreateDate { get; init; }
@@ -236,6 +238,8 @@ public sealed record MaterialFilter
     public string? CodeTo { get; init; }
     /// <summary>المواد الواردة في فاتورة واحدة.</summary>
     public Guid? BillId { get; init; }
+    /// <summary>شرط مواد محفوظ. يُطبَّق مع بقية الشروط.</summary>
+    public Guid? ConditionId { get; init; }
 }
 
 /// <summary>مادة وُجدت بباركودها أو رمزها أو اسمها.</summary>
