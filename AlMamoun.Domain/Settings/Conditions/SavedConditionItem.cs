@@ -8,7 +8,7 @@ public class SavedConditionItem : Entity
     public Guid ParentId { get; private set; }  // ParentGUID
     public string Value { get; private set; } = string.Empty;  // SearchStr
 
-    /// <summary>رقم من MaterialConditionField أو CustomerConditionField حسب نوع الشرط.</summary>
+    /// <summary>رقم من MaterialConditionField أو CustomerConditionField أو VoucherConditionField حسب نوع الشرط، أو رقم حقل إضافي.</summary>
     public int FieldNumber { get; private set; }  // FieldNum
 
     public ConditionOperator Operator { get; private set; }  // CondType
@@ -16,6 +16,7 @@ public class SavedConditionItem : Entity
     public int Number { get; private set; }
 
     public bool IsOpenBracket => FieldNumber == (int)MaterialConditionField.OpenBracket;
+    public bool IsCustomField => FieldNumber >= CustomFieldTables.FirstConditionNumber;
     public bool IsCloseBracket => FieldNumber == (int)MaterialConditionField.CloseBracket;
 
     /// <summary>القيمة رقماً مع إهمال فواصل الآلاف، أو null إذا لم تكن رقماً.</summary>

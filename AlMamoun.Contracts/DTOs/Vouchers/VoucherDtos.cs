@@ -19,6 +19,8 @@ public sealed record VoucherRequest
     public Guid? BranchId { get; init; }
     /// <summary>مستوى السرية.</summary>
     public int? Security { get; init; }
+    /// <summary>قيم الحقول الإضافية. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
+    public IReadOnlyList<CustomFieldInput>? CustomFields { get; init; }
 }
 
 /// <summary>اختيار السندات في القائمة. الحقل الذي لا يُرسل لا يقيّد الاختيار.</summary>
@@ -42,6 +44,8 @@ public sealed record VoucherFilter
     public decimal? AmountTo { get; init; }
     /// <summary>جزء من بيان السند أو من بيان أحد أسطره.</summary>
     public string? Search { get; init; }
+    /// <summary>شرط سندات محفوظ. يُطبَّق مع بقية الشروط.</summary>
+    public Guid? ConditionId { get; init; }
 }
 
 /// <summary>الأسطر في قيد السند: IJournalEntryService.GetAsync(EntryId).</summary>
@@ -50,4 +54,8 @@ public sealed record VoucherFilter
 public sealed record VoucherResponse(
     Guid Id, int Number, DateTime Date, Guid TypeId, string TypeName, Guid AccountId, string Notes,
     Guid CurrencyId, decimal CurrencyRate, Guid BranchId, int Security,
-    Guid EntryId, int EntryNumber, decimal Total, bool IsPosted);
+    Guid EntryId, int EntryNumber, decimal Total, bool IsPosted)
+{
+    /// <summary>الحقول الإضافية. تُقرأ مع السند الواحد، لا مع القائمة.</summary>
+    public IReadOnlyList<CustomFieldValueResponse> CustomFields { get; init; } = [];
+}

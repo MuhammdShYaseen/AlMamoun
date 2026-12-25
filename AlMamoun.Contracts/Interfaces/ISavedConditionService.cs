@@ -2,7 +2,7 @@
 
 namespace AlMamoun.Contracts.Interfaces;
 
-/// <summary>الشروط المحفوظة على المواد والزبائن. تُطبَّق بإرسال معرّفها في قوائم المواد والزبائن وتعديل الأسعار ورصيد المواد.</summary>
+/// <summary>الشروط المحفوظة على المواد والزبائن والسندات. تُطبَّق بإرسال معرّفها في قوائمها وفي تعديل الأسعار ورصيد المواد.</summary>
 public interface ISavedConditionService
 {
     /// <summary>كل الشروط، أو شروط نوع واحد.</summary>

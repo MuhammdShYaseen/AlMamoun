@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
@@ -7,6 +8,7 @@ using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Billing.Discounts;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
+using AlMamoun.Domain.Settings.CustomFields;
 
 namespace AlMamoun.Application.Bills;
 
@@ -17,11 +19,13 @@ public sealed class BillTypeService(
     IRepository<BillTypeMaturityAlert> maturityAlerts,
     IRepository<MaterialAccounts> materialAccounts,
     IRepository<UserDiscountLimit> discountLimits,
+    IRepository<BillTypeCustomField> billTypeFields,
     IRepository<Account> accounts,
     IRepository<Store> stores,
     IRepository<CostCenter> costCenters,
     IRepository<Currency> currencies,
     DocumentDistributions distributions,
+    CustomFieldEditor customFields,
     BranchAccess branches,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IBillTypeService
@@ -75,7 +79,8 @@ public sealed class BillTypeService(
                 {
                     Name = x.Name, IsPercent = x.IsPercent, Value = x.Value, AccountId = x.AccountId, IsWithheld = x.IsWithheld
                 }).ToListAsync(ct),
-            Distributions = await distributions.GetAsync(id, DistributionFields, ct)
+            Distributions = await distributions.GetAsync(id, DistributionFields, ct),
+            CustomFieldIds = await customFields.GetSelectedAsync(CustomFieldTarget.Bill, id, ct)
         };
     }
 
@@ -103,12 +108,15 @@ public sealed class BillTypeService(
         {
             var type = await types.GetRequiredAsync(id, ct);
             type.EnsureCanDelete(await usage.IsUsedAsync<BillType>(id, ct,
-                typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit)));
+                typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit),
+                typeof(CustomFieldSelection), typeof(BillTypeCustomField)));
             await distributions.DeleteAsync(id, ct);
             salesTaxes.RemoveRange(await salesTaxes.Query().Where(t => t.BillTypeId == id).ToListAsync(ct));
             maturityAlerts.RemoveRange(await maturityAlerts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
             materialAccounts.RemoveRange(await materialAccounts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
             discountLimits.RemoveRange(await discountLimits.Query().Where(l => l.BillTypeId == id).ToListAsync(ct));
+            billTypeFields.RemoveRange(await billTypeFields.Query().Where(f => f.BillTypeId == id).ToListAsync(ct));
+            await customFields.DeleteSelectionsAsync(id, ct);
             types.Remove(type);
             return true;
         }, ct);
@@ -153,6 +161,7 @@ public sealed class BillTypeService(
         await SetSalesTaxesAsync(type, r.SalesTaxes, ct);
         await distributions.SetAsync(type.Id, r.Distributions, DistributionFields, ct);
         await SyncMaturityAlertAsync(type, ct);
+        await customFields.SetSelectedAsync(CustomFieldTarget.Bill, type.Id, r.CustomFieldIds, ct);
     }
 
     private async Task EnsureCardsUsableAsync(BillTypeRequest r, CancellationToken ct)

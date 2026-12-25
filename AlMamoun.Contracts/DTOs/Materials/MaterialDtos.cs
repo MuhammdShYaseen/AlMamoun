@@ -85,6 +85,8 @@ public sealed record MaterialRequest
     public IReadOnlyList<MaterialComponentRequest>? Components { get; init; }
     /// <summary>حسابات المادة الخاصة بكل نمط فاتورة. القائمة المرسلة تحل محل السابقة كلها.</summary>
     public IReadOnlyList<BillTypeAccounts>? Accounts { get; init; }
+    /// <summary>قيم الحقول الإضافية. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
+    public IReadOnlyList<CustomFieldInput>? CustomFields { get; init; }
 }
 
 public sealed record MaterialPricesRequest
@@ -219,6 +221,8 @@ public sealed record MaterialDetails
 
     public required IReadOnlyList<MaterialComponentResponse> Components { get; init; }
     public required IReadOnlyList<BillTypeAccounts> Accounts { get; init; }
+    /// <summary>كل الحقول الإضافية للبطاقة، ومنها الفارغة.</summary>
+    public IReadOnlyList<CustomFieldValueResponse> CustomFields { get; init; } = [];
 }
 
 /// <summary>اختيار مواد: في القائمة، وفي التعديل بالجملة، وفي تعديل الأسعار. الحقل الذي لا يُرسل لا يقيّد الاختيار.</summary>

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
-/// <summary>الشروط المحفوظة على المواد والزبائن.</summary>
+/// <summary>الشروط المحفوظة على المواد والزبائن والسندات.</summary>
 [ApiController]
 [Route("api/saved-conditions")]
 public sealed class SavedConditionsController(ISavedConditionService service) : ControllerBase

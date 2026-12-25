@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Domain.Settings.Conditions;
+using AlMamoun.Domain.Settings.CustomFields;
 
 namespace AlMamoun.Application.Settings;
 
 /// <summary>الشروط المحفوظة.</summary>
 public sealed class SavedConditionService(
-    IRepository<SavedCondition> conditions, ConditionFilter filter, IUsageChecker usage, IUnitOfWork unitOfWork) : ISavedConditionService
+    IRepository<SavedCondition> conditions, ConditionFilter filter, CustomFieldEditor customFields, IUsageChecker usage,
+    IUnitOfWork unitOfWork) : ISavedConditionService
 {
     public async Task<IReadOnlyList<SavedConditionResponse>> GetAllAsync(SavedConditionKind? kind = null, CancellationToken ct = default) =>
         await conditions.Query().AsNoTracking().Where(c => kind == null || c.Kind == kind).OrderBy(c => c.Name)
@@ -14,12 +16,16 @@ public sealed class SavedConditionService(
     public async Task<SavedConditionDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var c = await conditions.GetRequiredAsync(id, ct);
-        var isMaterial = c.Kind == SavedConditionKind.Material;
+        var custom = c.Items.Any(i => i.IsCustomField)
+            ? (await customFields.GetConditionFieldsAsync(TargetOf(c.Kind), ct)).Fields
+            : new Dictionary<int, CustomField>();
         return new SavedConditionDetails(c.Id, c.Kind, c.Name, c.Description, c.Date,
             [.. c.Items.OrderBy(i => i.Number).Select(i => new SavedConditionLine
             {
-                MaterialField = isMaterial ? (MaterialConditionField)i.FieldNumber : null,
-                CustomerField = isMaterial ? null : (CustomerConditionField)i.FieldNumber,
+                MaterialField = c.Kind == SavedConditionKind.Material && !i.IsCustomField ? (MaterialConditionField)i.FieldNumber : null,
+                CustomerField = c.Kind == SavedConditionKind.Customer && !i.IsCustomField ? (CustomerConditionField)i.FieldNumber : null,
+                VoucherField = c.Kind == SavedConditionKind.Voucher && !i.IsCustomField ? (VoucherConditionField)i.FieldNumber : null,
+                CustomFieldId = custom.GetValueOrDefault(i.FieldNumber)?.Id,
                 Operator = i.Operator, Value = i.Value, Link = Enum.IsDefined(i.Link) ? i.Link : ConditionLink.None
             })]);
     }
@@ -56,12 +62,37 @@ public sealed class SavedConditionService(
         condition.Update(name: request.Name, description: request.Description);
         if (request.Items is null)
             return;
-        condition.SetItems([.. request.Items.Select(i => new SavedConditionItem(FieldNumberOf(condition, i), i.Operator, i.Value, i.Link))]);
+        var items = new List<SavedConditionItem>();
+        foreach (var line in request.Items)
+        {
+            var (number, value) = (FieldNumberOf(condition.Kind, line), line.Value);
+            if (number is null)
+            {
+                (var field, number) = await customFields.GetConditionFieldAsync(TargetOf(condition.Kind), line.CustomFieldId!.Value, ct);
+                value = field.ToConditionValue(line.Operator, value);
+            }
+            items.Add(new SavedConditionItem(number.Value, line.Operator, value, line.Link));
+        }
+        condition.SetItems(items);
         await filter.EnsureApplicableAsync(condition, ct);
     }
 
-    private static int FieldNumberOf(SavedCondition condition, SavedConditionLine line) =>
-        (condition.Kind == SavedConditionKind.Material ? (int?)line.MaterialField : (int?)line.CustomerField)
-        ?? throw new DomainException("Required", Messages.ValueRequired,
-            condition.Kind == SavedConditionKind.Material ? nameof(line.MaterialField) : nameof(line.CustomerField));
+    /// <summary>null إذا كان البند على حقل إضافي.</summary>
+    private static int? FieldNumberOf(SavedConditionKind kind, SavedConditionLine line)
+    {
+        var (number, name) = kind switch
+        {
+            SavedConditionKind.Material => ((int?)line.MaterialField, nameof(line.MaterialField)),
+            SavedConditionKind.Customer => ((int?)line.CustomerField, nameof(line.CustomerField)),
+            _ => ((int?)line.VoucherField, nameof(line.VoucherField))
+        };
+        return number is null && line.CustomFieldId is null ? throw new DomainException("Required", Messages.ValueRequired, name) : number;
+    }
+
+    private static CustomFieldTarget TargetOf(SavedConditionKind kind) => kind switch
+    {
+        SavedConditionKind.Material => CustomFieldTarget.Material,
+        SavedConditionKind.Customer => CustomFieldTarget.Customer,
+        _ => CustomFieldTarget.Voucher
+    };
 }

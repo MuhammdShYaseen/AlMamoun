@@ -4,7 +4,7 @@ using AlMamoun.Kernel.Resources;
 
 namespace AlMamoun.Infrastructure.DatabaseBackup;
 
-/// <summary>أوامر SQL المباشرة التي يحتاجها النسخ الاحتياطي ولا يوفرها EF.</summary>
+/// <summary>أوامر SQL المباشرة التي يحتاجها النسخ الاحتياطي والحقول الإضافية ولا يوفرها EF.</summary>
 internal static class SqlCommands
 {
     /// <summary>بلا مهلة زمنية: نسخ قاعدة كبيرة أو استعادتها قد يستغرق دقائق.</summary>
@@ -58,6 +58,11 @@ internal static class SqlCommands
         this DbConnection connection, string sql, CancellationToken ct, params (string Name, object Value)[] parameters)
     {
         await using var command = connection.Command(sql, parameters);
+        return await command.ReadRowsAsync(ct);
+    }
+
+    public static async Task<List<Dictionary<string, object?>>> ReadRowsAsync(this DbCommand command, CancellationToken ct)
+    {
         await using var reader = await command.ExecuteReaderAsync(ct);
         var rows = new List<Dictionary<string, object?>>();
         while (await reader.ReadAsync(ct))

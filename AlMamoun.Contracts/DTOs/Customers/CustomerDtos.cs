@@ -63,6 +63,8 @@ public sealed record CustomerRequest
     public string? UserField3 { get; init; }
     public string? UserField4 { get; init; }
     public DateTime? DateOfBirth { get; init; }
+    /// <summary>قيم الحقول الإضافية. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
+    public IReadOnlyList<CustomFieldInput>? CustomFields { get; init; }
 }
 
 /// <summary>الزبون كما يظهر في القوائم.</summary>
@@ -133,6 +135,8 @@ public sealed record CustomerDetails
     public required string UserField3 { get; init; }
     public required string UserField4 { get; init; }
     public required DateTime? DateOfBirth { get; init; }
+    /// <summary>كل الحقول الإضافية للبطاقة، ومنها الفارغة.</summary>
+    public IReadOnlyList<CustomFieldValueResponse> CustomFields { get; init; } = [];
 }
 
 /// <summary>آخر سعر بيعت به المادة للزبون. يُحدَّث آلياً عند ترحيل الفواتير التي يسمح نمطها بذلك.</summary>

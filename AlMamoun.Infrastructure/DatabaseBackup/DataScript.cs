@@ -9,7 +9,7 @@ namespace AlMamoun.Infrastructure.DatabaseBackup;
 
 /// <summary>
 /// يكتب بيانات القاعدة كملف SQL يُنفَّذ على قاعدة البرنامج الأصلي في سيرفر أقدم.
-/// الملف يستبدل بيانات كل جداول الدومين، ولا يلمس برمجة القاعدة. وهو transaction واحدة: ينجح كله أو لا يتغير شيء.
+/// الملف يستبدل بيانات كل جداول الدومين وجداول قيم الحقول الإضافية، ولا يلمس برمجة القاعدة. وهو transaction واحدة: ينجح كله أو لا يتغير شيء.
 /// </summary>
 internal static class DataScript
 {
@@ -33,6 +33,10 @@ internal static class DataScript
             GO
             BEGIN TRANSACTION;
             GO
+            {CustomFieldScript.DropAll}
+            GO
+            IF @@TRANCOUNT = 0 SET NOEXEC ON;
+            GO
             SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(t.name) AS trigger_name, QUOTENAME(s.name) + N'.' + QUOTENAME(o.name) AS table_name
             INTO #active
             FROM sys.triggers t
@@ -54,8 +58,44 @@ internal static class DataScript
         await EndBatchAsync();
 
         foreach (var (table, columns) in tables)
+            await WriteRowsAsync(table, columns.Select(c => c.GetColumnName()));
+
+        var valueTables = await CustomFieldScript.LoadTablesAsync(connection, ct);
+        foreach (var table in valueTables)
         {
-            var names = string.Join(", ", columns.Select(c => DatabasePreparation.Quote(c.GetColumnName())));
+            await writer.WriteAsync(table.CreateSql);
+            await EndBatchAsync();
+            await WriteRowsAsync(table.Name, table.Columns);
+        }
+
+        foreach (var (table, _) in tables)
+            await writer.WriteLineAsync($"ALTER TABLE {DatabasePreparation.Quote(table)} CHECK CONSTRAINT ALL;");
+        await writer.WriteAsync($"""
+            DECLARE @sql nvarchar(max);
+            SET @sql = N'';
+            SELECT @sql = @sql + N'ENABLE TRIGGER ' + trigger_name + N' ON ' + table_name + N';' FROM #active;
+            EXEC sp_executesql @sql;
+            DROP TABLE #active;
+            """);
+        await EndBatchAsync();
+        foreach (var trigger in await CustomFieldScript.LoadTriggersAsync(connection, valueTables, ct))
+        {
+            await writer.WriteAsync(trigger);
+            await EndBatchAsync();
+        }
+        await writer.WriteAsync($"""
+            {BranchViews.Synchronize}
+            COMMIT TRANSACTION;
+            GO
+            SET NOEXEC OFF;
+            GO
+
+            """);
+
+        async Task WriteRowsAsync(string table, IEnumerable<string> columnNames)
+        {
+            var columns = columnNames.Select(DatabasePreparation.Quote).ToList();
+            var names = string.Join(", ", columns);
             await using var command = connection.Command($"SELECT {names} FROM {DatabasePreparation.Quote(table)}");
             await using var reader = await command.ExecuteReaderAsync(ct);
             var rows = 0;
@@ -75,22 +115,6 @@ internal static class DataScript
             if (rows > 0)
                 await EndBatchAsync();
         }
-
-        foreach (var (table, _) in tables)
-            await writer.WriteLineAsync($"ALTER TABLE {DatabasePreparation.Quote(table)} CHECK CONSTRAINT ALL;");
-        await writer.WriteAsync($"""
-            DECLARE @sql nvarchar(max);
-            SET @sql = N'';
-            SELECT @sql = @sql + N'ENABLE TRIGGER ' + trigger_name + N' ON ' + table_name + N';' FROM #active;
-            EXEC sp_executesql @sql;
-            DROP TABLE #active;
-            {BranchViews.Synchronize}
-            COMMIT TRANSACTION;
-            GO
-            SET NOEXEC OFF;
-            GO
-
-            """);
 
         // إذا فشلت دفعة تُلغى الـ transaction، ثم يوقف هذا السطر كل ما بعدها حتى لا يُنفَّذ خارجها
         Task EndBatchAsync() => writer.WriteAsync("\r\nGO\r\nIF @@TRANCOUNT = 0 SET NOEXEC ON;\r\nGO\r\n");

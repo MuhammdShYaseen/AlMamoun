@@ -1058,7 +1058,7 @@
     <value>No sale price is named "{0}".</value>
   </data>
   <data name="ConditionKindMismatch" xml:space="preserve">
-    <value>Condition "{0}" is of the other kind: material conditions apply to materials, and customer conditions to customers.</value>
+    <value>Condition "{0}" is of another kind: each condition applies only to materials, to customers or to vouchers.</value>
   </data>
   <data name="TypeNotFound" xml:space="preserve">
     <value>One of the types was not found.</value>
@@ -1098,5 +1098,74 @@
   </data>
   <data name="MaterialPriceType_EndUser" xml:space="preserve">
     <value>End User</value>
+  </data>
+  <data name="CustomFieldNameInvalid" xml:space="preserve">
+    <value>The field name {0} cannot contain a double quotation mark.</value>
+  </data>
+  <data name="CustomFieldValueInvalid" xml:space="preserve">
+    <value>The value "{0}" does not suit the field {1}.</value>
+  </data>
+  <data name="CustomFieldNoDefault" xml:space="preserve">
+    <value>The date field {0} cannot have a default value.</value>
+  </data>
+  <data name="CustomFieldNotInList" xml:space="preserve">
+    <value>The value "{0}" is not in the list of the field {1}.</value>
+  </data>
+  <data name="CustomFieldListOnly" xml:space="preserve">
+    <value>The field {0} is not a list, so it cannot have list values.</value>
+  </data>
+  <data name="CustomFieldRequired" xml:space="preserve">
+    <value>The field {0} is mandatory.</value>
+  </data>
+  <data name="CustomFieldRepeated" xml:space="preserve">
+    <value>The value "{0}" of the field {1} is already used in another record.</value>
+  </data>
+  <data name="CustomFieldHasRepeatedValues" xml:space="preserve">
+    <value>The field {0} cannot be made unique, because some of its values are repeated.</value>
+  </data>
+  <data name="CustomFieldNotAllowed" xml:space="preserve">
+    <value>The field {0} is not available in this card or type.</value>
+  </data>
+  <data name="CustomFieldUnknown" xml:space="preserve">
+    <value>One of the custom fields does not belong to this card or document.</value>
+  </data>
+  <data name="CustomFieldTargetUsed" xml:space="preserve">
+    <value>Another custom field group is already linked to {0}.</value>
+  </data>
+  <data name="CustomFieldInCondition" xml:space="preserve">
+    <value>{0} cannot be removed, because the saved condition "{1}" uses its fields.</value>
+  </data>
+  <data name="CustomFieldHasData" xml:space="preserve">
+    <value>{0} contains saved values. Confirm deleting the values too.</value>
+  </data>
+  <data name="CustomFieldOrderInvalid" xml:space="preserve">
+    <value>The order must contain every field of {0} once.</value>
+  </data>
+  <data name="CustomFieldTarget_Material" xml:space="preserve">
+    <value>materials</value>
+  </data>
+  <data name="CustomFieldTarget_Customer" xml:space="preserve">
+    <value>customers</value>
+  </data>
+  <data name="CustomFieldTarget_Bill" xml:space="preserve">
+    <value>bills</value>
+  </data>
+  <data name="CustomFieldTarget_Voucher" xml:space="preserve">
+    <value>vouchers</value>
+  </data>
+  <data name="CustomFieldTarget_CostCenter" xml:space="preserve">
+    <value>cost centers</value>
+  </data>
+  <data name="CustomFieldTarget_Store" xml:space="preserve">
+    <value>warehouses</value>
+  </data>
+  <data name="Entity_CustomField" xml:space="preserve">
+    <value>Custom field</value>
+  </data>
+  <data name="Entity_CustomFieldGroup" xml:space="preserve">
+    <value>Custom field group</value>
+  </data>
+  <data name="CustomFieldNameUsed" xml:space="preserve">
+    <value>The group already has a field named {0}.</value>
   </data>
 </root>

@@ -83,6 +83,8 @@ public sealed record JournalEntryFilter
     public decimal? AmountTo { get; init; }
     /// <summary>جزء من بيان القيد أو من بيان أحد أسطره.</summary>
     public string? Search { get; init; }
+    /// <summary>شرط سندات محفوظ: قيود السندات التي تحققه، ومنها ما كان على حقولها الإضافية. يُطبَّق مع بقية الشروط.</summary>
+    public Guid? ConditionId { get; init; }
 }
 
 public sealed record EntryLineResponse

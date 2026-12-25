@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Settings;
@@ -18,6 +19,7 @@ public sealed class MaterialService(
     MaterialSelector selector,
     MaterialParts parts,
     MaterialAccountsEditor accounts,
+    CustomFieldEditor customFields,
     CurrencyService currencies,
     MainCards mainCards,
     IUsageChecker usage,
@@ -52,7 +54,8 @@ public sealed class MaterialService(
             Components = [.. components.Select(c => new MaterialComponentResponse(c.Material.Id, c.Material.Code,
                 LocalName.Of(c.Material.Name, c.Material.LatinName), c.Row.Quantity, c.Row.Unit, c.Material.UnitName(c.Row.Unit),
                 c.Row.IsFlexible, c.Row.IsRequired, c.Row.PrintInBill, c.Row.PrintPriceInBill, c.Row.SharedField, c.Row.BonusValue))],
-            Accounts = await accounts.GetAsync(id, ct)
+            Accounts = await accounts.GetAsync(id, ct),
+            CustomFields = await customFields.GetAsync(CustomFieldTarget.Material, id, ct)
         };
 
         MaterialPrices Stored(MaterialUnit unit) => SalePrices.Read(t => m.GetPrice(t, unit));
@@ -93,6 +96,7 @@ public sealed class MaterialService(
             await ApplyAsync(material, request, ct);
             await materials.AddAsync(material, ct);
             await ApplyPartsAsync(material, request, ct);
+            await customFields.SaveAsync(CustomFieldTarget.Material, material.Id, request.CustomFields, isNew: true, ct);
             return material.Id;
         }, ct);
 
@@ -143,6 +147,7 @@ public sealed class MaterialService(
             material.EnsureCanDelete(await usage.IsUsedAsync<Material>(id, ct, MaterialParts.OwnedTypes));
             await accounts.DeleteAsync([id], ct);
             await parts.DeleteAsync(material, ct);
+            await customFields.DeleteAsync(CustomFieldTarget.Material, id, ct);
             materials.Remove(material);
             return true;
         }, ct);
@@ -166,6 +171,7 @@ public sealed class MaterialService(
         }
         await ApplyAsync(material, request, ct);
         await ApplyPartsAsync(material, request, ct);
+        await customFields.SaveAsync(CustomFieldTarget.Material, material.Id, request.CustomFields, isNew: false, ct);
     }
 
     private async Task ApplyAsync(Material material, MaterialRequest request, CancellationToken ct)

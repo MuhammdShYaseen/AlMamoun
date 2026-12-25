@@ -4,5 +4,6 @@
 public enum SavedConditionKind
 {
     Material = 17,
-    Customer = 23
+    Customer = 23,
+    Voucher = 70
 }

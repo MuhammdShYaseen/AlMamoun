@@ -3,6 +3,7 @@ using AlMamoun.Application.DatabaseBackup;
 using AlMamoun.Application.Pictures;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Interfaces.Repositories;
+using AlMamoun.Infrastructure.CustomFields;
 using AlMamoun.Infrastructure.DatabaseBackup;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
 using AlMamoun.Infrastructure.Pictures;
@@ -29,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsageChecker, UsageChecker>();
         services.AddScoped<IBranchLinks, BranchLinks>();
+        services.AddScoped<ICustomFieldStore, CustomFieldStore>();
         services.AddSingleton(provider => ActivatorUtilities.CreateInstance<SqlServerBackupService>(
             provider, connectionString, backup));
         services.AddSingleton<IBackupService>(provider => provider.GetRequiredService<SqlServerBackupService>());

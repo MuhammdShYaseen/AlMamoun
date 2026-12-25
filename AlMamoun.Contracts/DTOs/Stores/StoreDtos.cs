@@ -19,6 +19,8 @@ public sealed record StoreRequest
     public bool? IsActive { get; init; }
     /// <summary>درجة السرية المطلوبة لرؤية المستودع.</summary>
     public int? Security { get; init; }
+    /// <summary>قيم الحقول الإضافية. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
+    public IReadOnlyList<CustomFieldInput>? CustomFields { get; init; }
 }
 
 public sealed record StoreResponse(
@@ -27,4 +29,5 @@ public sealed record StoreResponse(
 /// <summary>بطاقة المستودع كاملة.</summary>
 public sealed record StoreDetails(
     Guid Id, int Number, string Code, string Name, string LatinName, Guid ParentId, StoreKind Kind, IReadOnlyList<CompositeItemResponse> Items,
-    Guid AccountId, string Keeper, string Address, string Notes, decimal StorageCapacity, bool IsActive, int Security);
+    Guid AccountId, string Keeper, string Address, string Notes, decimal StorageCapacity, bool IsActive, int Security,
+    IReadOnlyList<CustomFieldValueResponse> CustomFields);

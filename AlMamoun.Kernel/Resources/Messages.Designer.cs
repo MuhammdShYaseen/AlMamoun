@@ -2924,5 +2924,143 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("MaterialPriceType_EndUser", resourceCulture);
             }
         }
+
+        public static string CustomFieldNameInvalid {
+            get {
+                return ResourceManager.GetString("CustomFieldNameInvalid", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldValueInvalid {
+            get {
+                return ResourceManager.GetString("CustomFieldValueInvalid", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldNoDefault {
+            get {
+                return ResourceManager.GetString("CustomFieldNoDefault", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldNotInList {
+            get {
+                return ResourceManager.GetString("CustomFieldNotInList", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldListOnly {
+            get {
+                return ResourceManager.GetString("CustomFieldListOnly", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldRequired {
+            get {
+                return ResourceManager.GetString("CustomFieldRequired", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldRepeated {
+            get {
+                return ResourceManager.GetString("CustomFieldRepeated", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldHasRepeatedValues {
+            get {
+                return ResourceManager.GetString("CustomFieldHasRepeatedValues", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldNotAllowed {
+            get {
+                return ResourceManager.GetString("CustomFieldNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldUnknown {
+            get {
+                return ResourceManager.GetString("CustomFieldUnknown", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldTargetUsed {
+            get {
+                return ResourceManager.GetString("CustomFieldTargetUsed", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldInCondition {
+            get {
+                return ResourceManager.GetString("CustomFieldInCondition", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldHasData {
+            get {
+                return ResourceManager.GetString("CustomFieldHasData", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldOrderInvalid {
+            get {
+                return ResourceManager.GetString("CustomFieldOrderInvalid", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldTarget_Material {
+            get {
+                return ResourceManager.GetString("CustomFieldTarget_Material", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldTarget_Customer {
+            get {
+                return ResourceManager.GetString("CustomFieldTarget_Customer", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldTarget_Bill {
+            get {
+                return ResourceManager.GetString("CustomFieldTarget_Bill", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldTarget_Voucher {
+            get {
+                return ResourceManager.GetString("CustomFieldTarget_Voucher", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldTarget_CostCenter {
+            get {
+                return ResourceManager.GetString("CustomFieldTarget_CostCenter", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldTarget_Store {
+            get {
+                return ResourceManager.GetString("CustomFieldTarget_Store", resourceCulture);
+            }
+        }
+
+        public static string Entity_CustomField {
+            get {
+                return ResourceManager.GetString("Entity_CustomField", resourceCulture);
+            }
+        }
+
+        public static string Entity_CustomFieldGroup {
+            get {
+                return ResourceManager.GetString("Entity_CustomFieldGroup", resourceCulture);
+            }
+        }
+
+        public static string CustomFieldNameUsed {
+            get {
+                return ResourceManager.GetString("CustomFieldNameUsed", resourceCulture);
+            }
+        }
     }
 }

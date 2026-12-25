@@ -1,7 +1,9 @@
-﻿using AlMamoun.Contracts.DTOs.Vouchers;
+﻿using AlMamoun.Application.Settings;
+using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
+using AlMamoun.Domain.Settings.CustomFields;
 
 namespace AlMamoun.Application.Vouchers;
 
@@ -11,6 +13,7 @@ public sealed class VoucherTypeService(
     IRepository<Account> accounts,
     IRepository<Currency> currencies,
     BranchAccess branches,
+    CustomFieldEditor customFields,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IVoucherTypeService
 {
@@ -35,7 +38,8 @@ public sealed class VoucherTypeService(
             ShowDiscountGrid = t.ShowDiscountGrid, RepeatsNotes = t.RepeatedPhrase, FixedAccount = t.FixedAccount,
             FixedCurrency = t.FixedCurrency, FixedNumber = t.FixedNumber, FixedBranch = t.FixedBranch, FixedDate = t.FixedDate,
             UsesStopDate = t.IsStopDate, StopDate = t.StopDate,
-            Columns = t.GetColumns()
+            Columns = t.GetColumns(),
+            CustomFieldIds = await customFields.GetSelectedAsync(CustomFieldTarget.Voucher, id, ct)
         };
     }
 
@@ -63,7 +67,8 @@ public sealed class VoucherTypeService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var type = await types.GetRequiredAsync(id, ct);
-            type.EnsureCanDelete(await usage.IsUsedAsync<JournalEntryType>(id, ct));
+            type.EnsureCanDelete(await usage.IsUsedAsync<JournalEntryType>(id, ct, typeof(CustomFieldSelection)));
+            await customFields.DeleteSelectionsAsync(id, ct);
             types.Remove(type);
             return true;
         }, ct);
@@ -86,5 +91,6 @@ public sealed class VoucherTypeService(
             fixedBranch: r.FixedBranch, fixedDate: r.FixedDate, isStopDate: r.UsesStopDate, stopDate: r.StopDate);
         if (r.Columns is not null)
             type.SetColumns(r.Columns);
+        await customFields.SetSelectedAsync(CustomFieldTarget.Voucher, type.Id, r.CustomFieldIds, ct);
     }
 }

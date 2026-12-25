@@ -139,6 +139,8 @@ public sealed record BillTypeRequest
     public IReadOnlyList<BillTypeSalesTaxItem>? SalesTaxes { get; init; }
     /// <summary>نسب توزيع خاصة بالنمط، إذا كان حساب المواد فيه توزيعياً ويسمح بتغيير نسبه.</summary>
     public IReadOnlyList<DocumentDistribution>? Distributions { get; init; }
+    /// <summary>الحقول الإضافية التي تظهر في مستندات النمط. القائمة المرسلة تحل محل السابقة كلها.</summary>
+    public IReadOnlyList<Guid>? CustomFieldIds { get; init; }
 }
 
 public sealed record BillTypeSalesTaxItem
@@ -295,4 +297,6 @@ public sealed record BillTypeDetails
     public required IReadOnlyList<BillColumn> Columns { get; init; }
     public required IReadOnlyList<BillTypeSalesTaxItem> SalesTaxes { get; init; }
     public required IReadOnlyList<DocumentDistribution> Distributions { get; init; }
+    /// <summary>الحقول الإضافية التي تظهر في مستندات النمط، بترتيبها.</summary>
+    public IReadOnlyList<Guid> CustomFieldIds { get; init; } = [];
 }

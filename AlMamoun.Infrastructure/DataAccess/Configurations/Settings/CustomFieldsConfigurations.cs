@@ -16,11 +16,11 @@ public class BillTypeCustomFieldConfiguration : IEntityTypeConfiguration<BillTyp
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.BillTypeId, "BTGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.CfId, "CFGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.CustomFieldId, "CFGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Visible, "Visible", "bit", "(0)");
 
         builder.HasIndex(x => x.BillTypeId, "BTCF000_ndx_228");
-        builder.HasIndex(x => x.CfId, "BTCF000_ndx_229");
+        builder.HasIndex(x => x.CustomFieldId, "BTCF000_ndx_229");
         builder.HasIndex(x => x.Visible, "BTCF000_ndx_230");
     }
 }
@@ -40,7 +40,7 @@ public class CustomFieldConfiguration : IEntityTypeConfiguration<CustomField>
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
         builder.Column(x => x.SortNumber, "SortNumber", "int", "(0)");
-        builder.Column(x => x.Mandatory, "Mandatory", "int", "(0)");
+        builder.Column(x => x.IsMandatory, "Mandatory", "int", "(0)");
         builder.Column(x => x.ColumnName, "ColumnName", "nvarchar(250)", "''");
         builder.Column(x => x.TextDefaultValue, "TextDefaultValue", "nvarchar(250)", "''");
         builder.Column(x => x.IntDefaultValue, "IntDefaultValue", "int", "(0)");
@@ -88,9 +88,9 @@ public class CustomFieldSelectionConfiguration : IEntityTypeConfiguration<Custom
         builder.HasKey(x => x.Id).IsClustered(true);
 
         builder.Column(x => x.Id, "Guid", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.CfId, "CFGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.BillTypeId, "BTGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.Selected, "Selected", "int", "(0)");
+        builder.Column(x => x.CustomFieldId, "CFGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.TypeId, "BTGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.IsSelected, "Selected", "int", "(0)");
     }
 }
 
@@ -102,7 +102,7 @@ public class CustomFieldValueConfiguration : IEntityTypeConfiguration<CustomFiel
         builder.HasKey(x => x.Id).IsClustered(true);
 
         builder.Column(x => x.Id, "Guid", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.CfId, "CFGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.CustomFieldId, "CFGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Value, "Value", "nvarchar(250)", "''");
     }
 }

@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.CostCenters;
+﻿using AlMamoun.Application.Settings;
+using AlMamoun.Contracts.DTOs.CostCenters;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
 
@@ -9,6 +10,7 @@ public sealed class CostCenterService(
     IRepository<CostCenter> costCenters,
     IRepository<CostCenterItem> costCenterItems,
     IRepository<JournalEntry> entries,
+    CustomFieldEditor customFields,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICostCenterService
 {
@@ -28,7 +30,7 @@ public sealed class CostCenterService(
             select new { x.Id, x.Code, x.Name, x.LatinName, i.Rate }).ToListAsync(ct);
         return new CostCenterDetails(c.Id, c.Number, c.Code, c.Name, c.LatinName, c.Notes, c.Security, c.ParentId, c.Type,
             [.. items.Select(i => new CompositeItemResponse(i.Id, i.Code, LocalName.Of(i.Name, i.LatinName), i.Rate))],
-            c.IsChangeableRatio, c.Debit, c.Credit);
+            c.IsChangeableRatio, c.Debit, c.Credit, await customFields.GetAsync(CustomFieldTarget.CostCenter, id, ct));
     }
 
     public Task<Guid> CreateAsync(CostCenterRequest request, CancellationToken ct = default) =>
@@ -42,6 +44,7 @@ public sealed class CostCenterService(
                 await MoveAsync(center, parentId, ct);
             await costCenters.AddAsync(center, ct);
             await SetItemsAsync(center, request.Items, ct);
+            await customFields.SaveAsync(CustomFieldTarget.CostCenter, center.Id, request.CustomFields, isNew: true, ct);
             return center.Id;
         }, ct);
 
@@ -55,6 +58,7 @@ public sealed class CostCenterService(
                     || await entries.Query().AnyAsync(e => e.Lines.Any(l => l.CostCenterId == id), ct));
             Apply(center, request);
             await SetItemsAsync(center, request.Items, ct);
+            await customFields.SaveAsync(CustomFieldTarget.CostCenter, id, request.CustomFields, isNew: false, ct);
             return true;
         }, ct);
 
@@ -72,6 +76,7 @@ public sealed class CostCenterService(
             center.EnsureCanDelete(await costCenters.Query().AnyAsync(c => c.ParentId == id, ct),
                 await usage.IsUsedAsync<CostCenter>(id, ct));
             costCenterItems.RemoveRange(await costCenterItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
+            await customFields.DeleteAsync(CustomFieldTarget.CostCenter, id, ct);
             costCenters.Remove(center);
             return true;
         }, ct);

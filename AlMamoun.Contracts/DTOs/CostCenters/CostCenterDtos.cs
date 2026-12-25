@@ -16,6 +16,8 @@ public sealed record CostCenterRequest
     public IReadOnlyList<CompositeItemRequest>? Items { get; init; }
     /// <summary>هل يُسمح بتغيير نسب المركز التوزيعي داخل المستند؟</summary>
     public bool? IsChangeableRatio { get; init; }
+    /// <summary>قيم الحقول الإضافية. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
+    public IReadOnlyList<CustomFieldInput>? CustomFields { get; init; }
 }
 
 public sealed record CostCenterResponse(
@@ -27,7 +29,8 @@ public sealed record CostCenterResponse(
 /// <summary>بطاقة المركز كاملة.</summary>
 public sealed record CostCenterDetails(
     Guid Id, int Number, string Code, string Name, string LatinName, string Notes, int Security, Guid ParentId, CostCenterType Type,
-    IReadOnlyList<CompositeItemResponse> Items, bool IsChangeableRatio, decimal Debit, decimal Credit)
+    IReadOnlyList<CompositeItemResponse> Items, bool IsChangeableRatio, decimal Debit, decimal Credit,
+    IReadOnlyList<CustomFieldValueResponse> CustomFields)
 {
     public decimal Balance => Debit - Credit;
 }

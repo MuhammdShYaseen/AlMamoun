@@ -22,6 +22,7 @@ public sealed class CustomerService(
     AccountService accountService,
     CardScope scope,
     ConditionFilter conditions,
+    CustomFieldEditor customFields,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICustomerService
 {
@@ -44,7 +45,8 @@ public sealed class CustomerService(
             Prefix = c.Prefix, Suffix = c.Suffix, Nationality = c.Nationality, Gender = c.Gender, Certificate = c.Certificate,
             Job = c.Job, JobCategory = c.JobCategory, Hobbies = c.Hobbies,
             DateOfBirth = c.DateOfBirth == Entity.NoDate ? null : c.DateOfBirth,
-            UserField1 = c.UserField1, UserField2 = c.UserField2, UserField3 = c.UserField3, UserField4 = c.UserField4
+            UserField1 = c.UserField1, UserField2 = c.UserField2, UserField3 = c.UserField3, UserField4 = c.UserField4,
+            CustomFields = await customFields.GetAsync(CustomFieldTarget.Customer, id, ct)
         };
     }
 
@@ -95,6 +97,7 @@ public sealed class CustomerService(
             customer.Update(number: await customers.Query().NextNumberAsync(c => c.Number, ct), security: 1);
             await ApplyAsync(customer, request, ct);
             await customers.AddAsync(customer, ct);
+            await customFields.SaveAsync(CustomFieldTarget.Customer, customer.Id, request.CustomFields, isNew: true, ct);
             return customer.Id;
         }, ct);
 
@@ -109,6 +112,7 @@ public sealed class CustomerService(
                 customer.ChangeAccount(accountId);
             }
             await ApplyAsync(customer, request, ct);
+            await customFields.SaveAsync(CustomFieldTarget.Customer, id, request.CustomFields, isNew: false, ct);
             return true;
         }, ct);
 
@@ -122,6 +126,7 @@ public sealed class CustomerService(
 
             prices.RemoveRange(await prices.Query().Where(p => p.CustomerId == id).ToListAsync(ct));
             routes.RemoveRange(await routes.Query().Where(r => r.CustomerId == id).ToListAsync(ct));
+            await customFields.DeleteAsync(CustomFieldTarget.Customer, id, ct);
             customers.Remove(customer);
             if (withAccount)
             {

@@ -1,5 +1,7 @@
-﻿using AlMamoun.Contracts.DTOs.JournalEntries;
+﻿using AlMamoun.Application.Settings;
+using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.JournalEntries;
+using AlMamoun.Domain.Accounting.Payments;
 
 namespace AlMamoun.Application.JournalEntries;
 
@@ -7,6 +9,8 @@ namespace AlMamoun.Application.JournalEntries;
 public sealed class JournalEntrySelector(
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
+    IRepository<PaymentVoucher> vouchers,
+    ConditionFilter conditions,
     CardScope scope)
 {
     internal async Task<IQueryable<JournalEntry>> SelectAsync(JournalEntryFilter? filter, CancellationToken ct)
@@ -39,6 +43,12 @@ public sealed class JournalEntrySelector(
             query = sourceType == JournalEntrySourceType.None
                 ? query.Where(e => !sources.Query().Any(s => s.JournalEntryId == e.Id))
                 : query.Where(e => sources.Query().Any(s => s.JournalEntryId == e.Id && s.SourceType == sourceType));
+        if (f.ConditionId is { } conditionId && conditionId != Guid.Empty)
+        {
+            var matched = (await conditions.ApplyAsync(vouchers.Query(), conditionId, ct)).Select(v => v.Id);
+            query = query.Where(e => sources.Query().Any(s => s.JournalEntryId == e.Id
+                && s.SourceType == JournalEntrySourceType.PaymentVoucher && matched.Contains(s.SourceId)));
+        }
 
         return await SelectByLineAsync(query, f, ct);
     }

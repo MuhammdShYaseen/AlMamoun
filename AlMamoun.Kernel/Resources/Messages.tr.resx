@@ -1058,7 +1058,7 @@
     <value>"{0}" adında bir satış fiyatı yok.</value>
   </data>
   <data name="ConditionKindMismatch" xml:space="preserve">
-    <value>"{0}" koşulu diğer türdendir: malzeme koşulları malzemelere, müşteri koşulları müşterilere uygulanır.</value>
+    <value>"{0}" koşulu başka bir türdendir: her koşul yalnızca malzemelere, müşterilere veya makbuzlara uygulanır.</value>
   </data>
   <data name="TypeNotFound" xml:space="preserve">
     <value>Türlerden biri bulunamadı.</value>
@@ -1098,5 +1098,74 @@
   </data>
   <data name="MaterialPriceType_EndUser" xml:space="preserve">
     <value>Son kullanıcı</value>
+  </data>
+  <data name="CustomFieldNameInvalid" xml:space="preserve">
+    <value>{0} alan adı çift tırnak içeremez.</value>
+  </data>
+  <data name="CustomFieldValueInvalid" xml:space="preserve">
+    <value>"{0}" değeri {1} alanına uygun değil.</value>
+  </data>
+  <data name="CustomFieldNoDefault" xml:space="preserve">
+    <value>{0} tarih alanının varsayılan değeri olamaz.</value>
+  </data>
+  <data name="CustomFieldNotInList" xml:space="preserve">
+    <value>"{0}" değeri {1} alanının listesinde yok.</value>
+  </data>
+  <data name="CustomFieldListOnly" xml:space="preserve">
+    <value>{0} alanı liste değildir, liste değerleri olamaz.</value>
+  </data>
+  <data name="CustomFieldRequired" xml:space="preserve">
+    <value>{0} alanı zorunludur.</value>
+  </data>
+  <data name="CustomFieldRepeated" xml:space="preserve">
+    <value>{1} alanındaki "{0}" değeri başka bir kayıtta kullanılıyor.</value>
+  </data>
+  <data name="CustomFieldHasRepeatedValues" xml:space="preserve">
+    <value>Bazı değerleri tekrarlandığı için {0} alanı benzersiz yapılamaz.</value>
+  </data>
+  <data name="CustomFieldNotAllowed" xml:space="preserve">
+    <value>{0} alanı bu kartta veya türde kullanılamaz.</value>
+  </data>
+  <data name="CustomFieldUnknown" xml:space="preserve">
+    <value>Özel alanlardan biri bu karta veya belgeye ait değil.</value>
+  </data>
+  <data name="CustomFieldTargetUsed" xml:space="preserve">
+    <value>{0} için başka bir özel alan grubu zaten bağlı.</value>
+  </data>
+  <data name="CustomFieldInCondition" xml:space="preserve">
+    <value>{0} kaldırılamaz, çünkü "{1}" kayıtlı koşulu alanlarını kullanıyor.</value>
+  </data>
+  <data name="CustomFieldHasData" xml:space="preserve">
+    <value>{0} kayıtlı değerler içeriyor. Değerlerin de silinmesini onaylayın.</value>
+  </data>
+  <data name="CustomFieldOrderInvalid" xml:space="preserve">
+    <value>Sıralama, {0} grubunun tüm alanlarını bir kez içermelidir.</value>
+  </data>
+  <data name="CustomFieldTarget_Material" xml:space="preserve">
+    <value>malzemeler</value>
+  </data>
+  <data name="CustomFieldTarget_Customer" xml:space="preserve">
+    <value>müşteriler</value>
+  </data>
+  <data name="CustomFieldTarget_Bill" xml:space="preserve">
+    <value>faturalar</value>
+  </data>
+  <data name="CustomFieldTarget_Voucher" xml:space="preserve">
+    <value>makbuzlar</value>
+  </data>
+  <data name="CustomFieldTarget_CostCenter" xml:space="preserve">
+    <value>maliyet merkezleri</value>
+  </data>
+  <data name="CustomFieldTarget_Store" xml:space="preserve">
+    <value>depolar</value>
+  </data>
+  <data name="Entity_CustomField" xml:space="preserve">
+    <value>Özel alan</value>
+  </data>
+  <data name="Entity_CustomFieldGroup" xml:space="preserve">
+    <value>Özel alan grubu</value>
+  </data>
+  <data name="CustomFieldNameUsed" xml:space="preserve">
+    <value>Grupta {0} adlı bir alan zaten var.</value>
   </data>
 </root>

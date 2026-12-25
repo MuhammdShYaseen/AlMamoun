@@ -1,6 +1,6 @@
 ﻿namespace AlMamoun.Domain.Settings.Conditions;
 
-/// <summary>شرط محفوظ على المواد أو الزبائن، يُستعمل في القوائم والتقارير والعروض. الجدول: Cond000</summary>
+/// <summary>شرط محفوظ على المواد أو الزبائن أو السندات، يُستعمل في القوائم والتقارير والعروض. الجدول: Cond000</summary>
 public class SavedCondition : AggregateRoot
 {
     public SavedConditionKind Kind { get; private set; }  // Type
@@ -93,16 +93,22 @@ public class SavedCondition : AggregateRoot
     }
 
     /// <summary>هل يُقارن الحقل كرقم؟</summary>
-    public bool IsNumeric(SavedConditionItem item) => Kind == SavedConditionKind.Material
-        ? (MaterialConditionField)item.FieldNumber is >= MaterialConditionField.Whole and <= MaterialConditionField.EndUser3
-        : (CustomerConditionField)item.FieldNumber is CustomerConditionField.DiscountRatio;
+    public bool IsNumeric(SavedConditionItem item) => Kind switch
+    {
+        SavedConditionKind.Material => (MaterialConditionField)item.FieldNumber is >= MaterialConditionField.Whole and <= MaterialConditionField.EndUser3,
+        SavedConditionKind.Customer => (CustomerConditionField)item.FieldNumber is CustomerConditionField.DiscountRatio,
+        _ => false
+    };
 
     private void EnsureValid(SavedConditionItem item)
     {
-        Ensure(Kind == SavedConditionKind.Material
-                ? Enum.IsDefined((MaterialConditionField)item.FieldNumber)
-                : Enum.IsDefined((CustomerConditionField)item.FieldNumber),
-            "ConditionField", Messages.ConditionFieldNotSupported, this, item.FieldNumber);
+        var isKnown = item.IsCustomField || Kind switch
+        {
+            SavedConditionKind.Material => Enum.IsDefined((MaterialConditionField)item.FieldNumber),
+            SavedConditionKind.Customer => Enum.IsDefined((CustomerConditionField)item.FieldNumber),
+            _ => Enum.IsDefined((VoucherConditionField)item.FieldNumber)
+        };
+        Ensure(isKnown, "ConditionField", Messages.ConditionFieldNotSupported, this, item.FieldNumber);
         Ensure(Enum.IsDefined(item.Operator), "ConditionInvalid", Messages.ConditionInvalid, this);
         Ensure(!IsNumeric(item) || item.Operator < ConditionOperator.Equal || item.NumericValue is not null,
             "ConditionValue", Messages.ConditionValueNotNumber, item.Value);

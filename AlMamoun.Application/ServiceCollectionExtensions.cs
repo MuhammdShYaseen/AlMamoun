@@ -42,6 +42,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IChequePortfolioService, ChequePortfolioService>();
         services.AddScoped<IPictureService, PictureService>();
         services.AddScoped<ISavedConditionService, SavedConditionService>();
+        services.AddScoped<ICustomFieldService, CustomFieldService>();
 
         // ── الأنماط ───────────────────────────────────────────────────────────
         services.AddScoped<IBillTypeService, BillTypeService>();
@@ -71,6 +72,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BranchCards>();
         services.AddScoped<BillStock>();
         services.AddScoped<ConditionFilter>();
+        services.AddScoped<CustomFieldEditor>();
         services.AddScoped<MaterialSelector>();
         services.AddScoped<MaterialParts>();
         services.AddScoped<MaterialAccountsEditor>();

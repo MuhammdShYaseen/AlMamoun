@@ -1058,7 +1058,7 @@
     <value>لا يوجد سعر بيع اسمه "{0}".</value>
   </data>
   <data name="ConditionKindMismatch" xml:space="preserve">
-    <value>الشرط "{0}" من النوع الآخر: شروط المواد تُطبَّق على المواد، وشروط الزبائن على الزبائن.</value>
+    <value>الشرط "{0}" من نوع آخر: كل شرط يُطبَّق على المواد وحدها، أو الزبائن وحدهم، أو السندات وحدها.</value>
   </data>
   <data name="TypeNotFound" xml:space="preserve">
     <value>أحد الأنماط المطلوبة غير موجود.</value>
@@ -1098,5 +1098,74 @@
   </data>
   <data name="MaterialPriceType_EndUser" xml:space="preserve">
     <value>المستهلك</value>
+  </data>
+  <data name="CustomFieldNameInvalid" xml:space="preserve">
+    <value>لا يمكن أن يحتوي اسم الحقل {0} على علامة اقتباس مزدوجة.</value>
+  </data>
+  <data name="CustomFieldValueInvalid" xml:space="preserve">
+    <value>القيمة "{0}" لا تناسب الحقل {1}.</value>
+  </data>
+  <data name="CustomFieldNoDefault" xml:space="preserve">
+    <value>حقل التاريخ {0} لا تكون له قيمة افتراضية.</value>
+  </data>
+  <data name="CustomFieldNotInList" xml:space="preserve">
+    <value>القيمة "{0}" ليست في قائمة الحقل {1}.</value>
+  </data>
+  <data name="CustomFieldListOnly" xml:space="preserve">
+    <value>الحقل {0} ليس قائمة، فلا تكون له قيم يُختار منها.</value>
+  </data>
+  <data name="CustomFieldRequired" xml:space="preserve">
+    <value>الحقل {0} إلزامي.</value>
+  </data>
+  <data name="CustomFieldRepeated" xml:space="preserve">
+    <value>القيمة "{0}" في الحقل {1} مستعملة في سجل آخر.</value>
+  </data>
+  <data name="CustomFieldHasRepeatedValues" xml:space="preserve">
+    <value>لا يمكن منع التكرار في الحقل {0}، لأن بعض قيمه مكررة.</value>
+  </data>
+  <data name="CustomFieldNotAllowed" xml:space="preserve">
+    <value>الحقل {0} غير متاح في هذه البطاقة أو هذا النمط.</value>
+  </data>
+  <data name="CustomFieldUnknown" xml:space="preserve">
+    <value>أحد الحقول الإضافية لا يخص هذه البطاقة أو هذا المستند.</value>
+  </data>
+  <data name="CustomFieldTargetUsed" xml:space="preserve">
+    <value>توجد مجموعة حقول أخرى مرتبطة أصلاً بـ {0}.</value>
+  </data>
+  <data name="CustomFieldInCondition" xml:space="preserve">
+    <value>لا يمكن إزالة {0}، لأن الشرط المحفوظ "{1}" يستعمل حقولها.</value>
+  </data>
+  <data name="CustomFieldHasData" xml:space="preserve">
+    <value>في {0} قيم محفوظة. أكّد حذف القيم معها.</value>
+  </data>
+  <data name="CustomFieldOrderInvalid" xml:space="preserve">
+    <value>يجب أن يحتوي الترتيب كل حقول {0} مرة واحدة.</value>
+  </data>
+  <data name="CustomFieldTarget_Material" xml:space="preserve">
+    <value>المواد</value>
+  </data>
+  <data name="CustomFieldTarget_Customer" xml:space="preserve">
+    <value>الزبائن</value>
+  </data>
+  <data name="CustomFieldTarget_Bill" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="CustomFieldTarget_Voucher" xml:space="preserve">
+    <value>السندات</value>
+  </data>
+  <data name="CustomFieldTarget_CostCenter" xml:space="preserve">
+    <value>مراكز الكلفة</value>
+  </data>
+  <data name="CustomFieldTarget_Store" xml:space="preserve">
+    <value>المستودعات</value>
+  </data>
+  <data name="Entity_CustomField" xml:space="preserve">
+    <value>الحقل الإضافي</value>
+  </data>
+  <data name="Entity_CustomFieldGroup" xml:space="preserve">
+    <value>مجموعة الحقول الإضافية</value>
+  </data>
+  <data name="CustomFieldNameUsed" xml:space="preserve">
+    <value>في المجموعة حقل آخر اسمه {0}.</value>
   </data>
 </root>

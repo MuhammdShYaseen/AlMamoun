@@ -2,6 +2,9 @@
 using System.Linq.Expressions;
 using AlMamoun.Application.Materials;
 using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.Currencies;
+using AlMamoun.Domain.Accounting.JournalEntries;
+using AlMamoun.Domain.Accounting.Payments;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Settings.Conditions;
@@ -9,10 +12,19 @@ using AlMamoun.Domain.Settings.Conditions;
 namespace AlMamoun.Application.Settings;
 
 /// <summary>
-/// يطبّق الشرط المحفوظ على المواد أو الزبائن.
-/// المصدر: prcGetMatsList و fnGetConditionStr2 و fnGetGroupAndParentsCond، و prcGetCustsList و fnGetCustConditionStr و fnGetCustDefPeiceCond.
+/// يطبّق الشرط المحفوظ على المواد أو الزبائن أو السندات.
+/// المصدر: prcGetMatsList و fnGetConditionStr2 و fnGetGroupAndParentsCond، و prcGetCustsList و fnGetCustConditionStr و fnGetCustDefPeiceCond،
+/// و prcGetEntriesList و fnGetEntryConditionStr. وللحقول الإضافية: fnGetCustFld و fnGetCustFldCondStr.
 /// </summary>
-public sealed class ConditionFilter(IRepository<SavedCondition> conditions, IRepository<MaterialGroup> groups, IRepository<Account> accounts)
+public sealed class ConditionFilter(
+    IRepository<SavedCondition> conditions,
+    IRepository<MaterialGroup> groups,
+    IRepository<Account> accounts,
+    IRepository<Currency> currencies,
+    IRepository<JournalEntry> entries,
+    IRepository<JournalEntrySource> sources,
+    CustomFieldEditor customFields,
+    ICustomFieldStore customValues)
 {
     /// <param name="conditionId">إذا كان فارغاً تبقى القائمة كما هي.</param>
     internal async Task<IQueryable<Material>> ApplyAsync(IQueryable<Material> materials, Guid? conditionId, CancellationToken ct) =>
@@ -23,16 +35,24 @@ public sealed class ConditionFilter(IRepository<SavedCondition> conditions, IRep
     /// <param name="conditionId">إذا كان فارغاً تبقى القائمة كما هي.</param>
     internal async Task<IQueryable<Customer>> ApplyAsync(IQueryable<Customer> customers, Guid? conditionId, CancellationToken ct) =>
         await LoadAsync(conditionId, SavedConditionKind.Customer, ct) is { } condition
-            ? customers.Where(BuildCustomerTest(condition))
+            ? customers.Where(await BuildCustomerTestAsync(condition, ct))
             : customers;
+
+    /// <param name="conditionId">إذا كان فارغاً تبقى القائمة كما هي.</param>
+    internal async Task<IQueryable<PaymentVoucher>> ApplyAsync(IQueryable<PaymentVoucher> vouchers, Guid? conditionId, CancellationToken ct) =>
+        await LoadAsync(conditionId, SavedConditionKind.Voucher, ct) is { } condition
+            ? vouchers.Where(await BuildVoucherTestAsync(condition, ct))
+            : vouchers;
 
     /// <summary>يرمي خطأ إذا كان في الشرط ما لا يمكن تطبيقه.</summary>
     internal async Task EnsureApplicableAsync(SavedCondition condition, CancellationToken ct)
     {
         if (condition.Kind == SavedConditionKind.Material)
             await BuildMaterialTestAsync(condition, ct);
+        else if (condition.Kind == SavedConditionKind.Customer)
+            await BuildCustomerTestAsync(condition, ct);
         else
-            BuildCustomerTest(condition);
+            await BuildVoucherTestAsync(condition, ct);
     }
 
     private async Task<SavedCondition?> LoadAsync(Guid? id, SavedConditionKind kind, CancellationToken ct)
@@ -50,16 +70,16 @@ public sealed class ConditionFilter(IRepository<SavedCondition> conditions, IRep
 
     private async Task<Expression<Func<Material, bool>>> BuildMaterialTestAsync(SavedCondition condition, CancellationToken ct)
     {
-        var groupTests = new Dictionary<Guid, Expression<Func<Material, bool>>>();
+        var ready = await BuildCustomFieldTestsAsync<Material>(condition, CustomFieldTarget.Material, ct);
         foreach (var item in condition.Items)
             if ((MaterialConditionField)item.FieldNumber is MaterialConditionField.GroupName or MaterialConditionField.GroupCode)
             {
                 var groupIds = await FindGroupsAsync(item, ct);
-                groupTests[item.Id] = m => groupIds.Contains(m.GroupId);
+                ready[item.Id] = m => groupIds.Contains(m.GroupId);
             }
 
         return condition.Combine(
-            item => groupTests.TryGetValue(item.Id, out var test) ? test : Test(condition, item, TextOf, NumberOf),
+            item => ready.TryGetValue(item.Id, out var test) ? test : Test(condition, item, TextOf, NumberOf),
             Predicates.And, Predicates.Or);
 
         static Expression<Func<Material, string>>? TextOf(int field) => (MaterialConditionField)field switch
@@ -122,12 +142,13 @@ public sealed class ConditionFilter(IRepository<SavedCondition> conditions, IRep
 
     // ── الزبائن ──────────────────────────────────────────────────────────────
 
-    private Expression<Func<Customer, bool>> BuildCustomerTest(SavedCondition condition)
+    private async Task<Expression<Func<Customer, bool>>> BuildCustomerTestAsync(SavedCondition condition, CancellationToken ct)
     {
+        var ready = await BuildCustomFieldTestsAsync<Customer>(condition, CustomFieldTarget.Customer, ct);
         var allAccounts = accounts.Query();
         return condition.Combine(
-            item => (CustomerConditionField)item.FieldNumber == CustomerConditionField.DefaultPrice
-                ? DefaultPriceTest(item)
+            item => ready.TryGetValue(item.Id, out var test) ? test
+                : (CustomerConditionField)item.FieldNumber == CustomerConditionField.DefaultPrice ? DefaultPriceTest(item)
                 : Test(condition, item, TextOf, NumberOf),
             Predicates.And, Predicates.Or);
 
@@ -204,6 +225,55 @@ public sealed class ConditionFilter(IRepository<SavedCondition> conditions, IRep
             ConditionOperator.Less => compare.Compare(name, value, options) < 0,
             _ => compare.Compare(name, value, options) <= 0
         };
+    }
+
+    // ── السندات ──────────────────────────────────────────────────────────────
+
+    /// <summary>حقول السند الثابتة تُقرأ من قيده، والإضافية من السند نفسه.</summary>
+    private async Task<Expression<Func<PaymentVoucher, bool>>> BuildVoucherTestAsync(SavedCondition condition, CancellationToken ct)
+    {
+        var ready = await BuildCustomFieldTestsAsync<PaymentVoucher>(condition, CustomFieldTarget.Voucher, ct);
+        var allCurrencies = currencies.Query();
+        return condition.Combine(item => ready.TryGetValue(item.Id, out var test) ? test : EntryTest(item), Predicates.And, Predicates.Or);
+
+        Expression<Func<PaymentVoucher, bool>> EntryTest(SavedConditionItem item)
+        {
+            var matched = entries.Query().IgnoreAutoIncludes().Where(Test<JournalEntry>(condition, item, TextOf, _ => null)).Select(e => e.Id);
+            var voucherIds = sources.Query()
+                .Where(s => s.SourceType == JournalEntrySourceType.PaymentVoucher && matched.Contains(s.JournalEntryId)).Select(s => s.SourceId);
+            return v => voucherIds.Contains(v.Id);
+        }
+
+        Expression<Func<JournalEntry, string>>? TextOf(int field) => (VoucherConditionField)field switch
+        {
+            VoucherConditionField.CurrencyCode => e => allCurrencies.Where(c => c.Id == e.CurrencyId).Select(c => c.Code).FirstOrDefault()!,
+            VoucherConditionField.CurrencyName => e => allCurrencies.Where(c => c.Id == e.CurrencyId).Select(c => c.Name).FirstOrDefault()!,
+            VoucherConditionField.Notes => e => e.Notes,
+            _ => null
+        };
+    }
+
+    // ── الحقول الإضافية ──────────────────────────────────────────────────────
+
+    /// <summary>
+    /// شروط البنود التي على حقول إضافية، بمعرّف البند. السجل الذي ليست له قيمة لا يحقق أي شرط على الحقل، كما في الأصل.
+    /// </summary>
+    private async Task<Dictionary<Guid, Expression<Func<T, bool>>>> BuildCustomFieldTestsAsync<T>(
+        SavedCondition condition, CustomFieldTarget target, CancellationToken ct) where T : AggregateRoot
+    {
+        var tests = new Dictionary<Guid, Expression<Func<T, bool>>>();
+        if (!condition.Items.Any(i => i.IsCustomField))
+            return tests;
+
+        var (table, fields) = await customFields.GetConditionFieldsAsync(target, ct);
+        foreach (var item in condition.Items.Where(i => i.IsCustomField))
+        {
+            if (!fields.TryGetValue(item.FieldNumber, out var field))
+                throw new DomainException("ConditionField", Messages.ConditionFieldNotSupported, condition, item.FieldNumber);
+            var owners = customValues.FindOwners(table, field, item.Operator, field.ToConditionValue(item.Operator, item.Value));
+            tests[item.Id] = card => owners.Contains(card.Id);
+        }
+        return tests;
     }
 
     // ── البند الواحد ─────────────────────────────────────────────────────────

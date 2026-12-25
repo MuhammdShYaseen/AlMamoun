@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -14,15 +15,20 @@ public sealed class VoucherService(
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
     JournalEntrySelector selector,
+    ConditionFilter conditions,
+    CustomFieldEditor customFields,
     Ledger ledger,
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
     IUnitOfWork unitOfWork) : IVoucherService
 {
-    public async Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default) =>
-        await Responses(vouchers.Query().Where(v => v.Id == id)).FirstOrDefaultAsync(ct)
+    public async Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var voucher = await Responses(vouchers.Query().Where(v => v.Id == id)).FirstOrDefaultAsync(ct)
             ?? throw RepositoryExtensions.NotFound<PaymentVoucher>();
+        return voucher with { CustomFields = await customFields.GetAsync(CustomFieldTarget.Voucher, id, ct, voucher.TypeId) };
+    }
 
     public async Task<PagedResult<VoucherResponse>> GetListAsync(
         VoucherFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
@@ -37,6 +43,7 @@ public sealed class VoucherService(
             var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
             voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
             await vouchers.AddAsync(voucher, ct);
+            await customFields.SaveAsync(CustomFieldTarget.Voucher, voucher.Id, request.CustomFields, isNew: true, ct, type.Id);
             return await SaveAsync(voucher, type, request, null, ct);
         }, ct);
 
@@ -50,6 +57,7 @@ public sealed class VoucherService(
             var isMoved = branchId != voucher.BranchId;
             if (isMoved || (request.Number is { } number && number != voucher.Number))
                 voucher.Update(branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
+            await customFields.SaveAsync(CustomFieldTarget.Voucher, id, request.CustomFields, isNew: false, ct, type.Id);
             var oldNumber = await ledger.DeleteByDocumentAsync(id, ct);
             return await SaveAsync(voucher, type, request, isMoved ? null : oldNumber, ct);
         }, ct);
@@ -59,6 +67,7 @@ public sealed class VoucherService(
         {
             var voucher = await vouchers.GetRequiredAsync(id, ct);
             await ledger.DeleteByDocumentAsync(id, ct);
+            await customFields.DeleteAsync(CustomFieldTarget.Voucher, id, ct);
             vouchers.Remove(voucher);
             return true;
         }, ct);
@@ -99,6 +108,7 @@ public sealed class VoucherService(
             query = query.Where(v => v.BranchId == branchId);
         if (f.CurrencyId is { } currencyId)
             query = query.Where(v => v.CurrencyId == currencyId);
+        query = await conditions.ApplyAsync(query, f.ConditionId, ct);
 
         // بقية الشروط على القيد. وبدونها يظهر السند حتى لو لم يكن له قيد
         var entryFilter = new JournalEntryFilter

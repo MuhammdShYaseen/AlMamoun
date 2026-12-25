@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Stores;
+﻿using AlMamoun.Application.Settings;
+using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Inventory.Stores;
 
@@ -10,6 +11,7 @@ public sealed class StoreService(
     IRepository<StoreItem> storeItems,
     IRepository<Account> accounts,
     CardScope scope,
+    CustomFieldEditor customFields,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IStoreService
 {
@@ -29,7 +31,8 @@ public sealed class StoreService(
             select new { x.Id, x.Code, x.Name, x.LatinName }).ToListAsync(ct);
         return new StoreDetails(s.Id, s.Number, s.Code, s.Name, s.LatinName, s.ParentId, s.Kind,
             [.. items.Select(i => new CompositeItemResponse(i.Id, i.Code, LocalName.Of(i.Name, i.LatinName), 0))],
-            s.AccountId, s.Keeper, s.Address, s.Notes, s.StorageCapacity, s.IsActive, s.Security);
+            s.AccountId, s.Keeper, s.Address, s.Notes, s.StorageCapacity, s.IsActive, s.Security,
+            await customFields.GetAsync(CustomFieldTarget.Store, id, ct));
     }
 
     public Task<Guid> CreateAsync(StoreRequest request, CancellationToken ct = default) =>
@@ -43,6 +46,7 @@ public sealed class StoreService(
                 await MoveAsync(store, parentId, ct);
             await stores.AddAsync(store, ct);
             await SetItemsAsync(store, request.ItemIds, ct);
+            await customFields.SaveAsync(CustomFieldTarget.Store, store.Id, request.CustomFields, isNew: true, ct);
             return store.Id;
         }, ct);
 
@@ -55,6 +59,7 @@ public sealed class StoreService(
                 store.EnsureCanChangeKind(kind, await stores.Query().AnyAsync(s => s.ParentId == id, ct) || await IsUsedAsync(id, ct));
             await ApplyAsync(store, request, ct);
             await SetItemsAsync(store, request.ItemIds, ct);
+            await customFields.SaveAsync(CustomFieldTarget.Store, id, request.CustomFields, isNew: false, ct);
             return true;
         }, ct);
 
@@ -71,6 +76,7 @@ public sealed class StoreService(
             var store = await stores.GetRequiredAsync(id, ct);
             store.EnsureCanDelete(await stores.Query().AnyAsync(s => s.ParentId == id, ct), await IsUsedAsync(id, ct));
             storeItems.RemoveRange(await storeItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
+            await customFields.DeleteAsync(CustomFieldTarget.Store, id, ct);
             stores.Remove(store);
             return true;
         }, ct);

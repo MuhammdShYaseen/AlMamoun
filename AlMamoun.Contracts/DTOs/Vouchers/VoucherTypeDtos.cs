@@ -61,6 +61,8 @@ public sealed record VoucherTypeRequest
 
     /// <summary>أعمدة شاشة السند الظاهرة، بترتيب ظهورها. يلزم اسم الحساب.</summary>
     public IReadOnlyList<EntryColumn>? Columns { get; init; }
+    /// <summary>الحقول الإضافية التي تظهر في مستندات النمط. القائمة المرسلة تحل محل السابقة كلها.</summary>
+    public IReadOnlyList<Guid>? CustomFieldIds { get; init; }
 }
 
 public sealed record VoucherTypeResponse(
@@ -128,4 +130,6 @@ public sealed record VoucherTypeDetails
     public required DateTime StopDate { get; init; }
 
     public required IReadOnlyList<EntryColumn> Columns { get; init; }
+    /// <summary>الحقول الإضافية التي تظهر في مستندات النمط، بترتيبها.</summary>
+    public IReadOnlyList<Guid> CustomFieldIds { get; init; } = [];
 }

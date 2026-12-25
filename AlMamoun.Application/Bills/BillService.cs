@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.BillTypes;
@@ -30,6 +31,7 @@ public sealed class BillService(
     MaterialParts parts,
     Ledger ledger,
     DocumentDistributions distributions,
+    CustomFieldEditor customFields,
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
@@ -62,7 +64,8 @@ public sealed class BillService(
             })],
             [.. b.Adjustments.OrderBy(a => a.Number).Select(a =>
                 new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
-            await distributions.GetAsync(id, DistributionFields, ct), b.BranchId);
+            await distributions.GetAsync(id, DistributionFields, ct), b.BranchId,
+            await customFields.GetAsync(CustomFieldTarget.Bill, id, ct, type.Id));
     }
 
     public Task<PagedResult<BillSummary>> GetListAsync(
@@ -91,6 +94,7 @@ public sealed class BillService(
             bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: await NextNumberAsync(type.Id, branchId, ct));
             await FillAsync(bill, type, request, ct);
             await bills.AddAsync(bill, ct);
+            await customFields.SaveAsync(CustomFieldTarget.Bill, bill.Id, request.CustomFields, isNew: true, ct, type.Id);
             // حفظ ضمن الـ transaction نفسها، لأن الترحيل يقرأ الأرقام التسلسلية من القاعدة
             await unitOfWork.SaveChangesAsync(ct);
 
@@ -109,6 +113,7 @@ public sealed class BillService(
             var type = await types.GetRequiredAsync(bill.BillTypeId, ct);
             var branchId = await branches.ResolveAsync(request.BranchId, bill.BranchId, ct);
             var isMoved = branchId != bill.BranchId;
+            await customFields.SaveAsync(CustomFieldTarget.Bill, id, request.CustomFields, isNew: false, ct, type.Id);
             var wasPosted = bill.IsPosted;
             if (wasPosted)
                 await stock.UnpostAsync(bill, type, ct);
@@ -149,6 +154,7 @@ public sealed class BillService(
             await stock.RemoveSerialsAsync(id, ct);
             await distributions.DeleteAsync(id, ct);
             relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
+            await customFields.DeleteAsync(CustomFieldTarget.Bill, id, ct);
             bills.Remove(bill);
             return true;
         }, ct);
