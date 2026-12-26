@@ -22,6 +22,7 @@ public sealed class BillTypeService(
     IRepository<UserDiscountLimit> discountLimits,
     IRepository<BillTypeCustomField> billTypeFields,
     IRepository<BillTypeReportOrder> reportOrders,
+    IRepository<SalesReturnTypeLink> returnLinks,
     IRepository<Account> accounts,
     IRepository<Store> stores,
     IRepository<CostCenter> costCenters,
@@ -82,7 +83,8 @@ public sealed class BillTypeService(
                     Name = x.Name, IsPercent = x.IsPercent, Value = x.Value, AccountId = x.AccountId, IsWithheld = x.IsWithheld
                 }).ToListAsync(ct),
             Distributions = await distributions.GetAsync(id, DistributionFields, ct),
-            CustomFieldIds = await customFields.GetSelectedAsync(CustomFieldTarget.Bill, id, ct)
+            CustomFieldIds = await customFields.GetSelectedAsync(CustomFieldTarget.Bill, id, ct),
+            ReturnTypeId = await returnLinks.Query().Where(l => l.SalesTypeId == id).OrderBy(l => l.Number).Select(l => l.ReturnTypeId).FirstOrDefaultAsync(ct)
         };
     }
 
@@ -117,7 +119,8 @@ public sealed class BillTypeService(
         type.EnsureCanDelete(await usage.IsUsedAsync<BillType>(type.Id, ct,
         [
             typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit),
-            typeof(CustomFieldSelection), typeof(BillTypeCustomField), typeof(BillTypeReportOrder), .. ignored
+            typeof(CustomFieldSelection), typeof(BillTypeCustomField), typeof(BillTypeReportOrder), typeof(SalesReturnTypeLink),
+            .. ignored
         ]));
 
     internal async Task RemoveAsync(BillType type, CancellationToken ct, params Type[] ignored)
@@ -130,6 +133,7 @@ public sealed class BillTypeService(
         materialAccounts.RemoveRange(await materialAccounts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
         discountLimits.RemoveRange(await discountLimits.Query().Where(l => l.BillTypeId == id).ToListAsync(ct));
         billTypeFields.RemoveRange(await billTypeFields.Query().Where(f => f.BillTypeId == id).ToListAsync(ct));
+        returnLinks.RemoveRange(await returnLinks.Query().Where(l => l.SalesTypeId == id || l.ReturnTypeId == id).ToListAsync(ct));
         await customFields.DeleteSelectionsAsync(id, ct);
         await RemoveFromReportOrdersAsync(id, ct);
         types.Remove(type);
@@ -187,6 +191,7 @@ public sealed class BillTypeService(
         await SetSalesTaxesAsync(type, r.SalesTaxes, ct);
         await distributions.SetAsync(type.Id, r.Distributions, DistributionFields, ct);
         await SyncMaturityAlertAsync(type, ct);
+        await SetReturnTypeAsync(type, r.ReturnTypeId, ct);
         await customFields.SetSelectedAsync(CustomFieldTarget.Bill, type.Id, r.CustomFieldIds, ct);
     }
 
@@ -215,6 +220,22 @@ public sealed class BillTypeService(
         salesTaxes.RemoveRange(await salesTaxes.Query().Where(t => t.BillTypeId == type.Id).ToListAsync(ct));
         await salesTaxes.AddRangeAsync(requested.Select((t, i) =>
             new BillTypeSalesTax(type.Id, i + 1, t.Name, t.IsPercent, t.Value, t.AccountId, t.IsWithheld)), ct);
+    }
+
+    /// <param name="returnTypeId">null يُبقي الربط الحالي، و Guid.Empty يلغيه.</param>
+    private async Task SetReturnTypeAsync(BillType type, Guid? returnTypeId, CancellationToken ct)
+    {
+        if (returnTypeId is not { } id)
+            return;
+        var links = await returnLinks.Query().Where(l => l.SalesTypeId == type.Id).OrderBy(l => l.Number).ToListAsync(ct);
+        returnLinks.RemoveRange(links.Skip(id == Guid.Empty ? 0 : 1));
+        if (id == Guid.Empty)
+            return;
+        var returnType = await types.GetRequiredAsync(id, ct);
+        if (links.Count > 0)
+            links[0].ChangeReturnType(type, returnType);
+        else
+            await returnLinks.AddAsync(new SalesReturnTypeLink(type, returnType, await returnLinks.Query().NextNumberAsync(l => l.Number, ct)), ct);
     }
 
     /// <summary>أنماط الطلبيات والأنماط ذات شروط الدفع لها سطر في تنبيهات الاستحقاق. المصدر: trg_bt000_MaturityBills.</summary>

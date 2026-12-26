@@ -67,6 +67,18 @@ public sealed record BillRequest
     public IReadOnlyList<CustomFieldInput>? CustomFields { get; init; }
 }
 
+/// <summary>البيان وملاحظات الأقلام، وهي وحدها تُعدّل دون فك الترحيل.</summary>
+public sealed record BillNotesRequest
+{
+    /// <summary>إذا لم يُرسل يبقى كما هو.</summary>
+    public string? Notes { get; init; }
+    /// <summary>القلم الذي لا يُرسل تبقى ملاحظته كما هي.</summary>
+    public IReadOnlyList<BillItemNote> Items { get; init; } = [];
+}
+
+/// <param name="Number">رقم القلم في الفاتورة.</param>
+public sealed record BillItemNote(int Number, string Notes);
+
 public sealed record BillItemResponse(
     int Number, Guid MaterialId, string MaterialCode, string MaterialName, MaterialUnit Unit, decimal Quantity,
     decimal BonusQuantity, decimal Price, decimal Discount, decimal Extra, decimal VatRatio, decimal Vat, decimal Profits,

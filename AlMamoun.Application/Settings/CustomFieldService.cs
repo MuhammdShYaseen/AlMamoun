@@ -241,6 +241,7 @@ public sealed class CustomFieldService(
     {
         CustomFieldTarget.Material => SavedConditionKind.Material,
         CustomFieldTarget.Customer => SavedConditionKind.Customer,
+        CustomFieldTarget.Bill => SavedConditionKind.Bill,
         CustomFieldTarget.Voucher => SavedConditionKind.Voucher,
         _ => null
     };

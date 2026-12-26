@@ -11,10 +11,15 @@ namespace AlMamoun.Presentation.Controllers;
 public sealed class BillsController(IBillService service) : ControllerBase
 {
     /// <summary>قائمة الفواتير، الأحدث أولاً.</summary>
+    /// <param name="number">رقم الفاتورة.</param>
+    /// <param name="notes">جزء من البيان.</param>
+    /// <param name="conditionId">شرط فواتير محفوظ، يكفي أن يطابقه قلم واحد.</param>
+    /// <param name="isRelated">المرتبطة بفواتير أخرى فقط، أو غير المرتبطة فقط.</param>
     [HttpGet]
     public Task<PagedResult<BillSummary>> GetList(Guid? billTypeId = null, Guid? customerId = null, DateTime? from = null,
-        DateTime? to = null, bool? isPosted = null, Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(billTypeId, customerId, from, to, isPosted, branchId, page, pageSize, ct);
+        DateTime? to = null, bool? isPosted = null, Guid? branchId = null, int? number = null, string? notes = null, Guid? conditionId = null,
+        bool? isRelated = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
+        service.GetListAsync(billTypeId, customerId, from, to, isPosted, branchId, number, notes, conditionId, isRelated, page, pageSize, ct);
 
     /// <summary>فاتورة كاملة مع أقلامها.</summary>
     [HttpGet("{id:guid}")]
@@ -55,4 +60,24 @@ public sealed class BillsController(IBillService service) : ControllerBase
     [HttpDelete("{id:guid}/entry")]
     public Task DeleteEntry(Guid id, CancellationToken ct) =>
         service.DeleteEntryAsync(id, ct);
+
+    /// <summary>تعديل البيان وملاحظات الأقلام دون فك الترحيل. القيد لا يتغير.</summary>
+    [HttpPut("{id:guid}/notes")]
+    public Task UpdateNotes(Guid id, BillNotesRequest request, CancellationToken ct) =>
+        service.UpdateNotesAsync(id, request, ct);
+
+    /// <summary>الفواتير المرتبطة بهذه الفاتورة، من أي جهة كان الربط.</summary>
+    [HttpGet("{id:guid}/related")]
+    public Task<IReadOnlyList<BillSummary>> GetRelated(Guid id, CancellationToken ct) =>
+        service.GetRelatedAsync(id, ct);
+
+    /// <summary>ربط فاتورتين.</summary>
+    [HttpPost("{id:guid}/related/{relatedId:guid}")]
+    public Task Relate(Guid id, Guid relatedId, CancellationToken ct) =>
+        service.RelateAsync(id, relatedId, ct);
+
+    /// <summary>إلغاء الربط، من أي جهة كان.</summary>
+    [HttpDelete("{id:guid}/related/{relatedId:guid}")]
+    public Task Unrelate(Guid id, Guid relatedId, CancellationToken ct) =>
+        service.UnrelateAsync(id, relatedId, ct);
 }

@@ -10,6 +10,7 @@ using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.FixedAssets.Assets;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
+using System.Linq.Expressions;
 
 namespace AlMamoun.Application.Bills;
 
@@ -25,6 +26,9 @@ public sealed class BillService(
     IRepository<StoreTransfer> transfers,
     IRepository<BillSource> origins,
     IRepository<MaterialRecost> recosts,
+    IRepository<AssemblyBill> assemblies,
+    IRepository<BillCopy> copies,
+    IRepository<BillCollection> collections,
     IRepository<Customer> customers,
     IRepository<MaterialAccounts> materialAccounts,
     IRepository<Asset> assets,
@@ -35,6 +39,7 @@ public sealed class BillService(
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
+    ConditionFilter conditions,
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
@@ -71,19 +76,58 @@ public sealed class BillService(
             await customFields.GetAsync(CustomFieldTarget.Bill, id, ct, type.Id));
     }
 
-    public Task<PagedResult<BillSummary>> GetListAsync(
+    // المصدر: GetBillList و prcFindBills و repRelatedBills
+    public async Task<PagedResult<BillSummary>> GetListAsync(
         Guid? billTypeId = null, Guid? customerId = null, DateTime? from = null, DateTime? to = null, bool? isPosted = null,
-        Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        bills.Query().AsNoTracking().IgnoreAutoIncludes()
+        Guid? branchId = null, int? number = null, string? notes = null, Guid? conditionId = null, bool? isRelated = null, int page = 1,
+        int pageSize = 100, CancellationToken ct = default)
+    {
+        var links = relations.Query();
+        var query = bills.Query().AsNoTracking().IgnoreAutoIncludes()
             .Where(b => billTypeId == null || b.BillTypeId == billTypeId)
             .Where(b => customerId == null || b.CustomerId == customerId)
             .Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to))
             .Where(b => isPosted == null || b.IsPosted == isPosted)
             .Where(b => branchId == null || b.BranchId == branchId)
-            .OrderByDescending(b => b.Date).ThenByDescending(b => b.Number)
-            .Select(b => new BillSummary(b.Id, b.Number, b.Date, b.BillTypeId, b.CustomerId, b.CustomerName, b.PaymentMethod,
-                b.Total, b.TotalDiscount, b.TotalExtra, b.Vat, b.IsPosted, b.BranchId))
-            .ToPagedAsync(page, pageSize, ct);
+            .Where(b => number == null || b.Number == number)
+            .Where(b => notes == null || b.Notes.Contains(notes))
+            .Where(b => isRelated == null || links.Any(l => l.BillId == b.Id || l.RelatedBillId == b.Id) == isRelated);
+        query = await conditions.ApplyAsync(query, conditionId, ct);
+        return await query.OrderByDescending(b => b.Date).ThenByDescending(b => b.Number).Select(ToSummary).ToPagedAsync(page, pageSize, ct);
+    }
+
+    internal static readonly Expression<Func<Bill, BillSummary>> ToSummary = b => new BillSummary(b.Id, b.Number, b.Date, b.BillTypeId,
+        b.CustomerId, b.CustomerName, b.PaymentMethod, b.Total, b.TotalDiscount, b.TotalExtra, b.Vat, b.IsPosted, b.BranchId);
+
+    // ── الفواتير المرتبطة ────────────────────────────────────────────────────
+
+    // المصدر: prcGetRelatedBills و fnGetRelatedBills
+    public async Task<IReadOnlyList<BillSummary>> GetRelatedAsync(Guid id, CancellationToken ct = default)
+    {
+        await bills.GetRequiredAsync(id, ct);
+        var ids = LinksOf(id).Select(r => r.BillId == id ? r.RelatedBillId : r.BillId);
+        return await bills.Query().AsNoTracking().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id))
+            .OrderBy(b => b.Date).ThenBy(b => b.Number).Select(ToSummary).ToListAsync(ct);
+    }
+
+    public Task RelateAsync(Guid id, Guid relatedId, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            await bills.LoadRequiredAsync([id, relatedId], ct);
+            var exists = await LinksOf(id).AnyAsync(r => r.BillId == relatedId || r.RelatedBillId == relatedId, ct);
+            await relations.AddAsync(new BillRelation(id, relatedId, (_, _) => exists), ct);
+            return true;
+        }, ct);
+
+    public Task UnrelateAsync(Guid id, Guid relatedId, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var link = await LinksOf(id).FirstOrDefaultAsync(r => r.BillId == relatedId || r.RelatedBillId == relatedId, ct);
+            relations.Remove(link ?? throw RepositoryExtensions.NotFound<BillRelation>());
+            return true;
+        }, ct);
+
+    private IQueryable<BillRelation> LinksOf(Guid id) => relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id);
 
     // ── الحفظ والحذف ─────────────────────────────────────────────────────────
 
@@ -91,7 +135,7 @@ public sealed class BillService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var type = await types.GetRequiredAsync(request.BillTypeId, ct);
-            EnsureNotTransfer(type);
+            EnsureOrdinary(type);
             var bill = await AddAsync(type, request, null, ct);
             return new SaveResult(bill.Id, bill.Number, await CompleteAsync(bill, type, ct));
         }, ct);
@@ -99,7 +143,7 @@ public sealed class BillService(
     public Task<SaveResult> UpdateAsync(Guid id, BillRequest request, CancellationToken ct = default) =>
         ChangeAsync(id, async (bill, type) =>
         {
-            EnsureNotTransfer(type);
+            EnsureOrdinary(type);
             var branchId = await branches.ResolveAsync(request.BranchId, bill.BranchId, ct);
             // لكل فرع أرقامه
             int? newNumber = branchId == bill.BranchId ? null : await NextNumberAsync(type.Id, branchId, ct);
@@ -130,37 +174,49 @@ public sealed class BillService(
     public Task DeleteEntryAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await EnsureNotInTransferAsync(id, ct);
+            await EnsureStandaloneAsync(id, ct);
             return await ledger.DeleteByDocumentAsync(id, ct) is not null;
+        }, ct);
+
+    /// <summary>يعمل على فاتورة مرحّلة، وعلى فاتورة من مناقلة أو تجميع أيضاً، لأن الكميات والمبالغ لا تتغير.</summary>
+    public Task UpdateNotesAsync(Guid id, BillNotesRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var bill = await bills.GetRequiredAsync(id, ct);
+            bill.ChangeNotes(request.Notes, request.Items.DistinctBy(i => i.Number).ToDictionary(i => i.Number, i => i.Notes));
+            return true;
         }, ct);
 
     private Task<SaveResult> ChangeAsync(
         Guid id, Func<Bill, BillType, Task<IReadOnlyList<DomainWarning>>> change, CancellationToken ct) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await EnsureNotInTransferAsync(id, ct);
+            await EnsureStandaloneAsync(id, ct);
             var bill = await bills.GetRequiredAsync(id, ct);
             var warnings = await change(bill, await types.GetRequiredAsync(bill.BillTypeId, ct));
             return new SaveResult(bill.Id, bill.Number, warnings);
         }, ct);
 
-    private static void EnsureNotTransfer(BillType type)
+    /// <summary>نمط تُحفظ فواتيره وحدها: ليس نمط طلبيات ولا مناقلة ولا تجميع.</summary>
+    internal static void EnsureOrdinary(BillType type)
     {
-        if (type.IsTransfer)
+        if (type.IsPaired || type.IsOrder)
             throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
     }
 
-    /// <summary>فاتورتا المناقلة أو بطاقة التكليف تتغيران معاً، ومنها فقط.</summary>
-    private async Task EnsureNotInTransferAsync(Guid billId, CancellationToken ct)
+    /// <summary>فواتير المناقلة أو بطاقة التكليف أو فاتورة التجميع تتغير معاً، ومنها فقط.</summary>
+    internal async Task EnsureStandaloneAsync(Guid billId, CancellationToken ct)
     {
         if (await transfers.Query().AnyAsync(t => t.OutBillId == billId || t.InBillId == billId, ct))
             throw new DomainException("TransferBill", Messages.BillBelongsToTransfer);
         if (await recosts.Query().AnyAsync(r => r.OutBillId == billId || r.InBillId == billId, ct))
             throw new DomainException("RecostBill", Messages.BillBelongsToRecost);
+        if (await assemblies.Query().AnyAsync(a => a.OutBillId == billId || a.InBillId == billId || a.FinalBillId == billId || a.VirtualFinalBillId == billId, ct))
+            throw new DomainException("AssemblyBill", Messages.BillBelongsToAssembly);
     }
 
     // ── خطوات الحفظ ──────────────────────────────────────────────────────────
-    // تستعملها المناقلة أيضاً. لا تفتح transaction بنفسها، بل تعمل داخل IUnitOfWork.ExecuteAsync
+    // تستعملها كل خدمة تولّد فواتير. لا تفتح transaction بنفسها، بل تعمل داخل IUnitOfWork.ExecuteAsync
 
     /// <summary>ما كان للفاتورة قبل تعديلها، ليُعاد بعده.</summary>
     internal sealed record BillState(bool IsPosted, bool HadEntry, int? EntryNumber);
@@ -186,10 +242,11 @@ public sealed class BillService(
     }
 
     /// <summary>ترحيل الفاتورة الجديدة وتوليد قيدها حسب خيارات النمط.</summary>
-    internal async Task<IReadOnlyList<DomainWarning>> CompleteAsync(Bill bill, BillType type, CancellationToken ct)
+    /// <param name="post">false يتركها دون ترحيل مهما كان النمط.</param>
+    internal async Task<IReadOnlyList<DomainWarning>> CompleteAsync(Bill bill, BillType type, CancellationToken ct, bool post = true)
     {
         var warnings = new List<DomainWarning>();
-        if (type is { AutoPost: true, NoPost: false })
+        if (post && type is { AutoPost: true, NoPost: false })
             warnings.AddRange(await stock.PostAsync(bill, type, ct));
         if (type is { AutoEntry: true, NoEntry: false })
             warnings.AddRange(await GenerateEntryAsync(bill, type, null, ct));
@@ -246,8 +303,39 @@ public sealed class BillService(
         await distributions.DeleteAsync(id, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
+        copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
+        collections.RemoveRange(await collections.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
         await customFields.DeleteAsync(CustomFieldTarget.Bill, id, ct);
         bills.Remove(bill);
+    }
+
+    /// <summary>يحذف بعض أقلام الفاتورة، ويعيد ترحيلها وقيدها كما كانا.</summary>
+    internal async Task<IReadOnlyList<DomainWarning>> RemoveItemsAsync(Bill bill, BillType type, IReadOnlySet<Guid> itemIds, CancellationToken ct)
+    {
+        var wasPosted = bill.IsPosted;
+        if (wasPosted)
+            await stock.UnpostAsync(bill, type, ct);
+        var entryNumber = await ledger.DeleteByDocumentAsync(bill.Id, ct);
+        await stock.RemoveSerialsAsync(bill.Id, ct, itemIds);
+        var materials = await stock.LoadMaterialsAsync(bill, ct);
+        foreach (var itemId in itemIds)
+            bill.RemoveItem(itemId);
+        bill.CalculateVat(type, id => materials[id]);
+        await unitOfWork.SaveChangesAsync(ct);
+        return await RestoreAsync(bill, type, new BillState(wasPosted, entryNumber is not null, entryNumber), ct);
+    }
+
+    /// <summary>يحفظ أثر كل فاتورة قبل التي بعدها. انظر InOrderAsync.</summary>
+    internal async Task<IReadOnlyList<DomainWarning>> InOrderAsync(
+        IEnumerable<Func<Task<IReadOnlyList<DomainWarning>>>> steps, CancellationToken ct)
+    {
+        var warnings = new List<DomainWarning>();
+        foreach (var step in steps)
+        {
+            warnings.AddRange(await step());
+            await unitOfWork.SaveChangesAsync(ct);
+        }
+        return warnings;
     }
 
     /// <summary>يحفظ أثر الفاتورة الأولى قبل الثانية ضمن الـ transaction نفسها، لأن رقم القيد التالي يُقرأ من القاعدة.</summary>
@@ -351,7 +439,7 @@ public sealed class BillService(
             await stock.AddSerialsAsync(bill, item, type, line.SerialNumbers, ct);
     }
 
-    /// <summary>سعر القلم بالعملة الأساسية: المرسل، وإلا فالسعر الافتراضي في النمط، وإلا فالكلفة في المناقلة.</summary>
+    /// <summary>سعر القلم بالعملة الأساسية: المرسل، وإلا فالسعر الافتراضي في النمط، وإلا فالكلفة في المناقلة والتجميع.</summary>
     private async Task<decimal> PriceOfAsync(
         BillType type, Customer? customer, Material material, BillItemRequest line, decimal factor, decimal rate,
         EntryPriceSource? source, CancellationToken ct)
@@ -360,7 +448,7 @@ public sealed class BillService(
             return price * rate;
         var components = material.CalculatePriceFromComponents ? await parts.GetComponentsAsync(material.Id, ct) : [];
         return type.SuggestPrice(customer, t => MaterialParts.SellingPrice(material, components, t, line.Unit), source ?? EntryPriceSource.None)
-            ?? (type.IsTransfer || source is not null ? material.AveragePrice * factor : throw new DomainException("PriceRequired", Messages.BillPriceRequired, material));
+            ?? (type.IsPaired || source is not null ? material.AveragePrice * factor : throw new DomainException("PriceRequired", Messages.BillPriceRequired, material));
     }
 
     private async Task<IReadOnlyList<DomainWarning>> RegenerateEntryAsync(Bill bill, BillType type, CancellationToken ct)

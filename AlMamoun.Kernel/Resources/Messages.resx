@@ -185,7 +185,7 @@
     <value>Bill {0} cannot be deleted because it was generated from an assembly bill.</value>
   </data>
   <data name="BillGroupNotSupported" xml:space="preserve">
-    <value>Orders and transfers are not regular bills; "{0}" cannot be saved here.</value>
+    <value>Orders, transfers and assembly bills are not regular bills; "{0}" cannot be saved here.</value>
   </data>
   <data name="BillHasNoItems" xml:space="preserve">
     <value>The bill has no items.</value>
@@ -1058,7 +1058,7 @@
     <value>No sale price is named "{0}".</value>
   </data>
   <data name="ConditionKindMismatch" xml:space="preserve">
-    <value>Condition "{0}" is of another kind: each condition applies only to materials, to customers or to vouchers.</value>
+    <value>Condition "{0}" is of another kind: each condition applies only to materials, to customers, to bills or to vouchers.</value>
   </data>
   <data name="TypeNotFound" xml:space="preserve">
     <value>One of the types was not found.</value>
@@ -1272,5 +1272,62 @@
   </data>
   <data name="Entity_SerialNumber" xml:space="preserve">
     <value>Serial number</value>
+  </data>
+  <data name="ConditionValueNotDate" xml:space="preserve">
+    <value>The value "{0}" must be a date, such as 2026-01-31, because the field is a date.</value>
+  </data>
+  <data name="PaymentMethodNames_Cash" xml:space="preserve">
+    <value>Cash</value>
+  </data>
+  <data name="PaymentMethodNames_Credit" xml:space="preserve">
+    <value>Later|Credit</value>
+  </data>
+  <data name="AssemblyFinalTypeInvalid" xml:space="preserve">
+    <value>Bill type "{0}" cannot be the final bill of an assembly. Choose an ordinary sales type.</value>
+  </data>
+  <data name="SalesReturnTypeInvalid" xml:space="preserve">
+    <value>"{1}" cannot be the return type of "{0}". Link an ordinary sales type to a sales return type.</value>
+  </data>
+  <data name="AssemblyComponentsMissing" xml:space="preserve">
+    <value>Material {0} has no components, so it cannot be assembled.</value>
+  </data>
+  <data name="AssemblyComponentFixed" xml:space="preserve">
+    <value>Only flexible components of {0} can be replaced or change quantity.</value>
+  </data>
+  <data name="AssemblyComponentRequired" xml:space="preserve">
+    <value>A required component of {0} is missing.</value>
+  </data>
+  <data name="AssemblyNoFinalType" xml:space="preserve">
+    <value>Assembly type "{0}" only assembles into the store. Set its sales type before entering a customer, a price or a discount.</value>
+  </data>
+  <data name="BillBelongsToAssembly" xml:space="preserve">
+    <value>This bill is part of an assembly bill. Change the assembly bill itself.</value>
+  </data>
+  <data name="BillItemNotFound" xml:space="preserve">
+    <value>There is no item number {0} in bill {1}.</value>
+  </data>
+  <data name="BillItemQuantityExceeded" xml:space="preserve">
+    <value>Item {0} has a quantity of {1}, so {2} cannot be taken from it.</value>
+  </data>
+  <data name="BillsNothingSelected" xml:space="preserve">
+    <value>No bill matches the selection, or all of them were copied or collected before.</value>
+  </data>
+  <data name="NoteBillCopied" xml:space="preserve">
+    <value>Copied from {0} {1}</value>
+  </data>
+  <data name="NoteBillGenerated" xml:space="preserve">
+    <value>From {0} {1}</value>
+  </data>
+  <data name="NoteBillsCollected" xml:space="preserve">
+    <value>{0} from {1} to {2}, collected bills: {3}</value>
+  </data>
+  <data name="Entity_AssemblyBill" xml:space="preserve">
+    <value>Assembly bill</value>
+  </data>
+  <data name="Entity_AssemblyBillType" xml:space="preserve">
+    <value>Assembly bill type</value>
+  </data>
+  <data name="Entity_BillRelation" xml:space="preserve">
+    <value>Bill link</value>
   </data>
 </root>

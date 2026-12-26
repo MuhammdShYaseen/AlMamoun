@@ -154,19 +154,55 @@ public class BillItem : Entity
 
     internal void SetExpireDate(DateTime expireDate) => ExpireDate = expireDate;
 
+    /// <summary>قلم جديد بجزء من الكمية، وبحصته من الحسم والإضافة والضريبة. لا يحمل العرض الخاص ولا الربح.</summary>
+    private BillItem Take(decimal quantity, decimal bonus, decimal share) =>
+        new(MaterialId, quantity: quantity, orderIndex: OrderIndex, unit: Unit, price: Price, bonusQuantity: bonus,
+            discount: Discount * share, bonusDiscount: BonusDiscount * share, extra: Extra * share, currencyRate: CurrencyRate, notes: Notes,
+            number1: Number1, number2: Number2, quantity2: Quantity2 * share, quantity3: Quantity3 * share, className: ClassName,
+            expireDate: ExpireDate, productionDate: ProductionDate, length: Length, width: Width, height: Height, vat: Vat * share,
+            vatRatio: VatRatio, currencyId: CurrencyId, storeId: StoreId, costCenterId: CostCenterId, count: Count,
+            totalDiscountPercent: TotalDiscountPercent * share, totalExtraPercent: TotalExtraPercent * share);
+
+    /// <summary>نسخة لفاتورة أخرى. إذا كان نمطها بلا ضريبة تدخل ضريبة القلم في سعره، فيبقى صافيه نفسه. المصدر: prcCopyBills.</summary>
+    /// <param name="part">الكمية المطلوبة والهدايا بالوحدة الأولى، أو null للقلم كله.</param>
+    internal BillItem CopyFor(VatSystem vatSystem, Material material, (decimal Quantity, decimal Bonus)? part = null)
+    {
+        var (quantity, bonus) = part ?? (Quantity, BonusQuantity);
+        var copy = Take(quantity, bonus, Quantity == 0 ? 1 : quantity / Quantity);
+        if (vatSystem == VatSystem.None && Vat != 0 && Quantity != 0)
+        {
+            copy.Price += Vat / QuantityInUnit(material);
+            copy.VatRatio = copy.Vat = 0;
+        }
+        return copy;
+    }
+
+    /// <summary>الأقلام التي تتساوى فيها هذه القيم تصير قلماً واحداً في الفاتورة المجمّعة. المصدر: prcCollectBillsinOneBill.</summary>
+    internal object MergeKey => (MaterialId, Unit, Price, VatRatio, ClassName, ExpireDate, ProductionDate, (Length, Width, Height, Count),
+        Notes, CurrencyId, CurrencyRate, StoreId, CostCenterId);
+
+    internal void Merge(BillItem other)
+    {
+        Quantity += other.Quantity;
+        BonusQuantity += other.BonusQuantity;
+        Discount += other.Discount;
+        BonusDiscount += other.BonusDiscount;
+        Extra += other.Extra;
+        Quantity2 += other.Quantity2;
+        Quantity3 += other.Quantity3;
+        Vat += other.Vat;
+    }
+
+    internal void SetNotes(string notes) => Notes = Limit(notes, Notes, 1000);
+
     /// <summary>يفصل جزءاً من الكمية في قلم جديد بالسعر نفسه، ويقسم الحسم والإضافة والضريبة والربح بنسبة الكمية. تؤخذ الكمية قبل الهدايا.</summary>
     internal BillItem SplitOff(decimal moved)
     {
         var quantity = Math.Min(moved, Quantity);
         var bonus = moved - quantity;
         var share = Quantity == 0 ? bonus / BonusQuantity : quantity / Quantity;
-        var part = new BillItem(MaterialId, quantity: quantity, orderIndex: OrderIndex, unit: Unit, price: Price, bonusQuantity: bonus,
-            discount: Discount * share, bonusDiscount: BonusDiscount * share, extra: Extra * share, currencyRate: CurrencyRate, notes: Notes,
-            number1: Number1, number2: Number2, quantity2: Quantity2 * share, quantity3: Quantity3 * share, className: ClassName,
-            expireDate: ExpireDate, productionDate: ProductionDate, length: Length, width: Width, height: Height, vat: Vat * share,
-            vatRatio: VatRatio, currencyId: CurrencyId, storeId: StoreId, costCenterId: CostCenterId, specialOfferType: SpecialOfferType,
-            specialOfferId: SpecialOfferId, count: Count, specialOfferGroup: SpecialOfferGroup,
-            totalDiscountPercent: TotalDiscountPercent * share, totalExtraPercent: TotalExtraPercent * share);
+        var part = Take(quantity, bonus, share);
+        (part.SpecialOfferType, part.SpecialOfferId, part.SpecialOfferGroup) = (SpecialOfferType, SpecialOfferId, SpecialOfferGroup);
         part.SetProfits(Profits * share);
 
         Quantity -= part.Quantity;

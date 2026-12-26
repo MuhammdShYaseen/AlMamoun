@@ -24,6 +24,7 @@ public sealed class SavedConditionService(
             {
                 MaterialField = c.Kind == SavedConditionKind.Material && !i.IsCustomField ? (MaterialConditionField)i.FieldNumber : null,
                 CustomerField = c.Kind == SavedConditionKind.Customer && !i.IsCustomField ? (CustomerConditionField)i.FieldNumber : null,
+                BillField = c.Kind == SavedConditionKind.Bill && !i.IsCustomField ? (BillConditionField)i.FieldNumber : null,
                 VoucherField = c.Kind == SavedConditionKind.Voucher && !i.IsCustomField ? (VoucherConditionField)i.FieldNumber : null,
                 CustomFieldId = custom.GetValueOrDefault(i.FieldNumber)?.Id,
                 Operator = i.Operator, Value = i.Value, Link = Enum.IsDefined(i.Link) ? i.Link : ConditionLink.None
@@ -84,6 +85,7 @@ public sealed class SavedConditionService(
         {
             SavedConditionKind.Material => ((int?)line.MaterialField, nameof(line.MaterialField)),
             SavedConditionKind.Customer => ((int?)line.CustomerField, nameof(line.CustomerField)),
+            SavedConditionKind.Bill => ((int?)line.BillField, nameof(line.BillField)),
             _ => ((int?)line.VoucherField, nameof(line.VoucherField))
         };
         return number is null && line.CustomFieldId is null ? throw new DomainException("Required", Messages.ValueRequired, name) : number;
@@ -93,6 +95,7 @@ public sealed class SavedConditionService(
     {
         SavedConditionKind.Material => CustomFieldTarget.Material,
         SavedConditionKind.Customer => CustomFieldTarget.Customer,
+        SavedConditionKind.Bill => CustomFieldTarget.Bill,
         _ => CustomFieldTarget.Voucher
     };
 }

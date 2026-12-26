@@ -1,44 +1,52 @@
 ﻿namespace AlMamoun.Domain.Billing.BillTypes;
 
-/// <summary>نمط فاتورة تجميع. الجدول: AssemBillType000</summary>
+/// <summary>
+/// نمط فاتورة تجميع: نمط يخرج المكوّنات، ونمط يدخل المادة المجمّعة، ونمط بيع اختياري تُباع به. الجدول: AssemBillType000
+/// </summary>
 public class AssemblyBillType : AggregateRoot
 {
     public Guid OutTypeId { get; private set; }  // OutTypeGUID
     public Guid InTypeId { get; private set; }  // InTypeGUID
+
+    /// <summary>لا يقرؤه أي إجراء في القاعدة الأصلية، فيبقى كما جاء.</summary>
     public Guid FinalVirtualTypeId { get; private set; }  // FinalVirtualTypeGUID
+
+    /// <summary>نمط الفاتورة النهائية. Guid.Empty: التجميع إلى المستودع فقط.</summary>
     public Guid FinalTypeId { get; private set; }  // FinalTypeGUID
     public string Name { get; private set; } = string.Empty;
-    public string AbbreviationName { get; private set; } = string.Empty;  // AbbName
+    public string Abbreviation { get; private set; } = string.Empty;  // AbbName
     public string LatinName { get; private set; } = string.Empty;
-    public string AbbreviationLatinName { get; private set; } = string.Empty;  // AbbLatinName
+    public string LatinAbbreviation { get; private set; } = string.Empty;  // AbbLatinName
+
+    // خيارات ثلاثة تنفذها شاشة البرنامج الأصلي، ولا أثر لها في إجراءاته، فتبقى كما جاءت
     public int DefaultTypePrice { get; private set; }  // bDefTypePrice
     public int OldAssemblyType { get; private set; }  // bOldAssemType
     public int AllowModify { get; private set; }  // bAllowModify
 
     private AssemblyBillType() { }
 
-    public AssemblyBillType(string name)
+    public AssemblyBillType(Guid outTypeId, Guid inTypeId, string name)
     {
+        OutTypeId = NotEmpty(outTypeId);
+        InTypeId = NotEmpty(inTypeId);
         Name = NotBlank(name, Name, 250);
     }
 
+    public override string ToString() => Name;
+
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        Guid? outTypeId = null, Guid? inTypeId = null, Guid? finalVirtualTypeId = null, Guid? finalTypeId = null,
-        string? name = null, string? abbreviationName = null, string? latinName = null,
-        string? abbreviationLatinName = null, int? defaultTypePrice = null, int? oldAssemblyType = null,
-        int? allowModify = null)
+    public void Update(string? name = null, string? latinName = null, string? abbreviation = null, string? latinAbbreviation = null)
     {
-        OutTypeId = outTypeId ?? OutTypeId;
-        InTypeId = inTypeId ?? InTypeId;
-        FinalVirtualTypeId = finalVirtualTypeId ?? FinalVirtualTypeId;
-        FinalTypeId = finalTypeId ?? FinalTypeId;
         Name = NotBlank(name, Name, 250);
-        AbbreviationName = Limit(abbreviationName, AbbreviationName, 250);
         LatinName = Limit(latinName, LatinName, 250);
-        AbbreviationLatinName = Limit(abbreviationLatinName, AbbreviationLatinName, 250);
-        DefaultTypePrice = defaultTypePrice ?? DefaultTypePrice;
-        OldAssemblyType = oldAssemblyType ?? OldAssemblyType;
-        AllowModify = allowModify ?? AllowModify;
+        Abbreviation = Limit(abbreviation, Abbreviation, 250);
+        LatinAbbreviation = Limit(latinAbbreviation, LatinAbbreviation, 250);
+    }
+
+    /// <param name="type">null يلغي الفاتورة النهائية.</param>
+    public void SetFinalType(BillType? type)
+    {
+        Ensure(type is null or { Group: BillTypeGroup.Standard, IsOutput: true }, "AssemblyFinalType", Messages.AssemblyFinalTypeInvalid, type?.Name ?? "");
+        FinalTypeId = type?.Id ?? Guid.Empty;
     }
 }

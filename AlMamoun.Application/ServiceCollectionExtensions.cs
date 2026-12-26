@@ -48,6 +48,7 @@ public static class ServiceCollectionExtensions
         // ── الأنماط ───────────────────────────────────────────────────────────
         services.AddScoped<IBillTypeService>(p => p.GetRequiredService<BillTypeService>());
         services.AddScoped<IStoreTransferTypeService, StoreTransferTypeService>();
+        services.AddScoped<IAssemblyBillTypeService, AssemblyBillTypeService>();
         services.AddScoped<IVoucherTypeService, VoucherTypeService>();
         services.AddScoped<IChequeTypeService, ChequeTypeService>();
         services.AddScoped<ITypeGroupService, TypeGroupService>();
@@ -56,6 +57,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IJournalEntryService, JournalEntryService>();
         services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());
+        services.AddScoped<IBillCopyService, BillCopyService>();
+        services.AddScoped<IAssemblyBillService, AssemblyBillService>();
         services.AddScoped<IStoreTransferService, StoreTransferService>();
         services.AddScoped<IStockCountService, StockCountService>();
         services.AddScoped<ISerialNumberService, SerialNumberService>();

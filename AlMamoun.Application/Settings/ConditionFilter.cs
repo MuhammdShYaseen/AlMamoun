@@ -2,9 +2,12 @@
 using System.Linq.Expressions;
 using AlMamoun.Application.Materials;
 using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
+using AlMamoun.Domain.Billing.Bills;
+using AlMamoun.Domain.Cheques;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Settings.Conditions;
@@ -12,9 +15,9 @@ using AlMamoun.Domain.Settings.Conditions;
 namespace AlMamoun.Application.Settings;
 
 /// <summary>
-/// يطبّق الشرط المحفوظ على المواد أو الزبائن أو السندات.
+/// يطبّق الشرط المحفوظ على المواد أو الزبائن أو الفواتير أو السندات.
 /// المصدر: prcGetMatsList و fnGetConditionStr2 و fnGetGroupAndParentsCond، و prcGetCustsList و fnGetCustConditionStr و fnGetCustDefPeiceCond،
-/// و prcGetEntriesList و fnGetEntryConditionStr. وللحقول الإضافية: fnGetCustFld و fnGetCustFldCondStr.
+/// و GetBillList و fnGetBillConditionStr، و prcGetEntriesList و fnGetEntryConditionStr. وللحقول الإضافية: fnGetCustFld و fnGetCustFldCondStr.
 /// </summary>
 public sealed class ConditionFilter(
     IRepository<SavedCondition> conditions,
@@ -23,6 +26,9 @@ public sealed class ConditionFilter(
     IRepository<Currency> currencies,
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
+    IRepository<Material> allMaterials,
+    IRepository<CostCenter> costCenters,
+    IRepository<ChequeType> chequeTypes,
     CustomFieldEditor customFields,
     ICustomFieldStore customValues)
 {
@@ -44,6 +50,22 @@ public sealed class ConditionFilter(
             ? vouchers.Where(await BuildVoucherTestAsync(condition, ct))
             : vouchers;
 
+    /// <summary>الفواتير التي يحقق الشرط قلم واحد منها على الأقل.</summary>
+    /// <param name="conditionId">إذا كان فارغاً تبقى القائمة كما هي.</param>
+    internal async Task<IQueryable<Bill>> ApplyAsync(IQueryable<Bill> bills, Guid? conditionId, CancellationToken ct)
+    {
+        if (conditionId is null || conditionId == Guid.Empty)
+            return bills;
+        var matched = (await ApplyAsync(BillLine.Of(bills), conditionId, ct)).Select(l => l.Item.BillId);
+        return bills.Where(b => matched.Contains(b.Id));
+    }
+
+    /// <param name="conditionId">إذا كان فارغاً تبقى القائمة كما هي.</param>
+    internal async Task<IQueryable<BillLine>> ApplyAsync(IQueryable<BillLine> lines, Guid? conditionId, CancellationToken ct) =>
+        await LoadAsync(conditionId, SavedConditionKind.Bill, ct) is { } condition
+            ? lines.Where(await BuildBillTestAsync(condition, ct))
+            : lines;
+
     /// <summary>يرمي خطأ إذا كان في الشرط ما لا يمكن تطبيقه.</summary>
     internal async Task EnsureApplicableAsync(SavedCondition condition, CancellationToken ct)
     {
@@ -51,6 +73,8 @@ public sealed class ConditionFilter(
             await BuildMaterialTestAsync(condition, ct);
         else if (condition.Kind == SavedConditionKind.Customer)
             await BuildCustomerTestAsync(condition, ct);
+        else if (condition.Kind == SavedConditionKind.Bill)
+            await BuildBillTestAsync(condition, ct);
         else
             await BuildVoucherTestAsync(condition, ct);
     }
@@ -197,18 +221,118 @@ public sealed class ConditionFilter(
     /// </summary>
     private static Expression<Func<Customer, bool>> DefaultPriceTest(SavedConditionItem item)
     {
-        // كل عملية نفي رقمها فردي ويسبقها إثباتها، حتى "لا يساوي"
-        var isNegative = item.Operator <= ConditionOperator.NotEqual && (int)item.Operator % 2 == 1;
-        var positive = isNegative ? item.Operator - 1 : item.Operator;
-        var matched = SalePrices.Types.Where(type => NamesOf(type).Any(name => Matches(name, positive, item.Value))).Select(t => (int)t).ToList();
+        var (isNegative, positive) = SplitNegation(item.Operator);
+        var matched = SalePrices.Types.Where(type => InAllLanguages($"{nameof(MaterialPriceType)}_{type}").Any(name => Matches(name, positive, item.Value))).Select(t => (int)t).ToList();
         if (matched.Count == 0)
             throw new DomainException("ConditionValue", Messages.ConditionPriceUnknown, item.Value);
         return isNegative ? c => !matched.Contains(c.DefaultPrice) : c => matched.Contains(c.DefaultPrice);
     }
 
-    private static IEnumerable<string> NamesOf(MaterialPriceType type) =>
-        new[] { "ar", "en", "tr" }.Select(language =>
-            Messages.ResourceManager.GetString($"{nameof(MaterialPriceType)}_{type}", CultureInfo.GetCultureInfo(language))!);
+    // ── الفواتير ─────────────────────────────────────────────────────────────
+
+    /// <summary>الشرط على القلم مع فاتورته. المبالغ بالعملة الأساسية كما هي مخزّنة.</summary>
+    private async Task<Expression<Func<BillLine, bool>>> BuildBillTestAsync(SavedCondition condition, CancellationToken ct)
+    {
+        Expression<Func<BillLine, Bill>> billOf = l => l.Bill;
+        var ready = (await BuildCustomFieldTestsAsync<Bill>(condition, CustomFieldTarget.Bill, ct)).ToDictionary(t => t.Key, t => billOf.Then(t.Value));
+        foreach (var item in condition.Items)
+            if ((BillConditionField)item.FieldNumber == BillConditionField.PaymentMethod)
+                ready[item.Id] = await PaymentMethodTestAsync(item, ct);
+            else if (condition.IsDate(item) && item.Operator >= ConditionOperator.Equal)
+                ready[item.Id] = DateOf(item.FieldNumber).Then(DateTest(item.Operator, item.DateValue ?? Entity.NoDate));
+
+        var (cards, centers, allCurrencies) = (allMaterials.Query(), costCenters.Query(), currencies.Query());
+        return condition.Combine(item => ready.TryGetValue(item.Id, out var test) ? test : Test(condition, item, TextOf, NumberOf),
+            Predicates.And, Predicates.Or);
+
+        Expression<Func<BillLine, string>>? TextOf(int field) => (BillConditionField)field switch
+        {
+            BillConditionField.CurrencyCode => l => allCurrencies.Where(c => c.Id == l.Item.CurrencyId).Select(c => c.Code).FirstOrDefault()!,
+            BillConditionField.CurrencyName => l => allCurrencies.Where(c => c.Id == l.Item.CurrencyId).Select(c => c.Name).FirstOrDefault()!,
+            BillConditionField.Class => l => l.Item.ClassName,
+            BillConditionField.TextField1 => l => l.Bill.TextField1,
+            BillConditionField.TextField2 => l => l.Bill.TextField2,
+            BillConditionField.TextField3 => l => l.Bill.TextField3,
+            BillConditionField.TextField4 => l => l.Bill.TextField4,
+            // قلم بلا مركز كلفة يتبع مركز فاتورته
+            BillConditionField.CostCenterCode => l => centers
+                .Where(c => c.Id == (l.Item.CostCenterId == Guid.Empty ? l.Bill.CostCenterId : l.Item.CostCenterId)).Select(c => c.Code).FirstOrDefault() ?? "",
+            BillConditionField.CostCenterName => l => centers
+                .Where(c => c.Id == (l.Item.CostCenterId == Guid.Empty ? l.Bill.CostCenterId : l.Item.CostCenterId)).Select(c => c.Name).FirstOrDefault() ?? "",
+            // "يحتوي" وأخواتها على نص التاريخ، بصيغة القيمة المحفوظة
+            BillConditionField.ExpireDate or BillConditionField.ProductionDate => DateOf(field)
+                .Then(d => d.Day.ToString() + "-" + d.Month.ToString() + "-" + d.Year.ToString()),
+            _ => null
+        };
+
+        Expression<Func<BillLine, decimal>>? NumberOf(int field) => (BillConditionField)field switch
+        {
+            BillConditionField.Width => l => l.Item.Width,
+            BillConditionField.Length => l => l.Item.Length,
+            BillConditionField.Height => l => l.Item.Height,
+            BillConditionField.BonusDiscount => l => l.Item.BonusDiscount,
+            BillConditionField.Discount => l => l.Item.Discount,
+            BillConditionField.Extra => l => l.Item.Extra,
+            BillConditionField.SalesmanNumber => l => l.Bill.SalesmanNumber,
+            BillConditionField.VendorNumber => l => l.Bill.VendorNumber,
+            BillConditionField.UnitPrice => UnitPrice(),
+            BillConditionField.DiscountRatio => DiscountRatio(),
+            BillConditionField.Number => l => l.Bill.Number,
+            BillConditionField.Vat => l => l.Bill.Vat,
+            _ => null
+        };
+
+        Expression<Func<BillLine, decimal>> UnitPrice() => l => cards.Where(m => m.Id == l.Item.MaterialId)
+            .Select(m => l.Item.Unit == MaterialUnit.Second && m.Unit2Factor != 0 ? l.Item.Price / m.Unit2Factor
+                : l.Item.Unit == MaterialUnit.Third && m.Unit3Factor != 0 ? l.Item.Price / m.Unit3Factor : l.Item.Price).FirstOrDefault();
+
+        Expression<Func<BillLine, decimal>> DiscountRatio() => l => cards.Where(m => m.Id == l.Item.MaterialId)
+            .Select(m => l.Item.Quantity * l.Item.Price == 0 ? 0 : l.Item.Discount * 100 / (l.Item.Quantity * l.Item.Price)
+                * (l.Item.Unit == MaterialUnit.Second && m.Unit2Factor != 0 ? m.Unit2Factor
+                    : l.Item.Unit == MaterialUnit.Third && m.Unit3Factor != 0 ? m.Unit3Factor : 1)).FirstOrDefault();
+
+        static Expression<Func<BillLine, DateTime>> DateOf(int field) =>
+            (BillConditionField)field == BillConditionField.ExpireDate ? l => l.Item.ExpireDate : l => l.Item.ProductionDate;
+    }
+
+    private static Expression<Func<DateTime, bool>> DateTest(ConditionOperator @operator, DateTime value) => @operator switch
+    {
+        ConditionOperator.Equal => d => d == value,
+        ConditionOperator.NotEqual => d => d != value,
+        ConditionOperator.Greater => d => d > value,
+        ConditionOperator.GreaterOrEqual => d => d >= value,
+        ConditionOperator.Less => d => d < value,
+        _ => d => d <= value
+    };
+
+    /// <summary>
+    /// طريقة الدفع تُختار باسمها: نقدي أو آجل بأي لغة، أو اسم نمط الورقة المالية. المصدر: fnGetPayTypeCond.
+    /// "لا يساوي" في الأصل يشمل كل الفواتير، لأن لكل طريقة اسمين، وهنا يستثني ما طابقه الإثبات.
+    /// </summary>
+    private async Task<Expression<Func<BillLine, bool>>> PaymentMethodTestAsync(SavedConditionItem item, CancellationToken ct)
+    {
+        var (isNegative, positive) = SplitNegation(item.Operator);
+        var methods = new[] { PaymentMethod.Cash, PaymentMethod.Credit }.Where(m => InAllLanguages($"PaymentMethodNames_{m}")
+            .SelectMany(names => names.Split('|')).Any(name => Matches(name, positive, item.Value))).ToList();
+        var typeIds = (await chequeTypes.Query().AsNoTracking().Select(t => new { t.Id, t.Name, t.LatinName }).ToListAsync(ct))
+            .Where(t => Matches(t.Name, positive, item.Value) || (t.LatinName.Length > 0 && Matches(t.LatinName, positive, item.Value)))
+            .Select(t => t.Id).ToList();
+        return isNegative
+            ? l => !methods.Contains(l.Bill.PaymentMethod) && !typeIds.Contains(l.Bill.ChequeTypeId)
+            : l => methods.Contains(l.Bill.PaymentMethod) || typeIds.Contains(l.Bill.ChequeTypeId);
+    }
+
+    // ── الأسماء التي تختلف حسب اللغة ─────────────────────────────────────────
+
+    /// <summary>كل عملية نفي رقمها فردي ويسبقها إثباتها، حتى "لا يساوي".</summary>
+    private static (bool IsNegative, ConditionOperator Positive) SplitNegation(ConditionOperator @operator)
+    {
+        var isNegative = @operator <= ConditionOperator.NotEqual && (int)@operator % 2 == 1;
+        return (isNegative, isNegative ? @operator - 1 : @operator);
+    }
+
+    private static IEnumerable<string> InAllLanguages(string key) =>
+        new[] { "ar", "en", "tr" }.Select(language => Messages.ResourceManager.GetString(key, CultureInfo.GetCultureInfo(language))!);
 
     private static bool Matches(string name, ConditionOperator @operator, string value)
     {

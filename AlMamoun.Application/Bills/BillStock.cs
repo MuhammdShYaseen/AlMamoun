@@ -74,10 +74,11 @@ public sealed class BillStock(
         }
     }
 
-    internal async Task RemoveSerialsAsync(Guid billId, CancellationToken ct)
+    /// <param name="itemIds">أقلام بعينها، أو null لكل أقلام الفاتورة.</param>
+    internal async Task RemoveSerialsAsync(Guid billId, CancellationToken ct, IReadOnlySet<Guid>? itemIds = null)
     {
         foreach (var serial in await GetSerialsAsync(billId, ct))
-            foreach (var movement in serial.Movements.Where(m => m.BillId == billId).ToList())
+            foreach (var movement in serial.Movements.Where(m => m.BillId == billId && itemIds?.Contains(m.BillItemId) != false).ToList())
                 serial.RemoveMovement(movement.Id);
     }
 

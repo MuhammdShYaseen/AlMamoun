@@ -179,6 +179,34 @@ public class BillItemConfiguration : IEntityTypeConfiguration<BillItem>
     }
 }
 
+public class BillCollectionConfiguration : IEntityTypeConfiguration<BillCollection>
+{
+    public void Configure(EntityTypeBuilder<BillCollection> builder)
+    {
+        builder.ToTable("BillColected000");
+        builder.HasKey(x => x.Number).IsClustered(true);
+        builder.Ignore(x => x.Id);
+
+        builder.Column(x => x.Number, "Id", "int", "(0)", nullable: false);
+        builder.Column(x => x.SourceBillId, "CollectedGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.NewBillId, "NewCollectedGUID", "uniqueidentifier", "0x00");
+    }
+}
+
+public class BillCopyConfiguration : IEntityTypeConfiguration<BillCopy>
+{
+    public void Configure(EntityTypeBuilder<BillCopy> builder)
+    {
+        builder.ToTable("BillCopied000");
+        builder.HasKey(x => x.Number).IsClustered(true);
+        builder.Ignore(x => x.Id);
+
+        builder.Column(x => x.Number, "Id", "int", "(0)", nullable: false);
+        builder.Column(x => x.SourceBillId, "CopiedGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.NewBillId, "NewCopiedGUID", "uniqueidentifier", "0x00");
+    }
+}
+
 public class BillItemComponentConfiguration : IEntityTypeConfiguration<BillItemComponent>
 {
     public void Configure(EntityTypeBuilder<BillItemComponent> builder)
@@ -201,8 +229,8 @@ public class BillItemComponentConfiguration : IEntityTypeConfiguration<BillItemC
         builder.Column(x => x.PrintInBill, "bPrintInBill", "int", "(0)");
         builder.Column(x => x.PrintPriceInBill, "bPrintPriceInBill", "int", "(0)");
         builder.Column(x => x.BillItemParentId, "BiParentGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.Flexible, "bFlexible", "int", "(0)");
-        builder.Column(x => x.Required, "bRequired", "int", "(0)");
+        builder.Column(x => x.IsFlexible, "bFlexible", "int", "(0)");
+        builder.Column(x => x.IsRequired, "bRequired", "int", "(0)");
         builder.Column(x => x.SharedField, "bSharedFld", "int", "(0)");
         builder.Column(x => x.AssemblyInBillId, "AssemInBillGuid", "uniqueidentifier", "0x00");
     }

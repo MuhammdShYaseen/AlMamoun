@@ -83,6 +83,27 @@ public sealed class CustomFieldEditor(
                 all.Where(f => isNewRow || changed.Contains(f)).ToDictionary(f => f.ColumnName, f => values[f] ?? f.EmptyValue), ct);
     }
 
+    /// <summary>
+    /// ينقل قيم مستند إلى مستند جديد: الحقول التي تظهر في نمط الجديد فقط، دون الحقول التي لا تتكرر قيمها.
+    /// المصدر: prcBillCopyCustomFields و prcCopyCustomFields.
+    /// </summary>
+    internal async Task CopyAsync(CustomFieldTarget target, Guid fromId, Guid toId, Guid toTypeId, CancellationToken ct)
+    {
+        List<CustomFieldInput> values = [];
+        if (await FindLinkAsync(target, ct) is { } link)
+        {
+            var all = await LoadFieldsAsync(link.CustomFieldGroupId, ct);
+            var shown = await ShownAsync(all, toTypeId, ct);
+            var stored = await store.GetAsync(link.CustomFieldTable, fromId, ct);
+            if (stored.Count > 0)
+                values = [.. all.Where(f => shown.Contains(f.Id) && !f.IsUnique).Select(f => new CustomFieldInput
+                {
+                    FieldId = f.Id, Value = CustomField.Write(f.Read(stored.GetValueOrDefault(f.ColumnName)))
+                })];
+        }
+        await SaveAsync(target, toId, values, isNew: true, ct, toTypeId);
+    }
+
     // المصدر: الـ trigger الذي ينشئه trg_CFMapping_Insert على جدول البطاقة
     internal async Task DeleteAsync(CustomFieldTarget target, Guid ownerId, CancellationToken ct)
     {

@@ -3272,5 +3272,119 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_SerialNumber", resourceCulture);
             }
         }
+
+        public static string ConditionValueNotDate {
+            get {
+                return ResourceManager.GetString("ConditionValueNotDate", resourceCulture);
+            }
+        }
+
+        public static string PaymentMethodNames_Cash {
+            get {
+                return ResourceManager.GetString("PaymentMethodNames_Cash", resourceCulture);
+            }
+        }
+
+        public static string PaymentMethodNames_Credit {
+            get {
+                return ResourceManager.GetString("PaymentMethodNames_Credit", resourceCulture);
+            }
+        }
+
+        public static string AssemblyFinalTypeInvalid {
+            get {
+                return ResourceManager.GetString("AssemblyFinalTypeInvalid", resourceCulture);
+            }
+        }
+
+        public static string SalesReturnTypeInvalid {
+            get {
+                return ResourceManager.GetString("SalesReturnTypeInvalid", resourceCulture);
+            }
+        }
+
+        public static string AssemblyComponentsMissing {
+            get {
+                return ResourceManager.GetString("AssemblyComponentsMissing", resourceCulture);
+            }
+        }
+
+        public static string AssemblyComponentFixed {
+            get {
+                return ResourceManager.GetString("AssemblyComponentFixed", resourceCulture);
+            }
+        }
+
+        public static string AssemblyComponentRequired {
+            get {
+                return ResourceManager.GetString("AssemblyComponentRequired", resourceCulture);
+            }
+        }
+
+        public static string AssemblyNoFinalType {
+            get {
+                return ResourceManager.GetString("AssemblyNoFinalType", resourceCulture);
+            }
+        }
+
+        public static string BillBelongsToAssembly {
+            get {
+                return ResourceManager.GetString("BillBelongsToAssembly", resourceCulture);
+            }
+        }
+
+        public static string BillItemNotFound {
+            get {
+                return ResourceManager.GetString("BillItemNotFound", resourceCulture);
+            }
+        }
+
+        public static string BillItemQuantityExceeded {
+            get {
+                return ResourceManager.GetString("BillItemQuantityExceeded", resourceCulture);
+            }
+        }
+
+        public static string BillsNothingSelected {
+            get {
+                return ResourceManager.GetString("BillsNothingSelected", resourceCulture);
+            }
+        }
+
+        public static string NoteBillCopied {
+            get {
+                return ResourceManager.GetString("NoteBillCopied", resourceCulture);
+            }
+        }
+
+        public static string NoteBillGenerated {
+            get {
+                return ResourceManager.GetString("NoteBillGenerated", resourceCulture);
+            }
+        }
+
+        public static string NoteBillsCollected {
+            get {
+                return ResourceManager.GetString("NoteBillsCollected", resourceCulture);
+            }
+        }
+
+        public static string Entity_AssemblyBill {
+            get {
+                return ResourceManager.GetString("Entity_AssemblyBill", resourceCulture);
+            }
+        }
+
+        public static string Entity_AssemblyBillType {
+            get {
+                return ResourceManager.GetString("Entity_AssemblyBillType", resourceCulture);
+            }
+        }
+
+        public static string Entity_BillRelation {
+            get {
+                return ResourceManager.GetString("Entity_BillRelation", resourceCulture);
+            }
+        }
     }
 }

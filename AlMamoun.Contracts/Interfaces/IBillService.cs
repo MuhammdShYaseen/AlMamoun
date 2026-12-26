@@ -12,9 +12,13 @@ public interface IBillService
     Task<BillResponse> GetAsync(Guid id, CancellationToken ct = default);
 
     /// <summary>قائمة الفواتير، الأحدث أولاً.</summary>
+    /// <param name="number">رقم الفاتورة.</param>
+    /// <param name="notes">جزء من البيان.</param>
+    /// <param name="conditionId">شرط فواتير محفوظ، يكفي أن يطابقه قلم واحد.</param>
+    /// <param name="isRelated">المرتبطة بفواتير أخرى فقط، أو غير المرتبطة فقط.</param>
     Task<PagedResult<BillSummary>> GetListAsync(
         Guid? billTypeId = null, Guid? customerId = null, DateTime? from = null, DateTime? to = null, bool? isPosted = null,
-        Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
+        Guid? branchId = null, int? number = null, string? notes = null, Guid? conditionId = null, bool? isRelated = null, int page = 1, int pageSize = 100, CancellationToken ct = default);
 
     /// <summary>إضافة فاتورة. تُرحّل ويُولّد قيدها حسب خيارات النمط.</summary>
     Task<SaveResult> CreateAsync(BillRequest request, CancellationToken ct = default);
@@ -38,4 +42,16 @@ public interface IBillService
 
     /// <summary>حذف قيد الفاتورة مع بقائها.</summary>
     Task DeleteEntryAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>تعديل البيان وملاحظات الأقلام دون فك الترحيل. القيد لا يتغير.</summary>
+    Task UpdateNotesAsync(Guid id, BillNotesRequest request, CancellationToken ct = default);
+
+    /// <summary>الفواتير المرتبطة بهذه الفاتورة، من أي جهة كان الربط.</summary>
+    Task<IReadOnlyList<BillSummary>> GetRelatedAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>ربط فاتورتين.</summary>
+    Task RelateAsync(Guid id, Guid relatedId, CancellationToken ct = default);
+
+    /// <summary>إلغاء الربط، من أي جهة كان.</summary>
+    Task UnrelateAsync(Guid id, Guid relatedId, CancellationToken ct = default);
 }

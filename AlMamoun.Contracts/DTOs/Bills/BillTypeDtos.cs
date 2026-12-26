@@ -49,6 +49,9 @@ public sealed record BillTypeRequest
     public Guid? BonusAccountId { get; init; }
     public Guid? BonusContraAccountId { get; init; }
 
+    /// <summary>لنمط المبيعات: نمط المرتجع الذي يُولّد من فواتيره. Guid.Empty يلغي الربط.</summary>
+    public Guid? ReturnTypeId { get; init; }
+
     // ── الأثر على الأسعار والكلفة والأرباح ────────────────────────────────
     /// <summary>يغيّر السعر الوسطي للمادة.</summary>
     public bool? AffectsCostPrice { get; init; }
@@ -299,4 +302,6 @@ public sealed record BillTypeDetails
     public required IReadOnlyList<DocumentDistribution> Distributions { get; init; }
     /// <summary>الحقول الإضافية التي تظهر في مستندات النمط، بترتيبها.</summary>
     public IReadOnlyList<Guid> CustomFieldIds { get; init; } = [];
+    /// <summary>نمط المرتجع المرتبط بنمط المبيعات، أو Guid.Empty.</summary>
+    public Guid ReturnTypeId { get; init; }
 }

@@ -37,6 +37,18 @@ public class BillAdjustment : Entity
         IsGeneratedByPayTerms = isGeneratedByPayTerms ?? IsGeneratedByPayTerms;
     }
 
+    internal BillAdjustment Copy() =>
+        new(AccountId, Discount, Extra, CurrencyRate, Notes, Flag, ClassName, CurrencyId, CostCenterId, ContraAccountId, IsGeneratedByPayTerms);
+
+    internal object MergeKey =>
+        (AccountId, ContraAccountId, CurrencyId, CurrencyRate, CostCenterId, Notes, ClassName, Flag, IsGeneratedByPayTerms);
+
+    internal void Merge(BillAdjustment other)
+    {
+        Discount += other.Discount;
+        Extra += other.Extra;
+    }
+
     internal void AttachTo(Guid parentId, int number)
     {
         BillId = parentId;

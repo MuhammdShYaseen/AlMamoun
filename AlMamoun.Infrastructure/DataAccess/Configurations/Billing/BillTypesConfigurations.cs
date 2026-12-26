@@ -20,9 +20,9 @@ public class AssemblyBillTypeConfiguration : IEntityTypeConfiguration<AssemblyBi
         builder.Column(x => x.FinalVirtualTypeId, "FinalVirtualTypeGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.FinalTypeId, "FinalTypeGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
-        builder.Column(x => x.AbbreviationName, "AbbName", "nvarchar(250)", "''");
+        builder.Column(x => x.Abbreviation, "AbbName", "nvarchar(250)", "''");
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
-        builder.Column(x => x.AbbreviationLatinName, "AbbLatinName", "nvarchar(250)", "''");
+        builder.Column(x => x.LatinAbbreviation, "AbbLatinName", "nvarchar(250)", "''");
         builder.Column(x => x.DefaultTypePrice, "bDefTypePrice", "int", "(0)");
         builder.Column(x => x.OldAssemblyType, "bOldAssemType", "int", "(0)");
         builder.Column(x => x.AllowModify, "bAllowModify", "int", "(0)");
@@ -292,8 +292,8 @@ public class SalesReturnTypeLinkConfiguration : IEntityTypeConfiguration<SalesRe
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.Number, "Number", "int", "(0)");
-        builder.Column(x => x.SalesBillType, "SalesBillType", "uniqueidentifier", "0x00");
-        builder.Column(x => x.RSalesBillType, "RSalesBillType", "uniqueidentifier", "0x00");
+        builder.Column(x => x.SalesTypeId, "SalesBillType", "uniqueidentifier", "0x00");
+        builder.Column(x => x.ReturnTypeId, "RSalesBillType", "uniqueidentifier", "0x00");
         builder.Column(x => x.ParentId, "ParentID", "uniqueidentifier", "0x00");
     }
 }

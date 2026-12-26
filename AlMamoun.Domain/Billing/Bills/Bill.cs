@@ -250,6 +250,92 @@ public class Bill : AggregateRoot, IBranchDocument
         }
     }
 
+    /// <summary>يعدّل البيان وملاحظات الأقلام، ولو كانت الفاتورة مرحّلة. القيد لا يتغير. المصدر: prcupdatebuNote و prcupdatebiNote.</summary>
+    /// <param name="notes">null يُبقي البيان كما هو.</param>
+    /// <param name="itemNotes">الملاحظة لكل رقم قلم.</param>
+    public void ChangeNotes(string? notes, IReadOnlyDictionary<int, string> itemNotes)
+    {
+        Notes = Limit(notes, Notes, 1000);
+        foreach (var (number, text) in itemNotes)
+        {
+            var item = _items.Find(i => i.Number == number);
+            Ensure(item is not null, "BillItem", Messages.BillItemNotFound, number, Number);
+            item!.SetNotes(text);
+        }
+    }
+
+    // ── فاتورة من فواتير أخرى ────────────────────────────────────────────────
+
+    /// <summary>قلم في الفاتورة الجديدة، والقلم الذي أُخذ منه.</summary>
+    public readonly record struct TakenItem(BillItem Source, BillItem New);
+
+    /// <summary>فاتورة جديدة بنمط آخر، بحقول الفاتورة الأصل وأقلامها، دون رقم. المصدر: prcCopyBills.</summary>
+    /// <param name="parts">الأقلام المطلوبة، وكمية كل منها وهداياه بالوحدة الأولى. القيمة null للقلم كله.</param>
+    /// <param name="withAdjustments">نقل حسميات الفاتورة وإضافاتها.</param>
+    public static Bill CopyOf(
+        Bill source, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts, bool withAdjustments,
+        Func<Guid, Material> findMaterial, out IReadOnlyList<TakenItem> taken) =>
+        Collect([source], type, date, parts, withAdjustments, findMaterial, merge: false, out taken);
+
+    /// <summary>
+    /// فاتورة واحدة من عدة فواتير لها CollectionKey نفسه. الأقلام المتطابقة تُجمع في قلم واحد، وكذلك الدفعات الأولى.
+    /// المصدر: prcCollectBillsinOneBill، الذي يأخذ أول دفعة وحدها فتضيع البقية.
+    /// </summary>
+    public static Bill CollectOf(
+        IReadOnlyList<Bill> sources, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts,
+        Func<Guid, Material> findMaterial, out IReadOnlyList<TakenItem> taken) =>
+        Collect(sources, type, date, parts, withAdjustments: true, findMaterial, merge: true, out taken);
+
+    /// <summary>الفواتير التي تتساوى فيها هذه القيم وحدها تُجمع معاً.</summary>
+    public object CollectionKey => (CustomerId, CustomerAccountId, CurrencyId, CurrencyRate, StoreId, BranchId, CostCenterId,
+        (PaymentMethod, ChequeTypeId, FirstPaymentAccountId), IsPosted);
+
+    private static Bill Collect(
+        IReadOnlyList<Bill> sources, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts,
+        bool withAdjustments, Func<Guid, Material> findMaterial, bool merge, out IReadOnlyList<TakenItem> taken)
+    {
+        var first = sources[0];
+        var bill = new Bill(type.Id, date)
+        {
+            CustomerName = first.CustomerName, CustomerId = first.CustomerId, CustomerAccountId = first.CustomerAccountId,
+            CurrencyId = first.CurrencyId, CurrencyRate = first.CurrencyRate, StoreId = first.StoreId, BranchId = first.BranchId,
+            CostCenterId = first.CostCenterId, PaymentMethod = first.PaymentMethod, ChequeTypeId = first.ChequeTypeId,
+            FirstPaymentAccountId = first.FirstPaymentAccountId, FirstPayment = sources.Sum(b => b.FirstPayment), Notes = first.Notes
+        };
+        if (sources.Count == 1)
+            (bill.VendorNumber, bill.SalesmanNumber, bill.TextField1, bill.TextField2, bill.TextField3, bill.TextField4) =
+                (first.VendorNumber, first.SalesmanNumber, first.TextField1, first.TextField2, first.TextField3, first.TextField4);
+
+        var items = new List<TakenItem>();
+        var merged = new Dictionary<object, BillItem>();
+        foreach (var source in sources)
+        {
+            var wanted = source.Items.Where(i => parts.ContainsKey(i.Id)).OrderBy(i => i.Number).ToList();
+            foreach (var item in wanted)
+            {
+                var copy = item.CopyFor(type.VatSystem, findMaterial(item.MaterialId), parts[item.Id]);
+                if (merge && merged.TryGetValue(copy.MergeKey, out var same))
+                    same.Merge(copy);
+                else
+                    merged[copy.MergeKey] = same = bill.AddItem(copy);
+                items.Add(new TakenItem(item, same));
+            }
+            // حسم الفاتورة على كل أقلامها، فلا يُنقل مع بعضها
+            if (!withAdjustments || wanted.Count < source.Items.Count)
+                continue;
+            foreach (var adjustment in source.Adjustments.OrderBy(a => a.Number))
+                if (!merge || bill._adjustments.Find(a => a.MergeKey.Equals(adjustment.MergeKey)) is not { } sameAdjustment)
+                    bill.AddAdjustment(adjustment.Copy());
+                else
+                    sameAdjustment.Merge(adjustment);
+        }
+        Ensure(items.Count > 0, "NoItems", Messages.BillHasNoItems);
+        type.EnsureAccepts(bill);
+        bill.CalculateVat(type, findMaterial);
+        taken = items;
+        return bill;
+    }
+
     public void EnsureCanDelete(bool isLetterOfCreditBill, bool isGeneratedFromAssembly)
     {
         Ensure(!IsPosted, "MamE0002", Messages.BillDeletePosted, Number);

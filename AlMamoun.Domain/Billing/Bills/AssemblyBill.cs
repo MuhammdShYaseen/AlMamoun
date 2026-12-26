@@ -1,12 +1,20 @@
 ﻿namespace AlMamoun.Domain.Billing.Bills;
 
-/// <summary>فاتورة تجميع والفواتير المولدة. الجدول: AssemBill000</summary>
+/// <summary>
+/// فاتورة تجميع: فاتورة تخرج المكوّنات، وفاتورة تدخل المادة المجمّعة، وفاتورة بيع اختيارية. الجدول: AssemBill000
+/// </summary>
 public class AssemblyBill : AggregateRoot
 {
     public Guid OutBillId { get; private set; }  // OutBillGUID
     public Guid InBillId { get; private set; }  // InBillGUID
+
+    /// <summary>فاتورة البيع، أو Guid.Empty إذا كان التجميع إلى المستودع فقط.</summary>
     public Guid FinalBillId { get; private set; }  // FinalBillGuid
+
+    /// <summary>لا يقرؤه أي إجراء في القاعدة الأصلية، فيبقى كما جاء.</summary>
     public int Old { get; private set; }  // bOld
+
+    /// <summary>قد تأتي من البرنامج الأصلي، ولا تُنشأ هنا.</summary>
     public Guid VirtualFinalBillId { get; private set; }  // VirtualFinalBillGUID
 
     private AssemblyBill() { }
@@ -17,11 +25,5 @@ public class AssemblyBill : AggregateRoot
         InBillId = NotEmpty(inBillId);
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(Guid? finalBillId = null, int? old = null, Guid? virtualFinalBillId = null)
-    {
-        FinalBillId = finalBillId ?? FinalBillId;
-        Old = old ?? Old;
-        VirtualFinalBillId = virtualFinalBillId ?? VirtualFinalBillId;
-    }
+    public void SetFinalBill(Guid finalBillId) => FinalBillId = NotEmpty(finalBillId);
 }

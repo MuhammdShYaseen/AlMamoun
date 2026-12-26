@@ -185,7 +185,7 @@
     <value>{0} numaralı fatura bir montaj faturasından üretildiği için silinemez.</value>
   </data>
   <data name="BillGroupNotSupported" xml:space="preserve">
-    <value>Siparişler ve transferler normal fatura değildir; "{0}" buradan kaydedilemez.</value>
+    <value>Siparişler, transferler ve montaj faturaları normal fatura değildir; "{0}" buradan kaydedilemez.</value>
   </data>
   <data name="BillHasNoItems" xml:space="preserve">
     <value>Faturada kalem yok.</value>
@@ -1058,7 +1058,7 @@
     <value>"{0}" adında bir satış fiyatı yok.</value>
   </data>
   <data name="ConditionKindMismatch" xml:space="preserve">
-    <value>"{0}" koşulu başka bir türdendir: her koşul yalnızca malzemelere, müşterilere veya makbuzlara uygulanır.</value>
+    <value>"{0}" koşulu başka bir türdendir: her koşul yalnızca malzemelere, müşterilere, faturalara veya makbuzlara uygulanır.</value>
   </data>
   <data name="TypeNotFound" xml:space="preserve">
     <value>Türlerden biri bulunamadı.</value>
@@ -1272,5 +1272,62 @@
   </data>
   <data name="Entity_SerialNumber" xml:space="preserve">
     <value>Seri numarası</value>
+  </data>
+  <data name="ConditionValueNotDate" xml:space="preserve">
+    <value>Alan tarih olduğu için "{0}" değeri 2026-01-31 gibi bir tarih olmalıdır.</value>
+  </data>
+  <data name="PaymentMethodNames_Cash" xml:space="preserve">
+    <value>Nakit|Peşin</value>
+  </data>
+  <data name="PaymentMethodNames_Credit" xml:space="preserve">
+    <value>Vadeli|Veresiye</value>
+  </data>
+  <data name="AssemblyFinalTypeInvalid" xml:space="preserve">
+    <value>"{0}" fatura türü bir montajın son faturası olamaz. Normal bir satış türü seçin.</value>
+  </data>
+  <data name="SalesReturnTypeInvalid" xml:space="preserve">
+    <value>"{1}", "{0}" türünün iade türü olamaz. Normal bir satış türünü bir satış iadesi türüne bağlayın.</value>
+  </data>
+  <data name="AssemblyComponentsMissing" xml:space="preserve">
+    <value>{0} malzemesinin bileşeni yok, bu yüzden monte edilemez.</value>
+  </data>
+  <data name="AssemblyComponentFixed" xml:space="preserve">
+    <value>{0} bileşenlerinden yalnızca esnek olanlar değiştirilebilir veya miktarı değişebilir.</value>
+  </data>
+  <data name="AssemblyComponentRequired" xml:space="preserve">
+    <value>{0} malzemesinin zorunlu bir bileşeni eksik.</value>
+  </data>
+  <data name="AssemblyNoFinalType" xml:space="preserve">
+    <value>"{0}" montaj türü yalnızca depoya montaj yapar. Müşteri, fiyat veya indirim girmeden önce satış türünü belirleyin.</value>
+  </data>
+  <data name="BillBelongsToAssembly" xml:space="preserve">
+    <value>Bu fatura bir montaj faturasının parçasıdır. Montaj faturasının kendisini değiştirin.</value>
+  </data>
+  <data name="BillItemNotFound" xml:space="preserve">
+    <value>{1} numaralı faturada {0} numaralı kalem yok.</value>
+  </data>
+  <data name="BillItemQuantityExceeded" xml:space="preserve">
+    <value>{0} numaralı kalemin miktarı {1}, bu yüzden {2} alınamaz.</value>
+  </data>
+  <data name="BillsNothingSelected" xml:space="preserve">
+    <value>Seçime uyan fatura yok veya hepsi daha önce kopyalandı ya da birleştirildi.</value>
+  </data>
+  <data name="NoteBillCopied" xml:space="preserve">
+    <value>{0} {1} faturasından kopyalandı</value>
+  </data>
+  <data name="NoteBillGenerated" xml:space="preserve">
+    <value>{0} {1} faturasından</value>
+  </data>
+  <data name="NoteBillsCollected" xml:space="preserve">
+    <value>{0} {1} - {2}, birleştirilen fatura sayısı: {3}</value>
+  </data>
+  <data name="Entity_AssemblyBill" xml:space="preserve">
+    <value>Montaj faturası</value>
+  </data>
+  <data name="Entity_AssemblyBillType" xml:space="preserve">
+    <value>Montaj faturası türü</value>
+  </data>
+  <data name="Entity_BillRelation" xml:space="preserve">
+    <value>Fatura bağlantısı</value>
   </data>
 </root>

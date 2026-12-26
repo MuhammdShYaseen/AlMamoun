@@ -3,7 +3,7 @@
 namespace AlMamoun.Infrastructure.DataAccess.Schema;
 
 /// <summary>
-/// الجداول التقنية والمؤقتة في القاعدة الأصلية (81 جدولاً) التي ليس لها كيان في الدومين.
+/// الجداول التقنية والمؤقتة في القاعدة الأصلية (79 جدولاً) التي ليس لها كيان في الدومين.
 /// موجودة هنا فقط حتى يُنشئها الـ migration كما هي.
 /// </summary>
 public static class LegacyTables
@@ -36,18 +36,6 @@ public static class LegacyTables
             .Column("PictureAlignment", "int", "(0)")
             .Column("PictureFactor", "float", "(0)")
             .Key(true, "Guid");
-
-        new LegacyTable(modelBuilder, "BillColected000")
-            .Column("Id", "int", "(0)", nullable: false)
-            .Column("CollectedGUID", "uniqueidentifier", "0x00")
-            .Column("NewCollectedGUID", "uniqueidentifier", "0x00")
-            .Key(true, "Id");
-
-        new LegacyTable(modelBuilder, "BillCopied000")
-            .Column("Id", "int", "(0)", nullable: false)
-            .Column("CopiedGUID", "uniqueidentifier", "0x00")
-            .Column("NewCopiedGUID", "uniqueidentifier", "0x00")
-            .Key(true, "Id");
 
         new LegacyTable(modelBuilder, "BLHeader000")
             .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)

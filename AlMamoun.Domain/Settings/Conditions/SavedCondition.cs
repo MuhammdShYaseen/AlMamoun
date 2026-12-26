@@ -1,6 +1,6 @@
 ﻿namespace AlMamoun.Domain.Settings.Conditions;
 
-/// <summary>شرط محفوظ على المواد أو الزبائن أو السندات، يُستعمل في القوائم والتقارير والعروض. الجدول: Cond000</summary>
+/// <summary>شرط محفوظ على المواد أو الزبائن أو الفواتير أو السندات، يُستعمل في القوائم والتقارير والعروض. الجدول: Cond000</summary>
 public class SavedCondition : AggregateRoot
 {
     public SavedConditionKind Kind { get; private set; }  // Type
@@ -37,7 +37,11 @@ public class SavedCondition : AggregateRoot
     {
         Ensure(items.Count > 0, "ConditionInvalid", Messages.ConditionInvalid, this);
         foreach (var item in items)
+        {
             EnsureValid(item);
+            if (IsDate(item) && item.Operator >= ConditionOperator.Equal)
+                item.NormalizeDate();
+        }
 
         _items.Clear();
         for (var i = 0; i < items.Count; i++)
@@ -97,8 +101,15 @@ public class SavedCondition : AggregateRoot
     {
         SavedConditionKind.Material => (MaterialConditionField)item.FieldNumber is >= MaterialConditionField.Whole and <= MaterialConditionField.EndUser3,
         SavedConditionKind.Customer => (CustomerConditionField)item.FieldNumber is CustomerConditionField.DiscountRatio,
+        SavedConditionKind.Bill => (BillConditionField)item.FieldNumber is >= BillConditionField.Width and <= BillConditionField.Height
+            or >= BillConditionField.BonusDiscount and <= BillConditionField.VendorNumber
+            or >= BillConditionField.UnitPrice and <= BillConditionField.Vat,
         _ => false
     };
+
+    /// <summary>هل يُقارن الحقل كتاريخ؟</summary>
+    public bool IsDate(SavedConditionItem item) =>
+        Kind == SavedConditionKind.Bill && (BillConditionField)item.FieldNumber is BillConditionField.ExpireDate or BillConditionField.ProductionDate;
 
     private void EnsureValid(SavedConditionItem item)
     {
@@ -106,6 +117,7 @@ public class SavedCondition : AggregateRoot
         {
             SavedConditionKind.Material => Enum.IsDefined((MaterialConditionField)item.FieldNumber),
             SavedConditionKind.Customer => Enum.IsDefined((CustomerConditionField)item.FieldNumber),
+            SavedConditionKind.Bill => Enum.IsDefined((BillConditionField)item.FieldNumber),
             _ => Enum.IsDefined((VoucherConditionField)item.FieldNumber)
         };
         Ensure(isKnown, "ConditionField", Messages.ConditionFieldNotSupported, this, item.FieldNumber);

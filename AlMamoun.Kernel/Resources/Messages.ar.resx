@@ -185,7 +185,7 @@
     <value>لا يمكن حذف الفاتورة {0} لأنها مولّدة من فاتورة تجميع.</value>
   </data>
   <data name="BillGroupNotSupported" xml:space="preserve">
-    <value>الطلبيات والمناقلات ليست فواتير عادية، ولا يمكن حفظ "{0}" من هنا.</value>
+    <value>الطلبيات والمناقلات وفواتير التجميع ليست فواتير عادية، ولا يمكن حفظ "{0}" من هنا.</value>
   </data>
   <data name="BillHasNoItems" xml:space="preserve">
     <value>الفاتورة بلا أقلام.</value>
@@ -1058,7 +1058,7 @@
     <value>لا يوجد سعر بيع اسمه "{0}".</value>
   </data>
   <data name="ConditionKindMismatch" xml:space="preserve">
-    <value>الشرط "{0}" من نوع آخر: كل شرط يُطبَّق على المواد وحدها، أو الزبائن وحدهم، أو السندات وحدها.</value>
+    <value>الشرط "{0}" من نوع آخر: كل شرط يُطبَّق على المواد وحدها، أو الزبائن وحدهم، أو الفواتير وحدها، أو السندات وحدها.</value>
   </data>
   <data name="TypeNotFound" xml:space="preserve">
     <value>أحد الأنماط المطلوبة غير موجود.</value>
@@ -1272,5 +1272,62 @@
   </data>
   <data name="Entity_SerialNumber" xml:space="preserve">
     <value>الرقم التسلسلي</value>
+  </data>
+  <data name="ConditionValueNotDate" xml:space="preserve">
+    <value>يجب أن تكون القيمة "{0}" تاريخاً مثل 2026-01-31، لأن الحقل تاريخ.</value>
+  </data>
+  <data name="PaymentMethodNames_Cash" xml:space="preserve">
+    <value>نقدا|نقدي</value>
+  </data>
+  <data name="PaymentMethodNames_Credit" xml:space="preserve">
+    <value>آجل</value>
+  </data>
+  <data name="AssemblyFinalTypeInvalid" xml:space="preserve">
+    <value>النمط "{0}" لا يصلح فاتورةً نهائية للتجميع. اختر نمط بيع عادياً.</value>
+  </data>
+  <data name="SalesReturnTypeInvalid" xml:space="preserve">
+    <value>النمط "{1}" لا يصلح مرتجعاً للنمط "{0}". يُربط نمط مبيعات عادي بنمط مرتجع مبيعات.</value>
+  </data>
+  <data name="AssemblyComponentsMissing" xml:space="preserve">
+    <value>المادة {0} بلا مكوّنات، فلا يمكن تجميعها.</value>
+  </data>
+  <data name="AssemblyComponentFixed" xml:space="preserve">
+    <value>لا يُستبدل ولا تتغير كميته من مكوّنات {0} إلا المكوّن المرن.</value>
+  </data>
+  <data name="AssemblyComponentRequired" xml:space="preserve">
+    <value>ينقص مكوّن إلزامي من مكوّنات {0}.</value>
+  </data>
+  <data name="AssemblyNoFinalType" xml:space="preserve">
+    <value>نمط التجميع "{0}" يجمع إلى المستودع فقط. حدد فيه نمط البيع قبل إدخال زبون أو سعر أو حسم.</value>
+  </data>
+  <data name="BillBelongsToAssembly" xml:space="preserve">
+    <value>هذه الفاتورة جزء من فاتورة تجميع. عدّل فاتورة التجميع نفسها.</value>
+  </data>
+  <data name="BillItemNotFound" xml:space="preserve">
+    <value>لا يوجد قلم رقمه {0} في الفاتورة {1}.</value>
+  </data>
+  <data name="BillItemQuantityExceeded" xml:space="preserve">
+    <value>كمية القلم {0} هي {1}، فلا يمكن أخذ {2} منه.</value>
+  </data>
+  <data name="BillsNothingSelected" xml:space="preserve">
+    <value>لا توجد فاتورة تطابق الاختيار، أو أنها كلها نُسخت أو جُمعت من قبل.</value>
+  </data>
+  <data name="NoteBillCopied" xml:space="preserve">
+    <value>منسوخة من {0} {1}</value>
+  </data>
+  <data name="NoteBillGenerated" xml:space="preserve">
+    <value>من {0} {1}</value>
+  </data>
+  <data name="NoteBillsCollected" xml:space="preserve">
+    <value>{0} من {1} إلى {2}، عدد الفواتير المجمّعة: {3}</value>
+  </data>
+  <data name="Entity_AssemblyBill" xml:space="preserve">
+    <value>فاتورة التجميع</value>
+  </data>
+  <data name="Entity_AssemblyBillType" xml:space="preserve">
+    <value>نمط فاتورة التجميع</value>
+  </data>
+  <data name="Entity_BillRelation" xml:space="preserve">
+    <value>ربط الفاتورتين</value>
   </data>
 </root>

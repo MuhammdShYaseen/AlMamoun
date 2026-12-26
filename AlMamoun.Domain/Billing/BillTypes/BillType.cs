@@ -366,6 +366,12 @@ public class BillType : AggregateRoot, IBranchCard
     /// <summary>أحد نمطي مناقلة بين مستودعين.</summary>
     public bool IsTransfer => Group is BillTypeGroup.TransferInput or BillTypeGroup.TransferOutput;
 
+    /// <summary>إخراج المكوّنات أو إدخال المادة المجمّعة في فاتورة تجميع.</summary>
+    public bool IsAssembly => Group is BillTypeGroup.AssemblyOutput or BillTypeGroup.AssemblyInput;
+
+    /// <summary>فاتورته لا تُحفظ وحدها، بل مع الفاتورة المقابلة لها. القلم فيها بلا سعر يأخذ الكلفة.</summary>
+    public bool IsPaired => IsTransfer || IsAssembly;
+
     public bool IsOrder => Group is BillTypeGroup.SalesOrder or BillTypeGroup.PurchaseOrder;
 
     /// <summary>أنماط النظام (أول المدة وآخرها والإدخال والإخراج) تعرفها التقارير الختامية برقمها. المصدر: prcGetFinalAcc.</summary>
@@ -390,7 +396,7 @@ public class BillType : AggregateRoot, IBranchCard
 
     /// <summary>إعادة التسعير بالكلفة للإخراج والمناقلات فقط: في المبيعات تمحو سعر البيع، وفي ما يؤثر على الوسطي تغيّر الكلفة نفسها.</summary>
     public void EnsureCanReprice() =>
-        Ensure(Kind == BillKind.Output && !IsInput && !IsOrder && !AffectsCostPrice, "RepriceType", Messages.RepriceTypeNotSuitable, Name);
+        Ensure(Kind == BillKind.Output && !IsInput && !IsOrder && !IsAssembly && !AffectsCostPrice, "RepriceType", Messages.RepriceTypeNotSuitable, Name);
 
     public void EnsureCanDelete(bool isUsed)
     {

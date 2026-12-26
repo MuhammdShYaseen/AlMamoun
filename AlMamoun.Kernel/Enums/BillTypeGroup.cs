@@ -2,7 +2,7 @@
 
 /// <summary>
 /// عائلة النمط. المصدر: vwBt و repTrnMatMove (الذي يسمي 3 إدخالاً و4 إخراجاً).
-/// ترد في vwBt أيضاً القيم 7 إلى 10 دون أي تسمية لها في القاعدة، ولا يوجد نمط يستخدمها في قاعدتك.
+/// ترد في vwBt أيضاً القيمتان 7 و8 دون أي تسمية لهما في القاعدة، ولا يوجد نمط يستخدمهما في قاعدتك.
 /// </summary>
 public enum BillTypeGroup
 {
@@ -15,5 +15,9 @@ public enum BillTypeGroup
     /// <summary>مناقلة إخراج</summary>
     TransferOutput = 4,
     SalesOrder = 5,
-    PurchaseOrder = 6
+    PurchaseOrder = 6,
+    /// <summary>إخراج المكوّنات في فاتورة تجميع. المصدر: prc_GetAssembleMatDetails.</summary>
+    AssemblyOutput = 9,
+    /// <summary>إدخال المادة المجمّعة في فاتورة تجميع. المصدر: vwBt و fnGetUserBillSec.</summary>
+    AssemblyInput = 10
 }
