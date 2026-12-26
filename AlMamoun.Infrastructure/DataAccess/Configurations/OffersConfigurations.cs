@@ -117,7 +117,7 @@ public class SpecialOfferConfiguration : IEntityTypeConfiguration<SpecialOffer>
         builder.Column(x => x.Code, "Code", "nvarchar(100)", "''");
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
-        builder.Column(x => x.Type, "Type", "int", "(0)");
+        builder.Column(x => x.Kind, "Type", "int", "(0)");
         builder.Column(x => x.StartDate, "StartDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.EndDate, "EndDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.AccountId, "AccountGUID", "uniqueidentifier", "0x00");
@@ -128,21 +128,22 @@ public class SpecialOfferConfiguration : IEntityTypeConfiguration<SpecialOffer>
         builder.Column(x => x.Class, "Class", "nvarchar(250)", "''");
         builder.Column(x => x.Group, "Group", "nvarchar(250)", "''");
         builder.Column(x => x.ItemsCondition, "ItemsCondition", "int", "(0)");
-        builder.Column(x => x.OfferedItemsCondition, "OfferedItemsCondition", "int", "(0)");
+        builder.Column(x => x.GiftsCondition, "OfferedItemsCondition", "int", "(0)");
         builder.Column(x => x.Quantity, "Quantity", "float", "(0)");
         builder.Column(x => x.Unit, "Unit", "int", "(0)");
         builder.Column(x => x.ItemsAccount, "ItemsAccount", "uniqueidentifier", "0x00");
         builder.Column(x => x.ItemsDiscountAccount, "ItemsDiscountAccount", "uniqueidentifier", "0x00");
-        builder.Column(x => x.OfferedItemsAccount, "OfferedItemsAccount", "uniqueidentifier", "0x00");
-        builder.Column(x => x.OfferedItemsDiscountAccount, "OfferedItemsDiscountAccount", "uniqueidentifier", "0x00");
+        builder.Column(x => x.GiftsAccount, "OfferedItemsAccount", "uniqueidentifier", "0x00");
+        builder.Column(x => x.GiftsDiscountAccount, "OfferedItemsDiscountAccount", "uniqueidentifier", "0x00");
         builder.Column(x => x.BranchMask, "BranchMask", "bigint", "(0)");
         builder.Column(x => x.IsApplicableToCombine, "IsApplicableToCombine", "bit", "(0)");
 
-        builder.HasIndex(x => x.Type, "SpecialOffers000_ndx_439");
+        builder.HasIndex(x => x.Kind, "SpecialOffers000_ndx_439");
         builder.Children(x => x.Items, x => x.SpecialOfferId);
         builder.Children(x => x.Gifts, x => x.SpecialOfferId);
         builder.Children(x => x.BillTypes, x => x.SpecialOfferId);
         builder.Children(x => x.ConditionalDiscounts, x => x.SpecialOfferId);
+        builder.Children(x => x.Budgets, x => x.SpecialOfferId);
     }
 }
 
@@ -170,7 +171,7 @@ public class SpecialOfferConditionalDiscountConfiguration : IEntityTypeConfigura
         builder.Column(x => x.SpecialOfferId, "SpecialOfferGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.ItemType, "ItemType", "int", "(0)");
         builder.Column(x => x.ItemId, "ItemGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.ConditionType, "ConditionType", "int", "(0)");
+        builder.Column(x => x.ThresholdKind, "ConditionType", "int", "(0)");
         builder.Column(x => x.Value, "Value", "float", "(0)");
         builder.Column(x => x.Number, "Number", "int", "(0)");
         builder.Column(x => x.Unit, "Unit", "int", "(0)");
@@ -199,7 +200,7 @@ public class SpecialOfferGiftConfiguration : IEntityTypeConfiguration<SpecialOff
         builder.Column(x => x.CurrencyId, "CurrencyGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.CurrencyRate, "CurrencyValue", "float", "(0)");
         builder.Column(x => x.IsBonus, "IsBonus", "bit", "(0)");
-        builder.Column(x => x.DiscountType, "DiscountType", "int", "(0)");
+        builder.Column(x => x.DiscountKind, "DiscountType", "int", "(0)");
         builder.Column(x => x.Discount, "Discount", "float", "(0)");
 
         builder.HasIndex(x => x.SpecialOfferId, "SOOfferedItems000_ndx_442");
@@ -226,9 +227,9 @@ public class SpecialOfferItemConfiguration : IEntityTypeConfiguration<SpecialOff
         builder.Column(x => x.PriceKind, "PriceKind", "int", "(0)");
         builder.Column(x => x.PriceType, "PriceType", "int", "(0)");
         builder.Column(x => x.Price, "Price", "float", "(0)");
-        builder.Column(x => x.DiscountType, "DiscountType", "int", "(0)");
+        builder.Column(x => x.DiscountKind, "DiscountType", "int", "(0)");
         builder.Column(x => x.Discount, "Discount", "float", "(0)");
-        builder.Column(x => x.OfferedItemId, "OfferedItemGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.GiftId, "OfferedItemGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.BonusQuantity, "BonusQuantity", "float", "(0)");
         builder.Column(x => x.DiscountRatio, "DiscountRatio", "float", "(0)");
 
@@ -263,7 +264,7 @@ public class SpecialOfferPeriodEntryConfiguration : IEntityTypeConfiguration<Spe
         builder.Column(x => x.EntryId, "EntryGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.FromDate, "FromDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.ToDate, "ToDate", "datetime", "'1/1/1980'");
-        builder.Column(x => x.Type, "Type", "int", "(0)");
+        builder.Column(x => x.Kind, "Type", "int", "(0)");
         builder.Column(x => x.BranchId, "BranchGUID", "uniqueidentifier", "0x00");
     }
 }

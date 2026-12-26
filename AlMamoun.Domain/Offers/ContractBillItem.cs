@@ -5,19 +5,18 @@ public class ContractBillItem : AggregateRoot
 {
     public Guid ContractItemId { get; private set; }  // ContractItemGuid
     public Guid BillItemId { get; private set; }  // BillItemGuid
+
+    /// <summary>حصة العقد من حسم القلم، وهي جزء منه.</summary>
     public decimal Discount { get; private set; }
 
     private ContractBillItem() { }
 
-    public ContractBillItem(Guid contractItemId, Guid billItemId)
+    /// <param name="itemDiscount">حسم القلم كله.</param>
+    public ContractBillItem(Guid contractItemId, Guid billItemId, decimal discount, decimal itemDiscount)
     {
         ContractItemId = NotEmpty(contractItemId);
         BillItemId = NotEmpty(billItemId);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(decimal? discount = null)
-    {
-        Discount = discount ?? Discount;
+        Ensure(discount >= 0 && discount <= itemDiscount + Tolerance.Price, "ContractDiscount", Messages.ContractDiscountInvalid);
+        Discount = discount;
     }
 }

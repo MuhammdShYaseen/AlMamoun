@@ -9,6 +9,7 @@ using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Offers;
 using AlMamoun.Application.Pictures;
 using AlMamoun.Application.Reports;
 using AlMamoun.Application.Settings;
@@ -59,6 +60,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());
         services.AddScoped<IDiscountTypeService>(p => p.GetRequiredService<DiscountTypeService>());
         services.AddScoped<IDiscountCardService, DiscountCardService>();
+        services.AddScoped<ISpecialOfferService, SpecialOfferService>();
+        services.AddScoped<IOfferContractService, OfferContractService>();
         services.AddScoped<IBillCopyService, BillCopyService>();
         services.AddScoped<IAssemblyBillService, AssemblyBillService>();
         services.AddScoped<IStoreTransferService, StoreTransferService>();
@@ -96,6 +99,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BranchAccess>();
         services.AddScoped<BranchCards>();
         services.AddScoped<BillStock>();
+        services.AddScoped<BillOffers>();
+        services.AddScoped<OfferScope>();
+        services.AddScoped<OfferProposer>();
         services.AddScoped<StockOnHand>();
         services.AddScoped<StockMovements>();
         services.AddScoped<ConditionFilter>();

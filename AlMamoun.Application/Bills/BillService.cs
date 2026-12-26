@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Offers;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -38,6 +39,7 @@ public sealed class BillService(
     IRepository<JournalEntrySource> sources,
     BillStock stock,
     MaterialParts parts,
+    BillOffers offers,
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
@@ -59,6 +61,7 @@ public sealed class BillService(
         var type = await types.GetRequiredAsync(b.BillTypeId, ct);
         var materials = await stock.LoadMaterialsAsync(b, ct);
         var serials = await stock.GetSerialsAsync(id, ct);
+        var contracts = await offers.GetContractsAsync(b.Items.Select(i => i.Id), ct);
         var hasEntry = await sources.Query().AnyAsync(s => s.SourceId == id, ct);
 
         return new BillResponse(b.Id, b.Number, b.Date, type.Id, LocalName.Of(type.Name, type.LatinName), b.CustomerId, b.CustomerName,
@@ -67,10 +70,12 @@ public sealed class BillService(
             [.. b.Items.OrderBy(i => i.Number).Select(i =>
             {
                 var m = materials[i.MaterialId];
+                var contract = contracts.GetValueOrDefault(i.Id);
                 return new BillItemResponse(i.Number, m.Id, m.Code, LocalName.Of(m.Name, m.LatinName), i.Unit, i.QuantityInUnit(m),
                     i.BonusInUnit(m), i.Price, i.Discount, i.Extra, i.VatRatio, i.Vat, i.Profits, b.StoreOf(i),
                     i.ExpireDate == Entity.NoDate ? null : i.ExpireDate,
-                    [.. serials.Where(s => s.Movements.Any(x => x.BillItemId == i.Id)).Select(s => s.Value)], i.Notes, i.ClassName);
+                    [.. serials.Where(s => s.Movements.Any(x => x.BillItemId == i.Id)).Select(s => s.Value)], i.Notes, i.ClassName,
+                    i.SpecialOfferId == Guid.Empty ? null : i.SpecialOfferId, i.SpecialOfferGroup, contract?.ContractItemId, contract?.Discount ?? 0);
             })],
             [.. b.Adjustments.OrderBy(a => a.Number).Select(a =>
                 new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
@@ -264,6 +269,7 @@ public sealed class BillService(
         var entryNumber = await ledger.DeleteByDocumentAsync(bill.Id, ct);
 
         await stock.RemoveSerialsAsync(bill.Id, ct);
+        await offers.RemoveContractsAsync(bill.Items.Select(i => i.Id), ct);
         foreach (var item in bill.Items.ToList())
             bill.RemoveItem(item.Id);
         foreach (var adjustment in bill.Adjustments.ToList())
@@ -302,6 +308,7 @@ public sealed class BillService(
         var id = bill.Id;
         await ledger.DeleteByDocumentAsync(id, ct);
         await stock.RemoveSerialsAsync(id, ct);
+        await offers.RemoveContractsAsync(bill.Items.Select(i => i.Id), ct);
         await distributions.DeleteAsync(id, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
@@ -321,6 +328,7 @@ public sealed class BillService(
             await stock.UnpostAsync(bill, type, ct);
         var entryNumber = await ledger.DeleteByDocumentAsync(bill.Id, ct);
         await stock.RemoveSerialsAsync(bill.Id, ct, itemIds);
+        await offers.RemoveContractsAsync(itemIds, ct);
         var materials = await stock.LoadMaterialsAsync(bill, ct);
         foreach (var itemId in itemIds)
             bill.RemoveItem(itemId);
@@ -409,7 +417,8 @@ public sealed class BillService(
 
         var items = new List<(BillItem Item, BillItemRequest Request)>();
         var materials = await stock.LoadMaterialsAsync(request.Items.Select(i => i.MaterialId), ct);
-        await branches.EnsureCardsAllowedAsync(bill.BranchId, [type, .. loadedStores, .. materials.Values], ct);
+        var usedOffers = await offers.LoadRequestedAsync(request, ct);
+        await branches.EnsureCardsAllowedAsync(bill.BranchId, [type, .. loadedStores, .. materials.Values, .. usedOffers.Values], ct);
         foreach (var line in request.Items)
         {
             var material = materials[line.MaterialId];
@@ -425,7 +434,9 @@ public sealed class BillService(
                 unit: line.Unit, quantity2: QuantityIn(MaterialUnit.Second, line.Quantity2), quantity3: QuantityIn(MaterialUnit.Third, line.Quantity3),
                 price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
                 currencyId: currencyId, currencyRate: rate, storeId: line.StoreId, costCenterId: line.CostCenterId,
-                expireDate: line.ExpireDate, notes: line.Notes, className: line.Class));
+                expireDate: line.ExpireDate, notes: line.Notes, className: line.Class, specialOfferId: line.SpecialOfferLineId,
+                specialOfferType: BillOffers.TypeOf(line.SpecialOfferLineId ?? Guid.Empty, usedOffers), specialOfferGroup: line.SpecialOfferGroup));
+            await offers.AddContractAsync(item, line.ContractItemId, line.ContractDiscount * rate, ct);
             items.Add((item, line));
 
             // الكمية بالوحدة الثانية والثالثة تُخزَّن إذا كان معاملها متغيراً، لأنها لا تُستنتج من البطاقة
@@ -479,6 +490,7 @@ public sealed class BillService(
             : (await assets.Query().Where(a => assetMaterials.Contains(a.ParentId)).ToListAsync(ct))
                 .DistinctBy(a => a.ParentId).ToDictionary(a => a.ParentId, a => a.AccountId);
 
+        var offerAccounts = await offers.GetAccountsAsync(bill, ct);
         Guid[] accountIds =
         [
             type.DefaultBillAccountId, type.DefaultCashAccountId, type.DefaultDiscountAccountId, type.DefaultExtraAccountId,
@@ -493,13 +505,14 @@ public sealed class BillService(
                 a.MaterialAccountId, a.DiscountAccountId, a.ExtraAccountId, a.VatAccountId, a.StoreAccountId, a.CostAccountId,
                 a.BonusAccountId, a.BonusContraAccountId, a.CashAccountId
             }),
-            .. taxes.Select(t => t.AccountId), .. assetAccounts.Values
+            .. taxes.Select(t => t.AccountId), .. assetAccounts.Values,
+            .. offerAccounts.Values.SelectMany(o => new[] { o.MaterialAccountId, o.DiscountAccountId, o.ContractDiscountAccountId })
         ];
         var costCenterIds = bill.Items.Select(bill.CostCenterOf).Concat(bill.Adjustments.Select(a => a.CostCenterId));
         var data = await ledger.LoadAsync(accountIds, costCenterIds.Append(bill.CostCenterId), [bill.Id, type.Id], ct);
 
         var generated = new BillEntryGenerator(id => materials[id], (_, id) => special.GetValueOrDefault(id), data.Distribution,
-                id => assetAccounts.GetValueOrDefault(id))
+                id => assetAccounts.GetValueOrDefault(id), i => offerAccounts.GetValueOrDefault(i.Id))
             .Generate(bill, type, customer, taxes, number ?? await ledger.NextNumberAsync(bill.BranchId, ct));
         return generated is null ? [] : await ledger.AddAsync(generated, type.AutoEntryPost, ct);
     }

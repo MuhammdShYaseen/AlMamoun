@@ -12,6 +12,9 @@ public abstract class Entity : IEquatable<Entity>
 
     public Guid Id { get; private set; } = Guid.NewGuid();
 
+    /// <summary>للسجل المنقول من جدول قديم، حتى يبقى بمعرّفه.</summary>
+    protected void UseId(Guid id) => Id = NotEmpty(id);
+
     public bool Equals(Entity? other) =>
         other is not null && (ReferenceEquals(this, other) || (GetType() == other.GetType() && Id == other.Id));
 

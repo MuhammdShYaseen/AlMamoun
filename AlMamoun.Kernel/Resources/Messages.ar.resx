@@ -1378,4 +1378,73 @@
   <data name="Entity_DiscountCardStatus" xml:space="preserve">
     <value>حالة بطاقة الحسم</value>
   </data>
+  <data name="Entity_SpecialOffer" xml:space="preserve">
+    <value>العرض الخاص</value>
+  </data>
+  <data name="Entity_SpecialOfferPeriodEntry" xml:space="preserve">
+    <value>الفترة المحتسبة</value>
+  </data>
+  <data name="Entity_LegacySpecialOffer" xml:space="preserve">
+    <value>العرض القديم</value>
+  </data>
+  <data name="OfferDatesUsed" xml:space="preserve">
+    <value>العرض "{0}" مستعمل بين {1} و{2}، فيجب أن تشمل مدته هذه التواريخ.</value>
+  </data>
+  <data name="OfferDatesRequired" xml:space="preserve">
+    <value>حدد بداية العرض "{0}" ونهايته.</value>
+  </data>
+  <data name="OfferIncomplete" xml:space="preserve">
+    <value>العرض "{0}" تنقصه بنود يلزمها نوعه: مواد، أو هدايا، أو حسومات مشروطة، أو ميزانيات فترات.</value>
+  </data>
+  <data name="OfferQuantityInvalid" xml:space="preserve">
+    <value>يجب أن تكون كميات العرض أكبر من صفر، وألا تكون الأسعار والحدود سالبة.</value>
+  </data>
+  <data name="OfferGiftNeedsMaterial" xml:space="preserve">
+    <value>يلزم كل هدية مادة. وفي عرض الهدايا لا تكون مجموعة ولا شرطاً.</value>
+  </data>
+  <data name="OfferDiscountKindInvalid" xml:space="preserve">
+    <value>الحسم من قيمة الهدايا لمواد العرض متعدد المواد فقط.</value>
+  </data>
+  <data name="OfferGiftMissing" xml:space="preserve">
+    <value>الحسم من قيمة هدية بعينها يلزمه رقم هدية موجودة في العرض.</value>
+  </data>
+  <data name="OfferPeriodsRepeated" xml:space="preserve">
+    <value>توجد فترة مكررة في ميزانيات العرض.</value>
+  </data>
+  <data name="OfferKindFixed" xml:space="preserve">
+    <value>لا يتغير نوع العرض "{0}" بعد إضافته.</value>
+  </data>
+  <data name="OfferDiscountUsed" xml:space="preserve">
+    <value>لا يُحذف حسم مشروط سُجّل في قيد.</value>
+  </data>
+  <data name="OfferBillTypeUsed" xml:space="preserve">
+    <value>العرض "{0}" مستعمل في فواتير من نمط تزيله منه.</value>
+  </data>
+  <data name="OfferLineInvalid" xml:space="preserve">
+    <value>القلم {0} يشير إلى بند عرض غير موجود أو لا يناسب هذا الاستعمال.</value>
+  </data>
+  <data name="OfferNotInDate" xml:space="preserve">
+    <value>العرض "{0}" لا يشمل تاريخ الفاتورة.</value>
+  </data>
+  <data name="ContractDiscountInvalid" xml:space="preserve">
+    <value>حسم العقد جزء من حسم القلم، فلا يكون سالباً ولا يزيد عليه.</value>
+  </data>
+  <data name="OfferContraAccountMissing" xml:space="preserve">
+    <value>حدد الحساب المقابل للحسم المشروط في بطاقات هؤلاء الزبائن: {0}.</value>
+  </data>
+  <data name="OfferDiscountAccountMissing" xml:space="preserve">
+    <value>ليس للعرض "{0}" حساب حسم، ولا لنمط الفاتورة "{1}".</value>
+  </data>
+  <data name="OfferPeriodClosed" xml:space="preserve">
+    <value>الفترة من {0} إلى {1} محتسبة سنوياً.</value>
+  </data>
+  <data name="OfferPeriodGap" xml:space="preserve">
+    <value>احتسب الفترة من {0} إلى {1} أولاً: يلزم الاحتساب السنوي أن تكون السنة كلها محتسبة.</value>
+  </data>
+  <data name="NoteOfferMonthly" xml:space="preserve">
+    <value>الحسم المشروط للعقود من {0} إلى {1}</value>
+  </data>
+  <data name="NoteOfferYearly" xml:space="preserve">
+    <value>الحسم المشروط السنوي للعقود من {0} إلى {1}</value>
+  </data>
 </root>

@@ -85,6 +85,12 @@ public class JournalEntry : AggregateRoot, IBranchDocument
         line!.ChangeNotes(notes);
     }
 
+    /// <summary>
+    /// يثبّت الحساب المقابل لسطر، ولو كان القيد مرحّلاً، لأنه لا يؤثر على الأرصدة. يلزم لقيد يُعرف منه صاحب كل سطر بحسابه المقابل،
+    /// فقد يربط الترحيل سطرين تساوت قيمتاهما مصادفة.
+    /// </summary>
+    public void ChangeLineContraAccount(Guid lineId, Guid accountId) => _lines.Single(l => l.Id == lineId).SetContraAccount(accountId);
+
     /// <summary>إعادة الترقيم تشمل القيود المرحّلة.</summary>
     public void ChangeNumber(int number) => Number = number;
 

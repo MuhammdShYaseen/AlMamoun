@@ -3,6 +3,7 @@ using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
+using AlMamoun.Domain.Offers;
 
 namespace AlMamoun.Application.JournalEntries;
 
@@ -12,6 +13,7 @@ namespace AlMamoun.Application.JournalEntries;
 public sealed class JournalEntryService(
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
+    IRepository<SpecialOfferPeriodEntry> offerPeriods,
     IRepository<JournalEntryType> types,
     IRepository<PaymentVoucher> vouchers,
     IRepository<Account> accounts,
@@ -165,7 +167,8 @@ public sealed class JournalEntryService(
     private async Task<JournalEntry> GetManualAsync(Guid id, CancellationToken ct)
     {
         var entry = await entries.GetRequiredAsync(id, ct);
-        if (await sources.Query().AnyAsync(s => s.JournalEntryId == id, ct))
+        // قيد الحسم المشروط لا يُربط في جدول المصادر، كالأصل، بل في فترته
+        if (await sources.Query().AnyAsync(s => s.JournalEntryId == id, ct) || await offerPeriods.Query().AnyAsync(p => p.EntryId == id, ct))
             throw new DomainException("EntryLinked", Messages.EntryLinkedToDocument, entry.Number);
         return entry;
     }

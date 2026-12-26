@@ -1378,4 +1378,73 @@
   <data name="Entity_DiscountCardStatus" xml:space="preserve">
     <value>İndirim kartı durumu</value>
   </data>
+  <data name="Entity_SpecialOffer" xml:space="preserve">
+    <value>özel teklif</value>
+  </data>
+  <data name="Entity_SpecialOfferPeriodEntry" xml:space="preserve">
+    <value>hesaplanan dönem</value>
+  </data>
+  <data name="Entity_LegacySpecialOffer" xml:space="preserve">
+    <value>eski özel teklif</value>
+  </data>
+  <data name="OfferDatesUsed" xml:space="preserve">
+    <value>"{0}" teklifi {1} ile {2} arasında kullanıldı; süresi bu tarihleri kapsamalıdır.</value>
+  </data>
+  <data name="OfferDatesRequired" xml:space="preserve">
+    <value>"{0}" teklifinin başlangıç ve bitiş tarihlerini belirtin.</value>
+  </data>
+  <data name="OfferIncomplete" xml:space="preserve">
+    <value>"{0}" teklifinde türünün gerektirdiği satırlar eksik: malzemeler, hediyeler, koşullu indirimler veya dönem bütçeleri.</value>
+  </data>
+  <data name="OfferQuantityInvalid" xml:space="preserve">
+    <value>Tekliflerdeki miktarlar sıfırdan büyük olmalı; fiyatlar ve sınırlar negatif olmamalıdır.</value>
+  </data>
+  <data name="OfferGiftNeedsMaterial" xml:space="preserve">
+    <value>Her hediye için bir malzeme gerekir. Hediye teklifinde grup veya koşul olamaz.</value>
+  </data>
+  <data name="OfferDiscountKindInvalid" xml:space="preserve">
+    <value>Hediye değerine dayalı indirim yalnızca çok malzemeli teklifin malzemeleri içindir.</value>
+  </data>
+  <data name="OfferGiftMissing" xml:space="preserve">
+    <value>Tek bir hediyeye dayalı indirim, aynı teklifteki bir hediyenin numarasını gerektirir.</value>
+  </data>
+  <data name="OfferPeriodsRepeated" xml:space="preserve">
+    <value>Teklif bütçelerinde tekrarlanan bir dönem var.</value>
+  </data>
+  <data name="OfferKindFixed" xml:space="preserve">
+    <value>"{0}" teklifinin türü değiştirilemez.</value>
+  </data>
+  <data name="OfferDiscountUsed" xml:space="preserve">
+    <value>Bir fişe işlenmiş koşullu indirim kaldırılamaz.</value>
+  </data>
+  <data name="OfferBillTypeUsed" xml:space="preserve">
+    <value>"{0}" teklifi, kaldırdığınız türden faturalarda kullanılmış.</value>
+  </data>
+  <data name="OfferLineInvalid" xml:space="preserve">
+    <value>{0} numaralı fatura satırı, var olmayan veya bu kullanıma uymayan bir teklif satırına başvuruyor.</value>
+  </data>
+  <data name="OfferNotInDate" xml:space="preserve">
+    <value>"{0}" teklifi fatura tarihini kapsamıyor.</value>
+  </data>
+  <data name="ContractDiscountInvalid" xml:space="preserve">
+    <value>Sözleşme indirimi satır indiriminin parçasıdır; negatif veya ondan büyük olamaz.</value>
+  </data>
+  <data name="OfferContraAccountMissing" xml:space="preserve">
+    <value>Şu müşterilerin kartlarında koşullu indirim karşı hesabını belirtin: {0}.</value>
+  </data>
+  <data name="OfferDiscountAccountMissing" xml:space="preserve">
+    <value>"{0}" teklifinin ve "{1}" fatura türünün indirim hesabı yok.</value>
+  </data>
+  <data name="OfferPeriodClosed" xml:space="preserve">
+    <value>{0} - {1} dönemi yıllık olarak hesaplanmış.</value>
+  </data>
+  <data name="OfferPeriodGap" xml:space="preserve">
+    <value>Önce {0} - {1} dönemini hesaplayın: yıllık hesaplama için tüm yıl gerekir.</value>
+  </data>
+  <data name="NoteOfferMonthly" xml:space="preserve">
+    <value>{0} - {1} arası sözleşmelerin koşullu indirimleri</value>
+  </data>
+  <data name="NoteOfferYearly" xml:space="preserve">
+    <value>{0} - {1} arası sözleşmelerin yıllık koşullu indirimleri</value>
+  </data>
 </root>

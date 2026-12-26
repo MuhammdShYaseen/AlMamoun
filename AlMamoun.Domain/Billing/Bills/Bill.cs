@@ -264,6 +264,15 @@ public class Bill : AggregateRoot, IBranchDocument
         }
     }
 
+    /// <summary>يوجّه الأقلام إلى بنود العروض الجديدة بعد نقل العروض القديمة، ولو كانت الفاتورة مرحّلة. المصدر: prcSO_UpgradeFromOldSystem.</summary>
+    /// <param name="findLine">البند الجديد للقلم، أو null ليبقى كما هو.</param>
+    public void RelinkOffers(Func<BillItem, Guid?> findLine)
+    {
+        foreach (var item in _items)
+            if (findLine(item) is { } lineId)
+                item.SetOfferLine(lineId);
+    }
+
     // ── فاتورة من فواتير أخرى ────────────────────────────────────────────────
 
     /// <summary>قلم في الفاتورة الجديدة، والقلم الذي أُخذ منه.</summary>

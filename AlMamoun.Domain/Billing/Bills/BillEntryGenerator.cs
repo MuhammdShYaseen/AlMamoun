@@ -6,20 +6,26 @@ using AlMamoun.Domain.Inventory.Materials;
 
 namespace AlMamoun.Domain.Billing.Bills;
 
+/// <summary>حسابات العرض لقلم دخل في عرض أو عقد. الحساب الفارغ يعني حساب القلم المعتاد.</summary>
+/// <param name="ContractDiscount">حصة العقد من حسم القلم، وتُسجّل على حساب العقد وحدها.</param>
+public sealed record BillItemOffer(Guid MaterialAccountId, Guid DiscountAccountId, Guid ContractDiscountAccountId, decimal ContractDiscount);
+
 /// <summary>
 /// يولّد قيد الفاتورة. المصدر: prcBill_genEntry.
-/// لا يشمل حسابات العروض الخاصة وعقود الحسم وعروض نقاط البيع.
+/// لا يشمل عروض نقاط البيع.
 /// إذا كان النمط بجرد مستمر فيجب ترحيل الفاتورة إلى المستودعات قبل التوليد، لأن قيد الكلفة يحتاج إلى السعر الوسطي.
 /// </summary>
 /// <param name="findMaterial">يعيد المادة.</param>
 /// <param name="findAccounts">الحسابات الخاصة بهذا النمط (ma000): (النمط، المادة أو المجموعة أو المستخدم). يعيد null إذا لم توجد.</param>
 /// <param name="distribution">توزيع الحسابات ومراكز الكلفة التوزيعية.</param>
 /// <param name="findAssetAccount">حساب الأصل الثابت المرتبط بالمادة، أو Guid.Empty.</param>
+/// <param name="findOffer">حسابات العرض أو العقد الذي دخل فيه القلم، أو null.</param>
 public sealed class BillEntryGenerator(
     Func<Guid, Material> findMaterial,
     Func<Guid, Guid, MaterialAccounts?> findAccounts,
     EntryDistribution distribution,
-    Func<Guid, Guid>? findAssetAccount = null)
+    Func<Guid, Guid>? findAssetAccount = null,
+    Func<BillItem, BillItemOffer?>? findOffer = null)
 {
     /// <summary>ترتيب الأسطر داخل القيد، بقيم الأصل نفسها.</summary>
     private enum Section
@@ -34,7 +40,8 @@ public sealed class BillEntryGenerator(
     private sealed record Row(
         BillItem Item, Material Material, decimal Quantity, decimal Bonus, Guid CostCenterId,
         Guid MaterialAccount, Guid DiscountAccount, Guid ExtraAccount, Guid VatAccount, Guid StockAccount,
-        Guid CostAccount, Guid BonusAccount, Guid BonusContraAccount, Guid CashAccount)
+        Guid CostAccount, Guid BonusAccount, Guid BonusContraAccount, Guid CashAccount,
+        Guid ContractDiscountAccount, decimal ContractDiscount)
     {
         public decimal Value => Item.Price * Quantity;
         public string Name => LocalName.Of(Material.Name, Material.LatinName);
@@ -79,11 +86,14 @@ public sealed class BillEntryGenerator(
             w.AddItemLine(Section.Material, r, w.Direction * r.Value, r.MaterialAccount, r.CashAccount, name, itemCurrency: true);
             w.AddCustomerLine(Section.Customer, r, -w.Direction * r.Value, single.Material, customerNote, itemCurrency: true);
 
-            var discount = r.Item.Discount + r.Item.BonusDiscount;
-            w.AddItemLine(Section.ItemsDiscount, r, -w.Direction * discount, r.DiscountAccount, r.CashAccount,
-                w.Note(string.Format(Messages.NoteItemDiscount, r.Name)));
+            var discount = r.Item.Discount + r.Item.BonusDiscount - r.ContractDiscount;
+            var discountNote = w.Note(string.Format(Messages.NoteItemDiscount, r.Name));
+            w.AddItemLine(Section.ItemsDiscount, r, -w.Direction * discount, r.DiscountAccount, r.CashAccount, discountNote);
             w.AddCustomerLine(Section.CustomerItemsDiscount, r, w.Direction * discount,
                 w.Type.ShortEntry ? single.Material : single.Discount, w.BillNote);
+            w.AddItemLine(Section.ItemsDiscount, r, -w.Direction * r.ContractDiscount, r.ContractDiscountAccount, r.CashAccount, discountNote);
+            w.AddCustomerLine(Section.CustomerItemsDiscount, r, w.Direction * r.ContractDiscount,
+                w.Type.ShortEntry ? single.Material : r.ContractDiscountAccount, w.BillNote);
 
             w.AddItemLine(Section.ItemsDiscount, r, w.Direction * r.Item.Extra, r.ExtraAccount, r.CashAccount,
                 w.Note(string.Format(Messages.NoteItemExtra, r.Name)));
@@ -285,7 +295,7 @@ public sealed class BillEntryGenerator(
 
     /// <summary>
     /// حساب القلم هو أول حساب محدد بهذا الترتيب: الفاتورة، ثم المستخدم، ثم المادة، ثم مجموعتها، ثم النمط.
-    /// حساب الضريبة في بطاقة الزبون وحساب الأصل الثابت يسبقان الجميع.
+    /// حساب الضريبة في بطاقة الزبون وحساب الأصل الثابت يسبقان الجميع، وحسابات العرض تسبقها كلها.
     /// </summary>
     private Row ToRow(BillItem item, Bill bill, BillType type, Customer? customer, Guid customerAccount)
     {
@@ -293,15 +303,17 @@ public sealed class BillEntryGenerator(
         var user = Find(bill.UserId);
         var own = Find(material.Id);
         var group = Find(material.GroupId);
+        var offer = findOffer?.Invoke(item);
+        var discountAccount = First(bill.ItemsDiscountAccountId,
+            user?.DiscountAccountId, own?.DiscountAccountId, group?.DiscountAccountId, type.DefaultDiscountAccountId);
 
         var bonus = item.BonusInUnit(material);
         var quantity = item.QuantityInUnit(material) + (type.ConsideredGiftsOfSales ? bonus : 0);
 
         return new Row(item, material, quantity, bonus, bill.CostCenterOf(item),
-            MaterialAccount: First(findAssetAccount?.Invoke(material.Id), bill.MaterialAccountId,
+            MaterialAccount: First(offer?.MaterialAccountId, findAssetAccount?.Invoke(material.Id), bill.MaterialAccountId,
                 user?.MaterialAccountId, own?.MaterialAccountId, group?.MaterialAccountId, type.DefaultBillAccountId),
-            DiscountAccount: First(bill.ItemsDiscountAccountId,
-                user?.DiscountAccountId, own?.DiscountAccountId, group?.DiscountAccountId, type.DefaultDiscountAccountId),
+            DiscountAccount: First(offer?.DiscountAccountId, discountAccount),
             ExtraAccount: First(bill.ItemsExtraAccountId,
                 user?.ExtraAccountId, own?.ExtraAccountId, group?.ExtraAccountId, type.DefaultExtraAccountId),
             VatAccount: First(customer?.AddedValueAccountId, bill.VatAccountId,
@@ -314,7 +326,10 @@ public sealed class BillEntryGenerator(
                 user?.BonusContraAccountId, own?.BonusContraAccountId, type.DefaultBonusContraAccountId),
             CashAccount: bill.PaymentMethod != PaymentMethod.Cash
                 ? customerAccount
-                : First(user?.CashAccountId, own?.CashAccountId, group?.CashAccountId, customerAccount));
+                : First(user?.CashAccountId, own?.CashAccountId, group?.CashAccountId, customerAccount),
+            ContractDiscountAccount: First(offer?.ContractDiscountAccountId, discountAccount),
+            // قد يُقسم القلم بعد حفظه عند تكملة تواريخ الصلاحية، فينقص حسمه عن حسم العقد
+            ContractDiscount: Math.Min(offer?.ContractDiscount ?? 0, item.Discount));
 
         MaterialAccounts? Find(Guid id) => id == Guid.Empty ? null : findAccounts(type.Id, id);
     }

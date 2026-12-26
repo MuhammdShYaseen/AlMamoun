@@ -3482,5 +3482,143 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_DiscountCardStatus", resourceCulture);
             }
         }
+
+        public static string Entity_SpecialOffer {
+            get {
+                return ResourceManager.GetString("Entity_SpecialOffer", resourceCulture);
+            }
+        }
+
+        public static string Entity_SpecialOfferPeriodEntry {
+            get {
+                return ResourceManager.GetString("Entity_SpecialOfferPeriodEntry", resourceCulture);
+            }
+        }
+
+        public static string Entity_LegacySpecialOffer {
+            get {
+                return ResourceManager.GetString("Entity_LegacySpecialOffer", resourceCulture);
+            }
+        }
+
+        public static string OfferDatesUsed {
+            get {
+                return ResourceManager.GetString("OfferDatesUsed", resourceCulture);
+            }
+        }
+
+        public static string OfferDatesRequired {
+            get {
+                return ResourceManager.GetString("OfferDatesRequired", resourceCulture);
+            }
+        }
+
+        public static string OfferIncomplete {
+            get {
+                return ResourceManager.GetString("OfferIncomplete", resourceCulture);
+            }
+        }
+
+        public static string OfferQuantityInvalid {
+            get {
+                return ResourceManager.GetString("OfferQuantityInvalid", resourceCulture);
+            }
+        }
+
+        public static string OfferGiftNeedsMaterial {
+            get {
+                return ResourceManager.GetString("OfferGiftNeedsMaterial", resourceCulture);
+            }
+        }
+
+        public static string OfferDiscountKindInvalid {
+            get {
+                return ResourceManager.GetString("OfferDiscountKindInvalid", resourceCulture);
+            }
+        }
+
+        public static string OfferGiftMissing {
+            get {
+                return ResourceManager.GetString("OfferGiftMissing", resourceCulture);
+            }
+        }
+
+        public static string OfferPeriodsRepeated {
+            get {
+                return ResourceManager.GetString("OfferPeriodsRepeated", resourceCulture);
+            }
+        }
+
+        public static string OfferKindFixed {
+            get {
+                return ResourceManager.GetString("OfferKindFixed", resourceCulture);
+            }
+        }
+
+        public static string OfferDiscountUsed {
+            get {
+                return ResourceManager.GetString("OfferDiscountUsed", resourceCulture);
+            }
+        }
+
+        public static string OfferBillTypeUsed {
+            get {
+                return ResourceManager.GetString("OfferBillTypeUsed", resourceCulture);
+            }
+        }
+
+        public static string OfferLineInvalid {
+            get {
+                return ResourceManager.GetString("OfferLineInvalid", resourceCulture);
+            }
+        }
+
+        public static string OfferNotInDate {
+            get {
+                return ResourceManager.GetString("OfferNotInDate", resourceCulture);
+            }
+        }
+
+        public static string ContractDiscountInvalid {
+            get {
+                return ResourceManager.GetString("ContractDiscountInvalid", resourceCulture);
+            }
+        }
+
+        public static string OfferContraAccountMissing {
+            get {
+                return ResourceManager.GetString("OfferContraAccountMissing", resourceCulture);
+            }
+        }
+
+        public static string OfferDiscountAccountMissing {
+            get {
+                return ResourceManager.GetString("OfferDiscountAccountMissing", resourceCulture);
+            }
+        }
+
+        public static string OfferPeriodClosed {
+            get {
+                return ResourceManager.GetString("OfferPeriodClosed", resourceCulture);
+            }
+        }
+
+        public static string OfferPeriodGap {
+            get {
+                return ResourceManager.GetString("OfferPeriodGap", resourceCulture);
+            }
+        }
+
+        public static string NoteOfferMonthly {
+            get {
+                return ResourceManager.GetString("NoteOfferMonthly", resourceCulture);
+            }
+        }
+
+        public static string NoteOfferYearly {
+            get {
+                return ResourceManager.GetString("NoteOfferYearly", resourceCulture);
+            }
+        }
     }
 }

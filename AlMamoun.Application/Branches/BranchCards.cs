@@ -7,6 +7,7 @@ using AlMamoun.Domain.Billing.Discounts;
 using AlMamoun.Domain.Cheques;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
+using AlMamoun.Domain.Offers;
 
 namespace AlMamoun.Application.Branches;
 
@@ -24,7 +25,8 @@ public sealed class BranchCards(
     IRepository<DiscountType> discountTypes,
     IRepository<DiscountCardType> discountCardTypes,
     IRepository<DiscountCardStatus> discountCardStatuses,
-    IRepository<DiscountCard> discountCards)
+    IRepository<DiscountCard> discountCards,
+    IRepository<SpecialOffer> specialOffers)
 {
     internal sealed class Row
     {
@@ -63,6 +65,8 @@ public sealed class BranchCards(
             { Id = t.Id, Name = t.Name, LatinName = "", BranchMask = t.BranchMask }),
         BranchCardKind.DiscountCard => discountCards.Query().OrderBy(c => c.Code).ThenBy(c => c.Id).Select(c => new Row
             { Id = c.Id, Code = c.Code, Name = c.Code, LatinName = "", BranchMask = c.BranchMask }),
+        BranchCardKind.SpecialOffer => specialOffers.Query().OrderBy(o => o.Number).ThenBy(o => o.Id).Select(o => new Row
+            { Id = o.Id, Code = o.Code, Name = o.Name, LatinName = o.LatinName, BranchMask = o.BranchMask }),
         _ => chequeTypes.Query().OrderBy(t => t.SortNumber).ThenBy(t => t.Id).Select(t => new Row
             { Id = t.Id, Name = t.Name, LatinName = t.LatinName, BranchMask = t.BranchMask })
     };
@@ -82,6 +86,7 @@ public sealed class BranchCards(
         BranchCardKind.DiscountCardType => LoadAsync(discountCardTypes, ids, ct),
         BranchCardKind.DiscountCardStatus => LoadAsync(discountCardStatuses, ids, ct),
         BranchCardKind.DiscountCard => LoadAsync(discountCards, ids, ct),
+        BranchCardKind.SpecialOffer => LoadAsync(specialOffers, ids, ct),
         _ => LoadAsync(chequeTypes, ids, ct)
     };
 

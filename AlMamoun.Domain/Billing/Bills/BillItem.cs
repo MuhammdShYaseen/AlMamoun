@@ -35,7 +35,10 @@ public class BillItem : Entity
     public Guid CurrencyId { get; private set; }  // CurrencyGUID
     public Guid StoreId { get; private set; }  // StoreGUID
     public Guid CostCenterId { get; private set; }  // CostGUID
+    /// <summary>1 لقلم من مواد العرض، و2 لقلم من هداياه.</summary>
     public int SpecialOfferType { get; private set; }  // SOType
+
+    /// <summary>بند العرض، لا العرض نفسه: مادة منه أو هدية أو ميزانية فترة.</summary>
     public Guid SpecialOfferId { get; private set; }  // SOGuid
     public decimal Count { get; private set; }
     public int SpecialOfferGroup { get; private set; }  // SOGroup
@@ -147,6 +150,8 @@ public class BillItem : Entity
     private decimal PerUnit(decimal value) => Quantity == 0 ? 0 : value / Quantity;
 
     internal void SetProfits(decimal profits) => Profits = profits;
+
+    internal void SetOfferLine(Guid lineId) => SpecialOfferId = lineId;
 
     internal void SetVat(decimal vat) => Vat = vat;
 

@@ -13,6 +13,13 @@ public class SpecialOfferBillType : Entity
         BillTypeId = NotEmpty(billTypeId);
     }
 
+    internal static SpecialOfferBillType FromLegacy(LegacySpecialOfferBillType old)
+    {
+        var billType = new SpecialOfferBillType { BillTypeId = old.BillTypeId };
+        billType.UseId(old.Id);
+        return billType;
+    }
+
     internal void AttachTo(Guid parentId)
     {
         SpecialOfferId = parentId;

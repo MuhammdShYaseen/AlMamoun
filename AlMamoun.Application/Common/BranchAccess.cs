@@ -35,5 +35,11 @@ public sealed class BranchAccess(IRepository<Branch> branches, IRepository<Optio
             throw new DomainException("BranchCard", Messages.BranchCardNotAllowed, card, branch);
     }
 
+    /// <summary>البطاقات التي تظهر في الفرع. كلها إذا لم تكن الفروع مفعّلة.</summary>
+    internal async Task<List<T>> WhereAllowedAsync<T>(Guid branchId, List<T> cards, CancellationToken ct) where T : IBranchCard =>
+        branchId == Guid.Empty || !await options.IsOnAsync(OptionNames.BranchesAreEnabled, ct) || await branches.GetByIdAsync(branchId, ct) is not { } branch
+            ? cards
+            : cards.FindAll(c => branch.Includes(c));
+
     private Task<List<Branch>> LoadAsync(CancellationToken ct) => branches.Query().AsNoTracking().ToListAsync(ct);
 }

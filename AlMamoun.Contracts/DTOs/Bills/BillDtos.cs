@@ -28,6 +28,14 @@ public sealed record BillItemRequest
     public DateTime? ExpireDate { get; init; }
     public IReadOnlyList<string> SerialNumbers { get; init; } = [];
     public string? Notes { get; init; }
+    /// <summary>بند العرض الخاص الذي أخذه القلم: مادة منه أو هدية أو ميزانية فترة. العروض المناسبة من special-offers/proposals، ولا تُطبَّق وحدها.</summary>
+    public Guid? SpecialOfferLineId { get; init; }
+    /// <summary>رقم المجموعة في العرض متعدد المواد.</summary>
+    public int SpecialOfferGroup { get; init; }
+    /// <summary>بند العقد الذي أخذه القلم.</summary>
+    public Guid? ContractItemId { get; init; }
+    /// <summary>حصة العقد من Discount، وتُسجّل على حساب حسم العقد.</summary>
+    public decimal ContractDiscount { get; init; }
 }
 
 /// <summary>حسم أو إضافة على الفاتورة كلها، مثل أجور النقل.</summary>
@@ -82,7 +90,8 @@ public sealed record BillItemNote(int Number, string Notes);
 public sealed record BillItemResponse(
     int Number, Guid MaterialId, string MaterialCode, string MaterialName, MaterialUnit Unit, decimal Quantity,
     decimal BonusQuantity, decimal Price, decimal Discount, decimal Extra, decimal VatRatio, decimal Vat, decimal Profits,
-    Guid StoreId, DateTime? ExpireDate, IReadOnlyList<string> SerialNumbers, string Notes, string Class);
+    Guid StoreId, DateTime? ExpireDate, IReadOnlyList<string> SerialNumbers, string Notes, string Class, Guid? SpecialOfferLineId,
+    int SpecialOfferGroup, Guid? ContractItemId, decimal ContractDiscount);
 
 public sealed record BillAdjustmentResponse(Guid AccountId, decimal Discount, decimal Extra, Guid ContraAccountId, string Notes);
 

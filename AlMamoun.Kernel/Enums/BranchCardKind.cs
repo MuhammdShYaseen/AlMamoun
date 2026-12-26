@@ -15,5 +15,6 @@ public enum BranchCardKind
     DiscountType = 10,
     DiscountCardType = 11,
     DiscountCardStatus = 12,
-    DiscountCard = 13
+    DiscountCard = 13,
+    SpecialOffer = 14
 }

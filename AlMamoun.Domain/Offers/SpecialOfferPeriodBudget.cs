@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Offers;
 
 /// <summary>ميزانية العرض لفترة. الجدول: SOPeriodBudgetItem000</summary>
-public class SpecialOfferPeriodBudget : AggregateRoot
+public class SpecialOfferPeriodBudget : Entity
 {
     public int Number { get; private set; }
     public Guid SpecialOfferId { get; private set; }  // SpecialOfferGuid
@@ -10,16 +10,25 @@ public class SpecialOfferPeriodBudget : AggregateRoot
 
     private SpecialOfferPeriodBudget() { }
 
-    public SpecialOfferPeriodBudget(Guid specialOfferId, Guid periodId)
+    public SpecialOfferPeriodBudget(Guid periodId)
     {
-        SpecialOfferId = NotEmpty(specialOfferId);
         PeriodId = NotEmpty(periodId);
     }
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(int? number = null, decimal? budget = null)
+    public void Update(Guid? periodId = null, decimal? budget = null)
     {
-        Number = number ?? Number;
+        PeriodId = NotEmpty(periodId ?? PeriodId);
         Budget = budget ?? Budget;
+        Ensure(Budget >= 0, "OfferQuantity", Messages.OfferQuantityInvalid);
     }
+
+    internal void AttachTo(Guid parentId, int number)
+    {
+        SpecialOfferId = parentId;
+        Number = number;
+    }
+
+    public void EnsureCanDelete(bool isUsed) =>
+        Ensure(!isUsed, "MamE1065", Messages.OfferItemInUse);
 }

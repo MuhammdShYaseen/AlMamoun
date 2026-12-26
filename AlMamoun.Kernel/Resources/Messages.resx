@@ -1378,4 +1378,73 @@
   <data name="Entity_DiscountCardStatus" xml:space="preserve">
     <value>Discount card status</value>
   </data>
+  <data name="Entity_SpecialOffer" xml:space="preserve">
+    <value>special offer</value>
+  </data>
+  <data name="Entity_SpecialOfferPeriodEntry" xml:space="preserve">
+    <value>calculated period</value>
+  </data>
+  <data name="Entity_LegacySpecialOffer" xml:space="preserve">
+    <value>old special offer</value>
+  </data>
+  <data name="OfferDatesUsed" xml:space="preserve">
+    <value>Offer "{0}" was used between {1} and {2}, so its period must cover these dates.</value>
+  </data>
+  <data name="OfferDatesRequired" xml:space="preserve">
+    <value>Set the start and end dates of offer "{0}".</value>
+  </data>
+  <data name="OfferIncomplete" xml:space="preserve">
+    <value>Offer "{0}" lacks the lines its kind needs: items, gifts, conditional discounts or period budgets.</value>
+  </data>
+  <data name="OfferQuantityInvalid" xml:space="preserve">
+    <value>Quantities in an offer must be greater than zero, and prices and limits must not be negative.</value>
+  </data>
+  <data name="OfferGiftNeedsMaterial" xml:space="preserve">
+    <value>Each gift needs a material. In a gift offer, it cannot be a group or a condition.</value>
+  </data>
+  <data name="OfferDiscountKindInvalid" xml:space="preserve">
+    <value>A discount based on the value of gifts is only for items of a multi-item offer.</value>
+  </data>
+  <data name="OfferGiftMissing" xml:space="preserve">
+    <value>A discount based on one gift needs the number of a gift in the same offer.</value>
+  </data>
+  <data name="OfferPeriodsRepeated" xml:space="preserve">
+    <value>A period is repeated in the budgets of the offer.</value>
+  </data>
+  <data name="OfferKindFixed" xml:space="preserve">
+    <value>The kind of offer "{0}" cannot be changed.</value>
+  </data>
+  <data name="OfferDiscountUsed" xml:space="preserve">
+    <value>A conditional discount that was already posted in an entry cannot be removed.</value>
+  </data>
+  <data name="OfferBillTypeUsed" xml:space="preserve">
+    <value>Offer "{0}" was used in bills of a type that you are removing from it.</value>
+  </data>
+  <data name="OfferLineInvalid" xml:space="preserve">
+    <value>Bill line {0} refers to an offer line that does not exist or does not fit this use.</value>
+  </data>
+  <data name="OfferNotInDate" xml:space="preserve">
+    <value>Offer "{0}" does not cover the date of the bill.</value>
+  </data>
+  <data name="ContractDiscountInvalid" xml:space="preserve">
+    <value>The contract discount is part of the line discount: it cannot be negative or greater than it.</value>
+  </data>
+  <data name="OfferContraAccountMissing" xml:space="preserve">
+    <value>Set the contra account of conditional discounts in the cards of these customers: {0}.</value>
+  </data>
+  <data name="OfferDiscountAccountMissing" xml:space="preserve">
+    <value>Offer "{0}" has no discount account, and neither does bill type "{1}".</value>
+  </data>
+  <data name="OfferPeriodClosed" xml:space="preserve">
+    <value>The period from {0} to {1} has already been calculated yearly.</value>
+  </data>
+  <data name="OfferPeriodGap" xml:space="preserve">
+    <value>Calculate the period from {0} to {1} first: the yearly calculation needs the whole year.</value>
+  </data>
+  <data name="NoteOfferMonthly" xml:space="preserve">
+    <value>Conditional discounts of contracts from {0} to {1}</value>
+  </data>
+  <data name="NoteOfferYearly" xml:space="preserve">
+    <value>Yearly conditional discounts of contracts from {0} to {1}</value>
+  </data>
 </root>
