@@ -61,6 +61,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAssemblyBillService, AssemblyBillService>();
         services.AddScoped<IStoreTransferService, StoreTransferService>();
         services.AddScoped<IStockCountService, StockCountService>();
+        services.AddScoped<IPackingListService, PackingListService>();
         services.AddScoped<ISerialNumberService, SerialNumberService>();
         services.AddScoped<IExpiryDateService, ExpiryDateService>();
         services.AddScoped<IInventoryCostService, InventoryCostService>();

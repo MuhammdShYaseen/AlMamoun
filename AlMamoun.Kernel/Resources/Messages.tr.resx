@@ -1330,4 +1330,16 @@
   <data name="Entity_BillRelation" xml:space="preserve">
     <value>Fatura bağlantısı</value>
   </data>
+  <data name="PackingCartonsInvalid" xml:space="preserve">
+    <value>{0} - {1} koli numaraları geçerli değil. Numaralar 1'den başlar ve son numara ilkinden küçük olamaz.</value>
+  </data>
+  <data name="PackingSizeNegative" xml:space="preserve">
+    <value>{0} ağırlığı ve boyutları negatif olamaz.</value>
+  </data>
+  <data name="TooManyValues" xml:space="preserve">
+    <value>Buraya en fazla {0} değer gönderilebilir.</value>
+  </data>
+  <data name="Entity_PackingList" xml:space="preserve">
+    <value>Koli listesi</value>
+  </data>
 </root>

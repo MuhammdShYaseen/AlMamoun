@@ -9,6 +9,7 @@ using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.FixedAssets.Assets;
 using AlMamoun.Domain.Inventory.Materials;
+using AlMamoun.Domain.Inventory.PackingLists;
 using AlMamoun.Domain.Inventory.Stores;
 using System.Linq.Expressions;
 
@@ -29,6 +30,7 @@ public sealed class BillService(
     IRepository<AssemblyBill> assemblies,
     IRepository<BillCopy> copies,
     IRepository<BillCollection> collections,
+    IRepository<PackingList> packingLists,
     IRepository<Customer> customers,
     IRepository<MaterialAccounts> materialAccounts,
     IRepository<Asset> assets,
@@ -305,6 +307,8 @@ public sealed class BillService(
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
         collections.RemoveRange(await collections.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
+        foreach (var list in await packingLists.Query().Where(l => l.BillId == id).ToListAsync(ct))
+            list.Update(billId: Guid.Empty);
         await customFields.DeleteAsync(CustomFieldTarget.Bill, id, ct);
         bills.Remove(bill);
     }

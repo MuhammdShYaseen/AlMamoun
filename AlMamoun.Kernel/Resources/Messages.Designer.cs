@@ -3386,5 +3386,29 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_BillRelation", resourceCulture);
             }
         }
+
+        public static string PackingCartonsInvalid {
+            get {
+                return ResourceManager.GetString("PackingCartonsInvalid", resourceCulture);
+            }
+        }
+
+        public static string PackingSizeNegative {
+            get {
+                return ResourceManager.GetString("PackingSizeNegative", resourceCulture);
+            }
+        }
+
+        public static string TooManyValues {
+            get {
+                return ResourceManager.GetString("TooManyValues", resourceCulture);
+            }
+        }
+
+        public static string Entity_PackingList {
+            get {
+                return ResourceManager.GetString("Entity_PackingList", resourceCulture);
+            }
+        }
     }
 }
