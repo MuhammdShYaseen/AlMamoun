@@ -1342,4 +1342,40 @@
   <data name="Entity_PackingList" xml:space="preserve">
     <value>Packing list</value>
   </data>
+  <data name="DiscountRangesInvalid" xml:space="preserve">
+    <value>Discount ranges must not overlap, and each must end after it starts.</value>
+  </data>
+  <data name="DiscountItemsRepeated" xml:space="preserve">
+    <value>A material or group is repeated in the discount.</value>
+  </data>
+  <data name="DiscountItemTarget" xml:space="preserve">
+    <value>Each discount item needs either a material or a material group, not both.</value>
+  </data>
+  <data name="DiscountValueInvalid" xml:space="preserve">
+    <value>The discount cannot be negative, and a percentage cannot exceed 100.</value>
+  </data>
+  <data name="DiscountNotInDate" xml:space="preserve">
+    <value>Discount "{0}" is not valid on this date.</value>
+  </data>
+  <data name="DiscountBelowMinimum" xml:space="preserve">
+    <value>Discount "{0}" needs a total of at least {1}.</value>
+  </data>
+  <data name="DiscountCardLocked" xml:space="preserve">
+    <value>Discount card {0} is locked.</value>
+  </data>
+  <data name="DiscountCardNotInDate" xml:space="preserve">
+    <value>Discount card {0} is not valid on this date.</value>
+  </data>
+  <data name="Entity_DiscountType" xml:space="preserve">
+    <value>Discount type</value>
+  </data>
+  <data name="Entity_DiscountCard" xml:space="preserve">
+    <value>Discount card</value>
+  </data>
+  <data name="Entity_DiscountCardType" xml:space="preserve">
+    <value>Discount card type</value>
+  </data>
+  <data name="Entity_DiscountCardStatus" xml:space="preserve">
+    <value>Discount card status</value>
+  </data>
 </root>

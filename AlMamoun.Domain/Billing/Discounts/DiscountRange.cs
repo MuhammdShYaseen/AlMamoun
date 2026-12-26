@@ -1,30 +1,29 @@
 ﻿namespace AlMamoun.Domain.Billing.Discounts;
 
-/// <summary>شريحة حسم. الجدول: DiscountRange000</summary>
-public class DiscountRange : AggregateRoot
+/// <summary>شريحة حسم حسب مجموع الفاتورة. الجدول: DiscountRange000</summary>
+public class DiscountRange : Entity
 {
     public int Number { get; private set; }  // Number (float)
     public decimal From { get; private set; }
     public decimal To { get; private set; }
-    public int Type { get; private set; }
+    public DiscountKind Kind { get; private set; }  // Type
     public decimal Value { get; private set; }
     public Guid ParentId { get; private set; }  // ParentID
 
     private DiscountRange() { }
 
-    public DiscountRange(Guid parentId)
+    public DiscountRange(decimal from, decimal to, DiscountKind kind, decimal value)
     {
-        ParentId = NotEmpty(parentId);
+        DiscountType.EnsureValue(kind, value);
+        From = from;
+        To = to;
+        Kind = kind;
+        Value = value;
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        int? number = null, decimal? from = null, decimal? to = null, int? type = null, decimal? value = null)
+    internal void AttachTo(Guid parentId, int number)
     {
-        Number = number ?? Number;
-        From = from ?? From;
-        To = to ?? To;
-        Type = type ?? Type;
-        Value = value ?? Value;
+        ParentId = parentId;
+        Number = number;
     }
 }

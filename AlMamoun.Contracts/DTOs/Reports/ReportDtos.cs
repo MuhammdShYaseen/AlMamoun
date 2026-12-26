@@ -29,6 +29,11 @@ public sealed record AccountBalance(Guid AccountId, Guid CurrencyId, decimal Cur
 public sealed record MaterialQuantityRow(Guid? StoreId, string? StoreName, DateTime? ExpireDate, string? ClassName,
     Guid? CostCenterId, string? CostCenterName, Guid? BranchId, string? BranchName, decimal Quantity);
 
+/// <summary>حسم أو إضافة على فاتورة. المبالغ بالعملة الأساسية.</summary>
+public sealed record BillAdjustmentRow(
+    Guid BillId, int BillNumber, DateTime Date, Guid BillTypeId, string BillTypeName, string CustomerName, Guid AccountId, string AccountCode,
+    string AccountName, decimal Discount, decimal Extra, string Notes);
+
 public sealed record StockRow(
     Guid MaterialId, string Code, string Name, string Unit, Guid StoreId, string StoreName, decimal Quantity, decimal AveragePrice)
 {

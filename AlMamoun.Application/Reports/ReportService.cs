@@ -65,6 +65,28 @@ public sealed class ReportService(
         }
     }
 
+    // المصدر: RepGetDiscDetails و prcGetDiscAccList
+    public async Task<IReadOnlyList<BillAdjustmentRow>> GetBillAdjustmentsAsync(
+        DateTime? from = null, DateTime? to = null, Guid? billTypeId = null, Guid? accountId = null, Guid? customerId = null, CancellationToken ct = default)
+    {
+        var accountIds = accountId is { } id ? (await scope.OfAccountAsync(id, ct)).ConvertAll(a => a.Id) : null;
+        var selected = bills.Query().Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to)
+            && (billTypeId == null || b.BillTypeId == billTypeId) && (customerId == null || b.CustomerId == customerId));
+        return [.. (await (
+            from b in selected
+            from d in b.Adjustments
+            join t in billTypes.Query() on b.BillTypeId equals t.Id
+            join a in accounts.Query() on d.AccountId equals a.Id
+            where accountIds == null || accountIds.Contains(a.Id)
+            orderby b.Date, b.Number, d.Number
+            select new
+            {
+                b.Id, b.Number, b.Date, TypeId = t.Id, TypeName = t.Name, TypeLatinName = t.LatinName, b.CustomerName, AccountId = a.Id, a.Code, a.Name,
+                a.LatinName, d.Discount, d.Extra, d.Notes
+            }).ToListAsync(ct)).Select(r => new BillAdjustmentRow(r.Id, r.Number, r.Date, r.TypeId, LocalName.Of(r.TypeName, r.TypeLatinName), r.CustomerName,
+                r.AccountId, r.Code, LocalName.Of(r.Name, r.LatinName), r.Discount, r.Extra, r.Notes))];
+    }
+
     public async Task<AccountStatement> GetAccountStatementAsync(
         Guid accountId, DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
     {

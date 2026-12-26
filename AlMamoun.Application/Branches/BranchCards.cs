@@ -3,6 +3,7 @@ using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Billing.Discounts;
 using AlMamoun.Domain.Cheques;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
@@ -19,7 +20,11 @@ public sealed class BranchCards(
     IRepository<Currency> currencies,
     IRepository<BillType> billTypes,
     IRepository<JournalEntryType> voucherTypes,
-    IRepository<ChequeType> chequeTypes)
+    IRepository<ChequeType> chequeTypes,
+    IRepository<DiscountType> discountTypes,
+    IRepository<DiscountCardType> discountCardTypes,
+    IRepository<DiscountCardStatus> discountCardStatuses,
+    IRepository<DiscountCard> discountCards)
 {
     internal sealed class Row
     {
@@ -50,6 +55,14 @@ public sealed class BranchCards(
             { Id = t.Id, Name = t.Name, LatinName = t.LatinName, BranchMask = t.BranchMask }),
         BranchCardKind.VoucherType => voucherTypes.Query().OrderBy(t => t.SortNumber).ThenBy(t => t.Id).Select(t => new Row
             { Id = t.Id, Name = t.Name, LatinName = t.LatinName, BranchMask = t.BranchMask }),
+        BranchCardKind.DiscountType => discountTypes.Query().OrderBy(t => t.SortNumber).ThenBy(t => t.Id).Select(t => new Row
+            { Id = t.Id, Name = t.Name, LatinName = t.LatinName, BranchMask = t.BranchMask }),
+        BranchCardKind.DiscountCardType => discountCardTypes.Query().OrderBy(t => t.Number).ThenBy(t => t.Id).Select(t => new Row
+            { Id = t.Id, Name = t.Name, LatinName = "", BranchMask = t.BranchMask }),
+        BranchCardKind.DiscountCardStatus => discountCardStatuses.Query().OrderBy(t => t.Number).ThenBy(t => t.Id).Select(t => new Row
+            { Id = t.Id, Name = t.Name, LatinName = "", BranchMask = t.BranchMask }),
+        BranchCardKind.DiscountCard => discountCards.Query().OrderBy(c => c.Code).ThenBy(c => c.Id).Select(c => new Row
+            { Id = c.Id, Code = c.Code, Name = c.Code, LatinName = "", BranchMask = c.BranchMask }),
         _ => chequeTypes.Query().OrderBy(t => t.SortNumber).ThenBy(t => t.Id).Select(t => new Row
             { Id = t.Id, Name = t.Name, LatinName = t.LatinName, BranchMask = t.BranchMask })
     };
@@ -65,6 +78,10 @@ public sealed class BranchCards(
         BranchCardKind.Currency => LoadAsync(currencies, ids, ct),
         BranchCardKind.BillType => LoadAsync(billTypes, ids, ct),
         BranchCardKind.VoucherType => LoadAsync(voucherTypes, ids, ct),
+        BranchCardKind.DiscountType => LoadAsync(discountTypes, ids, ct),
+        BranchCardKind.DiscountCardType => LoadAsync(discountCardTypes, ids, ct),
+        BranchCardKind.DiscountCardStatus => LoadAsync(discountCardStatuses, ids, ct),
+        BranchCardKind.DiscountCard => LoadAsync(discountCards, ids, ct),
         _ => LoadAsync(chequeTypes, ids, ct)
     };
 

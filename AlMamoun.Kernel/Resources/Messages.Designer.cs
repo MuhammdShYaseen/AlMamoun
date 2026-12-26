@@ -3410,5 +3410,77 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_PackingList", resourceCulture);
             }
         }
+
+        public static string DiscountRangesInvalid {
+            get {
+                return ResourceManager.GetString("DiscountRangesInvalid", resourceCulture);
+            }
+        }
+
+        public static string DiscountItemsRepeated {
+            get {
+                return ResourceManager.GetString("DiscountItemsRepeated", resourceCulture);
+            }
+        }
+
+        public static string DiscountItemTarget {
+            get {
+                return ResourceManager.GetString("DiscountItemTarget", resourceCulture);
+            }
+        }
+
+        public static string DiscountValueInvalid {
+            get {
+                return ResourceManager.GetString("DiscountValueInvalid", resourceCulture);
+            }
+        }
+
+        public static string DiscountNotInDate {
+            get {
+                return ResourceManager.GetString("DiscountNotInDate", resourceCulture);
+            }
+        }
+
+        public static string DiscountBelowMinimum {
+            get {
+                return ResourceManager.GetString("DiscountBelowMinimum", resourceCulture);
+            }
+        }
+
+        public static string DiscountCardLocked {
+            get {
+                return ResourceManager.GetString("DiscountCardLocked", resourceCulture);
+            }
+        }
+
+        public static string DiscountCardNotInDate {
+            get {
+                return ResourceManager.GetString("DiscountCardNotInDate", resourceCulture);
+            }
+        }
+
+        public static string Entity_DiscountType {
+            get {
+                return ResourceManager.GetString("Entity_DiscountType", resourceCulture);
+            }
+        }
+
+        public static string Entity_DiscountCard {
+            get {
+                return ResourceManager.GetString("Entity_DiscountCard", resourceCulture);
+            }
+        }
+
+        public static string Entity_DiscountCardType {
+            get {
+                return ResourceManager.GetString("Entity_DiscountCardType", resourceCulture);
+            }
+        }
+
+        public static string Entity_DiscountCardStatus {
+            get {
+                return ResourceManager.GetString("Entity_DiscountCardStatus", resourceCulture);
+            }
+        }
     }
 }

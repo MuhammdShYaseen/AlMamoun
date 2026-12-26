@@ -24,6 +24,11 @@ public interface IReportService
         Guid materialId, Guid? storeId = null, bool byStore = true, bool byExpireDate = false, bool byClass = false,
         bool byCostCenter = false, Guid? branchId = null, bool byBranch = false, CancellationToken ct = default);
 
+    /// <summary>حسميات الفواتير وإضافاتها على مستوى الفاتورة، لا حسميات الأقلام.</summary>
+    /// <param name="accountId">يشمل ما تحته.</param>
+    Task<IReadOnlyList<BillAdjustmentRow>> GetBillAdjustmentsAsync(
+        DateTime? from = null, DateTime? to = null, Guid? billTypeId = null, Guid? accountId = null, Guid? customerId = null, CancellationToken ct = default);
+
     /// <summary>رصيد المواد في المستودعات. القيمة بالسعر الوسطي الحالي.</summary>
     /// <param name="conditionId">شرط مواد محفوظ.</param>
     Task<IReadOnlyList<StockRow>> GetStockAsync(

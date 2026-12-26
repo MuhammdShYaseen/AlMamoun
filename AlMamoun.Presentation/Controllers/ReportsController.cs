@@ -33,6 +33,13 @@ public sealed class ReportsController(IReportService service) : ControllerBase
         bool byCostCenter = false, Guid? branchId = null, bool byBranch = false, CancellationToken ct = default) =>
         service.GetMaterialQuantitiesAsync(materialId, storeId, byStore, byExpireDate, byClass, byCostCenter, branchId, byBranch, ct);
 
+    /// <summary>حسميات الفواتير وإضافاتها على مستوى الفاتورة، لا حسميات الأقلام.</summary>
+    /// <param name="accountId">يشمل ما تحته.</param>
+    [HttpGet("bill-adjustments")]
+    public Task<IReadOnlyList<BillAdjustmentRow>> GetBillAdjustments(
+        DateTime? from = null, DateTime? to = null, Guid? billTypeId = null, Guid? accountId = null, Guid? customerId = null, CancellationToken ct = default) =>
+        service.GetBillAdjustmentsAsync(from, to, billTypeId, accountId, customerId, ct);
+
     /// <summary>رصيد المواد في المستودعات.</summary>
     [HttpGet("stock")]
     public Task<IReadOnlyList<StockRow>> GetStock(

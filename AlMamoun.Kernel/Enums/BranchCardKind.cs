@@ -11,5 +11,9 @@ public enum BranchCardKind
     Currency = 6,
     BillType = 7,
     VoucherType = 8,
-    ChequeType = 9
+    ChequeType = 9,
+    DiscountType = 10,
+    DiscountCardType = 11,
+    DiscountCardStatus = 12,
+    DiscountCard = 13
 }
