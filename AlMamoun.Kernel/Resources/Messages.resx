@@ -1204,4 +1204,19 @@
   <data name="Entity_Shortcut" xml:space="preserve">
     <value>Shortcut</value>
   </data>
+  <data name="BillBelongsToTransfer" xml:space="preserve">
+    <value>This bill is part of a transfer between warehouses. Change the transfer itself.</value>
+  </data>
+  <data name="TransferStoresSame" xml:space="preserve">
+    <value>The source and destination warehouses of an item must differ.</value>
+  </data>
+  <data name="TransferValueNotCarried" xml:space="preserve">
+    <value>The transfer type does not carry the discount, extra or class to either bill. Change its options first.</value>
+  </data>
+  <data name="Entity_StoreTransfer" xml:space="preserve">
+    <value>Warehouse transfer</value>
+  </data>
+  <data name="Entity_StoreTransferType" xml:space="preserve">
+    <value>Warehouse transfer type</value>
+  </data>
 </root>

@@ -3134,5 +3134,35 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_Shortcut", resourceCulture);
             }
         }
+
+        public static string BillBelongsToTransfer {
+            get {
+                return ResourceManager.GetString("BillBelongsToTransfer", resourceCulture);
+            }
+        }
+
+        public static string TransferStoresSame {
+            get {
+                return ResourceManager.GetString("TransferStoresSame", resourceCulture);
+            }
+        }
+
+        public static string TransferValueNotCarried {
+            get {
+                return ResourceManager.GetString("TransferValueNotCarried", resourceCulture);
+            }
+        }
+
+        public static string Entity_StoreTransfer {
+            get {
+                return ResourceManager.GetString("Entity_StoreTransfer", resourceCulture);
+            }
+        }
+
+        public static string Entity_StoreTransferType {
+            get {
+                return ResourceManager.GetString("Entity_StoreTransferType", resourceCulture);
+            }
+        }
     }
 }

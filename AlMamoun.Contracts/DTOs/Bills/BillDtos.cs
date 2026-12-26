@@ -23,6 +23,8 @@ public sealed record BillItemRequest
     /// <summary>إذا لم يُرسل فهو مستودع الفاتورة.</summary>
     public Guid? StoreId { get; init; }
     public Guid? CostCenterId { get; init; }
+    /// <summary>الفئة، كما تُكتب في عمودها.</summary>
+    public string? Class { get; init; }
     public DateTime? ExpireDate { get; init; }
     public IReadOnlyList<string> SerialNumbers { get; init; } = [];
     public string? Notes { get; init; }
@@ -68,7 +70,7 @@ public sealed record BillRequest
 public sealed record BillItemResponse(
     int Number, Guid MaterialId, string MaterialCode, string MaterialName, MaterialUnit Unit, decimal Quantity,
     decimal BonusQuantity, decimal Price, decimal Discount, decimal Extra, decimal VatRatio, decimal Vat, decimal Profits,
-    Guid StoreId, DateTime? ExpireDate, IReadOnlyList<string> SerialNumbers, string Notes);
+    Guid StoreId, DateTime? ExpireDate, IReadOnlyList<string> SerialNumbers, string Notes, string Class);
 
 public sealed record BillAdjustmentResponse(Guid AccountId, decimal Discount, decimal Extra, Guid ContraAccountId, string Notes);
 

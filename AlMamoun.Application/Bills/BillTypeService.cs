@@ -108,21 +108,32 @@ public sealed class BillTypeService(
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var type = await types.GetRequiredAsync(id, ct);
-            type.EnsureCanDelete(await usage.IsUsedAsync<BillType>(id, ct,
-                typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit),
-                typeof(CustomFieldSelection), typeof(BillTypeCustomField), typeof(BillTypeReportOrder)));
-            await distributions.DeleteAsync(id, ct);
-            salesTaxes.RemoveRange(await salesTaxes.Query().Where(t => t.BillTypeId == id).ToListAsync(ct));
-            maturityAlerts.RemoveRange(await maturityAlerts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
-            materialAccounts.RemoveRange(await materialAccounts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
-            discountLimits.RemoveRange(await discountLimits.Query().Where(l => l.BillTypeId == id).ToListAsync(ct));
-            billTypeFields.RemoveRange(await billTypeFields.Query().Where(f => f.BillTypeId == id).ToListAsync(ct));
-            await customFields.DeleteSelectionsAsync(id, ct);
-            await RemoveFromReportOrdersAsync(id, ct);
-            types.Remove(type);
+            await RemoveAsync(await types.GetRequiredAsync(id, ct), ct);
             return true;
         }, ct);
+
+    /// <param name="ignored">بطاقات تُحذف مع النمط، فلا يمنع وجودها حذفه.</param>
+    internal async Task EnsureCanDeleteAsync(BillType type, CancellationToken ct, params Type[] ignored) =>
+        type.EnsureCanDelete(await usage.IsUsedAsync<BillType>(type.Id, ct,
+        [
+            typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit),
+            typeof(CustomFieldSelection), typeof(BillTypeCustomField), typeof(BillTypeReportOrder), .. ignored
+        ]));
+
+    internal async Task RemoveAsync(BillType type, CancellationToken ct, params Type[] ignored)
+    {
+        await EnsureCanDeleteAsync(type, ct, ignored);
+        var id = type.Id;
+        await distributions.DeleteAsync(id, ct);
+        salesTaxes.RemoveRange(await salesTaxes.Query().Where(t => t.BillTypeId == id).ToListAsync(ct));
+        maturityAlerts.RemoveRange(await maturityAlerts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
+        materialAccounts.RemoveRange(await materialAccounts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
+        discountLimits.RemoveRange(await discountLimits.Query().Where(l => l.BillTypeId == id).ToListAsync(ct));
+        billTypeFields.RemoveRange(await billTypeFields.Query().Where(f => f.BillTypeId == id).ToListAsync(ct));
+        await customFields.DeleteSelectionsAsync(id, ct);
+        await RemoveFromReportOrdersAsync(id, ct);
+        types.Remove(type);
+    }
 
     /// <summary>يحذف النمط من ترتيب التقارير، ويقدّم الأنماط التي بعده في الترتيب نفسه.</summary>
     private async Task RemoveFromReportOrdersAsync(Guid id, CancellationToken ct)
@@ -136,7 +147,7 @@ public sealed class BillTypeService(
         }
     }
 
-    private async Task ApplyAsync(BillType type, BillTypeRequest r, CancellationToken ct)
+    internal async Task ApplyAsync(BillType type, BillTypeRequest r, CancellationToken ct)
     {
         await EnsureCardsUsableAsync(r, ct);
         if (type.IsSystem && r.SortNumber is { } number && number != type.SortNumber)

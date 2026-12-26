@@ -45,7 +45,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICustomFieldService, CustomFieldService>();
 
         // ── الأنماط ───────────────────────────────────────────────────────────
-        services.AddScoped<IBillTypeService, BillTypeService>();
+        services.AddScoped<IBillTypeService>(p => p.GetRequiredService<BillTypeService>());
+        services.AddScoped<IStoreTransferTypeService, StoreTransferTypeService>();
         services.AddScoped<IVoucherTypeService, VoucherTypeService>();
         services.AddScoped<IChequeTypeService, ChequeTypeService>();
         services.AddScoped<ITypeGroupService, TypeGroupService>();
@@ -53,7 +54,8 @@ public static class ServiceCollectionExtensions
         // ── الحركات ───────────────────────────────────────────────────────────
         services.AddScoped<IJournalEntryService, JournalEntryService>();
         services.AddScoped<IVoucherService, VoucherService>();
-        services.AddScoped<IBillService, BillService>();
+        services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());
+        services.AddScoped<IStoreTransferService, StoreTransferService>();
         services.AddScoped<IChequeService, ChequeService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
@@ -67,9 +69,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IShortcutService, ShortcutService>();
 
         // ── أدوات مشتركة بين الخدمات ──────────────────────────────────────────
-        // الخدمات الأخرى تستعمل من هاتين الخدمتين دوال داخلية ليست في الواجهة
+        // الخدمات الأخرى تستعمل من هذه الخدمات دوال داخلية ليست في الواجهة
         services.AddScoped<AccountService>();
         services.AddScoped<CurrencyService>();
+        services.AddScoped<BillService>();
+        services.AddScoped<BillTypeService>();
         services.AddScoped<Ledger>();
         services.AddScoped<JournalEntrySelector>();
         services.AddScoped<DocumentDistributions>();

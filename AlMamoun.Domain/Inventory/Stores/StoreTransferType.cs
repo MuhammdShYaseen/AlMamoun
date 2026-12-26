@@ -1,6 +1,6 @@
 ﻿namespace AlMamoun.Domain.Inventory.Stores;
 
-/// <summary>نمط مناقلة. الجدول: tt000</summary>
+/// <summary>نمط مناقلة: نمطا فاتورتين، والاسم في كل منهما. الجدول: tt000</summary>
 public class StoreTransferType : AggregateRoot
 {
     public Guid OutTypeId { get; private set; }  // OutTypeGUID
@@ -32,4 +32,10 @@ public class StoreTransferType : AggregateRoot
         ClassBelongsToIn = classBelongsToIn ?? ClassBelongsToIn;
         ClassBelongsToOut = classBelongsToOut ?? ClassBelongsToOut;
     }
+
+    /// <summary>الحسم والإضافة والفئة تُكتب في إحدى الفاتورتين أو كلتيهما حسب النمط، ولا تُقبل إذا كانت ستضيع.</summary>
+    public void EnsureCarries(decimal discount, decimal extra, string? className) =>
+        Ensure((discount == 0 || DiscountBelongsToIn || DiscountBelongsToOut) && (extra == 0 || ExtraBelongsToIn || ExtraBelongsToOut)
+            && (string.IsNullOrEmpty(className) || ClassBelongsToIn || ClassBelongsToOut),
+            "TransferValue", Messages.TransferValueNotCarried);
 }

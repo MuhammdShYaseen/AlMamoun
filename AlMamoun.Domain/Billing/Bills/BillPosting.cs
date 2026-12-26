@@ -76,7 +76,8 @@ public sealed class BillPosting(
             foreach (var serial in SerialsOf(item))
                 serial.Move(direction);
             material.ApplyMovement(direction, item.Quantity, item.BonusQuantity, unitCost, type.AffectsCostPrice);
-            if (direction < 0)
+            // المناقلة لا تغيّر مجموع المستودعات، بل ينقص لحظة بين فاتورتيها
+            if (direction < 0 && (checksEachStore || !type.IsTransfer))
                 warnings.AddRange(material.CheckStock(
                     checksEachStore ? balance.Quantity : material.Quantity, preventsNegativeStock && posting));
             if (posting && type.AffectsLastPrice)

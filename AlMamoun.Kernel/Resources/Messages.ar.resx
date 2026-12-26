@@ -1204,4 +1204,19 @@
   <data name="Entity_Shortcut" xml:space="preserve">
     <value>الاختصار</value>
   </data>
+  <data name="BillBelongsToTransfer" xml:space="preserve">
+    <value>هذه الفاتورة جزء من مناقلة بين مستودعين. عدّل المناقلة نفسها.</value>
+  </data>
+  <data name="TransferStoresSame" xml:space="preserve">
+    <value>يجب أن يختلف المستودع المرسل عن المستودع المستلم في كل قلم.</value>
+  </data>
+  <data name="TransferValueNotCarried" xml:space="preserve">
+    <value>نمط المناقلة لا يحمل الحسم أو الإضافة أو الفئة إلى أي من الفاتورتين. عدّل خياراته أولاً.</value>
+  </data>
+  <data name="Entity_StoreTransfer" xml:space="preserve">
+    <value>المناقلة</value>
+  </data>
+  <data name="Entity_StoreTransferType" xml:space="preserve">
+    <value>نمط المناقلة</value>
+  </data>
 </root>

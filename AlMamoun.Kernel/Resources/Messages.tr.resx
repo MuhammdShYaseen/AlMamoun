@@ -1204,4 +1204,19 @@
   <data name="Entity_Shortcut" xml:space="preserve">
     <value>Kısayol</value>
   </data>
+  <data name="BillBelongsToTransfer" xml:space="preserve">
+    <value>Bu fatura depolar arası bir transferin parçasıdır. Transferin kendisini değiştirin.</value>
+  </data>
+  <data name="TransferStoresSame" xml:space="preserve">
+    <value>Bir kalemin çıkış ve giriş depoları farklı olmalıdır.</value>
+  </data>
+  <data name="TransferValueNotCarried" xml:space="preserve">
+    <value>Transfer türü indirimi, eklemeyi veya sınıfı hiçbir faturaya aktarmıyor. Önce seçeneklerini değiştirin.</value>
+  </data>
+  <data name="Entity_StoreTransfer" xml:space="preserve">
+    <value>Depo transferi</value>
+  </data>
+  <data name="Entity_StoreTransferType" xml:space="preserve">
+    <value>Depo transfer türü</value>
+  </data>
 </root>

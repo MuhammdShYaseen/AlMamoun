@@ -363,6 +363,9 @@ public class BillType : AggregateRoot, IBranchCard
         };
     }
 
+    /// <summary>أحد نمطي مناقلة بين مستودعين.</summary>
+    public bool IsTransfer => Group is BillTypeGroup.TransferInput or BillTypeGroup.TransferOutput;
+
     public bool IsOrder => Group is BillTypeGroup.SalesOrder or BillTypeGroup.PurchaseOrder;
 
     /// <summary>أنماط النظام (أول المدة وآخرها والإدخال والإخراج) تعرفها التقارير الختامية برقمها. المصدر: prcGetFinalAcc.</summary>
