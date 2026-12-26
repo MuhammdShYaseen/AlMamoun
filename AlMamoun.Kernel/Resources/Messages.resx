@@ -1168,4 +1168,40 @@
   <data name="CustomFieldNameUsed" xml:space="preserve">
     <value>The group already has a field named {0}.</value>
   </data>
+  <data name="LayoutNotOwned" xml:space="preserve">
+    <value>The layout "{0}" belongs to another user. Save a copy of it to change it.</value>
+  </data>
+  <data name="LayoutNotDeletable" xml:space="preserve">
+    <value>The layout "{0}" cannot be deleted.</value>
+  </data>
+  <data name="ShortcutCommandRequired" xml:space="preserve">
+    <value>Choose the command that the shortcut runs.</value>
+  </data>
+  <data name="ShortcutKeyUsed" xml:space="preserve">
+    <value>This key is already used by another shortcut.</value>
+  </data>
+  <data name="ValueNotPositive" xml:space="preserve">
+    <value>{0} must be greater than zero.</value>
+  </data>
+  <data name="ValueNegative" xml:space="preserve">
+    <value>{0} cannot be negative.</value>
+  </data>
+  <data name="Entity_ReportLayout" xml:space="preserve">
+    <value>Report layout</value>
+  </data>
+  <data name="Entity_CustomReport" xml:space="preserve">
+    <value>Custom report</value>
+  </data>
+  <data name="Entity_AnalyticalReport" xml:space="preserve">
+    <value>Analytical report</value>
+  </data>
+  <data name="Entity_AnalyticalReportGroup" xml:space="preserve">
+    <value>Analytical report group</value>
+  </data>
+  <data name="Entity_DesktopSchedule" xml:space="preserve">
+    <value>Desktop schedule</value>
+  </data>
+  <data name="Entity_Shortcut" xml:space="preserve">
+    <value>Shortcut</value>
+  </data>
 </root>

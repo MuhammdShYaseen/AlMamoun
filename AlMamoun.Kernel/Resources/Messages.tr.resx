@@ -1168,4 +1168,40 @@
   <data name="CustomFieldNameUsed" xml:space="preserve">
     <value>Grupta {0} adlı bir alan zaten var.</value>
   </data>
+  <data name="LayoutNotOwned" xml:space="preserve">
+    <value>"{0}" görünümü başka bir kullanıcıya ait. Değiştirmek için bir kopyasını kaydedin.</value>
+  </data>
+  <data name="LayoutNotDeletable" xml:space="preserve">
+    <value>"{0}" görünümü silinemez.</value>
+  </data>
+  <data name="ShortcutCommandRequired" xml:space="preserve">
+    <value>Kısayolun çalıştıracağı komutu seçin.</value>
+  </data>
+  <data name="ShortcutKeyUsed" xml:space="preserve">
+    <value>Bu tuş başka bir kısayolda kullanılıyor.</value>
+  </data>
+  <data name="ValueNotPositive" xml:space="preserve">
+    <value>{0} sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="ValueNegative" xml:space="preserve">
+    <value>{0} negatif olamaz.</value>
+  </data>
+  <data name="Entity_ReportLayout" xml:space="preserve">
+    <value>Rapor görünümü</value>
+  </data>
+  <data name="Entity_CustomReport" xml:space="preserve">
+    <value>Özel rapor</value>
+  </data>
+  <data name="Entity_AnalyticalReport" xml:space="preserve">
+    <value>Analiz raporu</value>
+  </data>
+  <data name="Entity_AnalyticalReportGroup" xml:space="preserve">
+    <value>Analiz raporu grubu</value>
+  </data>
+  <data name="Entity_DesktopSchedule" xml:space="preserve">
+    <value>Masaüstü gösterimi</value>
+  </data>
+  <data name="Entity_Shortcut" xml:space="preserve">
+    <value>Kısayol</value>
+  </data>
 </root>

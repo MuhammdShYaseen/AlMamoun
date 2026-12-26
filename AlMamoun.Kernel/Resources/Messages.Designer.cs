@@ -3062,5 +3062,77 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("CustomFieldNameUsed", resourceCulture);
             }
         }
+
+        public static string LayoutNotOwned {
+            get {
+                return ResourceManager.GetString("LayoutNotOwned", resourceCulture);
+            }
+        }
+
+        public static string LayoutNotDeletable {
+            get {
+                return ResourceManager.GetString("LayoutNotDeletable", resourceCulture);
+            }
+        }
+
+        public static string ShortcutCommandRequired {
+            get {
+                return ResourceManager.GetString("ShortcutCommandRequired", resourceCulture);
+            }
+        }
+
+        public static string ShortcutKeyUsed {
+            get {
+                return ResourceManager.GetString("ShortcutKeyUsed", resourceCulture);
+            }
+        }
+
+        public static string ValueNotPositive {
+            get {
+                return ResourceManager.GetString("ValueNotPositive", resourceCulture);
+            }
+        }
+
+        public static string ValueNegative {
+            get {
+                return ResourceManager.GetString("ValueNegative", resourceCulture);
+            }
+        }
+
+        public static string Entity_ReportLayout {
+            get {
+                return ResourceManager.GetString("Entity_ReportLayout", resourceCulture);
+            }
+        }
+
+        public static string Entity_CustomReport {
+            get {
+                return ResourceManager.GetString("Entity_CustomReport", resourceCulture);
+            }
+        }
+
+        public static string Entity_AnalyticalReport {
+            get {
+                return ResourceManager.GetString("Entity_AnalyticalReport", resourceCulture);
+            }
+        }
+
+        public static string Entity_AnalyticalReportGroup {
+            get {
+                return ResourceManager.GetString("Entity_AnalyticalReportGroup", resourceCulture);
+            }
+        }
+
+        public static string Entity_DesktopSchedule {
+            get {
+                return ResourceManager.GetString("Entity_DesktopSchedule", resourceCulture);
+            }
+        }
+
+        public static string Entity_Shortcut {
+            get {
+                return ResourceManager.GetString("Entity_Shortcut", resourceCulture);
+            }
+        }
     }
 }

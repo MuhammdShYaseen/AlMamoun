@@ -9,6 +9,7 @@ using AlMamoun.Domain.Billing.Discounts;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
 using AlMamoun.Domain.Settings.CustomFields;
+using AlMamoun.Domain.Settings.Customization;
 
 namespace AlMamoun.Application.Bills;
 
@@ -20,6 +21,7 @@ public sealed class BillTypeService(
     IRepository<MaterialAccounts> materialAccounts,
     IRepository<UserDiscountLimit> discountLimits,
     IRepository<BillTypeCustomField> billTypeFields,
+    IRepository<BillTypeReportOrder> reportOrders,
     IRepository<Account> accounts,
     IRepository<Store> stores,
     IRepository<CostCenter> costCenters,
@@ -109,7 +111,7 @@ public sealed class BillTypeService(
             var type = await types.GetRequiredAsync(id, ct);
             type.EnsureCanDelete(await usage.IsUsedAsync<BillType>(id, ct,
                 typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit),
-                typeof(CustomFieldSelection), typeof(BillTypeCustomField)));
+                typeof(CustomFieldSelection), typeof(BillTypeCustomField), typeof(BillTypeReportOrder)));
             await distributions.DeleteAsync(id, ct);
             salesTaxes.RemoveRange(await salesTaxes.Query().Where(t => t.BillTypeId == id).ToListAsync(ct));
             maturityAlerts.RemoveRange(await maturityAlerts.Query().Where(a => a.BillTypeId == id).ToListAsync(ct));
@@ -117,9 +119,22 @@ public sealed class BillTypeService(
             discountLimits.RemoveRange(await discountLimits.Query().Where(l => l.BillTypeId == id).ToListAsync(ct));
             billTypeFields.RemoveRange(await billTypeFields.Query().Where(f => f.BillTypeId == id).ToListAsync(ct));
             await customFields.DeleteSelectionsAsync(id, ct);
+            await RemoveFromReportOrdersAsync(id, ct);
             types.Remove(type);
             return true;
         }, ct);
+
+    /// <summary>يحذف النمط من ترتيب التقارير، ويقدّم الأنماط التي بعده في الترتيب نفسه.</summary>
+    private async Task RemoveFromReportOrdersAsync(Guid id, CancellationToken ct)
+    {
+        foreach (var removed in await reportOrders.Query().Where(o => o.BillTypeId == id).ToListAsync(ct))
+        {
+            var next = await reportOrders.Query().Where(o =>
+                o.ReportName == removed.ReportName && o.Category == removed.Category && o.Position > removed.Position).ToListAsync(ct);
+            next.ForEach(o => o.MoveTo(o.Position - 1));
+            reportOrders.Remove(removed);
+        }
+    }
 
     private async Task ApplyAsync(BillType type, BillTypeRequest r, CancellationToken ct)
     {

@@ -59,6 +59,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IOptionService, OptionService>();
 
+        // ── تخصيص الواجهة ─────────────────────────────────────────────────────
+        services.AddScoped<IReportLayoutService, ReportLayoutService>();
+        services.AddScoped<ICustomReportService, CustomReportService>();
+        services.AddScoped<IAnalyticalReportService, AnalyticalReportService>();
+        services.AddScoped<IDesktopService, DesktopService>();
+        services.AddScoped<IShortcutService, ShortcutService>();
+
         // ── أدوات مشتركة بين الخدمات ──────────────────────────────────────────
         // الخدمات الأخرى تستعمل من هاتين الخدمتين دوال داخلية ليست في الواجهة
         services.AddScoped<AccountService>();

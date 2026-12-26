@@ -3,7 +3,7 @@
 namespace AlMamoun.Infrastructure.DataAccess.Schema;
 
 /// <summary>
-/// الجداول التقنية والمؤقتة في القاعدة الأصلية (94 جدولاً) التي ليس لها كيان في الدومين.
+/// الجداول التقنية والمؤقتة في القاعدة الأصلية (81 جدولاً) التي ليس لها كيان في الدومين.
 /// موجودة هنا فقط حتى يُنشئها الـ migration كما هي.
 /// </summary>
 public static class LegacyTables
@@ -48,13 +48,6 @@ public static class LegacyTables
             .Column("CopiedGUID", "uniqueidentifier", "0x00")
             .Column("NewCopiedGUID", "uniqueidentifier", "0x00")
             .Key(true, "Id");
-
-        new LegacyTable(modelBuilder, "BillNumberOrder000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("orderindex", "int", "(0)")
-            .Column("BillType", "nvarchar(250)", "''")
-            .Column("ReportName", "nvarchar(250)", "''")
-            .NoKey();
 
         new LegacyTable(modelBuilder, "BLHeader000")
             .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
@@ -173,26 +166,6 @@ public static class LegacyTables
             .Index("Conndx1", false, false, "SPID")
             .Index("Conndx2", false, false, "UserNumber");
 
-        new LegacyTable(modelBuilder, "CustomReport000")
-            .Column("Number", "float", "(0)")
-            .Column("Guid", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("Type", "int", "(0)")
-            .Column("Name", "nvarchar(250)", "''")
-            .Column("LatinName", "nvarchar(250)", "''")
-            .Column("Abbrev", "nvarchar(100)", "''")
-            .Column("LatinAbbrev", "nvarchar(100)", "''")
-            .Column("FileName", "nvarchar(250)", "''")
-            .Column("FrxFile", "ntext", "''")
-            .Column("MainMenu", "int", "(0)")
-            .Column("SubMenu", "int", "(0)")
-            .Column("MenuGroup", "int", "(0)")
-            .Column("Notes", "nvarchar(250)", "''")
-            .Column("Security", "int", "(0)")
-            .Column("ApplyStyle", "bit", "(0)")
-            .Key(true, "Guid")
-            .Index("CustomReport000_ndx_310", false, false, "Guid")
-            .Index("CustomReport000_ndx_311", false, false, "Number");
-
         new LegacyTable(modelBuilder, "dbcRepSrcs")
             .Column("GUID", "uniqueidentifier", "newid()", nullable: false)
             .Column("DBID", "int", nullable: false)
@@ -212,21 +185,6 @@ public static class LegacyTables
             .Column("Time", "datetime", "getdate()", nullable: false)
             .Column("Notes", "nvarchar(max)")
             .Key(true, "ID");
-
-        new LegacyTable(modelBuilder, "DesktopSchedule000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("UserGuid", "uniqueidentifier", "0x00")
-            .Column("Name", "nvarchar(200)", "''")
-            .Column("Period", "int", "(5)")
-            .Column("IsActive", "bit", "(0)")
-            .Key(false, "GUID");
-
-        new LegacyTable(modelBuilder, "DesktopSchedulePanels000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("ParentGuid", "uniqueidentifier", "0x00")
-            .Column("PanelOrder", "int", "(0)")
-            .Column("PanelName", "nvarchar(200)", "''")
-            .Key(true, "GUID");
 
         new LegacyTable(modelBuilder, "df000")
             .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
@@ -750,21 +708,6 @@ public static class LegacyTables
             .Index("ds000_ndx_102", false, false, "Name")
             .Index("ds000_ndx_103", false, false, "LatinName");
 
-        new LegacyTable(modelBuilder, "ei000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("ParentGUID", "uniqueidentifier", "0x00")
-            .Column("Name", "nvarchar(250)", "''")
-            .Column("LatinName", "nvarchar(250)", "''")
-            .Column("Type", "int", "(0)")
-            .Column("SubType", "int", "(0)")
-            .Column("ObjGUID", "uniqueidentifier", "0x00")
-            .Column("StoreGUID", "uniqueidentifier", "0x00")
-            .Column("CostGUID", "uniqueidentifier", "0x00")
-            .Column("ConstantValue", "float", "(0)")
-            .Column("Number", "int", "(0)")
-            .Key(true, "GUID")
-            .Index("ei000_ndx_133", false, false, "ParentGUID");
-
         new LegacyTable(modelBuilder, "ErrorLog")
             .Column("Type", "int")
             .Column("i1", "int", "(0)")
@@ -779,13 +722,6 @@ public static class LegacyTables
             .Column("HostId", "nvarchar(128)", "host_id()", nullable: false)
             .Column("HostName", "nvarchar(255)", "host_name()", nullable: false)
             .NoKey();
-
-        new LegacyTable(modelBuilder, "es000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("ParentGUID", "uniqueidentifier", "0x00")
-            .Column("SrcGUID", "uniqueidentifier", "0x00")
-            .Key(true, "GUID")
-            .Index("es000_ndx_134", false, false, "ParentGUID");
 
         new LegacyTable(modelBuilder, "ex")
             .Column("GUID", "uniqueidentifier", nullable: false)
@@ -894,18 +830,6 @@ public static class LegacyTables
             .Index("mc000_ndx_0", false, false, "Asc1")
             .Index("mc000_ndx_1", false, false, "Num1")
             .Index("mc000_ndx_2", false, false, "Date1");
-
-        new LegacyTable(modelBuilder, "OrdersDelaysPanelCustomization000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("UserGUID", "uniqueidentifier", "0x00")
-            .Column("PartiallyPosted", "bit", "(0)")
-            .Column("NeverPostedFrom", "bit", "(0)")
-            .Column("DelayCalcIntervalInDays", "float", "(0)")
-            .Column("SoundAlertsEnabled", "bit", "(0)")
-            .Column("SoundAlertForNew", "bit", "(0)")
-            .Column("SoundAlertForUpdated", "bit", "(0)")
-            .Column("SoundReminderIntervalHours", "float", "(0)")
-            .Key(true, "GUID");
 
         new LegacyTable(modelBuilder, "PA_Ac000")
             .Column("Number", "int", "(0)")
@@ -1222,31 +1146,6 @@ public static class LegacyTables
             .Index("prs000_ndx_147", false, false, "Name")
             .Index("prs000_ndx_148", false, false, "UserGuid");
 
-        new LegacyTable(modelBuilder, "re000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("ParentGUID", "uniqueidentifier", "0x00")
-            .Column("Name", "nvarchar(250)", "''")
-            .Column("LatinName", "nvarchar(250)", "''")
-            .Column("Notes", "nvarchar(250)", "''")
-            .Column("LatinNotes", "nvarchar(250)", "''")
-            .Column("Number", "int", "(0)")
-            .Key(true, "GUID")
-            .Index("re000_ndx_132", false, false, "ParentGUID");
-
-        new LegacyTable(modelBuilder, "ReportLayout000")
-            .Column("Guid", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("Name", "nvarchar(250)", "''")
-            .Column("Value", "ntext", "''")
-            .Column("ReportID", "int", "(0)")
-            .Column("UserGuid", "uniqueidentifier", "0x00")
-            .Column("Index", "int", "(0)")
-            .Column("LatinName", "nvarchar(250)", "''")
-            .Column("CreateDate", "datetime", "'1/1/1980'")
-            .Column("IsShared", "bit", "(0)")
-            .Column("IsDefault", "bit", "(0)")
-            .Column("IsDeletable", "bit", "(0)")
-            .Key(true, "Guid");
-
         new LegacyTable(modelBuilder, "RepSrcs")
             .Column("GUID", "uniqueidentifier", "newid()", nullable: false)
             .Column("SPID", "int", "@@spid", nullable: false)
@@ -1359,32 +1258,6 @@ public static class LegacyTables
             .Column("ExternalcustomerName", "nvarchar(100)", "''")
             .Column("Ordernumber", "float", "(0)")
             .Key(true, "Guid");
-
-        new LegacyTable(modelBuilder, "rg000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("Name", "nvarchar(250)", "''")
-            .Column("LatinName", "nvarchar(250)", "''")
-            .Column("Number", "int", "(0)")
-            .Key(true, "GUID");
-
-        new LegacyTable(modelBuilder, "rvState000")
-            .Column("Guid", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("UserGuid", "uniqueidentifier", "0x00")
-            .Column("TypeGuid", "uniqueidentifier", "0x00")
-            .Column("ReportId", "int", "(0)")
-            .Column("State", "nvarchar(1000)", "''")
-            .Key(true, "Guid");
-
-        new LegacyTable(modelBuilder, "sh000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("Number", "int", "(0)")
-            .Column("Type", "int", "(0)")
-            .Column("Key", "float", "(0)")
-            .Column("Text", "nvarchar(250)", "''")
-            .Column("Cmd16", "int", "(0)")
-            .Column("Cmd32", "float", "(0)")
-            .Column("CmdGuid", "uniqueidentifier", "0x00")
-            .Key(true, "GUID");
 
         new LegacyTable(modelBuilder, "strings")
             .Column("code", "nvarchar(128)", nullable: false)

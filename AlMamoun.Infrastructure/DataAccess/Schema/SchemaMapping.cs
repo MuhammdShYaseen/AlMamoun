@@ -33,7 +33,7 @@ public static class SchemaMapping
         else if (ProviderType(typeof(TProperty), type) is { } provider)
             column.HasConversion(provider);
         if (typeof(TProperty) == typeof(string))
-            column.IsRequired(!nullable);
+            column.IsRequired(!nullable || column.Metadata.IsKey()); // نص داخل المفتاح: EF لا يقبله اختيارياً
         Describe(column, name, type, defaultSql, nullable, builder.Metadata.GetProperties().Count(p => p.GetColumnOrder() is not null));
         return column;
     }
