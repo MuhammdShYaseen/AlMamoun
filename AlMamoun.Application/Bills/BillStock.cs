@@ -43,6 +43,7 @@ public sealed class BillStock(
     {
         var posting = await PrepareAsync(bill, type, ct);
         var warnings = posting.Unpost(bill, type).ToList();
+        await RestoreLastPricesAsync(bill, type, ct);
         await UpdateCustomerPricesAsync(bill, type, ct);
         warnings.AddRange(await CheckLaterBillsAsync(bill, type, ct));
         return warnings;
@@ -204,6 +205,25 @@ public sealed class BillStock(
             price.Update(unit: (int)unit, date: source.Date, currencyId: source.CurrencyId, currencyRate: source.CurrencyRate,
                 price: item.Price * (vatSystem == VatSystem.Included ? 1 + item.VatRatio / 100 : 1),
                 discountValue: item.Discount * factor, extraValue: item.Extra * factor);
+        }
+    }
+
+    /// <summary>بعد فك الترحيل يعود آخر سعر إلى أحدث فاتورة باقية. المصدر: prcMaterial_SetLastPrice.</summary>
+    private async Task RestoreLastPricesAsync(Bill bill, BillType type, CancellationToken ct)
+    {
+        if (!type.AffectsLastPrice)
+            return;
+        foreach (var material in (await LoadMaterialsAsync(bill, ct)).Values)
+        {
+            var latest = await (
+                from b in bills.Query().Where(b => b.IsPosted && b.Id != bill.Id)
+                from i in b.Items
+                join t in types.Query() on b.BillTypeId equals t.Id
+                where t.AffectsLastPrice && i.MaterialId == material.Id && i.Price != 0
+                orderby b.Date descending, t.SortFlag descending, b.Number descending, i.Number descending
+                select new { b.Date, b.CurrencyId, b.CurrencyRate, Item = i }).AsNoTracking().FirstOrDefaultAsync(ct);
+            material.RestoreLastPrice(latest?.Item.UnitPrice(material), latest?.Date ?? Entity.NoDate,
+                latest?.CurrencyId == material.CurrencyId ? latest.CurrencyRate : material.CurrencyRate);
         }
     }
 

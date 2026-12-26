@@ -3224,5 +3224,41 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_StockCount", resourceCulture);
             }
         }
+
+        public static string RepriceTypeNotSuitable {
+            get {
+                return ResourceManager.GetString("RepriceTypeNotSuitable", resourceCulture);
+            }
+        }
+
+        public static string FifoShortage {
+            get {
+                return ResourceManager.GetString("FifoShortage", resourceCulture);
+            }
+        }
+
+        public static string BillBelongsToRecost {
+            get {
+                return ResourceManager.GetString("BillBelongsToRecost", resourceCulture);
+            }
+        }
+
+        public static string RecostItemsInvalid {
+            get {
+                return ResourceManager.GetString("RecostItemsInvalid", resourceCulture);
+            }
+        }
+
+        public static string RecostNoStock {
+            get {
+                return ResourceManager.GetString("RecostNoStock", resourceCulture);
+            }
+        }
+
+        public static string Entity_MaterialRecost {
+            get {
+                return ResourceManager.GetString("Entity_MaterialRecost", resourceCulture);
+            }
+        }
     }
 }

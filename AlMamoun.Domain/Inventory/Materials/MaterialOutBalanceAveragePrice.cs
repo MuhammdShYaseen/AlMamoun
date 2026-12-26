@@ -11,17 +11,16 @@ public class MaterialOutBalanceAveragePrice : AggregateRoot
 
     private MaterialOutBalanceAveragePrice() { }
 
-    public MaterialOutBalanceAveragePrice(Guid materialId)
+    public MaterialOutBalanceAveragePrice(Guid materialId, DateTime startDate, DateTime endDate, decimal price)
     {
         MaterialId = NotEmpty(materialId);
+        StartDate = startDate;
+        SetPrice(endDate, price);
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        DateTime? startDate = null, DateTime? endDate = null, decimal? price = null)
+    public void SetPrice(DateTime endDate, decimal price)
     {
-        StartDate = startDate ?? StartDate;
-        EndDate = endDate ?? EndDate;
-        Price = price ?? Price;
+        EndDate = endDate;
+        Price = price;
     }
 }

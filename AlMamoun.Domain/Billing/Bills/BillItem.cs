@@ -125,22 +125,30 @@ public class BillItem : Entity
     }
 
     /// <summary>حسم الوحدة الأولى: حسم القلم، وحصته من حسميات الفاتورة، وحسم الهدايا.</summary>
-    public decimal UnitDiscount(Bill bill, Material material)
+    public decimal UnitDiscount(Bill bill, Material material) => UnitDiscount(bill.Total, bill.AdjustmentsDiscount, material);
+
+    /// <param name="adjustments">حسميات الفاتورة نفسها، دون حسميات الأقلام.</param>
+    public decimal UnitDiscount(decimal billTotal, decimal adjustments, Material material)
     {
         var fromItem = PerUnit(Discount);
-        var fromBill = bill.Total == 0
+        var fromBill = billTotal == 0
             ? BonusDiscount
-            : bill.AdjustmentsDiscount * UnitPrice(material) / bill.Total;
+            : adjustments * UnitPrice(material) / billTotal;
         return fromItem + fromBill + PerUnit(BonusDiscount);
     }
 
     /// <summary>إضافة الوحدة الأولى: إضافة القلم وحصته من إضافات الفاتورة.</summary>
-    public decimal UnitExtra(Bill bill, Material material) =>
-        PerUnit(Extra) + (bill.Total == 0 ? 0 : bill.AdjustmentsExtra * UnitPrice(material) / bill.Total);
+    public decimal UnitExtra(Bill bill, Material material) => UnitExtra(bill.Total, bill.AdjustmentsExtra, material);
+
+    /// <param name="adjustments">إضافات الفاتورة نفسها، دون إضافات الأقلام.</param>
+    public decimal UnitExtra(decimal billTotal, decimal adjustments, Material material) =>
+        PerUnit(Extra) + (billTotal == 0 ? 0 : adjustments * UnitPrice(material) / billTotal);
 
     private decimal PerUnit(decimal value) => Quantity == 0 ? 0 : value / Quantity;
 
     internal void SetProfits(decimal profits) => Profits = profits;
 
     internal void SetVat(decimal vat) => Vat = vat;
+
+    internal void SetPrice(decimal price) => Price = price;
 }

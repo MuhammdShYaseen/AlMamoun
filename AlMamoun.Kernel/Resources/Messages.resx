@@ -1249,4 +1249,22 @@
   <data name="Entity_StockCount" xml:space="preserve">
     <value>Stock count</value>
   </data>
+  <data name="RepriceTypeNotSuitable" xml:space="preserve">
+    <value>The type {0} cannot be repriced at cost. Choose output or transfer types that do not affect the average price.</value>
+  </data>
+  <data name="FifoShortage" xml:space="preserve">
+    <value>Material {0} was issued in bill {1} before enough of it was received, so its cost is not known. Correct the dates or quantities first.</value>
+  </data>
+  <data name="BillBelongsToRecost" xml:space="preserve">
+    <value>This bill is part of a material recosting card. Delete the card itself instead.</value>
+  </data>
+  <data name="RecostItemsInvalid" xml:space="preserve">
+    <value>Add at least one material, and do not repeat a material.</value>
+  </data>
+  <data name="RecostNoStock" xml:space="preserve">
+    <value>Material {0} has no quantity to recost at this date.</value>
+  </data>
+  <data name="Entity_MaterialRecost" xml:space="preserve">
+    <value>Material recosting card</value>
+  </data>
 </root>

@@ -388,6 +388,10 @@ public class BillType : AggregateRoot, IBranchCard
         Ensure(!ForceCost || bill.CostCenterId != Guid.Empty || bill.Items.All(i => i.CostCenterId != Guid.Empty),
             "CostCenterRequired", Messages.BillCostCenterRequired, Name);
 
+    /// <summary>إعادة التسعير بالكلفة للإخراج والمناقلات فقط: في المبيعات تمحو سعر البيع، وفي ما يؤثر على الوسطي تغيّر الكلفة نفسها.</summary>
+    public void EnsureCanReprice() =>
+        Ensure(Kind == BillKind.Output && !IsInput && !IsOrder && !AffectsCostPrice, "RepriceType", Messages.RepriceTypeNotSuitable, Name);
+
     public void EnsureCanDelete(bool isUsed)
     {
         Ensure(!IsSystem, "BillTypeSystem", Messages.BillTypeSystemDelete, Name);

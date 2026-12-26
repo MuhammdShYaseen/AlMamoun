@@ -3,6 +3,7 @@ using AlMamoun.Application.Bills;
 using AlMamoun.Application.Branches;
 using AlMamoun.Application.Cheques;
 using AlMamoun.Application.CostCenters;
+using AlMamoun.Application.Costing;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
@@ -57,6 +58,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());
         services.AddScoped<IStoreTransferService, StoreTransferService>();
         services.AddScoped<IStockCountService, StockCountService>();
+        services.AddScoped<IInventoryCostService, InventoryCostService>();
+        services.AddScoped<IPeriodAverageService, PeriodAverageService>();
+        services.AddScoped<IMaterialRecostService, MaterialRecostService>();
         services.AddScoped<IChequeService, ChequeService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
@@ -84,6 +88,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BranchCards>();
         services.AddScoped<BillStock>();
         services.AddScoped<StockOnHand>();
+        services.AddScoped<StockMovements>();
         services.AddScoped<ConditionFilter>();
         services.AddScoped<CustomFieldEditor>();
         services.AddScoped<MaterialSelector>();

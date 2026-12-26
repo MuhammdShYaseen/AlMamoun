@@ -1,4 +1,6 @@
-﻿namespace AlMamoun.Domain.Inventory.Materials;
+﻿using AlMamoun.Domain.Inventory.Costing;
+
+namespace AlMamoun.Domain.Inventory.Materials;
 
 /// <summary>مادة. الجدول: mt000</summary>
 public class Material : CardEntity, IBranchCard
@@ -371,22 +373,9 @@ public class Material : CardEntity, IBranchCard
     /// <param name="unitCost">كلفة الوحدة بعد الحسم والإضافة المؤثرين على الكلفة.</param>
     internal void ApplyMovement(int direction, decimal quantity, decimal bonus, decimal unitCost, bool affectsCost)
     {
-        var moved = quantity + bonus;
         if (affectsCost)
-        {
-            if (Quantity > 0)
-            {
-                var value = AveragePrice * Quantity + direction * quantity * unitCost;
-                var newQuantity = Quantity + direction * moved;
-                if (value > 0 && newQuantity > 0)
-                    AveragePrice = value / newQuantity;
-            }
-            else if (moved > 0 && quantity * unitCost > 0)
-            {
-                AveragePrice = quantity * unitCost / moved;
-            }
-        }
-        Quantity += direction * moved;
+            AveragePrice = AverageCost.After(Quantity, AveragePrice, direction, quantity, bonus, unitCost);
+        Quantity += direction * (quantity + bonus);
     }
 
     /// <summary>يفحص الكمية بعد نقصانها. المصدر: trg_ms000_CheckBalance و trg_mt000_CheckBalance.</summary>
@@ -430,6 +419,18 @@ public class Material : CardEntity, IBranchCard
             MaxPrice3 = unitPrice * Unit3Factor;
         }
     }
+
+    /// <summary>يعيد آخر سعر إلى آخر فاتورة باقية بعد فك ترحيل الأحدث. المصدر: prcMaterial_SetLastPrice.</summary>
+    /// <param name="unitPrice">null إذا لم تبق فاتورة: يبقى السعر ويمكن تعديله يدوياً.</param>
+    public void RestoreLastPrice(decimal? unitPrice, DateTime date, decimal currencyRate)
+    {
+        DisableLastPrice = false;
+        if (unitPrice is { } price)
+            RecordLastPrice(price, date, currencyRate);
+    }
+
+    /// <summary>يصحّح السعر الوسطي بعد إعادة حسابه من الفواتير المرحّلة.</summary>
+    public void CorrectAveragePrice(decimal averagePrice) => AveragePrice = averagePrice;
 
     /// <summary>عدد مرات استخدام المادة في الأنماط والبطاقات الأخرى.</summary>
     public void ChangeUsage(int change) => UsageCount += change;

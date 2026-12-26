@@ -1249,4 +1249,22 @@
   <data name="Entity_StockCount" xml:space="preserve">
     <value>محضر الجرد</value>
   </data>
+  <data name="RepriceTypeNotSuitable" xml:space="preserve">
+    <value>لا يمكن إعادة تسعير النمط {0} بالكلفة. اختر أنماط إخراج أو مناقلة لا تؤثر على السعر الوسطي.</value>
+  </data>
+  <data name="FifoShortage" xml:space="preserve">
+    <value>خرجت المادة {0} في الفاتورة {1} قبل دخول ما يكفي منها، فكلفتها غير معروفة. صحّح التواريخ أو الكميات أولاً.</value>
+  </data>
+  <data name="BillBelongsToRecost" xml:space="preserve">
+    <value>هذه الفاتورة جزء من بطاقة إعادة تكليف. احذف البطاقة نفسها بدلاً منها.</value>
+  </data>
+  <data name="RecostItemsInvalid" xml:space="preserve">
+    <value>أضف مادة واحدة على الأقل، ولا تكرر المادة.</value>
+  </data>
+  <data name="RecostNoStock" xml:space="preserve">
+    <value>لا كمية من المادة {0} لتكليفها في هذا التاريخ.</value>
+  </data>
+  <data name="Entity_MaterialRecost" xml:space="preserve">
+    <value>بطاقة إعادة التكليف</value>
+  </data>
 </root>

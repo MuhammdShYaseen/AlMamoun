@@ -24,6 +24,7 @@ public sealed class BillService(
     IRepository<BillRelation> relations,
     IRepository<StoreTransfer> transfers,
     IRepository<BillSource> origins,
+    IRepository<MaterialRecost> recosts,
     IRepository<Customer> customers,
     IRepository<MaterialAccounts> materialAccounts,
     IRepository<Asset> assets,
@@ -149,11 +150,13 @@ public sealed class BillService(
             throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
     }
 
-    /// <summary>فاتورتا المناقلة تتغيران معاً، ومن المناقلة نفسها فقط.</summary>
+    /// <summary>فاتورتا المناقلة أو بطاقة التكليف تتغيران معاً، ومنها فقط.</summary>
     private async Task EnsureNotInTransferAsync(Guid billId, CancellationToken ct)
     {
         if (await transfers.Query().AnyAsync(t => t.OutBillId == billId || t.InBillId == billId, ct))
             throw new DomainException("TransferBill", Messages.BillBelongsToTransfer);
+        if (await recosts.Query().AnyAsync(r => r.OutBillId == billId || r.InBillId == billId, ct))
+            throw new DomainException("RecostBill", Messages.BillBelongsToRecost);
     }
 
     // ── خطوات الحفظ ──────────────────────────────────────────────────────────
@@ -265,6 +268,10 @@ public sealed class BillService(
 
     internal async Task<IReadOnlyList<DomainWarning>> UnpostAsync(Bill bill, BillType type, CancellationToken ct) =>
         [.. await stock.UnpostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
+
+    /// <summary>يعيد توليد القيد بالرقم نفسه إذا كان للفاتورة قيد.</summary>
+    internal async Task<IReadOnlyList<DomainWarning>> RefreshEntryAsync(Bill bill, BillType type, CancellationToken ct) =>
+        await ledger.DeleteByDocumentAsync(bill.Id, ct) is { } number ? await GenerateEntryAsync(bill, type, number, ct) : [];
 
     internal async Task<IReadOnlyList<DomainWarning>> ReplaceEntryAsync(Bill bill, BillType type, CancellationToken ct)
     {

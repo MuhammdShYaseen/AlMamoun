@@ -172,6 +172,11 @@ public class Bill : AggregateRoot, IBranchDocument
     public void RecalculateTotals(Func<Guid, Material> findMaterial)
     {
         EnsureNotPosted();
+        SumItems(findMaterial);
+    }
+
+    private void SumItems(Func<Guid, Material> findMaterial)
+    {
         Total = _items.Sum(i => i.Price * i.QuantityInUnit(findMaterial(i.MaterialId)));
         ItemsDiscount = _items.Sum(i => i.Discount);
         BonusDiscount = _items.Sum(i => i.BonusDiscount);
@@ -187,7 +192,13 @@ public class Bill : AggregateRoot, IBranchDocument
     /// </summary>
     public void CalculateVat(BillType type, Func<Guid, Material> findMaterial)
     {
-        RecalculateTotals(findMaterial);
+        EnsureNotPosted();
+        ApplyVat(type, findMaterial);
+    }
+
+    private void ApplyVat(BillType type, Func<Guid, Material> findMaterial)
+    {
+        SumItems(findMaterial);
         foreach (var item in _items)
         {
             var value = item.Price * item.QuantityInUnit(findMaterial(item.MaterialId));
@@ -198,6 +209,23 @@ public class Bill : AggregateRoot, IBranchDocument
             item.SetVat(type.VatSystem == VatSystem.None ? 0 : taxable * item.VatRatio / 100);
         }
         Vat = _items.Sum(i => i.Vat);
+    }
+
+    /// <summary>
+    /// يعيد تسعير أقلام فاتورة إخراج بكلفتها، ولو كانت مرحّلة: الكميات لا تتغير، والربح هو ما يزيد على الكلفة. المصدر: repFirstInFirstOut.
+    /// </summary>
+    /// <param name="unitCosts">كلفة الوحدة الأولى لكل قلم. القلم الذي لا يرد لا يتغير.</param>
+    /// <param name="factor">يُضرب بالكلفة، مثل 1.1 لزيادة 10%.</param>
+    public void Reprice(BillType type, IReadOnlyDictionary<Guid, decimal> unitCosts, decimal factor, Func<Guid, Material> findMaterial)
+    {
+        foreach (var item in _items)
+            if (unitCosts.TryGetValue(item.Id, out var cost))
+            {
+                item.SetPrice(cost * factor * item.UnitFactor(findMaterial(item.MaterialId)));
+                item.SetProfits(cost * (factor - 1) * item.Quantity);
+            }
+        ApplyVat(type, findMaterial);
+        Profits = _items.Sum(i => i.Profits);
     }
 
     public void EnsureCanDelete(bool isLetterOfCreditBill, bool isGeneratedFromAssembly)

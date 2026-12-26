@@ -1249,4 +1249,22 @@
   <data name="Entity_StockCount" xml:space="preserve">
     <value>Stok sayımı</value>
   </data>
+  <data name="RepriceTypeNotSuitable" xml:space="preserve">
+    <value>{0} türü maliyetle yeniden fiyatlandırılamaz. Ortalama fiyatı etkilemeyen çıkış veya transfer türlerini seçin.</value>
+  </data>
+  <data name="FifoShortage" xml:space="preserve">
+    <value>{0} malzemesi {1} numaralı faturada yeterli giriş olmadan çıkmış, bu yüzden maliyeti bilinmiyor. Önce tarihleri veya miktarları düzeltin.</value>
+  </data>
+  <data name="BillBelongsToRecost" xml:space="preserve">
+    <value>Bu fatura bir yeniden maliyetlendirme kartının parçasıdır. Bunun yerine kartın kendisini silin.</value>
+  </data>
+  <data name="RecostItemsInvalid" xml:space="preserve">
+    <value>En az bir malzeme ekleyin ve malzemeyi tekrarlamayın.</value>
+  </data>
+  <data name="RecostNoStock" xml:space="preserve">
+    <value>{0} malzemesinin bu tarihte maliyetlendirilecek miktarı yok.</value>
+  </data>
+  <data name="Entity_MaterialRecost" xml:space="preserve">
+    <value>Yeniden maliyetlendirme kartı</value>
+  </data>
 </root>

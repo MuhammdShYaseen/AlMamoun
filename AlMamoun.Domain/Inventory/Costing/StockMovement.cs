@@ -1,0 +1,59 @@
+﻿namespace AlMamoun.Domain.Inventory.Costing;
+
+/// <summary>حركة مادة من قلم فاتورة مرحّلة. الكميات بالوحدة الأولى والأسعار بالعملة الأساسية.</summary>
+public sealed record StockMovement
+{
+    public required Guid MaterialId { get; init; }
+    public required Guid StoreId { get; init; }
+    public required Guid CostCenterId { get; init; }
+    public required Guid BillId { get; init; }
+    public required Guid BillTypeId { get; init; }
+    public required Guid ItemId { get; init; }
+    public required DateTime Date { get; init; }
+    public required int SortFlag { get; init; }
+    public required int BillNumber { get; init; }
+    public required int ItemNumber { get; init; }
+    public required bool IsInput { get; init; }
+
+    /// <summary>من فاتورة مشتريات، لا مرتجع ولا إدخال.</summary>
+    public required bool IsPurchase { get; init; }
+
+    public required decimal Quantity { get; init; }
+    public required decimal Bonus { get; init; }
+    public required decimal UnitPrice { get; init; }
+
+    /// <summary>حسم الوحدة: حسم القلم وحصته من حسم الفاتورة.</summary>
+    public required decimal UnitDiscount { get; init; }
+
+    public required decimal UnitExtra { get; init; }
+
+    /// <summary>حسم القلم كله دون حصته من حسم الفاتورة.</summary>
+    public required decimal ItemDiscount { get; init; }
+
+    public required decimal ItemExtra { get; init; }
+    public required bool AffectsCost { get; init; }
+    public required bool AffectsLastPrice { get; init; }
+    public required bool DiscountAffectsCost { get; init; }
+    public required bool ExtraAffectsCost { get; init; }
+    public required bool DiscountAffectsProfit { get; init; }
+    public required bool ExtraAffectsProfit { get; init; }
+
+    /// <summary>من فاتورة مناقلة بين مستودعين.</summary>
+    public required bool IsTransfer { get; init; }
+
+    /// <summary>قلم الإخراج المقابل، إذا كانت الحركة دخولاً من مناقلة. فارغ في غيرها.</summary>
+    public Guid TransferredFrom { get; init; }
+
+    public int Direction => IsInput ? 1 : -1;
+    public decimal Moved => Quantity + Bonus;
+
+    /// <summary>كلفة الوحدة، مع الحسم والإضافة المؤثرين على الكلفة.</summary>
+    public decimal UnitCost => UnitPrice - (DiscountAffectsCost ? UnitDiscount : 0) + (ExtraAffectsCost ? UnitExtra : 0);
+
+    /// <summary>
+    /// ترتيب الحساب: التاريخ، ثم ما يؤثر على الكلفة، ثم أولوية النمط ورقم الفاتورة. دخول المناقلة بعد خروجها. المصدر: prcBill_rePost.
+    /// </summary>
+    public static IEnumerable<StockMovement> InOrder(IEnumerable<StockMovement> movements) =>
+        movements.OrderBy(m => m.Date).ThenByDescending(m => m.AffectsCost).ThenBy(m => m.SortFlag).ThenBy(m => m.BillNumber)
+            .ThenBy(m => m.TransferredFrom != Guid.Empty).ThenBy(m => m.ItemNumber);
+}
