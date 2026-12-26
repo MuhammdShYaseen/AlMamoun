@@ -228,6 +228,28 @@ public class Bill : AggregateRoot, IBranchDocument
         Profits = _items.Sum(i => i.Profits);
     }
 
+    /// <summary>
+    /// يكتب تاريخ الصلاحية الناقص في قلم، ولو كانت الفاتورة مرحّلة، ويقسمه إذا أُخذ من أكثر من تاريخ. مجاميع الفاتورة لا تتغير.
+    /// المصدر: prcCheckExpireDate.
+    /// </summary>
+    /// <param name="parts">ما أُخذ من كل تاريخ، مع الهدايا. ما يبقى من الكمية يبقى بلا تاريخ.</param>
+    public void AssignExpireDates(Guid itemId, IReadOnlyList<(DateTime ExpireDate, decimal Quantity)> parts)
+    {
+        var item = _items.Single(i => i.Id == itemId);
+        foreach (var (expireDate, quantity) in parts)
+        {
+            if (quantity >= item.Quantity + item.BonusQuantity - Tolerance.Quantity)
+            {
+                item.SetExpireDate(expireDate);
+                return;
+            }
+            var part = item.SplitOff(quantity);
+            part.SetExpireDate(expireDate);
+            part.AttachTo(Id, _items.Max(i => i.Number) + 1);
+            _items.Add(part);
+        }
+    }
+
     public void EnsureCanDelete(bool isLetterOfCreditBill, bool isGeneratedFromAssembly)
     {
         Ensure(!IsPosted, "MamE0002", Messages.BillDeletePosted, Number);

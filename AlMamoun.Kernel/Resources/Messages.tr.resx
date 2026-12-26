@@ -1267,4 +1267,10 @@
   <data name="Entity_MaterialRecost" xml:space="preserve">
     <value>Yeniden maliyetlendirme kartı</value>
   </data>
+  <data name="SerialAlreadyUsed" xml:space="preserve">
+    <value>Malzemenin zaten {0} seri numarası var.</value>
+  </data>
+  <data name="Entity_SerialNumber" xml:space="preserve">
+    <value>Seri numarası</value>
+  </data>
 </root>

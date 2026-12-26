@@ -27,6 +27,9 @@ internal static class OptionNames
     /// <summary>خيار الأجهزة المحمولة: الحساب الذي يضاف تحته زبائنها. المصدر: trg_ac000_CheckConstraints.</summary>
     public const string PocketCustomersAccount = "Orders_PocketNewCustomersParentAccount";
 
+    /// <summary>كم يوماً قبل انتهاء الصلاحية يبدأ التنبيه، لكل مستخدم.</summary>
+    public const string ExpiryNoticeDays = "AmnCfg_NotificationPeriod";
+
     /// <summary>تفعيل الفروع. قاعدة البرنامج الأصلي تتبعه عند النسخ: BranchViews.</summary>
     public const string BranchesAreEnabled = "EnableBranches";
 

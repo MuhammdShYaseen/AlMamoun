@@ -3260,5 +3260,17 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_MaterialRecost", resourceCulture);
             }
         }
+
+        public static string SerialAlreadyUsed {
+            get {
+                return ResourceManager.GetString("SerialAlreadyUsed", resourceCulture);
+            }
+        }
+
+        public static string Entity_SerialNumber {
+            get {
+                return ResourceManager.GetString("Entity_SerialNumber", resourceCulture);
+            }
+        }
     }
 }

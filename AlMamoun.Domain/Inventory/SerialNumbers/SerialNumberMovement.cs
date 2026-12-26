@@ -22,6 +22,16 @@ public class SerialNumberMovement : Entity
         BillId = billId ?? BillId;
     }
 
+    /// <returns>هل كان الربط مختلفاً؟</returns>
+    internal bool LinkTo(Guid billId, Guid storeId)
+    {
+        if (BillId == billId && StoreId == storeId)
+            return false;
+        BillId = billId;
+        StoreId = storeId;
+        return true;
+    }
+
     internal void AttachTo(Guid parentId)
     {
         SerialNumberId = parentId;

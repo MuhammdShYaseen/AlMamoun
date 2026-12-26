@@ -12,19 +12,20 @@ public sealed class StockMovements(IRepository<Bill> bills, IRepository<BillType
     /// <summary>حركات كل مادة مرتبة ترتيب الحساب.</summary>
     /// <param name="cards">المواد المطلوبة.</param>
     /// <param name="to">حتى نهاية هذا اليوم.</param>
+    /// <param name="onlyPosted">false تضيف الفواتير غير المرحّلة. لا تصلح لحساب الكميات والكلفة.</param>
     internal async Task<ILookup<Guid, StockMovement>> LoadAsync(
-        IReadOnlyDictionary<Guid, Material> cards, DateTime? since, DateTime to, CancellationToken ct)
+        IReadOnlyDictionary<Guid, Material> cards, DateTime? since, DateTime to, CancellationToken ct, bool onlyPosted = true)
     {
         var end = to.Date.AddDays(1);
         var ids = cards.Keys.ToList();
         var rows = await (
-            from b in bills.Query().Where(b => b.IsPosted && b.Date < end && (since == null || b.Date >= since))
+            from b in bills.Query().Where(b => (b.IsPosted || !onlyPosted) && b.Date < end && (since == null || b.Date >= since))
             from i in b.Items
             join t in types.Query() on b.BillTypeId equals t.Id
             where ids.Contains(i.MaterialId)
             select new
             {
-                Item = i, b.Id, b.Date, b.Number, b.StoreId, b.CostCenterId, b.Total, Discount = b.Adjustments.Sum(a => a.Discount),
+                Item = i, b.Id, b.Date, b.Number, b.IsPosted, b.StoreId, b.CostCenterId, b.Total, Discount = b.Adjustments.Sum(a => a.Discount),
                 Extra = b.Adjustments.Sum(a => a.Extra), TypeId = t.Id, t.Group, t.SortNumber, t.SortFlag, t.Kind, t.IsInput, t.AffectsCostPrice, t.AffectsLastPrice,
                 t.DiscountAffectsCost, t.ExtraAffectsCost, t.DiscountAffectsProfit, t.ExtraAffectsProfit
             }).AsNoTracking().ToListAsync(ct);
@@ -39,7 +40,8 @@ public sealed class StockMovements(IRepository<Bill> bills, IRepository<BillType
             {
                 MaterialId = i.MaterialId, BillId = r.Id, BillTypeId = r.TypeId, ItemId = i.Id, Date = r.Date, SortFlag = r.SortFlag,
                 StoreId = i.StoreId == Guid.Empty ? r.StoreId : i.StoreId, CostCenterId = i.CostCenterId == Guid.Empty ? r.CostCenterId : i.CostCenterId,
-                BillNumber = r.Number, ItemNumber = i.Number, IsInput = r.IsInput, IsPurchase = r.Kind == BillKind.Purchase, Quantity = i.Quantity, Bonus = i.BonusQuantity,
+                BillNumber = r.Number, ItemNumber = i.Number, IsPosted = r.IsPosted,
+                ExpireDate = material.HasExpireDate ? i.ExpireDate : Entity.NoDate, IsInput = r.IsInput, IsPurchase = r.Kind == BillKind.Purchase, Quantity = i.Quantity, Bonus = i.BonusQuantity,
                 UnitPrice = i.UnitPrice(material), UnitDiscount = i.UnitDiscount(r.Total, r.Discount, material),
                 UnitExtra = i.UnitExtra(r.Total, r.Extra, material), ItemDiscount = i.Discount, ItemExtra = i.Extra,
                 AffectsCost = r.AffectsCostPrice, AffectsLastPrice = r.AffectsLastPrice, DiscountAffectsCost = r.DiscountAffectsCost,

@@ -1267,4 +1267,10 @@
   <data name="Entity_MaterialRecost" xml:space="preserve">
     <value>Material recosting card</value>
   </data>
+  <data name="SerialAlreadyUsed" xml:space="preserve">
+    <value>The material already has serial number {0}.</value>
+  </data>
+  <data name="Entity_SerialNumber" xml:space="preserve">
+    <value>Serial number</value>
+  </data>
 </root>

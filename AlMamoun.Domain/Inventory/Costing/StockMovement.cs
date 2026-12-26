@@ -18,6 +18,11 @@ public sealed record StockMovement
     /// <summary>من فاتورة مشتريات، لا مرتجع ولا إدخال.</summary>
     public required bool IsPurchase { get; init; }
 
+    public required bool IsPosted { get; init; }
+
+    /// <summary>Entity.NoDate إذا لم يُسجّل تاريخ.</summary>
+    public required DateTime ExpireDate { get; init; }
+
     public required decimal Quantity { get; init; }
     public required decimal Bonus { get; init; }
     public required decimal UnitPrice { get; init; }
@@ -46,6 +51,9 @@ public sealed record StockMovement
 
     public int Direction => IsInput ? 1 : -1;
     public decimal Moved => Quantity + Bonus;
+
+    /// <summary>صافي سعر القطعة الواحدة: بعد الحسم والإضافة، والهدايا تخفّضه.</summary>
+    public decimal NetPrice => Moved == 0 ? 0 : Quantity * (UnitPrice - UnitDiscount + UnitExtra) / Moved;
 
     /// <summary>كلفة الوحدة، مع الحسم والإضافة المؤثرين على الكلفة.</summary>
     public decimal UnitCost => UnitPrice - (DiscountAffectsCost ? UnitDiscount : 0) + (ExtraAffectsCost ? UnitExtra : 0);

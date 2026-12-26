@@ -151,4 +151,35 @@ public class BillItem : Entity
     internal void SetVat(decimal vat) => Vat = vat;
 
     internal void SetPrice(decimal price) => Price = price;
+
+    internal void SetExpireDate(DateTime expireDate) => ExpireDate = expireDate;
+
+    /// <summary>يفصل جزءاً من الكمية في قلم جديد بالسعر نفسه، ويقسم الحسم والإضافة والضريبة والربح بنسبة الكمية. تؤخذ الكمية قبل الهدايا.</summary>
+    internal BillItem SplitOff(decimal moved)
+    {
+        var quantity = Math.Min(moved, Quantity);
+        var bonus = moved - quantity;
+        var share = Quantity == 0 ? bonus / BonusQuantity : quantity / Quantity;
+        var part = new BillItem(MaterialId, quantity: quantity, orderIndex: OrderIndex, unit: Unit, price: Price, bonusQuantity: bonus,
+            discount: Discount * share, bonusDiscount: BonusDiscount * share, extra: Extra * share, currencyRate: CurrencyRate, notes: Notes,
+            number1: Number1, number2: Number2, quantity2: Quantity2 * share, quantity3: Quantity3 * share, className: ClassName,
+            expireDate: ExpireDate, productionDate: ProductionDate, length: Length, width: Width, height: Height, vat: Vat * share,
+            vatRatio: VatRatio, currencyId: CurrencyId, storeId: StoreId, costCenterId: CostCenterId, specialOfferType: SpecialOfferType,
+            specialOfferId: SpecialOfferId, count: Count, specialOfferGroup: SpecialOfferGroup,
+            totalDiscountPercent: TotalDiscountPercent * share, totalExtraPercent: TotalExtraPercent * share);
+        part.SetProfits(Profits * share);
+
+        Quantity -= part.Quantity;
+        BonusQuantity -= part.BonusQuantity;
+        Discount -= part.Discount;
+        BonusDiscount -= part.BonusDiscount;
+        Extra -= part.Extra;
+        Quantity2 -= part.Quantity2;
+        Quantity3 -= part.Quantity3;
+        Vat -= part.Vat;
+        Profits -= part.Profits;
+        TotalDiscountPercent -= part.TotalDiscountPercent;
+        TotalExtraPercent -= part.TotalExtraPercent;
+        return part;
+    }
 }

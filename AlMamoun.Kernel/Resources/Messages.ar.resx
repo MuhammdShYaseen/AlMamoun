@@ -1267,4 +1267,10 @@
   <data name="Entity_MaterialRecost" xml:space="preserve">
     <value>بطاقة إعادة التكليف</value>
   </data>
+  <data name="SerialAlreadyUsed" xml:space="preserve">
+    <value>للمادة رقم تسلسلي آخر بالقيمة {0}.</value>
+  </data>
+  <data name="Entity_SerialNumber" xml:space="preserve">
+    <value>الرقم التسلسلي</value>
+  </data>
 </root>

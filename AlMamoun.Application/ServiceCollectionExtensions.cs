@@ -58,6 +58,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());
         services.AddScoped<IStoreTransferService, StoreTransferService>();
         services.AddScoped<IStockCountService, StockCountService>();
+        services.AddScoped<ISerialNumberService, SerialNumberService>();
+        services.AddScoped<IExpiryDateService, ExpiryDateService>();
         services.AddScoped<IInventoryCostService, InventoryCostService>();
         services.AddScoped<IPeriodAverageService, PeriodAverageService>();
         services.AddScoped<IMaterialRecostService, MaterialRecostService>();

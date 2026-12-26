@@ -35,4 +35,20 @@ public class SerialNumber : AggregateRoot
 
     /// <summary>+1 عند الدخول و-1 عند الخروج.</summary>
     internal void Move(int direction) => Quantity += direction;
+
+    /// <summary>
+    /// يطابق الحركات مع أقلام فواتيرها، والكمية مع الفواتير المرحّلة. المصدر: prcCheckSN.
+    /// </summary>
+    /// <param name="items">فاتورة كل قلم ومستودعه، وأثره: +1 للإدخال و-1 للإخراج وصفر لغير المرحّل.</param>
+    /// <returns>عدد الحركات المصحّحة، وهل تغيّرت الكمية.</returns>
+    public (int Movements, bool Quantity) Correct(IReadOnlyDictionary<Guid, (Guid BillId, Guid StoreId, int Effect)> items)
+    {
+        var known = _movements.FindAll(m => items.ContainsKey(m.BillItemId));
+        var corrected = known.Count(m => m.LinkTo(items[m.BillItemId].BillId, items[m.BillItemId].StoreId));
+        var quantity = known.Sum(m => items[m.BillItemId].Effect);
+        if (known.Count == 0 || quantity == Quantity)
+            return (corrected, false);
+        Quantity = quantity;
+        return (corrected, true);
+    }
 }
