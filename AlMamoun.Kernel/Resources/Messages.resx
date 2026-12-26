@@ -1219,4 +1219,34 @@
   <data name="Entity_StoreTransferType" xml:space="preserve">
     <value>Warehouse transfer type</value>
   </data>
+  <data name="StockCountTypeNotSuitable" xml:space="preserve">
+    <value>The type {0} cannot be used here. Choose an input type for surplus and an output type for shortage.</value>
+  </data>
+  <data name="StockCountItemRepeated" xml:space="preserve">
+    <value>{0} is repeated in the count with the same expiry date or serial number.</value>
+  </data>
+  <data name="StockCountService" xml:space="preserve">
+    <value>{0} is a service, so it has no stock to count.</value>
+  </data>
+  <data name="StockCountSerial" xml:space="preserve">
+    <value>{0}: a serial number needs a material that has serial numbers, and a quantity of 0 or 1.</value>
+  </data>
+  <data name="StockCountDetailRequired" xml:space="preserve">
+    <value>{0} is in stock with expiry dates or serial numbers. Count each of them on its own line.</value>
+  </data>
+  <data name="StockCountAdjusted" xml:space="preserve">
+    <value>Count {0} has already been adjusted. Cancel its adjustment first.</value>
+  </data>
+  <data name="StockCountMatches" xml:space="preserve">
+    <value>Count {0} matches the stock, so there is nothing to adjust.</value>
+  </data>
+  <data name="StockCountSettingsRequired" xml:space="preserve">
+    <value>Choose the bill types of the stock adjustment in its settings first.</value>
+  </data>
+  <data name="NoteStockCount" xml:space="preserve">
+    <value>Adjustment of stock count {0}</value>
+  </data>
+  <data name="Entity_StockCount" xml:space="preserve">
+    <value>Stock count</value>
+  </data>
 </root>

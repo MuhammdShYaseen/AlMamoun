@@ -56,6 +56,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());
         services.AddScoped<IStoreTransferService, StoreTransferService>();
+        services.AddScoped<IStockCountService, StockCountService>();
         services.AddScoped<IChequeService, ChequeService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
@@ -82,6 +83,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BranchAccess>();
         services.AddScoped<BranchCards>();
         services.AddScoped<BillStock>();
+        services.AddScoped<StockOnHand>();
         services.AddScoped<ConditionFilter>();
         services.AddScoped<CustomFieldEditor>();
         services.AddScoped<MaterialSelector>();

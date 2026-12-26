@@ -3164,5 +3164,65 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_StoreTransferType", resourceCulture);
             }
         }
+
+        public static string StockCountTypeNotSuitable {
+            get {
+                return ResourceManager.GetString("StockCountTypeNotSuitable", resourceCulture);
+            }
+        }
+
+        public static string StockCountItemRepeated {
+            get {
+                return ResourceManager.GetString("StockCountItemRepeated", resourceCulture);
+            }
+        }
+
+        public static string StockCountService {
+            get {
+                return ResourceManager.GetString("StockCountService", resourceCulture);
+            }
+        }
+
+        public static string StockCountSerial {
+            get {
+                return ResourceManager.GetString("StockCountSerial", resourceCulture);
+            }
+        }
+
+        public static string StockCountDetailRequired {
+            get {
+                return ResourceManager.GetString("StockCountDetailRequired", resourceCulture);
+            }
+        }
+
+        public static string StockCountAdjusted {
+            get {
+                return ResourceManager.GetString("StockCountAdjusted", resourceCulture);
+            }
+        }
+
+        public static string StockCountMatches {
+            get {
+                return ResourceManager.GetString("StockCountMatches", resourceCulture);
+            }
+        }
+
+        public static string StockCountSettingsRequired {
+            get {
+                return ResourceManager.GetString("StockCountSettingsRequired", resourceCulture);
+            }
+        }
+
+        public static string NoteStockCount {
+            get {
+                return ResourceManager.GetString("NoteStockCount", resourceCulture);
+            }
+        }
+
+        public static string Entity_StockCount {
+            get {
+                return ResourceManager.GetString("Entity_StockCount", resourceCulture);
+            }
+        }
     }
 }

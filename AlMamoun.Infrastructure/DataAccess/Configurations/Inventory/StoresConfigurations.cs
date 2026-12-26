@@ -19,8 +19,8 @@ public class InventoryAdjustmentSettingsConfiguration : IEntityTypeConfiguration
         builder.Column(x => x.StoreId, "stGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.InBillTypeId, "inBillTypeGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.OutBillTypeId, "outBillTypeGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.InBillCostId, "inBillCostGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.OutBillCostId, "outBillCostGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.InCostCenterId, "inBillCostGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.OutCostCenterId, "outBillCostGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.InVendor, "inVendor", "float", "(0)");
         builder.Column(x => x.OutVendor, "outVendor", "float", "(0)");
         builder.Column(x => x.InSalesman, "inSalaesMan", "float", "(0)");
@@ -29,8 +29,8 @@ public class InventoryAdjustmentSettingsConfiguration : IEntityTypeConfiguration
         builder.Column(x => x.OutPrice, "outPrice", "int", "(0)");
         builder.Column(x => x.InCustomerId, "InCustGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.OutCustomerId, "OutCustGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.OutPayType, "OutPayType", "int", "(0)");
-        builder.Column(x => x.InPayType, "InPayType", "int", "(0)");
+        builder.Column(x => x.OutPaymentMethod, "OutPayType", "int", "(0)");
+        builder.Column(x => x.InPaymentMethod, "InPayType", "int", "(0)");
 
         builder.HasIndex(x => x.StoreId, "ReconcileInOutBill000_Key_0").IsUnique().HasFilter(null);
     }
@@ -94,7 +94,7 @@ public class StockCountItemConfiguration : IEntityTypeConfiguration<StockCountIt
         builder.Column(x => x.StockQuantity2, "StkQty2", "float", "(0)");
         builder.Column(x => x.Quantity3, "Qty3", "float", "(0)");
         builder.Column(x => x.StockQuantity3, "StkQty3", "float", "(0)");
-        builder.Column(x => x.StockSerialNumber, "StkSN", "nvarchar(250)", "''");
+        builder.Column(x => x.SerialNumber, "StkSN", "nvarchar(250)", "''");
     }
 }
 

@@ -23,6 +23,7 @@ public sealed class BillService(
     IRepository<BillTypeSalesTax> salesTaxes,
     IRepository<BillRelation> relations,
     IRepository<StoreTransfer> transfers,
+    IRepository<BillSource> origins,
     IRepository<Customer> customers,
     IRepository<MaterialAccounts> materialAccounts,
     IRepository<Asset> assets,
@@ -166,12 +167,14 @@ public sealed class BillService(
 
     /// <summary>يحفظ فاتورة جديدة دون ترحيل ولا قيد.</summary>
     /// <param name="number">null يعطيها الرقم التالي.</param>
-    internal async Task<Bill> AddAsync(BillType type, BillRequest request, int? number, CancellationToken ct)
+    /// <param name="priceSource">مصدر سعر القلم الذي لم يُرسل سعره. إذا مُرّر فالقلم الذي لا سعر له يأخذ الكلفة.</param>
+    internal async Task<Bill> AddAsync(
+        BillType type, BillRequest request, int? number, CancellationToken ct, EntryPriceSource? priceSource = null)
     {
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         var bill = new Bill(type.Id, request.Date);
         bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: number ?? await NextNumberAsync(type.Id, branchId, ct));
-        await FillAsync(bill, type, request, ct);
+        await FillAsync(bill, type, request, ct, priceSource);
         await bills.AddAsync(bill, ct);
         await customFields.SaveAsync(CustomFieldTarget.Bill, bill.Id, request.CustomFields, isNew: true, ct, type.Id);
         // حفظ ضمن الـ transaction نفسها، لأن الترحيل يقرأ الأرقام التسلسلية من القاعدة
@@ -238,9 +241,19 @@ public sealed class BillService(
         await ledger.DeleteByDocumentAsync(id, ct);
         await stock.RemoveSerialsAsync(id, ct);
         await distributions.DeleteAsync(id, ct);
+        origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         await customFields.DeleteAsync(CustomFieldTarget.Bill, id, ct);
         bills.Remove(bill);
+    }
+
+    /// <summary>يحفظ أثر الفاتورة الأولى قبل الثانية ضمن الـ transaction نفسها، لأن رقم القيد التالي يُقرأ من القاعدة.</summary>
+    internal async Task<IReadOnlyList<DomainWarning>> InOrderAsync(
+        Func<Task<IReadOnlyList<DomainWarning>>> first, Func<Task<IReadOnlyList<DomainWarning>>> second, CancellationToken ct)
+    {
+        var warnings = await first();
+        await unitOfWork.SaveChangesAsync(ct);
+        return [.. warnings, .. await second()];
     }
 
     internal async Task<IReadOnlyList<DomainWarning>> PostAsync(Bill bill, BillType type, CancellationToken ct)
@@ -263,7 +276,8 @@ public sealed class BillService(
     // ── أدوات ────────────────────────────────────────────────────────────────
 
     /// <summary>ينقل بيانات الطلب إلى الفاتورة. المبالغ تُخزّن بالعملة الأساسية، والسعر دون ضريبة.</summary>
-    private async Task FillAsync(Bill bill, BillType type, BillRequest request, CancellationToken ct)
+    private async Task FillAsync(
+        Bill bill, BillType type, BillRequest request, CancellationToken ct, EntryPriceSource? priceSource = null)
     {
         if (type.IsOrder)
             throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
@@ -307,7 +321,7 @@ public sealed class BillService(
             var factor = line.UnitFactor ?? material.UnitFactor(line.Unit);
             material.EnsureFactorAllowed(line.Unit, line.UnitFactor);
             var vatRatio = type.VatSystem == VatSystem.None ? 0 : line.VatRatio ?? material.Vat;
-            var price = await PriceOfAsync(type, customer, material, line, factor, rate, ct) / (type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1);
+            var price = await PriceOfAsync(type, customer, material, line, factor, rate, priceSource, ct) / (type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1);
             var item = bill.AddItem(new BillItem(material.Id, quantity: line.Quantity * factor, bonusQuantity: line.BonusQuantity * factor,
                 unit: line.Unit, quantity2: QuantityIn(MaterialUnit.Second, line.Quantity2), quantity3: QuantityIn(MaterialUnit.Third, line.Quantity3),
                 price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
@@ -332,13 +346,14 @@ public sealed class BillService(
 
     /// <summary>سعر القلم بالعملة الأساسية: المرسل، وإلا فالسعر الافتراضي في النمط، وإلا فالكلفة في المناقلة.</summary>
     private async Task<decimal> PriceOfAsync(
-        BillType type, Customer? customer, Material material, BillItemRequest line, decimal factor, decimal rate, CancellationToken ct)
+        BillType type, Customer? customer, Material material, BillItemRequest line, decimal factor, decimal rate,
+        EntryPriceSource? source, CancellationToken ct)
     {
         if (line.Price is { } price)
             return price * rate;
         var components = material.CalculatePriceFromComponents ? await parts.GetComponentsAsync(material.Id, ct) : [];
-        return type.SuggestPrice(customer, t => MaterialParts.SellingPrice(material, components, t, line.Unit))
-            ?? (type.IsTransfer ? material.AveragePrice * factor : throw new DomainException("PriceRequired", Messages.BillPriceRequired, material));
+        return type.SuggestPrice(customer, t => MaterialParts.SellingPrice(material, components, t, line.Unit), source ?? EntryPriceSource.None)
+            ?? (type.IsTransfer || source is not null ? material.AveragePrice * factor : throw new DomainException("PriceRequired", Messages.BillPriceRequired, material));
     }
 
     private async Task<IReadOnlyList<DomainWarning>> RegenerateEntryAsync(Bill bill, BillType type, CancellationToken ct)

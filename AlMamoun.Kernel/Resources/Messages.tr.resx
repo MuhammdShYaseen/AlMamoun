@@ -1219,4 +1219,34 @@
   <data name="Entity_StoreTransferType" xml:space="preserve">
     <value>Depo transfer türü</value>
   </data>
+  <data name="StockCountTypeNotSuitable" xml:space="preserve">
+    <value>{0} türü burada kullanılamaz. Fazlalık için giriş, eksiklik için çıkış türü seçin.</value>
+  </data>
+  <data name="StockCountItemRepeated" xml:space="preserve">
+    <value>{0} sayımda aynı son kullanma tarihi veya seri numarasıyla tekrarlanıyor.</value>
+  </data>
+  <data name="StockCountService" xml:space="preserve">
+    <value>{0} bir hizmettir, sayılacak stoğu yoktur.</value>
+  </data>
+  <data name="StockCountSerial" xml:space="preserve">
+    <value>{0}: seri numarası için seri numaralı bir malzeme ve 0 veya 1 miktar gerekir.</value>
+  </data>
+  <data name="StockCountDetailRequired" xml:space="preserve">
+    <value>{0} son kullanma tarihleri veya seri numaralarıyla stokta. Her birini ayrı satırda sayın.</value>
+  </data>
+  <data name="StockCountAdjusted" xml:space="preserve">
+    <value>{0} numaralı sayım zaten düzeltildi. Önce düzeltmesini iptal edin.</value>
+  </data>
+  <data name="StockCountMatches" xml:space="preserve">
+    <value>{0} numaralı sayım stokla uyuşuyor, düzeltilecek bir şey yok.</value>
+  </data>
+  <data name="StockCountSettingsRequired" xml:space="preserve">
+    <value>Önce ayarlardan stok düzeltmesinin fatura türlerini seçin.</value>
+  </data>
+  <data name="NoteStockCount" xml:space="preserve">
+    <value>{0} numaralı stok sayımının düzeltmesi</value>
+  </data>
+  <data name="Entity_StockCount" xml:space="preserve">
+    <value>Stok sayımı</value>
+  </data>
 </root>

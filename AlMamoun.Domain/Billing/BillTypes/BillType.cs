@@ -373,12 +373,15 @@ public class BillType : AggregateRoot, IBranchCard
 
     /// <summary>سعر البيع المقترح لقلم، أو null إذا كان النمط بلا سعر افتراضي.</summary>
     /// <param name="priceOf">سعر المادة الفعلي بوحدة القلم.</param>
-    public decimal? SuggestPrice(Customer? customer, Func<MaterialPriceType, decimal> priceOf) => DefaultPrice switch
-    {
-        EntryPriceSource.CustomerPrice => customer?.PriceType is { } customerPrice ? priceOf(customerPrice) : null,
-        _ when Enum.IsDefined((MaterialPriceType)DefaultPrice) => priceOf((MaterialPriceType)DefaultPrice),
-        _ => null
-    };
+    /// <param name="source">يحل محل السعر الافتراضي في النمط.</param>
+    public decimal? SuggestPrice(
+        Customer? customer, Func<MaterialPriceType, decimal> priceOf, EntryPriceSource source = EntryPriceSource.None) =>
+        (source is EntryPriceSource.None or 0 ? DefaultPrice : source) switch
+        {
+            EntryPriceSource.CustomerPrice => customer?.PriceType is { } customerPrice ? priceOf(customerPrice) : null,
+            var price when Enum.IsDefined((MaterialPriceType)price) => priceOf((MaterialPriceType)price),
+            _ => null
+        };
 
     /// <summary>يفحص ما يشترطه النمط في الفاتورة.</summary>
     public void EnsureAccepts(Bill bill) =>

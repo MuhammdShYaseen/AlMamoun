@@ -77,7 +77,7 @@ public sealed class StoreTransferService(
             await transfers.AddAsync(transfer, ct);
 
             // الإخراج أولاً: الرقم التسلسلي لا يدخل مستودعاً قبل أن يخرج من الآخر
-            return new SaveResult(transfer.Id, number, await InOrderAsync(
+            return new SaveResult(transfer.Id, number, await billService.InOrderAsync(
                 () => billService.CompleteAsync(output, outType, ct), () => billService.CompleteAsync(input, inType, ct), ct));
         }, ct);
 
@@ -100,7 +100,7 @@ public sealed class StoreTransferService(
             await billService.RefillAsync(output.Bill, output.Type, ToOutBill(type, output.Type, request, fromBranch), fromBranch, number, ct);
             await billService.RefillAsync(input.Bill, input.Type, ToInBill(type, input.Type, request, toBranch, output), toBranch, number, ct);
             StoreTransfer.EnsureStoresDiffer(output.Bill, input.Bill);
-            return await InOrderAsync(
+            return await billService.InOrderAsync(
                 () => billService.RestoreAsync(output.Bill, output.Type, outState, ct),
                 () => billService.RestoreAsync(input.Bill, input.Type, inState, ct), ct);
         }, ct);
@@ -121,15 +121,15 @@ public sealed class StoreTransferService(
     // ── الترحيل والقيد ───────────────────────────────────────────────────────
 
     public Task<SaveResult> PostAsync(Guid id, CancellationToken ct = default) =>
-        ChangeAsync(id, (output, input) => InOrderAsync(
+        ChangeAsync(id, (output, input) => billService.InOrderAsync(
             () => billService.PostAsync(output.Bill, output.Type, ct), () => billService.PostAsync(input.Bill, input.Type, ct), ct), ct);
 
     public Task<SaveResult> UnpostAsync(Guid id, CancellationToken ct = default) =>
-        ChangeAsync(id, (output, input) => InOrderAsync(
+        ChangeAsync(id, (output, input) => billService.InOrderAsync(
             () => billService.UnpostAsync(input.Bill, input.Type, ct), () => billService.UnpostAsync(output.Bill, output.Type, ct), ct), ct);
 
     public Task<SaveResult> GenerateEntryAsync(Guid id, CancellationToken ct = default) =>
-        ChangeAsync(id, (output, input) => InOrderAsync(
+        ChangeAsync(id, (output, input) => billService.InOrderAsync(
             () => billService.ReplaceEntryAsync(output.Bill, output.Type, ct), () => billService.ReplaceEntryAsync(input.Bill, input.Type, ct), ct), ct);
 
     // ── أدوات ────────────────────────────────────────────────────────────────
@@ -148,15 +148,6 @@ public sealed class StoreTransferService(
                 return new Side(bill, await types.GetRequiredAsync(bill.BillTypeId, ct));
             }
         }, ct);
-
-    /// <summary>يحفظ أثر الفاتورة الأولى قبل الثانية ضمن الـ transaction نفسها، لأن رقم القيد التالي يُقرأ من القاعدة.</summary>
-    private async Task<IReadOnlyList<DomainWarning>> InOrderAsync(
-        Func<Task<IReadOnlyList<DomainWarning>>> first, Func<Task<IReadOnlyList<DomainWarning>>> second, CancellationToken ct)
-    {
-        var warnings = await first();
-        await unitOfWork.SaveChangesAsync(ct);
-        return [.. warnings, .. await second()];
-    }
 
     private Task<StoreTransferType?> FindTypeAsync(Guid outTypeId, Guid inTypeId, CancellationToken ct) =>
         transferTypes.Query().FirstOrDefaultAsync(t => t.OutTypeId == outTypeId && t.InTypeId == inTypeId, ct);

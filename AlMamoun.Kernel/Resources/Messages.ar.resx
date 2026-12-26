@@ -1219,4 +1219,34 @@
   <data name="Entity_StoreTransferType" xml:space="preserve">
     <value>نمط المناقلة</value>
   </data>
+  <data name="StockCountTypeNotSuitable" xml:space="preserve">
+    <value>النمط {0} لا يصلح هنا. اختر نمط إدخال للزيادة ونمط إخراج للنقص.</value>
+  </data>
+  <data name="StockCountItemRepeated" xml:space="preserve">
+    <value>{0} مكررة في المحضر بتاريخ الصلاحية أو الرقم التسلسلي نفسه.</value>
+  </data>
+  <data name="StockCountService" xml:space="preserve">
+    <value>{0} خدمة، فلا كمية لها لتُجرد.</value>
+  </data>
+  <data name="StockCountSerial" xml:space="preserve">
+    <value>{0}: الرقم التسلسلي يلزمه مادة لها أرقام تسلسلية، وكميته 0 أو 1.</value>
+  </data>
+  <data name="StockCountDetailRequired" xml:space="preserve">
+    <value>{0} موجودة بتواريخ صلاحية أو أرقام تسلسلية. اجرد كلاً منها في سطر.</value>
+  </data>
+  <data name="StockCountAdjusted" xml:space="preserve">
+    <value>سبق أن سُوّي المحضر {0}. ألغِ تسويته أولاً.</value>
+  </data>
+  <data name="StockCountMatches" xml:space="preserve">
+    <value>المحضر {0} مطابق للمستودع، فلا شيء للتسوية.</value>
+  </data>
+  <data name="StockCountSettingsRequired" xml:space="preserve">
+    <value>حدد نمطي فاتورتي التسوية في إعداداتها أولاً.</value>
+  </data>
+  <data name="NoteStockCount" xml:space="preserve">
+    <value>تسوية محضر الجرد {0}</value>
+  </data>
+  <data name="Entity_StockCount" xml:space="preserve">
+    <value>محضر الجرد</value>
+  </data>
 </root>
