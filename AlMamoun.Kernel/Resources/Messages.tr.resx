@@ -1528,4 +1528,31 @@
   <data name="Entity_DebtSettlement" xml:space="preserve">
     <value>Ödeme bağlantısı</value>
   </data>
+  <data name="PaymentTermRuleInvalid" xml:space="preserve">
+    <value>Vade kuralı veya gün sayısı geçersiz.</value>
+  </data>
+  <data name="PaymentTermDiscountInvalid" xml:space="preserve">
+    <value>Erken ödeme indirimi için en fazla 100 oranı veya bir tutar ve sıfırdan küçük olmayan gün sayısı gerekir.</value>
+  </data>
+  <data name="DueDateBeforeBill" xml:space="preserve">
+    <value>Vade tarihi fatura tarihinden önce olamaz.</value>
+  </data>
+  <data name="DueDateNeedsCredit" xml:space="preserve">
+    <value>Vade tarihi yalnızca veresiye faturalar içindir.</value>
+  </data>
+  <data name="PaymentTermOwnerInvalid" xml:space="preserve">
+    <value>Ödeme koşulu bir müşteriye, fatura türüne veya veresiye faturaya aittir.</value>
+  </data>
+  <data name="DueAlertTypeInvalid" xml:space="preserve">
+    <value>"{0}" fatura türü ödeme koşullarını kullanmıyor.</value>
+  </data>
+  <data name="OpeningDueInvalid" xml:space="preserve">
+    <value>Açılış vadesi için sıfırdan büyük bir tutar ve iki farklı hesap gerekir.</value>
+  </data>
+  <data name="JournalEntrySourceType_OpeningDue" xml:space="preserve">
+    <value>Açılış vadesi</value>
+  </data>
+  <data name="Entity_PaymentTerm" xml:space="preserve">
+    <value>Ödeme koşulu</value>
+  </data>
 </root>

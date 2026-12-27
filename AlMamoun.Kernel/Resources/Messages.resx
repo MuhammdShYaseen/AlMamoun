@@ -1528,4 +1528,31 @@
   <data name="Entity_DebtSettlement" xml:space="preserve">
     <value>Payment link</value>
   </data>
+  <data name="PaymentTermRuleInvalid" xml:space="preserve">
+    <value>The due date rule or its day is not valid.</value>
+  </data>
+  <data name="PaymentTermDiscountInvalid" xml:space="preserve">
+    <value>An early payment discount needs a ratio up to 100 or an amount, and days not below zero.</value>
+  </data>
+  <data name="DueDateBeforeBill" xml:space="preserve">
+    <value>The due date cannot be before the bill date.</value>
+  </data>
+  <data name="DueDateNeedsCredit" xml:space="preserve">
+    <value>Only credit bills have a due date.</value>
+  </data>
+  <data name="PaymentTermOwnerInvalid" xml:space="preserve">
+    <value>Payment terms belong to a customer, a bill type or a credit bill.</value>
+  </data>
+  <data name="DueAlertTypeInvalid" xml:space="preserve">
+    <value>The bill type "{0}" does not use payment terms.</value>
+  </data>
+  <data name="OpeningDueInvalid" xml:space="preserve">
+    <value>An opening due needs an amount above zero and two different accounts.</value>
+  </data>
+  <data name="JournalEntrySourceType_OpeningDue" xml:space="preserve">
+    <value>Opening due</value>
+  </data>
+  <data name="Entity_PaymentTerm" xml:space="preserve">
+    <value>Payment terms</value>
+  </data>
 </root>

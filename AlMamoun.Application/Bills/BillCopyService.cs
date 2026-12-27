@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Materials;
+using AlMamoun.Application.Payments;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.DTOs.Materials;
@@ -30,6 +31,7 @@ public sealed class BillCopyService(
     MainCards mainCards,
     BillService billService,
     BillStock stock,
+    BillTerms billTerms,
     CustomFieldEditor customFields,
     ConditionFilter conditions,
     MaterialSelector materialSelector,
@@ -305,6 +307,7 @@ public sealed class BillCopyService(
         await branches.EnsureCardsAllowedAsync(bill.BranchId, [type], ct);
         bill.Update(security: 1, userId: currentUser.UserId, number: await billService.NextNumberAsync(type.Id, bill.BranchId, ct));
         await bills.AddAsync(bill, ct);
+        await billTerms.FollowAsync(bill, type, null, ct);
         if (draft.Sources is [var only])
             await customFields.CopyAsync(CustomFieldTarget.Bill, only.Bill.Id, bill.Id, type.Id, ct);
         else

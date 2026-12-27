@@ -23,7 +23,7 @@ public sealed class BillPosting(
     bool checksEachStore = true,
     bool preventsNegativeStock = false)
 {
-    /// <param name="customerHasOverduePayments">دفعات متأخرة على الزبون، مع تفعيل خيار إيقاف الزبائن المتأخرين.</param>
+    /// <param name="customerHasOverduePayments">دفعات متأخرة على الزبون، مع تفعيل خيار التنبيه إليها. الأصل ينبّه أيضاً ولا يمنع.</param>
     public IReadOnlyList<DomainWarning> Post(Bill bill, BillType type, bool customerHasOverduePayments = false)
     {
         if (bill.IsPosted)

@@ -3782,5 +3782,59 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_DebtSettlement", resourceCulture);
             }
         }
+
+        public static string PaymentTermRuleInvalid {
+            get {
+                return ResourceManager.GetString("PaymentTermRuleInvalid", resourceCulture);
+            }
+        }
+
+        public static string PaymentTermDiscountInvalid {
+            get {
+                return ResourceManager.GetString("PaymentTermDiscountInvalid", resourceCulture);
+            }
+        }
+
+        public static string DueDateBeforeBill {
+            get {
+                return ResourceManager.GetString("DueDateBeforeBill", resourceCulture);
+            }
+        }
+
+        public static string DueDateNeedsCredit {
+            get {
+                return ResourceManager.GetString("DueDateNeedsCredit", resourceCulture);
+            }
+        }
+
+        public static string PaymentTermOwnerInvalid {
+            get {
+                return ResourceManager.GetString("PaymentTermOwnerInvalid", resourceCulture);
+            }
+        }
+
+        public static string DueAlertTypeInvalid {
+            get {
+                return ResourceManager.GetString("DueAlertTypeInvalid", resourceCulture);
+            }
+        }
+
+        public static string OpeningDueInvalid {
+            get {
+                return ResourceManager.GetString("OpeningDueInvalid", resourceCulture);
+            }
+        }
+
+        public static string JournalEntrySourceType_OpeningDue {
+            get {
+                return ResourceManager.GetString("JournalEntrySourceType_OpeningDue", resourceCulture);
+            }
+        }
+
+        public static string Entity_PaymentTerm {
+            get {
+                return ResourceManager.GetString("Entity_PaymentTerm", resourceCulture);
+            }
+        }
     }
 }

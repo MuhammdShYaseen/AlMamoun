@@ -33,6 +33,7 @@ public sealed class OptionService(
             IsOn(OptionNames.MaterialBarcodeIsUnique), IsOn(OptionNames.MaterialNameCanRepeat),
             IsOn(OptionNames.CustomerAccountIsAutomatic), OptionReader.ToGuid(Value(OptionNames.CustomerParentAccount)),
             IsOn(OptionNames.ChequeNumberCanRepeat), IsOn(OptionNames.StockIsCheckedPerStore), IsOn(OptionNames.NegativeStockIsPrevented),
+            IsOn(OptionNames.OverdueCustomersAreChecked),
             IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented),
             IsOn(OptionNames.BranchesAreEnabled));
 
@@ -65,6 +66,7 @@ public sealed class OptionService(
                 (OptionNames.ChequeNumberCanRepeat, Flag(request.ChequeNumberCanRepeat)),
                 (OptionNames.StockIsCheckedPerStore, Flag(request.StockIsCheckedPerStore)),
                 (OptionNames.NegativeStockIsPrevented, Flag(request.NegativeStockIsPrevented)),
+                (OptionNames.OverdueCustomersAreChecked, Flag(request.OverdueCustomersAreChecked)),
                 (OptionNames.MainStoreIsPrevented, Flag(request.MainStoreIsPrevented)),
                 (OptionNames.MainCostCenterIsPrevented, Flag(request.MainCostCenterIsPrevented)),
                 (OptionNames.MainGroupIsPrevented, Flag(request.MainGroupIsPrevented)),

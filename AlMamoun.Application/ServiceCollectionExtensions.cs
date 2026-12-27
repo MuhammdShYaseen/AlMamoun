@@ -59,6 +59,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IJournalEntryService, JournalEntryService>();
         services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<IDebtSettlementService, DebtSettlementService>();
+        services.AddScoped<IPaymentTermService, PaymentTermService>();
+        services.AddScoped<IDueBillService, DueBillService>();
         services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());
         services.AddScoped<IDiscountTypeService>(p => p.GetRequiredService<DiscountTypeService>());
         services.AddScoped<IDiscountCardService, DiscountCardService>();
@@ -97,6 +99,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DiscountTypeService>();
         services.AddScoped<Ledger>();
         services.AddScoped<DebtLinks>();
+        services.AddScoped<BillTerms>();
+        services.AddScoped<BillDebts>();
         services.AddScoped<JournalEntrySelector>();
         services.AddScoped<DocumentDistributions>();
         services.AddScoped<CardScope>();

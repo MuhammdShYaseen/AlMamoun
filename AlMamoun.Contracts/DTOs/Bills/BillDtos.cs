@@ -63,6 +63,8 @@ public sealed record BillRequest
     /// <summary>ما دفعه الزبون من الفاتورة الآجلة عند تسجيلها.</summary>
     public decimal FirstPayment { get; init; }
     public Guid? FirstPaymentAccountId { get; init; }
+    /// <summary>استحقاق الفاتورة الآجلة. إذا لم يُرسل: شرط الزبون ثم شرط النمط في الفاتورة الجديدة، وشرط الفاتورة نفسها في التعديل.</summary>
+    public DateTime? DueDate { get; init; }
     /// <summary>إذا لم يُرسل فهو مستودع النمط الافتراضي.</summary>
     public Guid? StoreId { get; init; }
     public Guid? CostCenterId { get; init; }
@@ -105,7 +107,7 @@ public sealed record BillResponse(
     decimal Total, decimal TotalDiscount, decimal TotalExtra, decimal Vat, decimal NetTotal, decimal FirstPayment,
     decimal Profits, bool IsPosted, bool HasEntry, string Notes,
     IReadOnlyList<BillItemResponse> Items, IReadOnlyList<BillAdjustmentResponse> Adjustments,
-    IReadOnlyList<DocumentDistribution> Distributions, Guid BranchId, IReadOnlyList<CustomFieldValueResponse> CustomFields);
+    IReadOnlyList<DocumentDistribution> Distributions, Guid BranchId, IReadOnlyList<CustomFieldValueResponse> CustomFields, DateTime? DueDate);
 
 public sealed record BillSummary(
     Guid Id, int Number, DateTime Date, Guid BillTypeId, Guid CustomerId, string CustomerName, PaymentMethod PaymentMethod,

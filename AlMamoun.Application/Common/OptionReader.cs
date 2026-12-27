@@ -21,6 +21,8 @@ internal static class OptionNames
     public const string ChequeNumberCanRepeat = "AmnCfg_CanDuplicateCheckNumber";
     public const string StockIsCheckedPerStore = "AmnCfg_MatQtyByStore";
     public const string NegativeStockIsPrevented = "AmnCfg_NotAllowNegativeOut";
+    /// <summary>التنبيه إلى الزبون الذي عليه فواتير مستحقة، عند ترحيل فاتورة إخراج له. المصدر: trg_bu000_StopCustomer.</summary>
+    public const string OverdueCustomersAreChecked = "AmncfStopCustomer";
     public const string MainStoreIsPrevented = "AmncfNotallowmainStore";
     public const string MainCostCenterIsPrevented = "AmncfNotallowmainCost";
     public const string MainGroupIsPrevented = "AmncfNotallowmainGroup";
@@ -38,7 +40,7 @@ internal static class OptionNames
     [
         PeriodStart, PeriodEnd, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
-        ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented,
+        ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented, OverdueCustomersAreChecked,
         MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled
     ];
 

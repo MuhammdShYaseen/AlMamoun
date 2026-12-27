@@ -1528,4 +1528,31 @@
   <data name="Entity_DebtSettlement" xml:space="preserve">
     <value>ربط الدفعة</value>
   </data>
+  <data name="PaymentTermRuleInvalid" xml:space="preserve">
+    <value>قاعدة الاستحقاق أو رقم يومها غير صالح.</value>
+  </data>
+  <data name="PaymentTermDiscountInvalid" xml:space="preserve">
+    <value>يلزم حسم التعجيل نسبة لا تزيد على 100 أو مبلغ، وعدد أيام لا يقل عن صفر.</value>
+  </data>
+  <data name="DueDateBeforeBill" xml:space="preserve">
+    <value>لا يسبق تاريخ الاستحقاق تاريخ الفاتورة.</value>
+  </data>
+  <data name="DueDateNeedsCredit" xml:space="preserve">
+    <value>تاريخ الاستحقاق للفواتير الآجلة فقط.</value>
+  </data>
+  <data name="PaymentTermOwnerInvalid" xml:space="preserve">
+    <value>شرط الدفع لزبون أو لنمط فاتورة أو لفاتورة آجلة.</value>
+  </data>
+  <data name="DueAlertTypeInvalid" xml:space="preserve">
+    <value>نمط الفاتورة "{0}" لا يستعمل شروط الدفع.</value>
+  </data>
+  <data name="OpeningDueInvalid" xml:space="preserve">
+    <value>يلزم الاستحقاق الافتتاحي مبلغ أكبر من صفر وحسابان مختلفان.</value>
+  </data>
+  <data name="JournalEntrySourceType_OpeningDue" xml:space="preserve">
+    <value>استحقاق افتتاحي</value>
+  </data>
+  <data name="Entity_PaymentTerm" xml:space="preserve">
+    <value>شرط الدفع</value>
+  </data>
 </root>

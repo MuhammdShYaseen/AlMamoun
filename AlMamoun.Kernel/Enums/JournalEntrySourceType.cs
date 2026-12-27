@@ -27,6 +27,8 @@ public enum JournalEntrySourceType
     TransferReturn = 502,
     TransferStatement = 510,
     CurrencyRevaluation = 518,
+    /// <summary>استحقاق افتتاحي: باقي فاتورة من سنة سابقة</summary>
+    OpeningDue = 600,
 
     ChequeReturnedToOrigin = 1103,
     ChequeRetrievedFromEndorsement = 1009,

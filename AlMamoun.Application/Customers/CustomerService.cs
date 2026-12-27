@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Accounts;
+using AlMamoun.Application.Payments;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.DTOs.Customers;
@@ -23,6 +24,7 @@ public sealed class CustomerService(
     CardScope scope,
     ConditionFilter conditions,
     CustomFieldEditor customFields,
+    BillTerms billTerms,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICustomerService
 {
@@ -127,6 +129,7 @@ public sealed class CustomerService(
             prices.RemoveRange(await prices.Query().Where(p => p.CustomerId == id).ToListAsync(ct));
             routes.RemoveRange(await routes.Query().Where(r => r.CustomerId == id).ToListAsync(ct));
             await customFields.DeleteAsync(CustomFieldTarget.Customer, id, ct);
+            await billTerms.RemoveAsync(PaymentTermOwner.Customer, id, ct);
             customers.Remove(customer);
             if (withAccount)
             {

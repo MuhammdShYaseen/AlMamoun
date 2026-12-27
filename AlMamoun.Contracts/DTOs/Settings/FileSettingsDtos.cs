@@ -37,6 +37,8 @@ public sealed record FileSettingsRequest
     public bool? StockIsCheckedPerStore { get; init; }
     /// <summary>يمنع ترحيل فاتورة إخراج تجعل الكمية سالبة. إذا كان معطلاً يكتفي البرنامج بالتنبيه.</summary>
     public bool? NegativeStockIsPrevented { get; init; }
+    /// <summary>ينبّه عند ترحيل فاتورة إخراج لزبون عليه فواتير مستحقة لم تُسدَّد.</summary>
+    public bool? OverdueCustomersAreChecked { get; init; }
     /// <summary>يمنع استعمال المستودع الذي تحته مستودعات.</summary>
     public bool? MainStoreIsPrevented { get; init; }
     /// <summary>يمنع استعمال مركز الكلفة الذي تحته مراكز.</summary>
@@ -51,5 +53,5 @@ public sealed record FileSettingsResponse(
     DateTime? PeriodStart, DateTime? PeriodEnd, Guid DefaultCurrencyId,
     int PriceDecimals, int QuantityDecimals, int CurrencyRateDecimals,
     bool MaterialBarcodeIsUnique, bool MaterialNameCanRepeat, bool CustomerAccountIsAutomatic, Guid CustomerParentAccountId,
-    bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented,
+    bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented, bool OverdueCustomersAreChecked,
     bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented, bool BranchesAreEnabled);

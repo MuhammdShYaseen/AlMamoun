@@ -17,7 +17,7 @@ public class PaymentTermConfiguration : IEntityTypeConfiguration<PaymentTerm>
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.OwnerType, "Type", "int", "(0)");
         builder.Column(x => x.OwnerId, "RefGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.Term, "Term", "int", "(0)");
+        builder.Column(x => x.Rule, "Term", "int", "(0)");
         builder.Column(x => x.Days, "Days", "int", "(0)");
         builder.Column(x => x.IsDisabled, "Disable", "bit", "(0)");
         builder.Column(x => x.CalculationOptions, "CalcOptions", "bigint", "(0)");
@@ -32,13 +32,13 @@ public class PaymentTermConfiguration : IEntityTypeConfiguration<PaymentTerm>
         builder.Column(x => x.OriginDate, "OriginDate", "datetime", "'1/1/1980'");
 
         builder.HasIndex(x => x.OwnerId, "pt000_ndx_126");
-        builder.Children(x => x.Installments, x => x.ParentId);
+        builder.Children(x => x.Discounts, x => x.ParentId);
     }
 }
 
-public class PaymentTermInstallmentConfiguration : IEntityTypeConfiguration<PaymentTermInstallment>
+public class PaymentTermDiscountConfiguration : IEntityTypeConfiguration<PaymentTermDiscount>
 {
-    public void Configure(EntityTypeBuilder<PaymentTermInstallment> builder)
+    public void Configure(EntityTypeBuilder<PaymentTermDiscount> builder)
     {
         builder.ToTable("ti000");
         builder.HasKey(x => x.Id).IsClustered(true);

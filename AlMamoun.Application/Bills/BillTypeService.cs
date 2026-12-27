@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Payments;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Accounting.Accounts;
@@ -29,6 +30,7 @@ public sealed class BillTypeService(
     IRepository<Currency> currencies,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
+    BillTerms billTerms,
     BranchAccess branches,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IBillTypeService
@@ -135,6 +137,7 @@ public sealed class BillTypeService(
         billTypeFields.RemoveRange(await billTypeFields.Query().Where(f => f.BillTypeId == id).ToListAsync(ct));
         returnLinks.RemoveRange(await returnLinks.Query().Where(l => l.SalesTypeId == id || l.ReturnTypeId == id).ToListAsync(ct));
         await customFields.DeleteSelectionsAsync(id, ct);
+        await billTerms.RemoveAsync(PaymentTermOwner.BillType, id, ct);
         await RemoveFromReportOrdersAsync(id, ct);
         types.Remove(type);
     }

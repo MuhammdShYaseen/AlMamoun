@@ -45,6 +45,7 @@ public sealed class BillService(
     BillLoyalty loyalty,
     BillLetterCosts letterCosts,
     DebtLinks debtLinks,
+    BillTerms billTerms,
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
@@ -87,7 +88,8 @@ public sealed class BillService(
             [.. b.Adjustments.OrderBy(a => a.Number).Select(a =>
                 new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
             await distributions.GetAsync(id, DistributionFields, ct), b.BranchId,
-            await customFields.GetAsync(CustomFieldTarget.Bill, id, ct, type.Id));
+            await customFields.GetAsync(CustomFieldTarget.Bill, id, ct, type.Id),
+            (await billTerms.FindAsync(PaymentTermOwner.Bill, id, ct))?.DueDate);
     }
 
     // المصدر: GetBillList و prcFindBills و repRelatedBills
@@ -249,6 +251,7 @@ public sealed class BillService(
         bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: number ?? await NextNumberAsync(type.Id, branchId, ct));
         await FillAsync(bill, type, request, ct, priceSource);
         await bills.AddAsync(bill, ct);
+        await billTerms.FollowAsync(bill, type, request.DueDate, ct);
         await customFields.SaveAsync(CustomFieldTarget.Bill, bill.Id, request.CustomFields, isNew: true, ct, type.Id);
         // حفظ ضمن الـ transaction نفسها، لأن الترحيل يقرأ الأرقام التسلسلية من القاعدة
         await unitOfWork.SaveChangesAsync(ct);
@@ -293,6 +296,7 @@ public sealed class BillService(
         await unitOfWork.SaveChangesAsync(ct);
         await FillAsync(bill, type, request, ct);
         await loyalty.FollowAsync(bill, type, ct);
+        await billTerms.FollowAsync(bill, type, request.DueDate, ct);
         await unitOfWork.SaveChangesAsync(ct);
     }
 
@@ -321,6 +325,7 @@ public sealed class BillService(
         await loyalty.RemoveByBillAsync(id, ct);
         await letterCosts.RemoveAsync(id, ct);
         await debtLinks.RemoveByBillAsync(id, ct);
+        await billTerms.RemoveAsync(PaymentTermOwner.Bill, id, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
@@ -358,6 +363,7 @@ public sealed class BillService(
         await change(id => materials[id]);
         bill.CalculateVat(type, id => materials[id]);
         await loyalty.FollowAsync(bill, type, ct);
+        await billTerms.FollowAsync(bill, type, null, ct);
         await unitOfWork.SaveChangesAsync(ct);
         return await RestoreAsync(bill, type, new BillState(wasPosted, entryNumber is not null, entryNumber), ct);
     }
