@@ -83,7 +83,10 @@ public class Cheque : AggregateRoot, IBranchDocument
 
     private Cheque() { }
 
-    /// <summary>ورقة جديدة. ورقة الدفع التي يولَّد قيدها عند التسليم تبدأ بحالة "لم تسلّم".</summary>
+    /// <summary>
+    /// ورقة جديدة. النمط الذي أوراقه منتهية عند إدخالها يبدأ بحالة "مقبوضة أو مدفوعة" (المصدر: prcPOSGenerateChecks)،
+    /// وورقة الدفع التي يولَّد قيدها عند التسليم تبدأ بحالة "لم تسلّم".
+    /// </summary>
     public Cheque(ChequeType type, ChequeDirection direction, decimal value, DateTime date, decimal currencyRate = 1)
     {
         Ensure(direction == ChequeDirection.Paid ? type.IsPayable : type.IsReceivable,
@@ -92,7 +95,9 @@ public class Cheque : AggregateRoot, IBranchDocument
         Direction = direction;
         Date = date;
         SetValue(value, currencyRate);
-        if (direction == ChequeDirection.Paid && type.GenerateEntryOnDelivery)
+        if (type.CanFinish)
+            State = ChequeState.Settled;
+        else if (direction == ChequeDirection.Paid && type.GenerateEntryOnDelivery)
             State = ChequeState.Undelivered;
         Record(ChequeEvent.Issue, date, Guid.Empty, value);
     }
@@ -113,14 +118,75 @@ public class Cheque : AggregateRoot, IBranchDocument
         or ChequeState.SettledByEndorsement or ChequeState.SettledByDiscounting
         || (State == ChequeState.PartiallySettled && Remaining <= Tolerance.Price);
 
+    /// <summary>هل جرت على الورقة عملية بعد إصدارها؟ المصدر: fnCheque_HasEvents.</summary>
+    public bool HasOperations => _history.Any(h => h.EventNumber is not (ChequeEvent.Issue or ChequeEvent.Edit));
+
     /// <summary>القيمة وسعر العملة يثبتان بعد أول عملية.</summary>
     public void ChangeValue(decimal value, decimal currencyRate)
     {
-        Ensure(State is ChequeState.Pending or ChequeState.Undelivered
-            && _history.All(h => h.EventNumber is ChequeEvent.Issue or ChequeEvent.Edit),
-            "ChequeLocked", Messages.ChequeValueLocked);
+        EnsureNoOperations(Messages.ChequeValueLocked);
         SetValue(value, currencyRate);
     }
+
+    /// <summary>ما يدخل في قيد الورقة يثبت بعد أول عملية عليها.</summary>
+    public void EnsureNoOperations(string message) => Ensure(!HasOperations, "ChequeLocked", message);
+
+    /// <summary>يسجّل التعديل، ويجعل حدث الإصدار تابعاً للورقة ما دامت بلا عمليات.</summary>
+    public void RecordEdit(DateTime date)
+    {
+        if (!HasOperations)
+            foreach (var issue in _history.Where(h => h.EventNumber == ChequeEvent.Issue))
+                issue.Follow(this);
+        Record(ChequeEvent.Edit, date, Guid.Empty, Value);
+    }
+
+    // ── سجل العمليات وقيودها ─────────────────────────────────────────────────
+
+    /// <summary>يكمل آخر عملية بحساباتها وقيدها.</summary>
+    public void SetMovement(ChequeMovement movement) => _history.MaxBy(h => h.Number)!.SetMovement(movement);
+
+    /// <summary>الحدث الذي يُطلب توليد قيده أو حذفه وحده. قيد الإصدار ليس منها.</summary>
+    public ChequeHistoryEntry FindOperation(int number) =>
+        _history.Find(h => h.Number == number && h.EventNumber is not (ChequeEvent.Issue or ChequeEvent.Edit))
+            ?? throw new DomainException("NotFound", Messages.ChequeEventNotFound, number);
+
+    /// <summary>يربط الحدث بقيد وُلّد بعده، أو يفك الربط إذا كان المعرّف فارغاً.</summary>
+    public void LinkEntry(ChequeHistoryEntry operation, Guid entryId, int entryNumber, JournalEntrySourceType? entryType, decimal exchangeDifference)
+    {
+        operation.SetEntry(entryId, entryNumber, entryType, exchangeDifference);
+        _collections.Find(c => c.Id == operation.ChequeCollectionId)?.SetEntry(entryId);
+    }
+
+    /// <summary>قيد الإصدار في السجل. المصدر: prcNote_genEntry، الذي يكتب الرقم على كل الأحداث.</summary>
+    public void SetIssueMovement(ChequeMovement movement) => _history.Find(h => h.EventNumber == ChequeEvent.Issue)?.SetMovement(movement);
+
+    /// <summary>
+    /// الحسابات التي وضعت فيها العمليات السابقة قيمة الورقة، فتُقفل العملية اللاحقة الحساب نفسه ولو تغيّر النمط بعدها. المصدر: prcCheque_ReadEntryAccounts.
+    /// </summary>
+    /// <param name="before">رقم العملية المطلوبة، أو null للعملية التي ستُنفَّذ الآن.</param>
+    public ChequeAccounts UsedAccounts(ChequeEvent operation, int? before = null)
+    {
+        var collection = Last(ChequeEvent.SendToCollection)?.DebitAccount ?? Guid.Empty;
+        var endorsement = Last(ChequeEvent.Endorse)?.CreditAccount ?? Guid.Empty;
+        var underDiscount = Last(ChequeEvent.SendToDiscounting)?.DebitAccount ?? Guid.Empty;
+        var approval = Last(ChequeEvent.ApproveDiscounting);
+        return operation switch
+        {
+            ChequeEvent.Collect or ChequeEvent.ReturnFromCollection or ChequeEvent.ReturnToOriginFromCollection => new(Collection: collection),
+            ChequeEvent.RetrieveFromEndorsement or ChequeEvent.SettleEndorsed or ChequeEvent.ReturnEndorsed => new(Endorsement: endorsement),
+            ChequeEvent.ReturnFromDiscounting or ChequeEvent.ApproveDiscounting => new(UnderDiscount: underDiscount),
+            ChequeEvent.SettleDiscounted => new(UnderDiscount: underDiscount, Discount: approval?.CreditAccount ?? Guid.Empty),
+            ChequeEvent.ReturnDiscounted => new(approval?.DebitAccount ?? Guid.Empty, UnderDiscount: underDiscount, Discount: approval?.CreditAccount ?? Guid.Empty),
+            _ => new()
+        };
+
+        ChequeHistoryEntry? Last(ChequeEvent wanted) => _history.Where(h => h.EventNumber == wanted && (before is null || h.Number < before)).MaxBy(h => h.Number);
+    }
+
+    /// <summary>المظهّر له في آخر تظهير حتى هذه العملية.</summary>
+    public Guid EndorseeAt(int number) =>
+        _history.Where(h => h.EventNumber == ChequeEvent.Endorse && h.Number <= number).MaxBy(h => h.Number)?.DebitAccount is { } id && id != Guid.Empty
+            ? id : EndorseAccountId;
 
     /// <summary>ما يلزم النمط بإدخاله في كل ورقة.</summary>
     public void EnsureComplete(ChequeType type)
@@ -232,6 +298,6 @@ public class Cheque : AggregateRoot, IBranchDocument
     }
 
     private void EnsureDate(DateTime date) =>
-        Ensure(date.Date >= Date.Date && _history.All(h => h.Date.Date <= date.Date),
+        Ensure(date.Date >= Date.Date && _history.All(h => h.EventNumber == ChequeEvent.Edit || h.Date.Date <= date.Date),
             "ChequeDate", Messages.ChequeDateTooEarly);
 }

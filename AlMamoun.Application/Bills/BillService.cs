@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Currencies;
+﻿using AlMamoun.Application.Cheques;
+using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Materials;
@@ -46,6 +47,7 @@ public sealed class BillService(
     BillLetterCosts letterCosts,
     DebtLinks debtLinks,
     BillTerms billTerms,
+    ChequeService cheques,
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
@@ -326,6 +328,7 @@ public sealed class BillService(
         await letterCosts.RemoveAsync(id, ct);
         await debtLinks.RemoveByBillAsync(id, ct);
         await billTerms.RemoveAsync(PaymentTermOwner.Bill, id, ct);
+        await cheques.RemoveByBillAsync(id, bill.Number, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));

@@ -167,6 +167,21 @@ public class ChequeType : AggregateRoot, IBranchCard
     /// </summary>
     public bool GeneratesEntryOnIssue => !NoEntry && AutoEntry && !ManualGenerateEntry;
 
+    /// <summary>هل ينتظر قيد العملية طلب المستخدم بدل أن يولّد معها؟</summary>
+    public bool IsManual(ChequeEvent operation) => operation switch
+    {
+        ChequeEvent.Settle or ChequeEvent.SettlePartially => ManualReceiveOrPay,
+        ChequeEvent.SendToCollection or ChequeEvent.Collect or ChequeEvent.ReturnFromCollection or ChequeEvent.ReturnToOriginFromCollection => ManualCollect,
+        ChequeEvent.Endorse or ChequeEvent.RetrieveFromEndorsement or ChequeEvent.SettleEndorsed or ChequeEvent.ReturnEndorsed => ManualEndorse,
+        ChequeEvent.SendToDiscounting or ChequeEvent.ReturnFromDiscounting or ChequeEvent.ApproveDiscounting or ChequeEvent.SettleDiscounted
+            or ChequeEvent.ReturnDiscounted => ManualDiscount,
+        _ => false
+    };
+
+    /// <summary>النمط الذي يلزم بحساباته لا يقبل محفظة ولا حساباً آخر.</summary>
+    public void EnsureAccountsCanChange(bool isChanged) =>
+        Ensure(!isChanged || !ForceDefaultAccounts, "ChequeAccounts", Messages.ChequeAccountsForced, Name);
+
     public void EnsureCanDelete(bool isUsed) =>
         Ensure(!isUsed, "MamE0251", Messages.ChequeTypeInUse, Name);
 

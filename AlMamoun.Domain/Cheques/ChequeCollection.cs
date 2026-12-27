@@ -30,6 +30,8 @@ public class ChequeCollection : Entity
         CurrentCurrencyRate = currentCurrencyRate ?? CurrentCurrencyRate;
     }
 
+    internal void SetEntry(Guid entryId) => EntryId = entryId;
+
     internal void AttachTo(Guid parentId, int number)
     {
         ChequeId = parentId;

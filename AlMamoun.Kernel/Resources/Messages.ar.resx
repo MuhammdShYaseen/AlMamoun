@@ -1555,4 +1555,25 @@
   <data name="Entity_PaymentTerm" xml:space="preserve">
     <value>شرط الدفع</value>
   </data>
+  <data name="ChequeEventNotFound" xml:space="preserve">
+    <value>ليس في سجل الورقة عملية رقمها {0}.</value>
+  </data>
+  <data name="ChequeFieldsLocked" xml:space="preserve">
+    <value>بعد أول عملية لا يُعدَّل إلا البيان والاستحقاق والمصرف والاسم وبيانات الإضبارة.</value>
+  </data>
+  <data name="ChequeAccountsForced" xml:space="preserve">
+    <value>النمط {0} يلزم بحساباته، فلا يمكن اختيار محفظة أو حساب آخر.</value>
+  </data>
+  <data name="ChequeRateNotAllowed" xml:space="preserve">
+    <value>العملية ({0}) لا يدخل فيها نقد، فلا سعر عملة لها.</value>
+  </data>
+  <data name="ChequeEntryExists" xml:space="preserve">
+    <value>للعملية رقم {0} قيد أصلاً.</value>
+  </data>
+  <data name="ChequeOperationNoEntry" xml:space="preserve">
+    <value>النمط {0} لا يولّد قيداً للعملية ({1}).</value>
+  </data>
+  <data name="BillHasCheques" xml:space="preserve">
+    <value>لا يمكن حذف الفاتورة {0} لأن على أوراقها المالية عمليات.</value>
+  </data>
 </root>

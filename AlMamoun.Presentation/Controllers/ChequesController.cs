@@ -12,10 +12,13 @@ namespace AlMamoun.Presentation.Controllers;
 public sealed class ChequesController(IChequeService service) : ControllerBase
 {
     /// <summary>قائمة الشيكات حسب تاريخ الاستحقاق.</summary>
+    /// <param name="billId">أوراق فاتورة واحدة.</param>
+    /// <param name="search">الرقم المكتوب على الورقة أو رقمها الداخلي كاملاً، أو جزء من الاسم المكتوب عليها.</param>
     [HttpGet]
     public Task<PagedResult<ChequeSummary>> GetList(ChequeDirection? direction = null, ChequeState? state = null, Guid? accountId = null,
-        DateTime? dueFrom = null, DateTime? dueTo = null, Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        service.GetListAsync(direction, state, accountId, dueFrom, dueTo, branchId, page, pageSize, ct);
+        DateTime? dueFrom = null, DateTime? dueTo = null, Guid? branchId = null, Guid? typeId = null, Guid? billId = null, string? search = null, int page = 1,
+        int pageSize = 100, CancellationToken ct = default) =>
+        service.GetListAsync(direction, state, accountId, dueFrom, dueTo, branchId, typeId, billId, search, page, pageSize, ct);
 
     /// <summary>شيك واحد مع سجل عملياته والعمليات الممكنة الآن.</summary>
     [HttpGet("{id:guid}")]
@@ -26,6 +29,26 @@ public sealed class ChequesController(IChequeService service) : ControllerBase
     [HttpPost]
     public Task<SaveResult> Create(ChequeRequest request, CancellationToken ct) =>
         service.CreateAsync(request, ct);
+
+    /// <summary>تعديل: الحقل الذي لا يُرسل يبقى كما هو. قيد الإصدار يُعاد توليده برقمه.</summary>
+    [HttpPut("{id:guid}")]
+    public Task<SaveResult> Update(Guid id, ChequeUpdateRequest request, CancellationToken ct) =>
+        service.UpdateAsync(id, request, ct);
+
+    /// <summary>توليد قيد عملية نُفّذت دون قيد. رقم العملية من سجل الشيك.</summary>
+    [HttpPost("{id:guid}/operations/{number:int}/entry")]
+    public Task<SaveResult> GenerateOperationEntry(Guid id, int number, ChequeOperationEntryRequest request, CancellationToken ct) =>
+        service.GenerateOperationEntryAsync(id, number, request, ct);
+
+    /// <summary>حذف قيد عملية مع بقائها.</summary>
+    [HttpDelete("{id:guid}/operations/{number:int}/entry")]
+    public Task DeleteOperationEntry(Guid id, int number, CancellationToken ct) =>
+        service.DeleteOperationEntryAsync(id, number, ct);
+
+    /// <summary>تغيير سرية أوراق نمط في مدة، ومعها قيودها إذا طُلب. تعيد عدد الأوراق.</summary>
+    [HttpPut("security")]
+    public Task<int> SetSecurity(ChequeSecurityRequest request, CancellationToken ct) =>
+        service.SetSecurityAsync(request, ct);
 
     /// <summary>تنفيذ عملية: قبض، تحصيل، تظهير، خصم...</summary>
     [HttpPost("{id:guid}/operations")]

@@ -5,7 +5,7 @@ namespace AlMamoun.Domain.Cheques;
 /// <summary>
 /// يولّد قيود الورقة المالية: قيد الإصدار (المصدر: prcNote_genEntry)، وقيد كل عملية عليها
 /// (المصدر: جدول القيود في دليل المأمون 10، صفحة Commercial paper lifecycle).
-/// لا يشمل فروقات أسعار الصرف: كل القيود بعملة الورقة وسعرها.
+/// القيود بعملة الورقة وسعرها. وإذا قُبض النقد بسعر آخر سُجّل الفرق على حساب فروقات أسعار الصرف.
 /// </summary>
 public sealed class ChequeEntryGenerator(EntryDistribution distribution)
 {
@@ -44,28 +44,93 @@ public sealed class ChequeEntryGenerator(EntryDistribution distribution)
     /// <param name="endorseAccountId">حساب المظهّر له، لعملية التظهير فقط.</param>
     /// <param name="commission">عمولة البنك، تضاف أسطرها إلى القيد نفسه.</param>
     /// <param name="commissionAccountId">إذا لم يحدد يؤخذ حساب العمولات من النمط.</param>
+    /// <param name="accounts">حسابات العملية، أو null لحسابات النمط.</param>
+    /// <param name="cashRate">سعر العملة يوم القبض، أو null لسعر الورقة. انظر AcceptsCashRate.</param>
+    /// <param name="baseCurrencyId">العملة الأساسية، لسطر فرق السعر.</param>
     /// <returns>null إذا كان النمط لا يولّد قيداً لهذه العملية.</returns>
     public GeneratedEntry? ForOperation(
         Cheque cheque, ChequeType type, ChequeEvent operation, DateTime date, int entryNumber,
-        decimal? amount = null, Guid endorseAccountId = default, decimal commission = 0, Guid commissionAccountId = default)
+        decimal? amount = null, Guid endorseAccountId = default, decimal commission = 0, Guid commissionAccountId = default,
+        ChequeAccounts? accounts = null, decimal? cashRate = null, Guid baseCurrencyId = default)
     {
         if (!GeneratesEntry(type, operation))
             return null;
         if (operation == ChequeEvent.Deliver)
             return IssueEntry(cheque, type, date, entryNumber);
 
+        var used = accounts ?? ChequeAccounts.Of(type);
+        var pairs = PairsOf(cheque, type, operation, endorseAccountId, used);
+        var value = operation == ChequeEvent.SettlePartially ? amount ?? cheque.Remaining : cheque.Value;
+        var rate = cashRate ?? cheque.CurrencyRate;
+        var difference = ExchangeDifference(cheque, operation, value, cashRate);
+        var lines = new List<EntryLineDraft>();
+        foreach (var (debit, credit) in pairs)
+            AddPair(debit, credit, value, cheque.CurrencyRate);
+        if (difference != 0)
+            AddDifference();
+        if (commission > 0)
+            AddPair(First(commissionAccountId, type.DefaultCommissionAccountId), used.Cash, commission, rate);
+
+        return Build(cheque, type, lines.SelectMany(l => distribution.SplitAccount(l)), date, entryNumber, SourceOf(operation));
+
+        void AddPair(Guid debit, Guid credit, decimal pairValue, decimal pairRate)
+        {
+            lines.Add(Line(cheque, debit, pairValue, date) with { Notes = Note(), ContraAccountId = credit, CurrencyRate = pairRate });
+            lines.Add(Line(cheque, credit, -pairValue, date) with { Notes = Note(), ContraAccountId = debit, CurrencyRate = pairRate });
+        }
+
+        // سطر النقد يصير بسعر يوم القبض، والفرق يقابله على حساب الفروقات بالعملة الأساسية
+        void AddDifference()
+        {
+            var index = lines.FindIndex(l => l.AccountId == used.Cash);
+            var cash = lines[index];
+            var gap = cash.Amount * (rate / cheque.CurrencyRate - 1);
+            lines[index] = cash with { Amount = cash.Amount + gap, CurrencyRate = rate };
+            lines.Add(Line(cheque, type.ExchangeRatesAccountId, -gap, date) with
+            {
+                Notes = Note(), ContraAccountId = used.Cash, CurrencyId = baseCurrencyId == Guid.Empty ? cheque.CurrencyId : baseCurrencyId, CurrencyRate = 1
+            });
+        }
+
+        string Note() => $"{operation.ToText()} - {cheque.ChequeNumber}";
+    }
+
+    /// <summary>العمليات التي يدخل فيها نقد، فيمكن أن يختلف سعر العملة فيها عن سعر الورقة.</summary>
+    public static bool AcceptsCashRate(ChequeEvent operation) =>
+        operation is ChequeEvent.Settle or ChequeEvent.SettlePartially or ChequeEvent.Collect or ChequeEvent.ApproveDiscounting;
+
+    /// <summary>فرق سعر الصرف بالعملة الأساسية: موجب للربح، وسالب للخسارة.</summary>
+    /// <param name="value">قيمة العملية بالعملة الأساسية وبسعر الورقة.</param>
+    public static decimal ExchangeDifference(Cheque cheque, ChequeEvent operation, decimal value, decimal? cashRate) =>
+        cashRate is not { } rate || !AcceptsCashRate(operation) || cheque.CurrencyRate == 0
+            ? 0
+            : value * (rate / cheque.CurrencyRate - 1) * (cheque.Direction == ChequeDirection.Received ? 1 : -1);
+
+    /// <summary>نوع القيد في جدول المصادر.</summary>
+    public static JournalEntrySourceType EntryTypeOf(ChequeEvent operation) =>
+        operation is ChequeEvent.Issue or ChequeEvent.Deliver ? JournalEntrySourceType.Cheque : SourceOf(operation);
+
+    /// <summary>حسابات العملية ومركزا كلفتها، لتُسجّل في سجل الورقة ولو لم يولّد لها قيد.</summary>
+    public static ChequeMovement MovementOf(Cheque cheque, ChequeType type, ChequeEvent operation, Guid endorseAccountId = default, ChequeAccounts? accounts = null)
+    {
+        if (operation is ChequeEvent.Issue or ChequeEvent.Deliver)
+            return cheque.Direction == ChequeDirection.Received
+                ? new(Portfolio(cheque, type), Party(cheque, type), cheque.CostCenter2Id, cheque.CostCenter1Id)
+                : new(Party(cheque, type), Portfolio(cheque, type), cheque.CostCenter1Id, cheque.CostCenter2Id);
+        var (debit, credit) = PairsOf(cheque, type, operation, endorseAccountId, accounts ?? ChequeAccounts.Of(type))[0];
+        return new(debit, credit);
+    }
+
+    /// <summary>أزواج (مدين، دائن). الأول هو الذي يُسجّل في سجل الورقة.</summary>
+    private static (Guid Debit, Guid Credit)[] PairsOf(Cheque cheque, ChequeType type, ChequeEvent operation, Guid endorseAccountId, ChequeAccounts accounts)
+    {
         var received = cheque.Direction == ChequeDirection.Received;
         var portfolio = Portfolio(cheque, type);
         var party = Party(cheque, type);
-        var cash = type.DefaultReceiveOrPayAccountId;
-        var collection = type.DefaultCollectionAccountId;
-        var endorsement = type.DefaultEndorseAccountId;
-        var underDiscount = type.DefaultUnderDiscountAccountId;
-        var discount = type.DefaultDiscountAccountId;
-        var endorsee = endorseAccountId == Guid.Empty ? cheque.EndorseAccountId : endorseAccountId;
+        var (cash, collection, endorsement, underDiscount, discount) = accounts;
+        var endorsee = First(endorseAccountId, cheque.EndorseAccountId);
 
-        // (مدين، دائن)
-        (Guid Debit, Guid Credit)[] pairs = operation switch
+        return operation switch
         {
             ChequeEvent.Settle or ChequeEvent.SettlePartially => [received ? (cash, portfolio) : (portfolio, cash)],
             ChequeEvent.ReturnToOrigin => [received ? (party, portfolio) : (portfolio, party)],
@@ -88,25 +153,29 @@ public sealed class ChequeEntryGenerator(EntryDistribution distribution)
 
             _ => throw new DomainException("ChequeOperation", Messages.ChequeOperationNotSupported, operation.ToText())
         };
-
-        var value = operation == ChequeEvent.SettlePartially ? amount ?? cheque.Remaining : cheque.Value;
-        var lines = new List<EntryLineDraft>();
-        foreach (var (debit, credit) in pairs)
-            AddPair(debit, credit, value);
-        if (commission > 0)
-            AddPair(First(commissionAccountId, type.DefaultCommissionAccountId), cash, commission);
-
-        return Build(cheque, type, lines.SelectMany(l => distribution.SplitAccount(l)), date, entryNumber, SourceOf(operation));
-
-        void AddPair(Guid debit, Guid credit, decimal pairValue)
-        {
-            var notes = $"{operation.ToText()} - {cheque.ChequeNumber}";
-            lines.Add(Line(cheque, debit, pairValue, date) with { Notes = notes, ContraAccountId = credit });
-            lines.Add(Line(cheque, credit, -pairValue, date) with { Notes = notes, ContraAccountId = debit });
-        }
     }
 
-    private static bool GeneratesEntry(ChequeType type, ChequeEvent operation) => !type.NoEntry && operation switch
+    /// <summary>حسابات عملية سابقة كما سُجّلت معها. السجل القديم قد يخلو منها، فتبقى حسابات النمط.</summary>
+    public static ChequeAccounts AccountsOf(ChequeHistoryEntry operation, ChequeAccounts accounts, ChequeDirection direction)
+    {
+        var (debit, credit) = (operation.DebitAccount, operation.CreditAccount);
+        return accounts.Override(operation.EventNumber switch
+        {
+            ChequeEvent.Settle or ChequeEvent.SettlePartially => new(Cash: direction == ChequeDirection.Received ? debit : credit),
+            ChequeEvent.SendToCollection => new(Collection: debit),
+            ChequeEvent.Collect => new(Cash: debit, Collection: credit),
+            ChequeEvent.Endorse => new(Endorsement: credit),
+            ChequeEvent.SendToDiscounting => new(UnderDiscount: debit),
+            ChequeEvent.ApproveDiscounting => new(Cash: debit, Discount: credit),
+            _ => new()
+        });
+    }
+
+    /// <summary>حساب أوراق القبض أو الدفع الذي فيه الورقة.</summary>
+    public static Guid PortfolioOf(Cheque cheque, ChequeType type) => Portfolio(cheque, type);
+
+    /// <summary>هل يولّد النمط قيداً لهذه العملية؟</summary>
+    public static bool GeneratesEntry(ChequeType type, ChequeEvent operation) => !type.NoEntry && operation switch
     {
         ChequeEvent.Settle or ChequeEvent.SettlePartially => type.CanGenerateReceiveOrPayEntry,
         ChequeEvent.SendToCollection or ChequeEvent.Collect or ChequeEvent.ReturnFromCollection

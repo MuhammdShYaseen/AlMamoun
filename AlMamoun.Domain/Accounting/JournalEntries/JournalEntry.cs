@@ -94,6 +94,9 @@ public class JournalEntry : AggregateRoot, IBranchDocument
     /// <summary>إعادة الترقيم تشمل القيود المرحّلة.</summary>
     public void ChangeNumber(int number) => Number = number;
 
+    /// <summary>السرية لا تؤثر في الأرصدة، فتتغير ولو كان القيد مرحّلاً.</summary>
+    public void ChangeSecurity(int security) => Security = security;
+
     /// <summary>المصدر: SetEntryPrinted.</summary>
     public void MarkPrinted() => IsPrinted = true;
 

@@ -162,7 +162,7 @@ public sealed class CurrencyService(
             partName: request.PartName, latinPartName: request.LatinPartName, partPrecision: request.PartPrecision, security: request.Security);
     }
 
-    private static void EnsurePositive(decimal rate)
+    internal static void EnsurePositive(decimal rate)
     {
         if (rate <= 0)
             throw new DomainException("CurrencyRate", Messages.RateNotPositive);

@@ -36,7 +36,7 @@ public sealed record ChequeTypeRequest
     public bool? CanDiscount { get; init; }
     /// <summary>محفوظ كما في الأصل. إعادة الورقة إلى صاحبها مسموحة دائماً.</summary>
     public bool? CanReturn { get; init; }
-    /// <summary>أوراقه منتهية عند إدخالها. محفوظ كما في الأصل.</summary>
+    /// <summary>أوراقه منتهية عند إدخالها: تبدأ مقبوضة أو مدفوعة، ولا عمليات عليها.</summary>
     public bool? CanFinish { get; init; }
     /// <summary>تُنقل أوراقه المفتوحة إلى ملف السنة الجديدة.</summary>
     public bool? CarriesToNextYear { get; init; }
@@ -62,13 +62,13 @@ public sealed record ChequeTypeRequest
     public bool? GeneratesReturnEntry { get; init; }
     /// <summary>لا يُولَّد قيد الورقة إلا بطلب المستخدم.</summary>
     public bool? ManualEntry { get; init; }
-    /// <summary>للواجهة: قيد القبض أو الدفع بطلب المستخدم.</summary>
+    /// <summary>قيد القبض أو الدفع لا يولَّد مع العملية، بل بطلب المستخدم بعدها.</summary>
     public bool? ManualSettleEntry { get; init; }
-    /// <summary>للواجهة: قيد التحصيل بطلب المستخدم.</summary>
+    /// <summary>قيود التحصيل بطلب المستخدم.</summary>
     public bool? ManualCollectionEntry { get; init; }
-    /// <summary>للواجهة: قيد التظهير بطلب المستخدم.</summary>
+    /// <summary>قيود التظهير بطلب المستخدم.</summary>
     public bool? ManualEndorsementEntry { get; init; }
-    /// <summary>للواجهة: قيد الخصم بطلب المستخدم.</summary>
+    /// <summary>قيود الخصم بطلب المستخدم.</summary>
     public bool? ManualDiscountEntry { get; init; }
 
     // ── الحسابات الافتراضية ───────────────────────────────────────────────
@@ -108,7 +108,7 @@ public sealed record ChequeTypeRequest
     public bool? ForceCostCenter { get; init; }
     /// <summary>لا تُقبل ورقة بلا مصرف.</summary>
     public bool? ForceBank { get; init; }
-    /// <summary>للواجهة: لا يغيّر المستخدم حسابات النمط أثناء الإدخال.</summary>
+    /// <summary>لا تُقبل محفظة ولا حساب بدل حسابات النمط.</summary>
     public bool? ForceDefaultAccounts { get; init; }
 
     // ── البيان والطباعة ───────────────────────────────────────────────────
@@ -162,7 +162,7 @@ public sealed record ChequeTypeDetails
     public required bool CanDiscount { get; init; }
     /// <summary>محفوظ كما في الأصل. إعادة الورقة إلى صاحبها مسموحة دائماً.</summary>
     public required bool CanReturn { get; init; }
-    /// <summary>أوراقه منتهية عند إدخالها. محفوظ كما في الأصل.</summary>
+    /// <summary>أوراقه منتهية عند إدخالها: تبدأ مقبوضة أو مدفوعة، ولا عمليات عليها.</summary>
     public required bool CanFinish { get; init; }
     /// <summary>تُنقل أوراقه المفتوحة إلى ملف السنة الجديدة.</summary>
     public required bool CarriesToNextYear { get; init; }
@@ -188,13 +188,13 @@ public sealed record ChequeTypeDetails
     public required bool GeneratesReturnEntry { get; init; }
     /// <summary>لا يُولَّد قيد الورقة إلا بطلب المستخدم.</summary>
     public required bool ManualEntry { get; init; }
-    /// <summary>للواجهة: قيد القبض أو الدفع بطلب المستخدم.</summary>
+    /// <summary>قيد القبض أو الدفع لا يولَّد مع العملية، بل بطلب المستخدم بعدها.</summary>
     public required bool ManualSettleEntry { get; init; }
-    /// <summary>للواجهة: قيد التحصيل بطلب المستخدم.</summary>
+    /// <summary>قيود التحصيل بطلب المستخدم.</summary>
     public required bool ManualCollectionEntry { get; init; }
-    /// <summary>للواجهة: قيد التظهير بطلب المستخدم.</summary>
+    /// <summary>قيود التظهير بطلب المستخدم.</summary>
     public required bool ManualEndorsementEntry { get; init; }
-    /// <summary>للواجهة: قيد الخصم بطلب المستخدم.</summary>
+    /// <summary>قيود الخصم بطلب المستخدم.</summary>
     public required bool ManualDiscountEntry { get; init; }
 
     // ── الحسابات الافتراضية ───────────────────────────────────────────────
@@ -234,7 +234,7 @@ public sealed record ChequeTypeDetails
     public required bool ForceCostCenter { get; init; }
     /// <summary>لا تُقبل ورقة بلا مصرف.</summary>
     public required bool ForceBank { get; init; }
-    /// <summary>للواجهة: لا يغيّر المستخدم حسابات النمط أثناء الإدخال.</summary>
+    /// <summary>لا تُقبل محفظة ولا حساب بدل حسابات النمط.</summary>
     public required bool ForceDefaultAccounts { get; init; }
 
     // ── البيان والطباعة ───────────────────────────────────────────────────

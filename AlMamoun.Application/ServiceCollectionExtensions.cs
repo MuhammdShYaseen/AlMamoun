@@ -78,7 +78,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInventoryCostService, InventoryCostService>();
         services.AddScoped<IPeriodAverageService, PeriodAverageService>();
         services.AddScoped<IMaterialRecostService, MaterialRecostService>();
-        services.AddScoped<IChequeService, ChequeService>();
+        services.AddScoped<IChequeService>(p => p.GetRequiredService<ChequeService>());
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IOptionService, OptionService>();
@@ -95,6 +95,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AccountService>();
         services.AddScoped<CurrencyService>();
         services.AddScoped<BillService>();
+        services.AddScoped<ChequeService>();
         services.AddScoped<BillTypeService>();
         services.AddScoped<DiscountTypeService>();
         services.AddScoped<Ledger>();

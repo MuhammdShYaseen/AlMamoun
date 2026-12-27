@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Materials;
+﻿using AlMamoun.Application.Cheques;
+using AlMamoun.Application.Materials;
 using AlMamoun.Application.Payments;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
@@ -32,6 +33,7 @@ public sealed class BillCopyService(
     BillService billService,
     BillStock stock,
     BillTerms billTerms,
+    ChequeService cheques,
     CustomFieldEditor customFields,
     ConditionFilter conditions,
     MaterialSelector materialSelector,
@@ -201,7 +203,13 @@ public sealed class BillCopyService(
             // الأصل يخرج قبل ترحيل الجديد، وإلا نقصت الكمية مرتين أو وُجد الرقم التسلسلي مرتين
             var warnings = new List<DomainWarning>();
             if (request.DeleteSource)
+            {
+                foreach (var draft in drafts)
+                    foreach (var source in draft.Sources.Where(s => !s.IsPartial))
+                        await cheques.MoveToBillAsync(source.Bill.Id, draft.Bill.Id, ct);
+                await unitOfWork.SaveChangesAsync(ct);
                 warnings.AddRange(await RemoveSourcesAsync(sources, ct));
+            }
             warnings.AddRange(await billService.InOrderAsync(drafts.Select(d =>
                 (Func<Task<IReadOnlyList<DomainWarning>>>)(() => billService.CompleteAsync(d.Bill, type, ct, request.Post))), ct));
             return new BillCopyResult(

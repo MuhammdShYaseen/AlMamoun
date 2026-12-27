@@ -46,6 +46,32 @@ public class ChequeHistoryEntry : Entity
         CostCredit = costCredit ?? CostCredit;
     }
 
+    internal void SetMovement(ChequeMovement movement)
+    {
+        (DebitAccount, CreditAccount, CostDebit, CostCredit) =
+            (movement.DebitAccountId, movement.CreditAccountId, movement.DebitCostCenterId, movement.CreditCostCenterId);
+        if (movement.CurrencyRate != 0)
+            CurrencyRate = movement.CurrencyRate;
+        SetEntry(movement.EntryId, movement.EntryNumber, movement.EntryType, movement.ExchangeDifference);
+    }
+
+    internal void SetEntry(Guid entryId, int entryNumber, JournalEntrySourceType? entryType, decimal exchangeDifference)
+    {
+        EntryId = entryId;
+        EntryNumber = entryNumber;
+        EntryRelationType = (int)(entryType ?? JournalEntrySourceType.None);
+        ExchangeRatesValue = exchangeDifference;
+    }
+
+    /// <summary>حدث الإصدار يتبع الورقة إذا عُدّلت قبل أي عملية.</summary>
+    internal void Follow(Cheque cheque)
+    {
+        Date = cheque.Date;
+        EventValue = cheque.Value;
+        CurrencyId = cheque.CurrencyId;
+        CurrencyRate = cheque.CurrencyRate;
+    }
+
     internal void AttachTo(Guid parentId, int number)
     {
         ChequeId = parentId;
