@@ -1618,4 +1618,70 @@
   <data name="DeliveryDaysNegative" xml:space="preserve">
     <value>The delivery days of {0} cannot be negative.</value>
   </data>
+  <data name="OrderStateNotInType" xml:space="preserve">
+    <value>The state does not belong to order type {0}.</value>
+  </data>
+  <data name="OrderMoveSameState" xml:space="preserve">
+    <value>The quantities are already in state {0}.</value>
+  </data>
+  <data name="OrderManufacturingNotSupported" xml:space="preserve">
+    <value>State {0} generates a manufacturing operation, which is not available yet.</value>
+  </data>
+  <data name="OrderMoveBackOverBill" xml:space="preserve">
+    <value>State {0} generated a document for these quantities. Delete the bill or the transfer and they will return.</value>
+  </data>
+  <data name="OrderCommandNotAllowed" xml:space="preserve">
+    <value>Order type {0} does not allow this operation.</value>
+  </data>
+  <data name="OrderGeneratedTypeRequired" xml:space="preserve">
+    <value>State {0} has no suggested type. Choose the type of the generated document.</value>
+  </data>
+  <data name="OrderGeneratedTypeFixed" xml:space="preserve">
+    <value>The generated type of state {0} is fixed and cannot be changed.</value>
+  </data>
+  <data name="OrderQuantityExceeded" xml:space="preserve">
+    <value>The available quantity of item {0} is {1}, and {2} was requested.</value>
+  </data>
+  <data name="OrderNothingLeft" xml:space="preserve">
+    <value>No quantity of order {0} is left in this state.</value>
+  </data>
+  <data name="OrderBonusNeedsBill" xml:space="preserve">
+    <value>Bonus quantities leave the order only with a bill.</value>
+  </data>
+  <data name="OrderAlreadyMoved" xml:space="preserve">
+    <value>Quantities of order {0} were moved or divided, so its items cannot be changed.</value>
+  </data>
+  <data name="OrderHasBills" xml:space="preserve">
+    <value>Order {0} has generated bills or transfers. Delete them first.</value>
+  </data>
+  <data name="OrderHasChildren" xml:space="preserve">
+    <value>Other orders were divided from order {0}. Delete them first.</value>
+  </data>
+  <data name="OrderSerialsNotAllowed" xml:space="preserve">
+    <value>Serial numbers are given when the order is delivered, not in the order itself.</value>
+  </data>
+  <data name="OrderItemQuantityRequired" xml:space="preserve">
+    <value>Every order item needs a quantity besides its bonus.</value>
+  </data>
+  <data name="OrderNotCovered" xml:space="preserve">
+    <value>The orders divided from order {0} do not cover its quantities yet.</value>
+  </data>
+  <data name="OrderParentExceeded" xml:space="preserve">
+    <value>The original order does not have enough quantity left for this order.</value>
+  </data>
+  <data name="OrderBillQuantitiesMoved" xml:space="preserve">
+    <value>The quantities of bill {0} were moved on to another state in their order. Return them first.</value>
+  </data>
+  <data name="OrderBillQuantityLess" xml:space="preserve">
+    <value>The bill delivers {1} of {0} for an order, so it cannot hold less.</value>
+  </data>
+  <data name="OrderBillPart" xml:space="preserve">
+    <value>Bill {0} was generated from an order, so some of its items cannot be taken out.</value>
+  </data>
+  <data name="OrderDocumentUnknown" xml:space="preserve">
+    <value>The document is not required in this order type.</value>
+  </data>
+  <data name="OrderDirectionDiffers" xml:space="preserve">
+    <value>Type {0} is not for the same side as the order: one is for sales orders and the other for purchase orders.</value>
+  </data>
 </root>

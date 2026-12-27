@@ -44,19 +44,25 @@ public class OrderState : AggregateRoot
 
     public void MoveTo(int sequence) => Number = Sequence = sequence;
 
+    /// <summary>هل يصلح النمط لما تولّده هذه العملية؟</summary>
+    private bool Suits(OrderStateOperation operation, BillType type) => operation switch
+    {
+        OrderStateOperation.Bill => !type.IsOrder && !type.IsPaired && type.IsInput == (Direction == OrderDirection.Purchase),
+        OrderStateOperation.Transfer => type.Group == BillTypeGroup.TransferOutput,
+        _ => false
+    };
+
+    /// <summary>يفحص النمط الذي اختاره المستخدم عند التوليد.</summary>
+    public void EnsureCanGenerate(BillType type)
+    {
+        Ensure(Suits(Operation, type), "OrderStateOperation", Messages.OrderStateOperationInvalid, Name);
+        Ensure(!IsGeneratedTypeFixed || type.Id == GeneratedTypeId, "OrderGeneratedType", Messages.OrderGeneratedTypeFixed, Name);
+    }
+
     /// <param name="generatedType">النمط المقترح عند التوليد، أو null إذا كان المستخدم يختاره كل مرة.</param>
     public void SetOperation(OrderStateOperation operation, BillType? generatedType, bool isTypeFixed)
     {
-        var suits = generatedType is null
-            ? !isTypeFixed
-            : operation switch
-            {
-                OrderStateOperation.Bill => !generatedType.IsOrder && !generatedType.IsPaired
-                    && generatedType.IsInput == (Direction == OrderDirection.Purchase),
-                OrderStateOperation.Transfer => generatedType.Group == BillTypeGroup.TransferOutput,
-                _ => false
-            };
-        Ensure(Enum.IsDefined(operation) && suits, "OrderStateOperation", Messages.OrderStateOperationInvalid, Name);
+        Ensure(Enum.IsDefined(operation) && (generatedType is null ? !isTypeFixed : Suits(operation, generatedType)), "OrderStateOperation", Messages.OrderStateOperationInvalid, Name);
         Operation = operation;
         GeneratedTypeId = generatedType?.Id ?? Guid.Empty;
         IsGeneratedTypeFixed = isTypeFixed;

@@ -10,14 +10,15 @@ using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Cheques;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.Inventory.Materials;
+using AlMamoun.Domain.Orders;
 using AlMamoun.Domain.Settings.Conditions;
 
 namespace AlMamoun.Application.Settings;
 
 /// <summary>
-/// يطبّق الشرط المحفوظ على المواد أو الزبائن أو الفواتير أو السندات.
+/// يطبّق الشرط المحفوظ على المواد أو الزبائن أو الفواتير أو الطلبيات أو السندات.
 /// المصدر: prcGetMatsList و fnGetConditionStr2 و fnGetGroupAndParentsCond، و prcGetCustsList و fnGetCustConditionStr و fnGetCustDefPeiceCond،
-/// و GetBillList و fnGetBillConditionStr، و prcGetEntriesList و fnGetEntryConditionStr. وللحقول الإضافية: fnGetCustFld و fnGetCustFldCondStr.
+/// و GetBillList و fnGetBillConditionStr، و prcGetOrdersList و fnGetOrderConditionStr، و prcGetEntriesList و fnGetEntryConditionStr. وللحقول الإضافية: fnGetCustFld و fnGetCustFldCondStr.
 /// </summary>
 public sealed class ConditionFilter(
     IRepository<SavedCondition> conditions,
@@ -29,6 +30,7 @@ public sealed class ConditionFilter(
     IRepository<Material> allMaterials,
     IRepository<CostCenter> costCenters,
     IRepository<ChequeType> chequeTypes,
+    IRepository<OrderInfo> orderInfos,
     CustomFieldEditor customFields,
     ICustomFieldStore customValues)
 {
@@ -50,19 +52,21 @@ public sealed class ConditionFilter(
             ? vouchers.Where(await BuildVoucherTestAsync(condition, ct))
             : vouchers;
 
-    /// <summary>الفواتير التي يحقق الشرط قلم واحد منها على الأقل.</summary>
+    /// <summary>الفواتير أو الطلبيات التي يحقق الشرط قلم واحد منها على الأقل.</summary>
     /// <param name="conditionId">إذا كان فارغاً تبقى القائمة كما هي.</param>
-    internal async Task<IQueryable<Bill>> ApplyAsync(IQueryable<Bill> bills, Guid? conditionId, CancellationToken ct)
+    internal async Task<IQueryable<Bill>> ApplyAsync(
+        IQueryable<Bill> bills, Guid? conditionId, CancellationToken ct, SavedConditionKind kind = SavedConditionKind.Bill)
     {
         if (conditionId is null || conditionId == Guid.Empty)
             return bills;
-        var matched = (await ApplyAsync(BillLine.Of(bills), conditionId, ct)).Select(l => l.Item.BillId);
+        var matched = (await ApplyAsync(BillLine.Of(bills), conditionId, ct, kind)).Select(l => l.Item.BillId);
         return bills.Where(b => matched.Contains(b.Id));
     }
 
     /// <param name="conditionId">إذا كان فارغاً تبقى القائمة كما هي.</param>
-    internal async Task<IQueryable<BillLine>> ApplyAsync(IQueryable<BillLine> lines, Guid? conditionId, CancellationToken ct) =>
-        await LoadAsync(conditionId, SavedConditionKind.Bill, ct) is { } condition
+    internal async Task<IQueryable<BillLine>> ApplyAsync(
+        IQueryable<BillLine> lines, Guid? conditionId, CancellationToken ct, SavedConditionKind kind = SavedConditionKind.Bill) =>
+        await LoadAsync(conditionId, kind, ct) is { } condition
             ? lines.Where(await BuildBillTestAsync(condition, ct))
             : lines;
 
@@ -73,7 +77,7 @@ public sealed class ConditionFilter(
             await BuildMaterialTestAsync(condition, ct);
         else if (condition.Kind == SavedConditionKind.Customer)
             await BuildCustomerTestAsync(condition, ct);
-        else if (condition.Kind == SavedConditionKind.Bill)
+        else if (condition.Kind is SavedConditionKind.Bill or SavedConditionKind.Order)
             await BuildBillTestAsync(condition, ct);
         else
             await BuildVoucherTestAsync(condition, ct);
@@ -228,24 +232,28 @@ public sealed class ConditionFilter(
         return isNegative ? c => !matched.Contains(c.DefaultPrice) : c => matched.Contains(c.DefaultPrice);
     }
 
-    // ── الفواتير ─────────────────────────────────────────────────────────────
+    // ── الفواتير والطلبيات ─────────────────────────────────────────────────────────────
 
     /// <summary>الشرط على القلم مع فاتورته. المبالغ بالعملة الأساسية كما هي مخزّنة.</summary>
     private async Task<Expression<Func<BillLine, bool>>> BuildBillTestAsync(SavedCondition condition, CancellationToken ct)
     {
+        var (cards, centers, allCurrencies, infos) = (allMaterials.Query(), costCenters.Query(), currencies.Query(), orderInfos.Query());
         Expression<Func<BillLine, Bill>> billOf = l => l.Bill;
         var ready = (await BuildCustomFieldTestsAsync<Bill>(condition, CustomFieldTarget.Bill, ct)).ToDictionary(t => t.Key, t => billOf.Then(t.Value));
         foreach (var item in condition.Items)
-            if ((BillConditionField)item.FieldNumber == BillConditionField.PaymentMethod)
+            if (SameInBills(item.FieldNumber) == BillConditionField.PaymentMethod)
                 ready[item.Id] = await PaymentMethodTestAsync(item, ct);
             else if (condition.IsDate(item) && item.Operator >= ConditionOperator.Equal)
                 ready[item.Id] = DateOf(item.FieldNumber).Then(DateTest(item.Operator, item.DateValue ?? Entity.NoDate));
 
-        var (cards, centers, allCurrencies) = (allMaterials.Query(), costCenters.Query(), currencies.Query());
         return condition.Combine(item => ready.TryGetValue(item.Id, out var test) ? test : Test(condition, item, TextOf, NumberOf),
             Predicates.And, Predicates.Or);
 
-        Expression<Func<BillLine, string>>? TextOf(int field) => (BillConditionField)field switch
+        // حقول الطلبيات المشتركة مع الفواتير لها الاسم نفسه برقم آخر
+        BillConditionField? SameInBills(int field) => condition.Kind != SavedConditionKind.Order ? (BillConditionField)field
+            : Enum.TryParse<BillConditionField>(((OrderConditionField)field).ToString(), out var same) ? same : null;
+
+        Expression<Func<BillLine, string>>? TextOf(int field) => SameInBills(field) switch
         {
             BillConditionField.CurrencyCode => l => allCurrencies.Where(c => c.Id == l.Item.CurrencyId).Select(c => c.Code).FirstOrDefault()!,
             BillConditionField.CurrencyName => l => allCurrencies.Where(c => c.Id == l.Item.CurrencyId).Select(c => c.Name).FirstOrDefault()!,
@@ -260,12 +268,21 @@ public sealed class ConditionFilter(
             BillConditionField.CostCenterName => l => centers
                 .Where(c => c.Id == (l.Item.CostCenterId == Guid.Empty ? l.Bill.CostCenterId : l.Item.CostCenterId)).Select(c => c.Name).FirstOrDefault() ?? "",
             // "يحتوي" وأخواتها على نص التاريخ، بصيغة القيمة المحفوظة
-            BillConditionField.ExpireDate or BillConditionField.ProductionDate => DateOf(field)
-                .Then(d => d.Day.ToString() + "-" + d.Month.ToString() + "-" + d.Year.ToString()),
+            BillConditionField.ExpireDate or BillConditionField.ProductionDate => DateText(field),
+            null => (OrderConditionField)field switch
+            {
+                OrderConditionField.Notes => l => l.Bill.Notes,
+                OrderConditionField.ShippingCondition => l => infos.Where(i => i.OrderId == l.Bill.Id).Select(i => i.ShippingCondition).FirstOrDefault() ?? "",
+                >= OrderConditionField.SuggestedShippingDate and <= OrderConditionField.ExpectedDeliveryDate => DateText(field),
+                _ => null
+            },
             _ => null
         };
 
-        Expression<Func<BillLine, decimal>>? NumberOf(int field) => (BillConditionField)field switch
+        Expression<Func<BillLine, string>> DateText(int field) =>
+            DateOf(field).Then(d => d.Day.ToString() + "-" + d.Month.ToString() + "-" + d.Year.ToString());
+
+        Expression<Func<BillLine, decimal>>? NumberOf(int field) => SameInBills(field) switch
         {
             BillConditionField.Width => l => l.Item.Width,
             BillConditionField.Length => l => l.Item.Length,
@@ -279,6 +296,7 @@ public sealed class ConditionFilter(
             BillConditionField.DiscountRatio => DiscountRatio(),
             BillConditionField.Number => l => l.Bill.Number,
             BillConditionField.Vat => l => l.Bill.Vat,
+            null when (OrderConditionField)field == OrderConditionField.Price => l => l.Item.Price,
             _ => null
         };
 
@@ -291,8 +309,25 @@ public sealed class ConditionFilter(
                 * (l.Item.Unit == MaterialUnit.Second && m.Unit2Factor != 0 ? m.Unit2Factor
                     : l.Item.Unit == MaterialUnit.Third && m.Unit3Factor != 0 ? m.Unit3Factor : 1)).FirstOrDefault();
 
-        static Expression<Func<BillLine, DateTime>> DateOf(int field) =>
-            (BillConditionField)field == BillConditionField.ExpireDate ? l => l.Item.ExpireDate : l => l.Item.ProductionDate;
+        Expression<Func<BillLine, DateTime>> DateOf(int field) => SameInBills(field) switch
+        {
+            BillConditionField.ExpireDate => l => l.Item.ExpireDate,
+            BillConditionField.ProductionDate => l => l.Item.ProductionDate,
+            _ => (OrderConditionField)field switch
+            {
+                OrderConditionField.SuggestedShippingDate => InfoDate(i => i.SuggestedShippingDate),
+                OrderConditionField.SuggestedArrivalDate => InfoDate(i => i.SuggestedArrivalDate),
+                OrderConditionField.SuggestedDeliveryDate => InfoDate(i => i.SuggestedDeliveryDate),
+                OrderConditionField.ApprovalDate => InfoDate(i => i.ApprovalDate),
+                OrderConditionField.AgreedShippingDate => InfoDate(i => i.AgreedShippingDate),
+                OrderConditionField.AgreedArrivalDate => InfoDate(i => i.AgreedArrivalDate),
+                OrderConditionField.AgreedDeliveryDate => InfoDate(i => i.AgreedDeliveryDate),
+                _ => InfoDate(i => i.ExpectedDeliveryDate)
+            }
+        };
+
+        Expression<Func<BillLine, DateTime>> InfoDate(Expression<Func<OrderInfo, DateTime>> date) =>
+            l => infos.Where(i => i.OrderId == l.Bill.Id).Select(date).FirstOrDefault();
     }
 
     private static Expression<Func<DateTime, bool>> DateTest(ConditionOperator @operator, DateTime value) => @operator switch

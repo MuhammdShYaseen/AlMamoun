@@ -153,6 +153,9 @@ public class BillItem : Entity
 
     internal void SetOfferLine(Guid lineId) => SpecialOfferId = lineId;
 
+    internal void KeepOfferOf(BillItem source) =>
+        (SpecialOfferType, SpecialOfferId, SpecialOfferGroup) = (source.SpecialOfferType, source.SpecialOfferId, source.SpecialOfferGroup);
+
     internal void SetVat(decimal vat) => Vat = vat;
 
     internal void MoveTo(Guid? storeId, Guid? costCenterId)

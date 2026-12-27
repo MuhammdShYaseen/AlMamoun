@@ -74,9 +74,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILetterOfCreditService, LetterOfCreditService>();
         services.AddScoped<ISpecialOfferService, SpecialOfferService>();
         services.AddScoped<IOfferContractService, OfferContractService>();
-        services.AddScoped<IBillCopyService, BillCopyService>();
+        services.AddScoped<IBillCopyService>(p => p.GetRequiredService<BillCopyService>());
         services.AddScoped<IAssemblyBillService, AssemblyBillService>();
-        services.AddScoped<IStoreTransferService, StoreTransferService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IOrderMovementService, OrderMovementService>();
+        services.AddScoped<IStoreTransferService>(p => p.GetRequiredService<StoreTransferService>());
         services.AddScoped<IStockCountService, StockCountService>();
         services.AddScoped<IPackingListService, PackingListService>();
         services.AddScoped<ISerialNumberService, SerialNumberService>();
@@ -102,6 +104,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CurrencyService>();
         services.AddScoped<BillService>();
         services.AddScoped<ChequeService>();
+        services.AddScoped<BillCopyService>();
+        services.AddScoped<StoreTransferService>();
         services.AddScoped<BillTypeService>();
         services.AddScoped<DiscountTypeService>();
         services.AddScoped<Ledger>();
@@ -118,6 +122,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BillOffers>();
         services.AddScoped<BillLoyalty>();
         services.AddScoped<BillLetterCosts>();
+        services.AddScoped<OrderTracker>();
+        services.AddScoped<OrderBills>();
+        services.AddScoped<OrderRecords>();
         services.AddScoped<OfferScope>();
         services.AddScoped<OfferProposer>();
         services.AddScoped<StockOnHand>();

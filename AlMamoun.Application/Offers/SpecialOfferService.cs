@@ -322,7 +322,8 @@ public sealed class SpecialOfferService(
         var selected = await offers.Query().AsNoTracking().Where(o => (kind == null || o.Kind == kind) && (offerId == null || o.Id == offerId)).ToListAsync(ct);
         var offerOf = selected.SelectMany(o => BillOffers.LineIdsOf(o).Select(id => (id, o))).ToDictionary(x => x.id, x => x.o);
 
-        var query = bills.Query().Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to) && (customerId == null || b.CustomerId == customerId));
+        var query = bills.Query().Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to) && (customerId == null || b.CustomerId == customerId))
+            .Where(b => !billTypes.Query().Any(t => t.Id == b.BillTypeId && (t.Group == BillTypeGroup.SalesOrder || t.Group == BillTypeGroup.PurchaseOrder)));
         if (accountId is { } account)
         {
             var accountIds = (await scope.OfAccountAsync(account, ct)).ConvertAll(a => a.Id);

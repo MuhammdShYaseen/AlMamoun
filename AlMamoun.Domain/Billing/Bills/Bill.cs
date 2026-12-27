@@ -303,8 +303,33 @@ public class Bill : AggregateRoot, IBranchDocument
     /// <param name="withAdjustments">نقل حسميات الفاتورة وإضافاتها.</param>
     public static Bill CopyOf(
         Bill source, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts, bool withAdjustments,
-        Func<Guid, Material> findMaterial, out IReadOnlyList<TakenItem> taken) =>
-        Collect([source], type, date, parts, withAdjustments, findMaterial, merge: false, new CollectionTarget(), out taken);
+        Func<Guid, Material> findMaterial, out IReadOnlyList<TakenItem> taken, CollectionTarget? target = null) =>
+        Collect([source], type, date, parts, withAdjustments, findMaterial, merge: false, target ?? new CollectionTarget(), out taken);
+
+    /// <summary>
+    /// فاتورة من جزء من طلبية، أو طلبية مقسّمة منها: بعروض أقلامها، وبحصة المأخوذ من حسمياتها وإضافاتها.
+    /// فمجموع الفواتير المولّدة من الطلبية يساوي صافيها.
+    /// </summary>
+    public static Bill FromOrder(
+        Bill order, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts,
+        Func<Guid, Material> findMaterial, CollectionTarget target, out IReadOnlyList<TakenItem> taken)
+    {
+        var bill = CopyOf(order, type, date, parts, withAdjustments: false, findMaterial, out taken, target);
+        foreach (var (source, item) in taken)
+            item.KeepOfferOf(source);
+
+        var total = order.Items.Sum(i => ValueOf(i, i.Quantity));
+        var share = total == 0 ? (parts.Count == order.Items.Count ? 1 : 0)
+            : order.Items.Where(i => parts.ContainsKey(i.Id)).Sum(i => ValueOf(i, parts[i.Id]?.Quantity ?? i.Quantity)) / total;
+        if (share != 0)
+            foreach (var adjustment in order.Adjustments.OrderBy(a => a.Number))
+                bill.AddAdjustment(adjustment.Copy(share));
+        bill.CalculateVat(type, findMaterial);
+        bill.FirstPayment = 0;
+        return bill;
+
+        decimal ValueOf(BillItem item, decimal quantity) => quantity * item.UnitPrice(findMaterial(item.MaterialId));
+    }
 
     /// <summary>ما يحل في الفاتورة المجمّعة محل قيم الفواتير الأصل. المصدر: prcCollectCashBills.</summary>
     public sealed record CollectionTarget(

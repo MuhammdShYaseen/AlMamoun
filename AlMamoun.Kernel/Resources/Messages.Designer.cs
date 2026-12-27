@@ -3962,5 +3962,137 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("DeliveryDaysNegative", resourceCulture);
             }
         }
+
+        public static string OrderStateNotInType {
+            get {
+                return ResourceManager.GetString("OrderStateNotInType", resourceCulture);
+            }
+        }
+
+        public static string OrderMoveSameState {
+            get {
+                return ResourceManager.GetString("OrderMoveSameState", resourceCulture);
+            }
+        }
+
+        public static string OrderManufacturingNotSupported {
+            get {
+                return ResourceManager.GetString("OrderManufacturingNotSupported", resourceCulture);
+            }
+        }
+
+        public static string OrderMoveBackOverBill {
+            get {
+                return ResourceManager.GetString("OrderMoveBackOverBill", resourceCulture);
+            }
+        }
+
+        public static string OrderCommandNotAllowed {
+            get {
+                return ResourceManager.GetString("OrderCommandNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string OrderGeneratedTypeRequired {
+            get {
+                return ResourceManager.GetString("OrderGeneratedTypeRequired", resourceCulture);
+            }
+        }
+
+        public static string OrderGeneratedTypeFixed {
+            get {
+                return ResourceManager.GetString("OrderGeneratedTypeFixed", resourceCulture);
+            }
+        }
+
+        public static string OrderQuantityExceeded {
+            get {
+                return ResourceManager.GetString("OrderQuantityExceeded", resourceCulture);
+            }
+        }
+
+        public static string OrderNothingLeft {
+            get {
+                return ResourceManager.GetString("OrderNothingLeft", resourceCulture);
+            }
+        }
+
+        public static string OrderBonusNeedsBill {
+            get {
+                return ResourceManager.GetString("OrderBonusNeedsBill", resourceCulture);
+            }
+        }
+
+        public static string OrderAlreadyMoved {
+            get {
+                return ResourceManager.GetString("OrderAlreadyMoved", resourceCulture);
+            }
+        }
+
+        public static string OrderHasBills {
+            get {
+                return ResourceManager.GetString("OrderHasBills", resourceCulture);
+            }
+        }
+
+        public static string OrderHasChildren {
+            get {
+                return ResourceManager.GetString("OrderHasChildren", resourceCulture);
+            }
+        }
+
+        public static string OrderSerialsNotAllowed {
+            get {
+                return ResourceManager.GetString("OrderSerialsNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string OrderItemQuantityRequired {
+            get {
+                return ResourceManager.GetString("OrderItemQuantityRequired", resourceCulture);
+            }
+        }
+
+        public static string OrderNotCovered {
+            get {
+                return ResourceManager.GetString("OrderNotCovered", resourceCulture);
+            }
+        }
+
+        public static string OrderParentExceeded {
+            get {
+                return ResourceManager.GetString("OrderParentExceeded", resourceCulture);
+            }
+        }
+
+        public static string OrderBillQuantitiesMoved {
+            get {
+                return ResourceManager.GetString("OrderBillQuantitiesMoved", resourceCulture);
+            }
+        }
+
+        public static string OrderBillQuantityLess {
+            get {
+                return ResourceManager.GetString("OrderBillQuantityLess", resourceCulture);
+            }
+        }
+
+        public static string OrderBillPart {
+            get {
+                return ResourceManager.GetString("OrderBillPart", resourceCulture);
+            }
+        }
+
+        public static string OrderDocumentUnknown {
+            get {
+                return ResourceManager.GetString("OrderDocumentUnknown", resourceCulture);
+            }
+        }
+
+        public static string OrderDirectionDiffers {
+            get {
+                return ResourceManager.GetString("OrderDirectionDiffers", resourceCulture);
+            }
+        }
     }
 }

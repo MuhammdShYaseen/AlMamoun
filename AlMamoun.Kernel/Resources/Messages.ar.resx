@@ -1618,4 +1618,70 @@
   <data name="DeliveryDaysNegative" xml:space="preserve">
     <value>أيام التسليم في {0} لا تكون سالبة.</value>
   </data>
+  <data name="OrderStateNotInType" xml:space="preserve">
+    <value>الحالة ليست من حالات نمط الطلبيات {0}.</value>
+  </data>
+  <data name="OrderMoveSameState" xml:space="preserve">
+    <value>الكميات في الحالة {0} أصلاً.</value>
+  </data>
+  <data name="OrderManufacturingNotSupported" xml:space="preserve">
+    <value>الحالة {0} تولّد عملية تصنيع، والتصنيع غير متاح بعد.</value>
+  </data>
+  <data name="OrderMoveBackOverBill" xml:space="preserve">
+    <value>الحالة {0} ولّدت مستنداً بهذه الكميات. احذف الفاتورة أو المناقلة فتعود وحدها.</value>
+  </data>
+  <data name="OrderCommandNotAllowed" xml:space="preserve">
+    <value>نمط الطلبيات {0} لا يسمح بهذه العملية.</value>
+  </data>
+  <data name="OrderGeneratedTypeRequired" xml:space="preserve">
+    <value>ليس في الحالة {0} نمط مقترح. حدد نمط المستند الذي سيُولّد.</value>
+  </data>
+  <data name="OrderGeneratedTypeFixed" xml:space="preserve">
+    <value>النمط المولّد في الحالة {0} ثابت ولا يمكن تغييره.</value>
+  </data>
+  <data name="OrderQuantityExceeded" xml:space="preserve">
+    <value>المتاح من القلم {0} هو {1}، والمطلوب {2}.</value>
+  </data>
+  <data name="OrderNothingLeft" xml:space="preserve">
+    <value>لم يبق في هذه الحالة شيء من الطلبية {0}.</value>
+  </data>
+  <data name="OrderBonusNeedsBill" xml:space="preserve">
+    <value>الهدايا لا تخرج من الطلبية إلا مع فاتورة.</value>
+  </data>
+  <data name="OrderAlreadyMoved" xml:space="preserve">
+    <value>نُقلت كميات من الطلبية {0} أو قُسّمت، فلا يمكن تعديل أقلامها.</value>
+  </data>
+  <data name="OrderHasBills" xml:space="preserve">
+    <value>للطلبية {0} فواتير أو مناقلات مولّدة. احذفها أولاً.</value>
+  </data>
+  <data name="OrderHasChildren" xml:space="preserve">
+    <value>قُسّمت من الطلبية {0} طلبيات أخرى. احذفها أولاً.</value>
+  </data>
+  <data name="OrderSerialsNotAllowed" xml:space="preserve">
+    <value>الأرقام التسلسلية تُحدد عند تسليم الطلبية لا فيها.</value>
+  </data>
+  <data name="OrderItemQuantityRequired" xml:space="preserve">
+    <value>كل قلم في الطلبية يلزمه كمية غير الهدايا.</value>
+  </data>
+  <data name="OrderNotCovered" xml:space="preserve">
+    <value>الطلبيات المقسّمة من الطلبية {0} لا تغطي كمياتها بعد.</value>
+  </data>
+  <data name="OrderParentExceeded" xml:space="preserve">
+    <value>لم يبق في الطلبية الأصل ما يكفي هذه الطلبية.</value>
+  </data>
+  <data name="OrderBillQuantitiesMoved" xml:space="preserve">
+    <value>نُقلت كميات الفاتورة {0} إلى حالة أخرى في طلبيتها. أعدها أولاً.</value>
+  </data>
+  <data name="OrderBillQuantityLess" xml:space="preserve">
+    <value>الفاتورة تسلّم من {0} كمية {1} لطلبية، فلا يمكن أن تكون أقل.</value>
+  </data>
+  <data name="OrderBillPart" xml:space="preserve">
+    <value>الفاتورة {0} مولّدة من طلبية، فلا يمكن إخراج بعض أقلامها.</value>
+  </data>
+  <data name="OrderDocumentUnknown" xml:space="preserve">
+    <value>الوثيقة ليست من وثائق نمط الطلبية.</value>
+  </data>
+  <data name="OrderDirectionDiffers" xml:space="preserve">
+    <value>النمط {0} ليس من جهة الطلبية: أحدهما للبيع والآخر للشراء.</value>
+  </data>
 </root>

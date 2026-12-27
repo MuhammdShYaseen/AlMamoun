@@ -104,12 +104,19 @@ public class SavedCondition : AggregateRoot
         SavedConditionKind.Bill => (BillConditionField)item.FieldNumber is >= BillConditionField.Width and <= BillConditionField.Height
             or >= BillConditionField.BonusDiscount and <= BillConditionField.VendorNumber
             or >= BillConditionField.UnitPrice and <= BillConditionField.Vat,
+        SavedConditionKind.Order => (OrderConditionField)item.FieldNumber is >= OrderConditionField.Width and <= OrderConditionField.VendorNumber
+            or OrderConditionField.Price or OrderConditionField.Number,
         _ => false
     };
 
     /// <summary>هل يُقارن الحقل كتاريخ؟</summary>
-    public bool IsDate(SavedConditionItem item) =>
-        Kind == SavedConditionKind.Bill && (BillConditionField)item.FieldNumber is BillConditionField.ExpireDate or BillConditionField.ProductionDate;
+    public bool IsDate(SavedConditionItem item) => Kind switch
+    {
+        SavedConditionKind.Bill => (BillConditionField)item.FieldNumber is BillConditionField.ExpireDate or BillConditionField.ProductionDate,
+        SavedConditionKind.Order => (OrderConditionField)item.FieldNumber is OrderConditionField.ExpireDate or OrderConditionField.ProductionDate
+            or >= OrderConditionField.SuggestedShippingDate and <= OrderConditionField.ExpectedDeliveryDate,
+        _ => false
+    };
 
     private void EnsureValid(SavedConditionItem item)
     {
@@ -118,6 +125,7 @@ public class SavedCondition : AggregateRoot
             SavedConditionKind.Material => Enum.IsDefined((MaterialConditionField)item.FieldNumber),
             SavedConditionKind.Customer => Enum.IsDefined((CustomerConditionField)item.FieldNumber),
             SavedConditionKind.Bill => Enum.IsDefined((BillConditionField)item.FieldNumber),
+            SavedConditionKind.Order => Enum.IsDefined((OrderConditionField)item.FieldNumber),
             _ => Enum.IsDefined((VoucherConditionField)item.FieldNumber)
         };
         Ensure(isKnown, "ConditionField", Messages.ConditionFieldNotSupported, this, item.FieldNumber);

@@ -37,8 +37,9 @@ public class BillAdjustment : Entity
         IsGeneratedByPayTerms = isGeneratedByPayTerms ?? IsGeneratedByPayTerms;
     }
 
-    internal BillAdjustment Copy() =>
-        new(AccountId, Discount, Extra, CurrencyRate, Notes, Flag, ClassName, CurrencyId, CostCenterId, ContraAccountId, IsGeneratedByPayTerms);
+    /// <param name="share">الحصة المأخوذة من المبلغ، من 1.</param>
+    internal BillAdjustment Copy(decimal share = 1) =>
+        new(AccountId, Discount * share, Extra * share, CurrencyRate, Notes, Flag, ClassName, CurrencyId, CostCenterId, ContraAccountId, IsGeneratedByPayTerms);
 
     internal object MergeKey =>
         (AccountId, ContraAccountId, CurrencyId, CurrencyRate, CostCenterId, Notes, ClassName, Flag, IsGeneratedByPayTerms);

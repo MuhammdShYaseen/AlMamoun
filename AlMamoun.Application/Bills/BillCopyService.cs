@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Cheques;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Payments;
+using AlMamoun.Application.Orders;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.DTOs.Materials;
@@ -16,7 +17,7 @@ namespace AlMamoun.Application.Bills;
 
 /// <summary>
 /// توليد فواتير من فواتير. المصدر: prcCopyBills و prcCollectBillsinOneBill و prcCollectCashBills.
-/// النسخ إلى نمط طلبيات يأتي مع الطلبيات.
+/// الطلبيات لا تُنسخ من هنا: تُقسّم من OrderService، وفواتيرها من OrderMovementService.
 /// </summary>
 public sealed class BillCopyService(
     IRepository<Bill> bills,
@@ -34,6 +35,7 @@ public sealed class BillCopyService(
     BillStock stock,
     BillTerms billTerms,
     ChequeService cheques,
+    OrderBills orderBills,
     CustomFieldEditor customFields,
     ConditionFilter conditions,
     MaterialSelector materialSelector,
@@ -206,7 +208,10 @@ public sealed class BillCopyService(
             {
                 foreach (var draft in drafts)
                     foreach (var source in draft.Sources.Where(s => !s.IsPartial))
+                    {
                         await cheques.MoveToBillAsync(source.Bill.Id, draft.Bill.Id, ct);
+                        await orderBills.MoveToBillAsync(source.Bill.Id, draft.Bill.Id, ct);
+                    }
                 await unitOfWork.SaveChangesAsync(ct);
                 warnings.AddRange(await RemoveSourcesAsync(sources, ct));
             }
@@ -308,6 +313,12 @@ public sealed class BillCopyService(
         // الأقلام التي صارت قلماً واحداً تجتمع أرقامها فيه
         return new Draft(bill, sources, [.. values.GroupBy(v => v.Item).Select(g => (g.Key, g.SelectMany(v => v.Serials).ToList()))]);
     }
+
+    /// <summary>يحفظ فاتورة أو طلبية أُخذت من طلبية، مع رقمها وحقولها الإضافية، دون ترحيل.</summary>
+    /// <param name="serialsOf">الأرقام التسلسلية لكل قلم من الأصل.</param>
+    internal Task SaveGeneratedAsync(
+        Bill bill, Bill source, BillType type, IReadOnlyList<Bill.TakenItem> taken, Func<BillItem, IReadOnlyList<string>> serialsOf, CancellationToken ct) =>
+        SaveAsync(new Draft(bill, [new Source(source, [])], [.. taken.Select(t => (t.New, serialsOf(t.Source).ToList()))]), type, ct);
 
     private async Task SaveAsync(Draft draft, BillType type, CancellationToken ct)
     {

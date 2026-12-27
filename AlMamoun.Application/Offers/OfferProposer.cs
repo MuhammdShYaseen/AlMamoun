@@ -91,7 +91,10 @@ public sealed class OfferProposer(
         var ids = budgetIds.ToList();
         return ids.Count == 0
             ? []
-            : await bills.Query().IgnoreAutoIncludes().SelectMany(b => b.Items).Where(i => ids.Contains(i.SpecialOfferId)).GroupBy(i => i.SpecialOfferId)
+            : await bills.Query().IgnoreAutoIncludes()
+                // عرض الطلبية يُحسب في فاتورتها
+                .Where(b => !billTypes.Query().Any(t => t.Id == b.BillTypeId && (t.Group == BillTypeGroup.SalesOrder || t.Group == BillTypeGroup.PurchaseOrder)))
+                .SelectMany(b => b.Items).Where(i => ids.Contains(i.SpecialOfferId)).GroupBy(i => i.SpecialOfferId)
                 .Select(g => new { g.Key, Total = g.Sum(i => i.Discount) }).ToDictionaryAsync(x => x.Key, x => x.Total, ct);
     }
 

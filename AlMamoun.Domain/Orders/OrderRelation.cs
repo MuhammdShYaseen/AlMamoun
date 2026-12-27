@@ -1,6 +1,8 @@
-﻿namespace AlMamoun.Domain.Orders;
+﻿using AlMamoun.Domain.Billing.Bills;
 
-/// <summary>ربط طلب بطلب أصل. الجدول: ORREL000</summary>
+namespace AlMamoun.Domain.Orders;
+
+/// <summary>طلبية مقسّمة من طلبية أصل. الجدول: ORREL000</summary>
 public class OrderRelation : AggregateRoot
 {
     public Guid OrderId { get; private set; }  // ORGuid
@@ -11,18 +13,9 @@ public class OrderRelation : AggregateRoot
 
     private OrderRelation() { }
 
-    public OrderRelation(Guid orderId, Guid parentOrderId)
+    public OrderRelation(Bill order, Bill parent)
     {
-        OrderId = NotEmpty(orderId);
-        ParentOrderId = NotEmpty(parentOrderId);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        Guid? parentOrderTypeId = null, int? orderNumber = null, int? parentOrderNumber = null)
-    {
-        ParentOrderTypeId = parentOrderTypeId ?? ParentOrderTypeId;
-        OrderNumber = orderNumber ?? OrderNumber;
-        ParentOrderNumber = parentOrderNumber ?? ParentOrderNumber;
+        (OrderId, OrderNumber) = (order.Id, order.Number);
+        (ParentOrderId, ParentOrderTypeId, ParentOrderNumber) = (parent.Id, parent.BillTypeId, parent.Number);
     }
 }

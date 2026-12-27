@@ -62,24 +62,27 @@ public sealed class StoreTransferService(
     // ── الحفظ والحذف ─────────────────────────────────────────────────────────
 
     public Task<SaveResult> CreateAsync(StoreTransferRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            var type = await transferTypes.GetRequiredAsync(request.TypeId, ct);
-            var (outType, inType) = (await types.GetRequiredAsync(type.OutTypeId, ct), await types.GetRequiredAsync(type.InTypeId, ct));
-            var fromBranch = await branches.ResolveAsync(request.BranchId, outType.DefaultBranchId, ct);
-            var toBranch = await branches.ResolveAsync(request.ToBranchId ?? request.BranchId, inType.DefaultBranchId, ct);
-            var number = await NextNumberAsync(outType, fromBranch, inType, toBranch, ct);
+        unitOfWork.ExecuteAsync(async () => (await AddAsync(request, ct)).Result, ct);
 
-            var output = await billService.AddAsync(outType, ToOutBill(type, outType, request, fromBranch), number, ct);
-            var input = await billService.AddAsync(inType, ToInBill(type, inType, request, toBranch, new Side(output, outType)), number, ct);
-            StoreTransfer.EnsureStoresDiffer(output, input);
-            var transfer = new StoreTransfer(output.Id, input.Id);
-            await transfers.AddAsync(transfer, ct);
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync، ويستعمله أيضاً توليد المناقلات من الطلبيات.</summary>
+    internal async Task<(SaveResult Result, Guid OutBillId)> AddAsync(StoreTransferRequest request, CancellationToken ct)
+    {
+        var type = await transferTypes.GetRequiredAsync(request.TypeId, ct);
+        var (outType, inType) = (await types.GetRequiredAsync(type.OutTypeId, ct), await types.GetRequiredAsync(type.InTypeId, ct));
+        var fromBranch = await branches.ResolveAsync(request.BranchId, outType.DefaultBranchId, ct);
+        var toBranch = await branches.ResolveAsync(request.ToBranchId ?? request.BranchId, inType.DefaultBranchId, ct);
+        var number = await NextNumberAsync(outType, fromBranch, inType, toBranch, ct);
 
-            // الإخراج أولاً: الرقم التسلسلي لا يدخل مستودعاً قبل أن يخرج من الآخر
-            return new SaveResult(transfer.Id, number, await billService.InOrderAsync(
-                () => billService.CompleteAsync(output, outType, ct), () => billService.CompleteAsync(input, inType, ct), ct));
-        }, ct);
+        var output = await billService.AddAsync(outType, ToOutBill(type, outType, request, fromBranch), number, ct);
+        var input = await billService.AddAsync(inType, ToInBill(type, inType, request, toBranch, new Side(output, outType)), number, ct);
+        StoreTransfer.EnsureStoresDiffer(output, input);
+        var transfer = new StoreTransfer(output.Id, input.Id);
+        await transfers.AddAsync(transfer, ct);
+
+        // الإخراج أولاً: الرقم التسلسلي لا يدخل مستودعاً قبل أن يخرج من الآخر
+        return (new SaveResult(transfer.Id, number, await billService.InOrderAsync(
+            () => billService.CompleteAsync(output, outType, ct), () => billService.CompleteAsync(input, inType, ct), ct)), output.Id);
+    }
 
     public Task<SaveResult> UpdateAsync(Guid id, StoreTransferRequest request, CancellationToken ct = default) =>
         ChangeAsync(id, async (output, input) =>

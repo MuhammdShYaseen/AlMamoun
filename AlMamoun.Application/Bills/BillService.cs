@@ -5,6 +5,7 @@ using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Payments;
 using AlMamoun.Application.Offers;
+using AlMamoun.Application.Orders;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -48,6 +49,7 @@ public sealed class BillService(
     DebtLinks debtLinks,
     BillTerms billTerms,
     ChequeService cheques,
+    OrderBills orderBills,
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
@@ -101,8 +103,9 @@ public sealed class BillService(
         int pageSize = 100, CancellationToken ct = default)
     {
         var links = relations.Query();
+        var orderTypes = types.Query().Where(t => t.Group == BillTypeGroup.SalesOrder || t.Group == BillTypeGroup.PurchaseOrder);
         var query = bills.Query().AsNoTracking().IgnoreAutoIncludes()
-            .Where(b => billTypeId == null || b.BillTypeId == billTypeId)
+            .Where(b => billTypeId == null ? !orderTypes.Any(t => t.Id == b.BillTypeId) : b.BillTypeId == billTypeId)
             .Where(b => customerId == null || b.CustomerId == customerId)
             .Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to))
             .Where(b => isPosted == null || b.IsPosted == isPosted)
@@ -211,7 +214,10 @@ public sealed class BillService(
         {
             await EnsureStandaloneAsync(id, ct);
             var bill = await bills.GetRequiredAsync(id, ct);
-            var warnings = await change(bill, await types.GetRequiredAsync(bill.BillTypeId, ct));
+            var type = await types.GetRequiredAsync(bill.BillTypeId, ct);
+            if (type.IsOrder)
+                EnsureOrdinary(type);
+            var warnings = await change(bill, type);
             return new SaveResult(bill.Id, bill.Number, warnings);
         }, ct);
 
@@ -245,9 +251,12 @@ public sealed class BillService(
     /// <summary>يحفظ فاتورة جديدة دون ترحيل ولا قيد.</summary>
     /// <param name="number">null يعطيها الرقم التالي.</param>
     /// <param name="priceSource">مصدر سعر القلم الذي لم يُرسل سعره. إذا مُرّر فالقلم الذي لا سعر له يأخذ الكلفة.</param>
+    /// <param name="isOrder">الطلبيات تُضاف من OrderService وحدها.</param>
     internal async Task<Bill> AddAsync(
-        BillType type, BillRequest request, int? number, CancellationToken ct, EntryPriceSource? priceSource = null)
+        BillType type, BillRequest request, int? number, CancellationToken ct, EntryPriceSource? priceSource = null, bool isOrder = false)
     {
+        if (type.IsOrder != isOrder)
+            throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         var bill = new Bill(type.Id, request.Date);
         bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: number ?? await NextNumberAsync(type.Id, branchId, ct));
@@ -297,6 +306,7 @@ public sealed class BillService(
         // الحفظان ضمن الـ transaction نفسها: يجب أن تختفي النسخة القديمة من القاعدة قبل أن يقرأ الترحيل الأرصدة منها
         await unitOfWork.SaveChangesAsync(ct);
         await FillAsync(bill, type, request, ct);
+        await orderBills.EnsureQuantitiesAsync(bill, ct);
         await loyalty.FollowAsync(bill, type, ct);
         await billTerms.FollowAsync(bill, type, request.DueDate, ct);
         await unitOfWork.SaveChangesAsync(ct);
@@ -329,6 +339,7 @@ public sealed class BillService(
         await debtLinks.RemoveByBillAsync(id, ct);
         await billTerms.RemoveAsync(PaymentTermOwner.Bill, id, ct);
         await cheques.RemoveByBillAsync(id, bill.Number, ct);
+        await orderBills.RemoveByBillAsync(bill, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
@@ -345,6 +356,8 @@ public sealed class BillService(
         // الكلف موزّعة على أقلام الفاتورة كلها، فلا يخرج بعضها قبل فك الربط
         if (await letterCosts.IsLinkedAsync(bill.Id, ct))
             throw new DomainException("LetterOfCreditBill", Messages.BillLinkedToLetterOfCredit, bill.Number);
+        if (await orderBills.IsLinkedAsync(bill.Id, ct))
+            throw new DomainException("OrderBill", Messages.OrderBillPart, bill.Number);
         return await ReworkAsync(bill, type, async _ =>
         {
             await stock.RemoveSerialsAsync(bill.Id, ct, itemIds);
@@ -420,8 +433,6 @@ public sealed class BillService(
     private async Task FillAsync(
         Bill bill, BillType type, BillRequest request, CancellationToken ct, EntryPriceSource? priceSource = null)
     {
-        if (type.IsOrder)
-            throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
         if (request.Items.Count == 0)
             throw new DomainException("NoItems", Messages.BillHasNoItems);
 

@@ -22,7 +22,7 @@ public sealed class StockMovements(IRepository<Bill> bills, IRepository<BillType
             from b in bills.Query().Where(b => (b.IsPosted || !onlyPosted) && b.Date < end && (since == null || b.Date >= since))
             from i in b.Items
             join t in types.Query() on b.BillTypeId equals t.Id
-            where ids.Contains(i.MaterialId)
+            where ids.Contains(i.MaterialId) && t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder
             select new
             {
                 Item = i, b.Id, b.Date, b.Number, b.IsPosted, b.StoreId, b.CostCenterId, b.Total, Discount = b.Adjustments.Sum(a => a.Discount),

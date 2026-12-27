@@ -62,7 +62,8 @@ public class OrderInfo : AggregateRoot
     }
 
     public bool IsCancelled => CancelledFlag is not ("" or "0");
-    public bool IsActive => Finished == 0 && !IsCancelled;
+    public bool IsActive => Status == OrderStatus.Active;
+    public OrderStatus Status => IsCancelled ? OrderStatus.Cancelled : (OrderStatus)Finished;
 
     private OrderInfo() { }
 
@@ -76,6 +77,16 @@ public class OrderInfo : AggregateRoot
         SuggestedShippingDate = SuggestedArrivalDate = AgreedShippingDate = AgreedArrivalDate = ApprovalDate = order.Date;
         SuggestedDeliveryDate = AgreedDeliveryDate = ExpectedDeliveryDate = order.Date.AddDays(type.DefaultDeliveryDays);
         CancelledFlag = "0";
+    }
+
+    /// <summary>طلبية مقسّمة من أخرى: كل المواعيد بعد مدة التسليم من اليوم. المصدر: prcOrderCopyOrderInfo.</summary>
+    public static OrderInfo ForDivided(Bill order, BillType type, DateTime today)
+    {
+        var info = new OrderInfo(order, type);
+        var date = today.AddDays(type.DefaultDeliveryDays);
+        info.SuggestedShippingDate = info.SuggestedArrivalDate = info.SuggestedDeliveryDate = info.AgreedShippingDate = info.AgreedArrivalDate =
+            info.AgreedDeliveryDate = info.ApprovalDate = info.ExpectedDeliveryDate = info.ExpectedDate = date;
+        return info;
     }
 
     /// <summary>يعدّل التواريخ الممررة فقط. لا يقبل تاريخاً يسبق تاريخ الطلبية.</summary>
@@ -105,8 +116,20 @@ public class OrderInfo : AggregateRoot
     public void Finish(DateTime date)
     {
         EnsureActive();
-        Finished = 1;
+        Finished = (int)OrderStatus.Finished;
         FinishDate = date;
+    }
+
+    /// <summary>
+    /// يُنهي الطلبية التي وصلت كمياتها إلى الحالة الأخيرة، ويعيد فتحها إذا عادت منها. ما أنهاه المستخدم أو ألغاه يبقى.
+    /// المصدر: AutoFinishAchievedOrders و prcFixAutoFinishedOrders.
+    /// </summary>
+    public void FollowQuantities(bool isComplete, DateTime date)
+    {
+        if (isComplete && IsActive)
+            (Finished, FinishDate) = ((int)OrderStatus.Completed, date);
+        else if (!isComplete && Status == OrderStatus.Completed)
+            (Finished, FinishDate) = (0, NoDate);
     }
 
     public void Cancel()
@@ -123,5 +146,5 @@ public class OrderInfo : AggregateRoot
         CancelledFlag = "0";
     }
 
-    private void EnsureActive() => Ensure(IsActive, "OrderClosed", Messages.OrderClosed);
+    public void EnsureActive() => Ensure(IsActive, "OrderClosed", Messages.OrderClosed);
 }

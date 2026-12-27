@@ -1618,4 +1618,70 @@
   <data name="DeliveryDaysNegative" xml:space="preserve">
     <value>{0} teslim günleri negatif olamaz.</value>
   </data>
+  <data name="OrderStateNotInType" xml:space="preserve">
+    <value>Durum {0} sipariş türüne ait değil.</value>
+  </data>
+  <data name="OrderMoveSameState" xml:space="preserve">
+    <value>Miktarlar zaten {0} durumunda.</value>
+  </data>
+  <data name="OrderManufacturingNotSupported" xml:space="preserve">
+    <value>{0} durumu bir üretim işlemi oluşturur; üretim henüz kullanılamıyor.</value>
+  </data>
+  <data name="OrderMoveBackOverBill" xml:space="preserve">
+    <value>{0} durumu bu miktarlar için belge oluşturdu. Faturayı veya transferi silin, miktarlar geri döner.</value>
+  </data>
+  <data name="OrderCommandNotAllowed" xml:space="preserve">
+    <value>{0} sipariş türü bu işleme izin vermiyor.</value>
+  </data>
+  <data name="OrderGeneratedTypeRequired" xml:space="preserve">
+    <value>{0} durumunda önerilen tür yok. Oluşturulacak belgenin türünü seçin.</value>
+  </data>
+  <data name="OrderGeneratedTypeFixed" xml:space="preserve">
+    <value>{0} durumunda oluşturulan tür sabittir, değiştirilemez.</value>
+  </data>
+  <data name="OrderQuantityExceeded" xml:space="preserve">
+    <value>{0} kaleminin kullanılabilir miktarı {1}, istenen {2}.</value>
+  </data>
+  <data name="OrderNothingLeft" xml:space="preserve">
+    <value>{0} siparişinden bu durumda miktar kalmadı.</value>
+  </data>
+  <data name="OrderBonusNeedsBill" xml:space="preserve">
+    <value>Bedelsiz miktarlar siparişten yalnızca fatura ile çıkar.</value>
+  </data>
+  <data name="OrderAlreadyMoved" xml:space="preserve">
+    <value>{0} siparişinin miktarları taşındı veya bölündü; kalemleri değiştirilemez.</value>
+  </data>
+  <data name="OrderHasBills" xml:space="preserve">
+    <value>{0} siparişinin oluşturulmuş faturaları veya transferleri var. Önce onları silin.</value>
+  </data>
+  <data name="OrderHasChildren" xml:space="preserve">
+    <value>{0} siparişinden başka siparişler bölündü. Önce onları silin.</value>
+  </data>
+  <data name="OrderSerialsNotAllowed" xml:space="preserve">
+    <value>Seri numaraları siparişte değil, teslimatta belirtilir.</value>
+  </data>
+  <data name="OrderItemQuantityRequired" xml:space="preserve">
+    <value>Her sipariş kalemi bedelsiz dışında bir miktar gerektirir.</value>
+  </data>
+  <data name="OrderNotCovered" xml:space="preserve">
+    <value>{0} siparişinden bölünen siparişler henüz miktarlarını karşılamıyor.</value>
+  </data>
+  <data name="OrderParentExceeded" xml:space="preserve">
+    <value>Asıl siparişte bu sipariş için yeterli miktar kalmadı.</value>
+  </data>
+  <data name="OrderBillQuantitiesMoved" xml:space="preserve">
+    <value>{0} faturasının miktarları siparişinde başka bir duruma taşındı. Önce geri alın.</value>
+  </data>
+  <data name="OrderBillQuantityLess" xml:space="preserve">
+    <value>Fatura bir sipariş için {0} malzemesinden {1} teslim ediyor; daha az olamaz.</value>
+  </data>
+  <data name="OrderBillPart" xml:space="preserve">
+    <value>{0} faturası bir siparişten oluşturuldu; bazı kalemleri çıkarılamaz.</value>
+  </data>
+  <data name="OrderDocumentUnknown" xml:space="preserve">
+    <value>Belge bu sipariş türünün belgelerinden değil.</value>
+  </data>
+  <data name="OrderDirectionDiffers" xml:space="preserve">
+    <value>{0} türü siparişle aynı tarafta değil: biri satış, diğeri satın alma içindir.</value>
+  </data>
 </root>

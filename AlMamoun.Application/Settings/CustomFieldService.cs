@@ -230,6 +230,9 @@ public sealed class CustomFieldService(
         var kinds = links.Where(m => m.IsMapped).Select(m => KindOf(CustomFieldTables.TargetOf(m.OriginalTable))).OfType<SavedConditionKind>().ToList();
         if (kinds.Count == 0)
             return;
+        // حقول الفواتير هي نفسها حقول الطلبيات
+        if (kinds.Contains(SavedConditionKind.Bill))
+            kinds.Add(SavedConditionKind.Order);
         var numbers = (await store.GetConditionNumbersAsync(group.TableName, ct))
             .Where(n => field is null || n.Key.Equals(field.ColumnName, StringComparison.OrdinalIgnoreCase)).Select(n => n.Value).ToList();
         if (await conditions.Query().FirstOrDefaultAsync(

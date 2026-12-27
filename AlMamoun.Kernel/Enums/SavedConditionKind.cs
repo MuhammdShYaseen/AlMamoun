@@ -7,5 +7,7 @@ public enum SavedConditionKind
     Customer = 23,
     /// <summary>فواتير، والشرط على كل قلم منها</summary>
     Bill = 40,
+    /// <summary>طلبيات، والشرط على كل قلم منها</summary>
+    Order = 60,
     Voucher = 70
 }

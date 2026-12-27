@@ -77,7 +77,7 @@ public sealed class ReportService(
             from d in b.Adjustments
             join t in billTypes.Query() on b.BillTypeId equals t.Id
             join a in accounts.Query() on d.AccountId equals a.Id
-            where accountIds == null || accountIds.Contains(a.Id)
+            where (accountIds == null || accountIds.Contains(a.Id)) && (billTypeId != null || (t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder))
             orderby b.Date, b.Number, d.Number
             select new
             {
