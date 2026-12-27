@@ -42,6 +42,7 @@ public sealed class BillService(
     MaterialParts parts,
     BillOffers offers,
     BillLoyalty loyalty,
+    BillLetterCosts letterCosts,
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
@@ -64,6 +65,7 @@ public sealed class BillService(
         var materials = await stock.LoadMaterialsAsync(b, ct);
         var serials = await stock.GetSerialsAsync(id, ct);
         var contracts = await offers.GetContractsAsync(b.Items.Select(i => i.Id), ct);
+        var costs = BillLetterCosts.SharesOf(await letterCosts.LoadAsync(id, ct), b, m => materials[m], strict: false);
         var hasEntry = await sources.Query().AnyAsync(s => s.SourceId == id, ct);
 
         return new BillResponse(b.Id, b.Number, b.Date, type.Id, LocalName.Of(type.Name, type.LatinName), b.CustomerId, b.CustomerName,
@@ -74,10 +76,11 @@ public sealed class BillService(
                 var m = materials[i.MaterialId];
                 var contract = contracts.GetValueOrDefault(i.Id);
                 return new BillItemResponse(i.Number, m.Id, m.Code, LocalName.Of(m.Name, m.LatinName), i.Unit, i.QuantityInUnit(m),
-                    i.BonusInUnit(m), i.Price, i.Discount, i.Extra, i.VatRatio, i.Vat, i.Profits, b.StoreOf(i),
+                    i.BonusInUnit(m), i.Price, i.Discount, Bill.ExtraWithoutCosts(i, costs.GetValueOrDefault(i.Id)), i.VatRatio, i.Vat, i.Profits, b.StoreOf(i),
                     i.ExpireDate == Entity.NoDate ? null : i.ExpireDate,
                     [.. serials.Where(s => s.Movements.Any(x => x.BillItemId == i.Id)).Select(s => s.Value)], i.Notes, i.ClassName,
-                    i.SpecialOfferId == Guid.Empty ? null : i.SpecialOfferId, i.SpecialOfferGroup, contract?.ContractItemId, contract?.Discount ?? 0);
+                    i.SpecialOfferId == Guid.Empty ? null : i.SpecialOfferId, i.SpecialOfferGroup, contract?.ContractItemId, contract?.Discount ?? 0,
+                    costs.GetValueOrDefault(i.Id));
             })],
             [.. b.Adjustments.OrderBy(a => a.Number).Select(a =>
                 new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
@@ -306,7 +309,7 @@ public sealed class BillService(
     {
         if (bill.IsPosted)
             await stock.UnpostAsync(bill, type, ct);
-        bill.EnsureCanDelete(isLetterOfCreditBill: false, isGeneratedFromAssembly);
+        bill.EnsureCanDelete(await letterCosts.IsLinkedAsync(bill.Id, ct), isGeneratedFromAssembly);
 
         var id = bill.Id;
         await ledger.DeleteByDocumentAsync(id, ct);
@@ -314,6 +317,7 @@ public sealed class BillService(
         await offers.RemoveContractsAsync(bill.Items.Select(i => i.Id), ct);
         await distributions.DeleteAsync(id, ct);
         await loyalty.RemoveByBillAsync(id, ct);
+        await letterCosts.RemoveAsync(id, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
@@ -327,15 +331,28 @@ public sealed class BillService(
     /// <summary>يحذف بعض أقلام الفاتورة، ويعيد ترحيلها وقيدها كما كانا.</summary>
     internal async Task<IReadOnlyList<DomainWarning>> RemoveItemsAsync(Bill bill, BillType type, IReadOnlySet<Guid> itemIds, CancellationToken ct)
     {
+        // الكلف موزّعة على أقلام الفاتورة كلها، فلا يخرج بعضها قبل فك الربط
+        if (await letterCosts.IsLinkedAsync(bill.Id, ct))
+            throw new DomainException("LetterOfCreditBill", Messages.BillLinkedToLetterOfCredit, bill.Number);
+        return await ReworkAsync(bill, type, async _ =>
+        {
+            await stock.RemoveSerialsAsync(bill.Id, ct, itemIds);
+            await offers.RemoveContractsAsync(itemIds, ct);
+            foreach (var itemId in itemIds)
+                bill.RemoveItem(itemId);
+        }, ct);
+    }
+
+    /// <summary>يفك ترحيل الفاتورة وقيدها، ويغيّر أقلامها، ثم يعيدهما كما كانا.</summary>
+    internal async Task<IReadOnlyList<DomainWarning>> ReworkAsync(
+        Bill bill, BillType type, Func<Func<Guid, Material>, Task> change, CancellationToken ct)
+    {
+        var materials = await stock.LoadMaterialsAsync(bill, ct);
         var wasPosted = bill.IsPosted;
         if (wasPosted)
             await stock.UnpostAsync(bill, type, ct);
         var entryNumber = await ledger.DeleteByDocumentAsync(bill.Id, ct);
-        await stock.RemoveSerialsAsync(bill.Id, ct, itemIds);
-        await offers.RemoveContractsAsync(itemIds, ct);
-        var materials = await stock.LoadMaterialsAsync(bill, ct);
-        foreach (var itemId in itemIds)
-            bill.RemoveItem(itemId);
+        await change(id => materials[id]);
         bill.CalculateVat(type, id => materials[id]);
         await loyalty.FollowAsync(bill, type, ct);
         await unitOfWork.SaveChangesAsync(ct);
@@ -453,6 +470,7 @@ public sealed class BillService(
                 currencyId: currencyId, costCenterId: bill.CostCenterId, contraAccountId: a.ContraAccountId));
 
         type.EnsureAccepts(bill);
+        await letterCosts.AddToAsync(bill, id => materials[id], ct);
         bill.CalculateVat(type, id => materials[id]);
         await distributions.SetAsync(bill.Id, request.Distributions, DistributionFields, ct);
         foreach (var (item, line) in items)

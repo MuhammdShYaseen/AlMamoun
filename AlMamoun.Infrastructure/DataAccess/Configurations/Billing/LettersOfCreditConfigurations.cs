@@ -32,6 +32,7 @@ public class LetterOfCreditBillTypeConfiguration : IEntityTypeConfiguration<Lett
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
         builder.Column(x => x.SortNumber, "SortNum", "int", "(0)");
         builder.Column(x => x.BillTypeId, "BillTypeGUID", "uniqueidentifier", "0x00");
+        builder.Children(x => x.Fields, x => x.LetterOfCreditBillTypeId);
     }
 }
 
@@ -45,9 +46,9 @@ public class LetterOfCreditFieldConfiguration : IEntityTypeConfiguration<LetterO
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
-        builder.Column(x => x.ParentId, "ParentGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.FieldId, "FieldId", "int", "(0)");
-        builder.Column(x => x.Ord, "Ord", "int", "(0)");
+        builder.Column(x => x.LetterOfCreditBillTypeId, "ParentGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.Method, "FieldId", "int", "(0)");
+        builder.Column(x => x.Number, "Ord", "int", "(0)");
     }
 }
 

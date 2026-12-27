@@ -61,6 +61,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDiscountTypeService>(p => p.GetRequiredService<DiscountTypeService>());
         services.AddScoped<IDiscountCardService, DiscountCardService>();
         services.AddScoped<ILoyaltyService, LoyaltyService>();
+        services.AddScoped<ILetterOfCreditService, LetterOfCreditService>();
         services.AddScoped<ISpecialOfferService, SpecialOfferService>();
         services.AddScoped<IOfferContractService, OfferContractService>();
         services.AddScoped<IBillCopyService, BillCopyService>();
@@ -102,6 +103,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BillStock>();
         services.AddScoped<BillOffers>();
         services.AddScoped<BillLoyalty>();
+        services.AddScoped<BillLetterCosts>();
         services.AddScoped<OfferScope>();
         services.AddScoped<OfferProposer>();
         services.AddScoped<StockOnHand>();

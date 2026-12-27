@@ -211,6 +211,26 @@ public class Bill : AggregateRoot, IBranchDocument
         Vat = _items.Sum(i => i.Vat);
     }
 
+    /// <summary>إضافة القلم دون حصته من كلف الاعتماد. فرق التقريب في الحصص لا يُعدّ إضافة. المصدر: repDailyTurnOver.</summary>
+    public static decimal ExtraWithoutCosts(BillItem item, decimal costs)
+    {
+        if (costs == 0)
+            return item.Extra;
+        // الحصة كسر طويل، وإضافة القلم مخزّنة بـ 15 رقماً، فيبقى من طرحهما كسر لا معنى له
+        var extra = Math.Round(item.Extra - costs, 6);
+        return Math.Abs(extra) < Tolerance.Price ? 0 : extra;
+    }
+
+    /// <summary>يستبدل حصص الأقلام من كلف الاعتماد داخل إضافاتها. يلزم بعدها CalculateVat.</summary>
+    /// <param name="before">الحصة السابقة لكل قلم.</param>
+    /// <param name="after">الحصة الجديدة لكل قلم.</param>
+    public void ReplaceCosts(IReadOnlyDictionary<Guid, decimal> before, IReadOnlyDictionary<Guid, decimal> after)
+    {
+        EnsureNotPosted();
+        foreach (var item in _items)
+            item.SetExtra(ExtraWithoutCosts(item, before.GetValueOrDefault(item.Id)) + after.GetValueOrDefault(item.Id));
+    }
+
     /// <summary>
     /// يعيد تسعير أقلام فاتورة إخراج بكلفتها، ولو كانت مرحّلة: الكميات لا تتغير، والربح هو ما يزيد على الكلفة. المصدر: repFirstInFirstOut.
     /// </summary>

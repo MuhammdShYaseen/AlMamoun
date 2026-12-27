@@ -1483,4 +1483,31 @@
   <data name="Entity_LoyaltyPointTransaction" xml:space="preserve">
     <value>حركة النقاط</value>
   </data>
+  <data name="LetterOfCreditFieldRepeated" xml:space="preserve">
+    <value>بند الكلفة "{0}" مكرر.</value>
+  </data>
+  <data name="LetterOfCreditFieldInUse" xml:space="preserve">
+    <value>لبند الكلفة "{0}" قيم في فواتير، فلا يمكن حذفه ولا تغيير طريقة توزيعه.</value>
+  </data>
+  <data name="LetterOfCreditMethodInvalid" xml:space="preserve">
+    <value>طريقة توزيع بند الكلفة "{0}" غير معروفة.</value>
+  </data>
+  <data name="LetterOfCreditValueNegative" xml:space="preserve">
+    <value>لا تكون قيمة الكلفة سالبة.</value>
+  </data>
+  <data name="LetterOfCreditNoBasis" xml:space="preserve">
+    <value>لا يمكن توزيع بند الكلفة "{0}": ليس في الفاتورة قلم له سعر ورقم يُوزَّع عليه.</value>
+  </data>
+  <data name="LetterOfCreditTypeMissing" xml:space="preserve">
+    <value>ليس لنمط الفاتورة "{0}" نمط اعتماد.</value>
+  </data>
+  <data name="LetterOfCreditValueRepeated" xml:space="preserve">
+    <value>أُرسل بند الكلفة "{0}" أكثر من مرة.</value>
+  </data>
+  <data name="Entity_LetterOfCreditBillType" xml:space="preserve">
+    <value>نمط الاعتماد</value>
+  </data>
+  <data name="Entity_LetterOfCreditBill" xml:space="preserve">
+    <value>كلف اعتماد الفاتورة</value>
+  </data>
 </root>

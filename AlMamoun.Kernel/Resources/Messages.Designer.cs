@@ -3692,5 +3692,59 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_LoyaltyPointTransaction", resourceCulture);
             }
         }
+
+        public static string LetterOfCreditFieldRepeated {
+            get {
+                return ResourceManager.GetString("LetterOfCreditFieldRepeated", resourceCulture);
+            }
+        }
+
+        public static string LetterOfCreditFieldInUse {
+            get {
+                return ResourceManager.GetString("LetterOfCreditFieldInUse", resourceCulture);
+            }
+        }
+
+        public static string LetterOfCreditMethodInvalid {
+            get {
+                return ResourceManager.GetString("LetterOfCreditMethodInvalid", resourceCulture);
+            }
+        }
+
+        public static string LetterOfCreditValueNegative {
+            get {
+                return ResourceManager.GetString("LetterOfCreditValueNegative", resourceCulture);
+            }
+        }
+
+        public static string LetterOfCreditNoBasis {
+            get {
+                return ResourceManager.GetString("LetterOfCreditNoBasis", resourceCulture);
+            }
+        }
+
+        public static string LetterOfCreditTypeMissing {
+            get {
+                return ResourceManager.GetString("LetterOfCreditTypeMissing", resourceCulture);
+            }
+        }
+
+        public static string LetterOfCreditValueRepeated {
+            get {
+                return ResourceManager.GetString("LetterOfCreditValueRepeated", resourceCulture);
+            }
+        }
+
+        public static string Entity_LetterOfCreditBillType {
+            get {
+                return ResourceManager.GetString("Entity_LetterOfCreditBillType", resourceCulture);
+            }
+        }
+
+        public static string Entity_LetterOfCreditBill {
+            get {
+                return ResourceManager.GetString("Entity_LetterOfCreditBill", resourceCulture);
+            }
+        }
     }
 }

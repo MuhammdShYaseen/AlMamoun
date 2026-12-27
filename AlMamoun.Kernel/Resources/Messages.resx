@@ -1483,4 +1483,31 @@
   <data name="Entity_LoyaltyPointTransaction" xml:space="preserve">
     <value>Points movement</value>
   </data>
+  <data name="LetterOfCreditFieldRepeated" xml:space="preserve">
+    <value>The cost item "{0}" appears more than once.</value>
+  </data>
+  <data name="LetterOfCreditFieldInUse" xml:space="preserve">
+    <value>The cost item "{0}" has values in bills, so it cannot be deleted and its method cannot be changed.</value>
+  </data>
+  <data name="LetterOfCreditMethodInvalid" xml:space="preserve">
+    <value>The apportionment method of the cost item "{0}" is not known.</value>
+  </data>
+  <data name="LetterOfCreditValueNegative" xml:space="preserve">
+    <value>A cost value cannot be negative.</value>
+  </data>
+  <data name="LetterOfCreditNoBasis" xml:space="preserve">
+    <value>The cost item "{0}" cannot be apportioned: no priced item in the bill has a number to apportion by.</value>
+  </data>
+  <data name="LetterOfCreditTypeMissing" xml:space="preserve">
+    <value>The bill type "{0}" has no letter of credit type.</value>
+  </data>
+  <data name="LetterOfCreditValueRepeated" xml:space="preserve">
+    <value>The cost item "{0}" was sent more than once.</value>
+  </data>
+  <data name="Entity_LetterOfCreditBillType" xml:space="preserve">
+    <value>Letter of credit type</value>
+  </data>
+  <data name="Entity_LetterOfCreditBill" xml:space="preserve">
+    <value>Letter of credit costs of the bill</value>
+  </data>
 </root>

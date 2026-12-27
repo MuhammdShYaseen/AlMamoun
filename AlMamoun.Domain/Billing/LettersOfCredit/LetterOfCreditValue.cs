@@ -1,28 +1,24 @@
 ﻿namespace AlMamoun.Domain.Billing.LettersOfCredit;
 
-/// <summary>قيمة حقل الكلفة لفاتورة. الجدول: lbf000</summary>
+/// <summary>قيمة بند كلفة لفاتورة. الجدول: lbf000</summary>
 public class LetterOfCreditValue : AggregateRoot
 {
     public Guid BillId { get; private set; }  // BillGUID
     public Guid LetterOfCreditFieldId { get; private set; }  // LBtFieldGUID
+    /// <summary>بالعملة الأساسية، كمبالغ الفاتورة كلها.</summary>
     public decimal Value { get; private set; }  // Val
     public Guid CurrencyId { get; private set; }  // CurrencyGUID
     public decimal CurrencyRate { get; private set; }  // CurrencyVal
 
     private LetterOfCreditValue() { }
 
-    public LetterOfCreditValue(Guid billId, Guid letterOfCreditFieldId)
+    public LetterOfCreditValue(Guid billId, Guid letterOfCreditFieldId, decimal value, Guid currencyId, decimal currencyRate)
     {
+        Ensure(value >= 0, "LetterOfCreditValue", Messages.LetterOfCreditValueNegative);
         BillId = NotEmpty(billId);
         LetterOfCreditFieldId = NotEmpty(letterOfCreditFieldId);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        decimal? value = null, Guid? currencyId = null, decimal? currencyRate = null)
-    {
-        Value = value ?? Value;
-        CurrencyId = currencyId ?? CurrencyId;
-        CurrencyRate = currencyRate ?? CurrencyRate;
+        Value = value;
+        CurrencyId = currencyId;
+        CurrencyRate = currencyRate;
     }
 }

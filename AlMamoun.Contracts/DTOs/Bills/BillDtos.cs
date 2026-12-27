@@ -17,6 +17,7 @@ public sealed record BillItemRequest
     public decimal BonusQuantity { get; init; }
     /// <summary>حسم القلم كله، لا حسم الوحدة.</summary>
     public decimal Discount { get; init; }
+    /// <summary>إضافة القلم كله، دون كلف الاعتماد: هذه تُحسب من قيمها وتُضاف إليها عند الحفظ.</summary>
     public decimal Extra { get; init; }
     /// <summary>نسبة الضريبة. إذا لم تُرسل تؤخذ من بطاقة المادة.</summary>
     public decimal? VatRatio { get; init; }
@@ -87,11 +88,13 @@ public sealed record BillNotesRequest
 /// <param name="Number">رقم القلم في الفاتورة.</param>
 public sealed record BillItemNote(int Number, string Notes);
 
+/// <param name="Extra">إضافة القلم نفسه، دون حصته من كلف الاعتماد.</param>
+/// <param name="LetterOfCreditCosts">حصته من كلف الاعتماد، وهي داخلة في TotalExtra.</param>
 public sealed record BillItemResponse(
     int Number, Guid MaterialId, string MaterialCode, string MaterialName, MaterialUnit Unit, decimal Quantity,
     decimal BonusQuantity, decimal Price, decimal Discount, decimal Extra, decimal VatRatio, decimal Vat, decimal Profits,
     Guid StoreId, DateTime? ExpireDate, IReadOnlyList<string> SerialNumbers, string Notes, string Class, Guid? SpecialOfferLineId,
-    int SpecialOfferGroup, Guid? ContractItemId, decimal ContractDiscount);
+    int SpecialOfferGroup, Guid? ContractItemId, decimal ContractDiscount, decimal LetterOfCreditCosts);
 
 public sealed record BillAdjustmentResponse(Guid AccountId, decimal Discount, decimal Extra, Guid ContraAccountId, string Notes);
 

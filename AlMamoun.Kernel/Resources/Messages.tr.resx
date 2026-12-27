@@ -1483,4 +1483,31 @@
   <data name="Entity_LoyaltyPointTransaction" xml:space="preserve">
     <value>Puan hareketi</value>
   </data>
+  <data name="LetterOfCreditFieldRepeated" xml:space="preserve">
+    <value>"{0}" maliyet kalemi birden fazla kez yer alıyor.</value>
+  </data>
+  <data name="LetterOfCreditFieldInUse" xml:space="preserve">
+    <value>"{0}" maliyet kaleminin faturalarda değerleri var; silinemez ve dağıtım yöntemi değiştirilemez.</value>
+  </data>
+  <data name="LetterOfCreditMethodInvalid" xml:space="preserve">
+    <value>"{0}" maliyet kaleminin dağıtım yöntemi bilinmiyor.</value>
+  </data>
+  <data name="LetterOfCreditValueNegative" xml:space="preserve">
+    <value>Maliyet değeri negatif olamaz.</value>
+  </data>
+  <data name="LetterOfCreditNoBasis" xml:space="preserve">
+    <value>"{0}" maliyet kalemi dağıtılamıyor: faturada fiyatı ve dağıtıma esas sayısı olan kalem yok.</value>
+  </data>
+  <data name="LetterOfCreditTypeMissing" xml:space="preserve">
+    <value>"{0}" fatura türünün akreditif türü yok.</value>
+  </data>
+  <data name="LetterOfCreditValueRepeated" xml:space="preserve">
+    <value>"{0}" maliyet kalemi birden fazla kez gönderildi.</value>
+  </data>
+  <data name="Entity_LetterOfCreditBillType" xml:space="preserve">
+    <value>Akreditif türü</value>
+  </data>
+  <data name="Entity_LetterOfCreditBill" xml:space="preserve">
+    <value>Faturanın akreditif maliyetleri</value>
+  </data>
 </root>
