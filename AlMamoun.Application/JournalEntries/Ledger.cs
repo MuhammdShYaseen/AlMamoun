@@ -18,6 +18,7 @@ public sealed class Ledger(
     IRepository<CostCenter> costCenters,
     IRepository<CostCenterItem> costCenterItems,
     IRepository<DistributionRatioOverride> documentRatios,
+    IRepository<AccountReconciliation> reconciliations,
     BranchAccess branches)
 {
     /// <summary>
@@ -88,7 +89,11 @@ public sealed class Ledger(
     {
         var data = await LoadForAsync(entry, ct);
         await branches.EnsureCardsAllowedAsync(entry.BranchId, entry.Lines.Select(l => l.AccountId).Distinct().Select(data.FindAccount).OfType<IBranchCard>(), ct);
-        return data.Posting.Post(entry, DateTime.Now, type, voucherAccountId);
+        var warnings = data.Posting.Post(entry, DateTime.Now, type, voucherAccountId);
+        var accountIds = entry.Lines.Select(l => l.AccountId).Distinct().ToList();
+        var checkedTo = await reconciliations.Query().Where(r => accountIds.Contains(r.AccountId)).GroupBy(r => r.AccountId)
+            .Select(g => new { g.Key, Date = g.Max(r => r.CheckedToDate) }).ToDictionaryAsync(g => g.Key, g => g.Date, ct);
+        return [.. warnings, .. AccountReconciliation.CheckPosting(entry, checkedTo, data.FindAccount)];
     }
 
     internal async Task UnpostAsync(JournalEntry entry, CancellationToken ct) =>

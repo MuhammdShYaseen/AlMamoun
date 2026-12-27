@@ -1576,4 +1576,19 @@
   <data name="BillHasCheques" xml:space="preserve">
     <value>Fatura {0} silinemez, çünkü evrakları üzerinde işlemler yapılmış.</value>
   </data>
+  <data name="EntryBeforeReconciliation" xml:space="preserve">
+    <value>{0} hesabı {1} tarihine kadar mutabık; bu fiş o tarihten önceki bakiyeyi değiştiriyor.</value>
+  </data>
+  <data name="ReconciliationExists" xml:space="preserve">
+    <value>{0} hesabının {1} tarihine kadar zaten mutabakatı var.</value>
+  </data>
+  <data name="ReconciliationAmountsNegative" xml:space="preserve">
+    <value>Mutabakatın borç ve alacağı negatif olamaz.</value>
+  </data>
+  <data name="DebtAgePeriodsInvalid" xml:space="preserve">
+    <value>Dönem sayısı 1 ile {0} arasında, dönem uzunluğu en az bir gün olmalıdır.</value>
+  </data>
+  <data name="Entity_AccountReconciliation" xml:space="preserve">
+    <value>Hesap mutabakatı</value>
+  </data>
 </root>

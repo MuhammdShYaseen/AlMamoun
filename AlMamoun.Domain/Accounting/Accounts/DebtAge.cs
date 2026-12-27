@@ -1,25 +1,28 @@
 ﻿namespace AlMamoun.Domain.Accounting.Accounts;
 
-/// <summary>عمر دين مرحّل من ملف سابق. الجدول: Ages000</summary>
+/// <summary>
+/// جزء من رصيد افتتاحي بتاريخه الأصلي في الملف السابق. يكتبه تدوير السنة، حتى لا يصير عمر الديون كلها من أول السنة. الجدول: Ages000
+/// </summary>
 public class DebtAge : AggregateRoot
 {
+    /// <summary>سطر القيد الافتتاحي، أو قلم فاتورة أول المدة.</summary>
     public Guid ReferenceId { get; private set; }  // RefGUID
     public DateTime Date { get; private set; } = NoDate;
+    /// <summary>بالعملة الأساسية، وللبضاعة كمية.</summary>
     public decimal Value { get; private set; }  // Val
     public Guid CurrencyId { get; private set; }  // CurrencyGUID
     public decimal CurrencyRate { get; private set; }  // CurrencyVal
-    public int Type { get; private set; }
+    public DebtAgeType Type { get; private set; }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        Guid? referenceId = null, DateTime? date = null, decimal? value = null, Guid? currencyId = null,
-        decimal? currencyRate = null, int? type = null)
+    private DebtAge() { }
+
+    public DebtAge(DebtAgeType type, Guid referenceId, DateTime date, decimal value, Guid currencyId = default, decimal currencyRate = 0)
     {
-        ReferenceId = referenceId ?? ReferenceId;
-        Date = date ?? Date;
-        Value = value ?? Value;
-        CurrencyId = currencyId ?? CurrencyId;
-        CurrencyRate = currencyRate ?? CurrencyRate;
-        Type = type ?? Type;
+        Type = type;
+        ReferenceId = NotEmpty(referenceId);
+        Date = date;
+        Value = value;
+        CurrencyId = currencyId;
+        CurrencyRate = currencyRate;
     }
 }

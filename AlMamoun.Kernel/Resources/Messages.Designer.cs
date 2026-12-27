@@ -3878,5 +3878,35 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("BillHasCheques", resourceCulture);
             }
         }
+
+        public static string EntryBeforeReconciliation {
+            get {
+                return ResourceManager.GetString("EntryBeforeReconciliation", resourceCulture);
+            }
+        }
+
+        public static string ReconciliationExists {
+            get {
+                return ResourceManager.GetString("ReconciliationExists", resourceCulture);
+            }
+        }
+
+        public static string ReconciliationAmountsNegative {
+            get {
+                return ResourceManager.GetString("ReconciliationAmountsNegative", resourceCulture);
+            }
+        }
+
+        public static string DebtAgePeriodsInvalid {
+            get {
+                return ResourceManager.GetString("DebtAgePeriodsInvalid", resourceCulture);
+            }
+        }
+
+        public static string Entity_AccountReconciliation {
+            get {
+                return ResourceManager.GetString("Entity_AccountReconciliation", resourceCulture);
+            }
+        }
     }
 }

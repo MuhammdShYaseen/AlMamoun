@@ -1576,4 +1576,19 @@
   <data name="BillHasCheques" xml:space="preserve">
     <value>لا يمكن حذف الفاتورة {0} لأن على أوراقها المالية عمليات.</value>
   </data>
+  <data name="EntryBeforeReconciliation" xml:space="preserve">
+    <value>الحساب {0} مُطابَق حتى {1}، وهذا القيد يغيّر رصيده قبل ذلك التاريخ.</value>
+  </data>
+  <data name="ReconciliationExists" xml:space="preserve">
+    <value>للحساب {0} مطابقة أصلاً حتى {1}.</value>
+  </data>
+  <data name="ReconciliationAmountsNegative" xml:space="preserve">
+    <value>لا يقبل مدين المطابقة ودائنها قيمة سالبة.</value>
+  </data>
+  <data name="DebtAgePeriodsInvalid" xml:space="preserve">
+    <value>عدد الفترات من 1 إلى {0}، وطول الفترة يوم على الأقل.</value>
+  </data>
+  <data name="Entity_AccountReconciliation" xml:space="preserve">
+    <value>مطابقة الحساب</value>
+  </data>
 </root>

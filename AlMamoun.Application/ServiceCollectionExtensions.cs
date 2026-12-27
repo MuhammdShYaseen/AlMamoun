@@ -59,6 +59,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IJournalEntryService, JournalEntryService>();
         services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<IDebtSettlementService, DebtSettlementService>();
+        services.AddScoped<IAccountReconciliationService, AccountReconciliationService>();
+        services.AddScoped<IDebtAgeService, DebtAgeService>();
         services.AddScoped<IPaymentTermService, PaymentTermService>();
         services.AddScoped<IDueBillService, DueBillService>();
         services.AddScoped<IBillService>(p => p.GetRequiredService<BillService>());

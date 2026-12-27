@@ -1576,4 +1576,19 @@
   <data name="BillHasCheques" xml:space="preserve">
     <value>Bill {0} cannot be deleted because operations were made on its commercial papers.</value>
   </data>
+  <data name="EntryBeforeReconciliation" xml:space="preserve">
+    <value>Account {0} was reconciled up to {1}, and this entry changes its balance before that date.</value>
+  </data>
+  <data name="ReconciliationExists" xml:space="preserve">
+    <value>Account {0} already has a reconciliation up to {1}.</value>
+  </data>
+  <data name="ReconciliationAmountsNegative" xml:space="preserve">
+    <value>The debit and credit of a reconciliation cannot be negative.</value>
+  </data>
+  <data name="DebtAgePeriodsInvalid" xml:space="preserve">
+    <value>The number of periods must be from 1 to {0}, and each must be at least one day.</value>
+  </data>
+  <data name="Entity_AccountReconciliation" xml:space="preserve">
+    <value>Account reconciliation</value>
+  </data>
 </root>

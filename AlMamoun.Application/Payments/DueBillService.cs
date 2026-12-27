@@ -5,7 +5,6 @@ using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
-using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
@@ -27,8 +26,6 @@ public sealed class DueBillService(
     IRepository<CostCenter> costCenters,
     IRepository<JournalEntry> entries,
     IRepository<Account> accounts,
-    IRepository<Currency> currencyCards,
-    IRepository<CurrencyRate> rates,
     BillDebts debts,
     DebtLinks links,
     Ledger ledger,
@@ -110,7 +107,7 @@ public sealed class DueBillService(
         var dueOf = (await ofBills.Where(t => query.Any(b => b.Id == t.OwnerId)).Select(t => new { t.OwnerId, t.DueDate }).ToListAsync(ct))
             .DistinctBy(t => t.OwnerId).ToDictionary(t => t.OwnerId, t => t.DueDate);
         var debtOf = await debts.LoadAsync(query.Select(b => b.Id), found.ToDictionary(x => x.Bill.Id, x => x.Bill.CustomerAccountId), ct);
-        var convert = await ConverterAsync(f.CurrencyId, ct);
+        var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         return found.ConvertAll(x =>
         {
             var b = x.Bill;
@@ -148,7 +145,7 @@ public sealed class DueBillService(
             .Select(c => new { c.Id, c.AccountId, c.CustomerName, c.Number }).OrderBy(c => c.Number).ToListAsync(ct)).ToLookup(c => c.AccountId);
         var names = await types.Query().Select(t => new { t.Id, t.Name, t.LatinName }).ToDictionaryAsync(t => t.Id, t => LocalName.Of(t.Name, t.LatinName), ct);
         var centers = f.CostCenterId is { } costCenterId ? await scope.OfCostCenterAsync(costCenterId, ct) : null;
-        var convert = await ConverterAsync(f.CurrencyId, ct);
+        var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var (first, next) = PeriodOf(f);
         return [.. found.Select(x =>
         {
@@ -170,15 +167,6 @@ public sealed class DueBillService(
 
     private static SettlementState StateOf(BillDebts.Debt debt) =>
         debt.Remaining <= Tolerance.Price ? SettlementState.Settled : debt.Settled > Tolerance.Price ? SettlementState.Partial : SettlementState.Open;
-
-    private async Task<Func<decimal, Guid, decimal, DateTime, decimal>> ConverterAsync(Guid? currencyId, CancellationToken ct)
-    {
-        if (currencyId is not { } id || id == Guid.Empty)
-            return (amount, _, _, _) => amount;
-        var target = await currencyCards.GetRequiredAsync(id, ct);
-        var history = await rates.Query().AsNoTracking().Where(r => r.CurrencyId == id).ToListAsync(ct);
-        return (amount, own, rate, date) => CurrencyConverter.FromBase(amount, own, rate, target, date, history);
-    }
 
     // ── التنبيه ──────────────────────────────────────────────────────────────
 

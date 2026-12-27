@@ -154,6 +154,18 @@ public sealed class CurrencyService(
         return (currency.Id, rate.Value);
     }
 
+    /// <summary>
+    /// دالة تحوّل مبلغاً مخزّناً بالعملة الأساسية: المبلغ، ثم عملة سطره وسعره وتاريخه. دون عملة مطلوبة يبقى المبلغ كما هو.
+    /// </summary>
+    internal async Task<Func<decimal, Guid, decimal, DateTime, decimal>> ConverterAsync(Guid? currencyId, CancellationToken ct)
+    {
+        if (currencyId is not { } id || id == Guid.Empty)
+            return (amount, _, _, _) => amount;
+        var target = await currencies.GetRequiredAsync(id, ct);
+        var history = await rates.Query().AsNoTracking().Where(r => r.CurrencyId == id).ToListAsync(ct);
+        return (amount, own, rate, date) => CurrencyConverter.FromBase(amount, own, rate, target, date, history);
+    }
+
     private static void Apply(Currency currency, CurrencyRequest request)
     {
         if (request.Rate is { } rate)
