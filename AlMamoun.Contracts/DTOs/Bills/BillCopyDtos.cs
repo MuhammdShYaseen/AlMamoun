@@ -20,6 +20,8 @@ public sealed record BillSelection
     public Guid? CustomerConditionId { get; init; }
     /// <summary>يستثني الفواتير التي بلا زبون.</summary>
     public bool WithCustomerOnly { get; init; }
+    /// <summary>الفواتير التي بلا زبون وحدها، كفواتير النقد اليومية.</summary>
+    public bool WithoutCustomerOnly { get; init; }
     /// <summary>مستودع الفاتورة. يشمل ما تحته.</summary>
     public Guid? StoreId { get; init; }
     public Guid? BranchId { get; init; }
@@ -68,6 +70,14 @@ public sealed record BillCollectRequest : BillCopyRequest
     public bool Daily { get; init; }
     /// <summary>إذا لم يُرسل فهو اليوم.</summary>
     public DateTime? Date { get; init; }
+    /// <summary>زبون الفواتير المجمّعة بدل زبائن الأصل. وما اختلف فيه وحده لا يمنع التجميع، ومثله الحقول الثلاثة التالية.</summary>
+    public Guid? ToCustomerId { get; init; }
+    /// <summary>الحساب الذي تُسجّل عليه.</summary>
+    public Guid? ToAccountId { get; init; }
+    /// <summary>مستودع الفواتير المجمّعة وكل أقلامها.</summary>
+    public Guid? ToStoreId { get; init; }
+    /// <summary>مركز كلفة الفواتير المجمّعة وكل أقلامها.</summary>
+    public Guid? ToCostCenterId { get; init; }
 }
 
 public sealed record BillCopyResult(IReadOnlyList<NewBill> Bills, IReadOnlyList<DomainWarning> Warnings);

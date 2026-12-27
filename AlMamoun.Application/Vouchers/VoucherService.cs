@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Payments;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Contracts.DTOs.Vouchers;
@@ -18,6 +19,7 @@ public sealed class VoucherService(
     ConditionFilter conditions,
     CustomFieldEditor customFields,
     Ledger ledger,
+    DebtLinks debtLinks,
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
@@ -44,7 +46,7 @@ public sealed class VoucherService(
             voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
             await vouchers.AddAsync(voucher, ct);
             await customFields.SaveAsync(CustomFieldTarget.Voucher, voucher.Id, request.CustomFields, isNew: true, ct, type.Id);
-            return await SaveAsync(voucher, type, request, null, ct);
+            return await SaveAsync(voucher, type, request, null, [], ct);
         }, ct);
 
     public Task<SaveResult> UpdateAsync(Guid id, VoucherRequest request, CancellationToken ct = default) =>
@@ -58,8 +60,9 @@ public sealed class VoucherService(
             if (isMoved || (request.Number is { } number && number != voucher.Number))
                 voucher.Update(branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
             await customFields.SaveAsync(CustomFieldTarget.Voucher, id, request.CustomFields, isNew: false, ct, type.Id);
+            var taken = await debtLinks.TakeAsync(await ledger.GetByDocumentAsync(id, ct), ct);
             var oldNumber = await ledger.DeleteByDocumentAsync(id, ct);
-            return await SaveAsync(voucher, type, request, isMoved ? null : oldNumber, ct);
+            return await SaveAsync(voucher, type, request, isMoved ? null : oldNumber, taken, ct);
         }, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
@@ -73,7 +76,7 @@ public sealed class VoucherService(
         }, ct);
 
     private async Task<SaveResult> SaveAsync(
-        PaymentVoucher voucher, JournalEntryType type, VoucherRequest request, int? entryNumber, CancellationToken ct)
+        PaymentVoucher voucher, JournalEntryType type, VoucherRequest request, int? entryNumber, IReadOnlyList<DebtLinks.Loose> links, CancellationToken ct)
     {
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId ?? type.DefaultCurrencyId, request.CurrencyRate, request.Date, ct);
         voucher.Update(date: request.Date, notes: request.Notes, accountId: request.AccountId ?? type.DefaultAccountId,
@@ -87,7 +90,7 @@ public sealed class VoucherService(
             .Generate(voucher, type, lines, entryNumber ?? await ledger.NextNumberAsync(voucher.BranchId, ct));
 
         var warnings = await ledger.AddAsync(generated, type.AutoPost, ct, type, voucher.AccountId);
-        return new SaveResult(voucher.Id, voucher.Number, warnings);
+        return new SaveResult(voucher.Id, voucher.Number, [.. warnings, .. await debtLinks.RestoreAsync(links, generated.Entry, voucher.Id, ct)]);
     }
 
     private Task<int> NumberOrNextAsync(int? wanted, Guid typeId, Guid branchId, CancellationToken ct) =>

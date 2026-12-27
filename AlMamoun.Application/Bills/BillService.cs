@@ -2,6 +2,7 @@
 using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Payments;
 using AlMamoun.Application.Offers;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
@@ -43,6 +44,7 @@ public sealed class BillService(
     BillOffers offers,
     BillLoyalty loyalty,
     BillLetterCosts letterCosts,
+    DebtLinks debtLinks,
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
@@ -318,6 +320,7 @@ public sealed class BillService(
         await distributions.DeleteAsync(id, ct);
         await loyalty.RemoveByBillAsync(id, ct);
         await letterCosts.RemoveAsync(id, ct);
+        await debtLinks.RemoveByBillAsync(id, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
@@ -537,6 +540,6 @@ public sealed class BillService(
         var generated = new BillEntryGenerator(id => materials[id], (_, id) => special.GetValueOrDefault(id), data.Distribution,
                 id => assetAccounts.GetValueOrDefault(id), i => offerAccounts.GetValueOrDefault(i.Id))
             .Generate(bill, type, customer, taxes, number ?? await ledger.NextNumberAsync(bill.BranchId, ct));
-        return generated is null ? [] : await ledger.AddAsync(generated, type.AutoEntryPost, ct);
+        return generated is null ? [] : [.. await ledger.AddAsync(generated, type.AutoEntryPost, ct), .. await debtLinks.ReconnectAsync(bill, generated, ct)];
     }
 }

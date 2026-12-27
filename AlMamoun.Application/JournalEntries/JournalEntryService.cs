@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Payments;
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -19,6 +20,7 @@ public sealed class JournalEntryService(
     IRepository<Account> accounts,
     JournalEntrySelector selector,
     Ledger ledger,
+    DebtLinks debtLinks,
     CurrencyService currencies,
     BranchAccess branches,
     MainCards mainCards,
@@ -54,7 +56,7 @@ public sealed class JournalEntryService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var branchId = await branches.ResolveAsync(request.BranchId, Guid.Empty, ct);
-            return await AddAsync(request, branchId, await ledger.NumberOrNextAsync(request.Number, branchId, ct), null, ct);
+            return await AddAsync(request, branchId, await ledger.NumberOrNextAsync(request.Number, branchId, ct), null, [], ct);
         }, ct);
 
     public Task<SaveResult> ReplaceAsync(Guid id, JournalEntryRequest request, CancellationToken ct = default) =>
@@ -65,8 +67,9 @@ public sealed class JournalEntryService(
             var number = branchId == old.BranchId && (request.Number is null || request.Number == old.Number)
                 ? old.Number
                 : await ledger.NumberOrNextAsync(request.Number, branchId, ct);
+            var links = await debtLinks.TakeAsync([old], ct);
             await ledger.DeleteAsync(old, ct);
-            return await AddAsync(request, branchId, number, old, ct);
+            return await AddAsync(request, branchId, number, old, links, ct);
         }, ct);
 
     public Task UpdateNotesAsync(Guid id, EntryNotesRequest request, CancellationToken ct = default) =>
@@ -121,7 +124,7 @@ public sealed class JournalEntryService(
 
     /// <param name="old">القيد المستبدَل: يؤخذ منه ما لم يُرسل من حقول الرأس.</param>
     private async Task<SaveResult> AddAsync(
-        JournalEntryRequest request, Guid branchId, int number, JournalEntry? old, CancellationToken ct)
+        JournalEntryRequest request, Guid branchId, int number, JournalEntry? old, IReadOnlyList<DebtLinks.Loose> links, CancellationToken ct)
     {
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
         var entry = new JournalEntry(request.Date);
@@ -133,7 +136,8 @@ public sealed class JournalEntryService(
         await mainCards.EnsureCostCentersAllowedAsync(entry.Lines.Select(l => l.CostCenterId), ct);
 
         await entries.AddAsync(entry, ct);
-        return new SaveResult(entry.Id, number, request.Post ? await ledger.PostAsync(entry, ct) : []);
+        var warnings = await debtLinks.RestoreAsync(links, entry, entry.Id, ct);
+        return new SaveResult(entry.Id, number, request.Post ? [.. await ledger.PostAsync(entry, ct), .. warnings] : warnings);
     }
 
     /// <summary>المبالغ تُخزّن بالعملة الأساسية. السطر الذي لا يحدد عملته أو سعره يأخذهما من المستند.</summary>

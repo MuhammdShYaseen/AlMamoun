@@ -304,31 +304,36 @@ public class Bill : AggregateRoot, IBranchDocument
     public static Bill CopyOf(
         Bill source, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts, bool withAdjustments,
         Func<Guid, Material> findMaterial, out IReadOnlyList<TakenItem> taken) =>
-        Collect([source], type, date, parts, withAdjustments, findMaterial, merge: false, out taken);
+        Collect([source], type, date, parts, withAdjustments, findMaterial, merge: false, new CollectionTarget(), out taken);
+
+    /// <summary>ما يحل في الفاتورة المجمّعة محل قيم الفواتير الأصل. المصدر: prcCollectCashBills.</summary>
+    public sealed record CollectionTarget(
+        Guid? CustomerId = null, string? CustomerName = null, Guid? AccountId = null, Guid? StoreId = null, Guid? CostCenterId = null);
 
     /// <summary>
-    /// فاتورة واحدة من عدة فواتير لها CollectionKey نفسه. الأقلام المتطابقة تُجمع في قلم واحد، وكذلك الدفعات الأولى.
+    /// فاتورة واحدة من عدة فواتير لها CollectionKeyFor نفسه. الأقلام المتطابقة تُجمع في قلم واحد، وكذلك الدفعات الأولى.
     /// المصدر: prcCollectBillsinOneBill، الذي يأخذ أول دفعة وحدها فتضيع البقية.
     /// </summary>
     public static Bill CollectOf(
         IReadOnlyList<Bill> sources, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts,
-        Func<Guid, Material> findMaterial, out IReadOnlyList<TakenItem> taken) =>
-        Collect(sources, type, date, parts, withAdjustments: true, findMaterial, merge: true, out taken);
+        Func<Guid, Material> findMaterial, CollectionTarget target, out IReadOnlyList<TakenItem> taken) =>
+        Collect(sources, type, date, parts, withAdjustments: true, findMaterial, merge: true, target, out taken);
 
     /// <summary>الفواتير التي تتساوى فيها هذه القيم وحدها تُجمع معاً.</summary>
-    public object CollectionKey => (CustomerId, CustomerAccountId, CurrencyId, CurrencyRate, StoreId, BranchId, CostCenterId,
+    public object CollectionKeyFor(CollectionTarget target) => (target.CustomerId ?? CustomerId, target.AccountId ?? CustomerAccountId, CurrencyId,
+        CurrencyRate, target.StoreId ?? StoreId, BranchId, target.CostCenterId ?? CostCenterId,
         (PaymentMethod, ChequeTypeId, FirstPaymentAccountId), IsPosted);
 
     private static Bill Collect(
         IReadOnlyList<Bill> sources, BillType type, DateTime date, IReadOnlyDictionary<Guid, (decimal Quantity, decimal Bonus)?> parts,
-        bool withAdjustments, Func<Guid, Material> findMaterial, bool merge, out IReadOnlyList<TakenItem> taken)
+        bool withAdjustments, Func<Guid, Material> findMaterial, bool merge, CollectionTarget target, out IReadOnlyList<TakenItem> taken)
     {
         var first = sources[0];
         var bill = new Bill(type.Id, date)
         {
-            CustomerName = first.CustomerName, CustomerId = first.CustomerId, CustomerAccountId = first.CustomerAccountId,
-            CurrencyId = first.CurrencyId, CurrencyRate = first.CurrencyRate, StoreId = first.StoreId, BranchId = first.BranchId,
-            CostCenterId = first.CostCenterId, PaymentMethod = first.PaymentMethod, ChequeTypeId = first.ChequeTypeId,
+            CustomerName = target.CustomerName ?? first.CustomerName, CustomerId = target.CustomerId ?? first.CustomerId,
+            CustomerAccountId = target.AccountId ?? first.CustomerAccountId, CurrencyId = first.CurrencyId, CurrencyRate = first.CurrencyRate,
+            StoreId = target.StoreId ?? first.StoreId, BranchId = first.BranchId, CostCenterId = target.CostCenterId ?? first.CostCenterId, PaymentMethod = first.PaymentMethod, ChequeTypeId = first.ChequeTypeId,
             FirstPaymentAccountId = first.FirstPaymentAccountId, FirstPayment = sources.Sum(b => b.FirstPayment), Notes = first.Notes
         };
         if (sources.Count == 1)
@@ -343,6 +348,7 @@ public class Bill : AggregateRoot, IBranchDocument
             foreach (var item in wanted)
             {
                 var copy = item.CopyFor(type.VatSystem, findMaterial(item.MaterialId), parts[item.Id]);
+                copy.MoveTo(target.StoreId, target.CostCenterId);
                 if (merge && merged.TryGetValue(copy.MergeKey, out var same))
                     same.Merge(copy);
                 else

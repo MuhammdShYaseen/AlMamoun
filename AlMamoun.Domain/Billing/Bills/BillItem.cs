@@ -155,6 +155,12 @@ public class BillItem : Entity
 
     internal void SetVat(decimal vat) => Vat = vat;
 
+    internal void MoveTo(Guid? storeId, Guid? costCenterId)
+    {
+        StoreId = storeId ?? StoreId;
+        CostCenterId = costCenterId ?? CostCenterId;
+    }
+
     internal void SetExtra(decimal extra) => Extra = extra;
 
     internal void SetPrice(decimal price) => Price = price;

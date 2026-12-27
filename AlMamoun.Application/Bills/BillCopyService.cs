@@ -5,12 +5,15 @@ using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Customers;
+using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.CostCenters;
+using AlMamoun.Domain.Inventory.Stores;
 using AlMamoun.Kernel.Rules;
 
 namespace AlMamoun.Application.Bills;
 
 /// <summary>
-/// توليد فواتير من فواتير. المصدر: prcCopyBills و prcCollectBillsinOneBill.
+/// توليد فواتير من فواتير. المصدر: prcCopyBills و prcCollectBillsinOneBill و prcCollectCashBills.
 /// النسخ إلى نمط طلبيات يأتي مع الطلبيات.
 /// </summary>
 public sealed class BillCopyService(
@@ -21,6 +24,10 @@ public sealed class BillCopyService(
     IRepository<BillRelation> relations,
     IRepository<SalesReturnTypeLink> returnLinks,
     IRepository<Customer> customers,
+    IRepository<Account> accounts,
+    IRepository<Store> stores,
+    IRepository<CostCenter> costCenters,
+    MainCards mainCards,
     BillService billService,
     BillStock stock,
     CustomFieldEditor customFields,
@@ -77,6 +84,7 @@ public sealed class BillCopyService(
             .Where(b => (s.NumberFrom == null || b.Number >= s.NumberFrom) && (s.NumberTo == null || b.Number <= s.NumberTo))
             .Where(b => s.CustomerId == null || b.CustomerId == s.CustomerId)
             .Where(b => !s.WithCustomerOnly || b.CustomerId != Guid.Empty)
+            .Where(b => !s.WithoutCustomerOnly || b.CustomerId == Guid.Empty)
             .Where(b => s.BranchId == null || b.BranchId == s.BranchId)
             .Where(b => s.PaymentMethod == null || b.PaymentMethod == s.PaymentMethod)
             .Where(b => s.IsPosted == null || b.IsPosted == s.IsPosted)
@@ -155,11 +163,12 @@ public sealed class BillCopyService(
             var typeName = await SourceNameAsync(request, ct);
             var number = await collections.Query().NextNumberAsync(c => c.Number, ct);
             var drafts = new List<Draft>();
-            foreach (var group in sources.GroupBy(s => (s.Bill.CollectionKey, Date: request.Daily ? s.Bill.Date.Date : (request.Date ?? DateTime.Today))))
+            var target = await TargetOfAsync(request, ct);
+            foreach (var group in sources.GroupBy(s => (Key: s.Bill.CollectionKeyFor(target), Date: request.Daily ? s.Bill.Date.Date : (request.Date ?? DateTime.Today))))
             {
                 var members = group.ToList();
                 var materials = await stock.LoadMaterialsAsync(members.SelectMany(s => s.Bill.Items).Select(i => i.MaterialId), ct);
-                var bill = Bill.CollectOf(members.ConvertAll(s => s.Bill), type, group.Key.Date, PartsOf(members), id => materials[id], out var taken);
+                var bill = Bill.CollectOf(members.ConvertAll(s => s.Bill), type, group.Key.Date, PartsOf(members), id => materials[id], target, out var taken);
                 bill.Update(notes: Shorten(string.Format(Messages.NoteBillsCollected, typeName, members.Min(s => s.Bill.Number),
                     members.Max(s => s.Bill.Number), members.Count)));
                 drafts.Add(await DraftAsync(bill, members, taken, ct));
@@ -245,6 +254,24 @@ public sealed class BillCopyService(
     {
         var type = await types.GetRequiredAsync(request.Selection.BillTypeId, ct);
         return LocalName.Of(type.Name, type.LatinName);
+    }
+
+    private async Task<Bill.CollectionTarget> TargetOfAsync(BillCollectRequest request, CancellationToken ct)
+    {
+        var customer = request.ToCustomerId is { } customerId ? await customers.GetRequiredAsync(customerId, ct) : null;
+        if (request.ToAccountId is { } accountId)
+            (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
+        if (request.ToStoreId is { } storeId)
+        {
+            (await stores.GetRequiredAsync(storeId, ct)).EnsureHoldsMaterials();
+            await mainCards.EnsureStoresAllowedAsync([storeId], ct);
+        }
+        if (request.ToCostCenterId is { } costCenterId)
+        {
+            await costCenters.GetRequiredAsync(costCenterId, ct);
+            await mainCards.EnsureCostCentersAllowedAsync([costCenterId], ct);
+        }
+        return new Bill.CollectionTarget(customer?.Id, customer?.CustomerName, request.ToAccountId, request.ToStoreId, request.ToCostCenterId);
     }
 
     private static Dictionary<Guid, (decimal, decimal)?> PartsOf(IEnumerable<Source> sources) =>

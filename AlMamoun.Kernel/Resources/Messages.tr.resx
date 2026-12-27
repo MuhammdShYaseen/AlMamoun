@@ -1510,4 +1510,22 @@
   <data name="Entity_LetterOfCreditBill" xml:space="preserve">
     <value>Faturanın akreditif maliyetleri</value>
   </data>
+  <data name="PaymentsNotReconnected" xml:space="preserve">
+    <value>Belge değiştikten sonra {0} ödeme yeniden bağlanamadı. Bunları tekrar bağlayın.</value>
+  </data>
+  <data name="SettlementAccounts" xml:space="preserve">
+    <value>Borç ve ödeme aynı hesapta olmalıdır.</value>
+  </data>
+  <data name="SettlementSides" xml:space="preserve">
+    <value>Borç, karşı taraftaki bir ödemeye bağlanır: biri borç, diğeri alacaktır.</value>
+  </data>
+  <data name="SettlementNothingLeft" xml:space="preserve">
+    <value>Borçta veya ödemede bağlanacak tutar kalmadı.</value>
+  </data>
+  <data name="SettlementValueInvalid" xml:space="preserve">
+    <value>Bağlanan tutar sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="Entity_DebtSettlement" xml:space="preserve">
+    <value>Ödeme bağlantısı</value>
+  </data>
 </root>

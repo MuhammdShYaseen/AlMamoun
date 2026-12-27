@@ -1510,4 +1510,22 @@
   <data name="Entity_LetterOfCreditBill" xml:space="preserve">
     <value>كلف اعتماد الفاتورة</value>
   </data>
+  <data name="PaymentsNotReconnected" xml:space="preserve">
+    <value>لم يمكن إعادة ربط {0} من الدفعات بعد تعديل المستند. اربطها من جديد.</value>
+  </data>
+  <data name="SettlementAccounts" xml:space="preserve">
+    <value>يجب أن يكون الدين والدفعة على الحساب نفسه.</value>
+  </data>
+  <data name="SettlementSides" xml:space="preserve">
+    <value>يُربط الدين بدفعة تقابله: أحدهما مدين والآخر دائن.</value>
+  </data>
+  <data name="SettlementNothingLeft" xml:space="preserve">
+    <value>لم يبق في الدين أو في الدفعة ما يُربط.</value>
+  </data>
+  <data name="SettlementValueInvalid" xml:space="preserve">
+    <value>يجب أن يكون المبلغ المربوط أكبر من صفر.</value>
+  </data>
+  <data name="Entity_DebtSettlement" xml:space="preserve">
+    <value>ربط الدفعة</value>
+  </data>
 </root>

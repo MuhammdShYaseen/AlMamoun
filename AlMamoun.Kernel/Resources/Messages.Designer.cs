@@ -3746,5 +3746,41 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_LetterOfCreditBill", resourceCulture);
             }
         }
+
+        public static string PaymentsNotReconnected {
+            get {
+                return ResourceManager.GetString("PaymentsNotReconnected", resourceCulture);
+            }
+        }
+
+        public static string SettlementAccounts {
+            get {
+                return ResourceManager.GetString("SettlementAccounts", resourceCulture);
+            }
+        }
+
+        public static string SettlementSides {
+            get {
+                return ResourceManager.GetString("SettlementSides", resourceCulture);
+            }
+        }
+
+        public static string SettlementNothingLeft {
+            get {
+                return ResourceManager.GetString("SettlementNothingLeft", resourceCulture);
+            }
+        }
+
+        public static string SettlementValueInvalid {
+            get {
+                return ResourceManager.GetString("SettlementValueInvalid", resourceCulture);
+            }
+        }
+
+        public static string Entity_DebtSettlement {
+            get {
+                return ResourceManager.GetString("Entity_DebtSettlement", resourceCulture);
+            }
+        }
     }
 }

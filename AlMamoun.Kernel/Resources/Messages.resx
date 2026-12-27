@@ -1510,4 +1510,22 @@
   <data name="Entity_LetterOfCreditBill" xml:space="preserve">
     <value>Letter of credit costs of the bill</value>
   </data>
+  <data name="PaymentsNotReconnected" xml:space="preserve">
+    <value>Could not relink {0} payments after the document changed. Link them again.</value>
+  </data>
+  <data name="SettlementAccounts" xml:space="preserve">
+    <value>The debt and the payment must be on the same account.</value>
+  </data>
+  <data name="SettlementSides" xml:space="preserve">
+    <value>A debt is linked to a payment on the opposite side: one is debit and the other is credit.</value>
+  </data>
+  <data name="SettlementNothingLeft" xml:space="preserve">
+    <value>Nothing is left to link in the debt or in the payment.</value>
+  </data>
+  <data name="SettlementValueInvalid" xml:space="preserve">
+    <value>The linked amount must be greater than zero.</value>
+  </data>
+  <data name="Entity_DebtSettlement" xml:space="preserve">
+    <value>Payment link</value>
+  </data>
 </root>

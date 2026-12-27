@@ -505,9 +505,7 @@ public sealed class BillEntryGenerator(
                 if (remaining <= 0)
                     break;
                 var value = Math.Min(debt.Debit + debt.Credit, remaining);
-                var settlement = new DebtSettlement(debt.Id, payment.Id);
-                settlement.Update(value: value, currencyId: debt.CurrencyId, currencyRate: debt.CurrencyRate);
-                settlements.Add(settlement);
+                settlements.Add(new DebtSettlement(debt.Id, payment.Id, value, debt.CurrencyId, debt.CurrencyRate));
                 remaining -= value;
             }
             return settlements;
