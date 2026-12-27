@@ -1447,4 +1447,40 @@
   <data name="NoteOfferYearly" xml:space="preserve">
     <value>الحسم المشروط السنوي للعقود من {0} إلى {1}</value>
   </data>
+  <data name="LoyaltyCodeInvalid" xml:space="preserve">
+    <value>رقم الاشتراك "{0}" يجب أن يكون عدداً صحيحاً أكبر من صفر.</value>
+  </data>
+  <data name="LoyaltyCodeLocked" xml:space="preserve">
+    <value>لا يمكن تغيير رقم الاشتراك {0} لأن له مشتريات أو نقاطاً.</value>
+  </data>
+  <data name="LoyaltyCustomerRepeated" xml:space="preserve">
+    <value>هذا الزبون مشترك أصلاً في برنامج النقاط باسم {0}.</value>
+  </data>
+  <data name="LoyaltyBillRepeated" xml:space="preserve">
+    <value>الفاتورة {0} مسجّلة أصلاً في برنامج النقاط.</value>
+  </data>
+  <data name="LoyaltyBillCustomer" xml:space="preserve">
+    <value>الفاتورة {0} لزبون آخر غير {1}.</value>
+  </data>
+  <data name="LoyaltyBillKind" xml:space="preserve">
+    <value>يدخل في برنامج النقاط المبيع ومرتجعه فقط، والنمط "{0}" ليس منهما.</value>
+  </data>
+  <data name="LoyaltyCardOfOther" xml:space="preserve">
+    <value>بطاقة الحسم {0} ليست للزبون {1}.</value>
+  </data>
+  <data name="LoyaltyPointsNotEnough" xml:space="preserve">
+    <value>رصيد النقاط {0}، فلا يمكن صرف {1}.</value>
+  </data>
+  <data name="LoyaltyPointsInvalid" xml:space="preserve">
+    <value>لا تكون النقاط سالبة، وكل حركة إما إضافة وإما صرف.</value>
+  </data>
+  <data name="Entity_LoyaltyCustomer" xml:space="preserve">
+    <value>زبون برنامج النقاط</value>
+  </data>
+  <data name="Entity_LoyaltyPurchase" xml:space="preserve">
+    <value>فاتورة برنامج النقاط</value>
+  </data>
+  <data name="Entity_LoyaltyPointTransaction" xml:space="preserve">
+    <value>حركة النقاط</value>
+  </data>
 </root>

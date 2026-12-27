@@ -1447,4 +1447,40 @@
   <data name="NoteOfferYearly" xml:space="preserve">
     <value>{0} - {1} arası sözleşmelerin yıllık koşullu indirimleri</value>
   </data>
+  <data name="LoyaltyCodeInvalid" xml:space="preserve">
+    <value>Abonelik numarası "{0}" sıfırdan büyük bir tam sayı olmalıdır.</value>
+  </data>
+  <data name="LoyaltyCodeLocked" xml:space="preserve">
+    <value>Abonelik numarası {0} değiştirilemez, çünkü alışverişleri veya puanları var.</value>
+  </data>
+  <data name="LoyaltyCustomerRepeated" xml:space="preserve">
+    <value>Bu müşteri puan programında zaten {0} adıyla kayıtlı.</value>
+  </data>
+  <data name="LoyaltyBillRepeated" xml:space="preserve">
+    <value>Fatura {0} puan programında zaten kayıtlı.</value>
+  </data>
+  <data name="LoyaltyBillCustomer" xml:space="preserve">
+    <value>Fatura {0}, {1} dışında bir müşteriye ait.</value>
+  </data>
+  <data name="LoyaltyBillKind" xml:space="preserve">
+    <value>Puan programına yalnızca satış ve satış iadesi faturaları girer; "{0}" bunlardan biri değil.</value>
+  </data>
+  <data name="LoyaltyCardOfOther" xml:space="preserve">
+    <value>İndirim kartı {0}, {1} adlı müşteriye ait değil.</value>
+  </data>
+  <data name="LoyaltyPointsNotEnough" xml:space="preserve">
+    <value>Puan bakiyesi {0}; {1} puan harcanamaz.</value>
+  </data>
+  <data name="LoyaltyPointsInvalid" xml:space="preserve">
+    <value>Puanlar negatif olamaz ve her hareket ya ekleme ya da harcama olmalıdır.</value>
+  </data>
+  <data name="Entity_LoyaltyCustomer" xml:space="preserve">
+    <value>Puan programı müşterisi</value>
+  </data>
+  <data name="Entity_LoyaltyPurchase" xml:space="preserve">
+    <value>Puan programı alışverişi</value>
+  </data>
+  <data name="Entity_LoyaltyPointTransaction" xml:space="preserve">
+    <value>Puan hareketi</value>
+  </data>
 </root>

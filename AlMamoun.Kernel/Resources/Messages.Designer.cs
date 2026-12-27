@@ -3620,5 +3620,77 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("NoteOfferYearly", resourceCulture);
             }
         }
+
+        public static string LoyaltyCodeInvalid {
+            get {
+                return ResourceManager.GetString("LoyaltyCodeInvalid", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyCodeLocked {
+            get {
+                return ResourceManager.GetString("LoyaltyCodeLocked", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyCustomerRepeated {
+            get {
+                return ResourceManager.GetString("LoyaltyCustomerRepeated", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyBillRepeated {
+            get {
+                return ResourceManager.GetString("LoyaltyBillRepeated", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyBillCustomer {
+            get {
+                return ResourceManager.GetString("LoyaltyBillCustomer", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyBillKind {
+            get {
+                return ResourceManager.GetString("LoyaltyBillKind", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyCardOfOther {
+            get {
+                return ResourceManager.GetString("LoyaltyCardOfOther", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyPointsNotEnough {
+            get {
+                return ResourceManager.GetString("LoyaltyPointsNotEnough", resourceCulture);
+            }
+        }
+
+        public static string LoyaltyPointsInvalid {
+            get {
+                return ResourceManager.GetString("LoyaltyPointsInvalid", resourceCulture);
+            }
+        }
+
+        public static string Entity_LoyaltyCustomer {
+            get {
+                return ResourceManager.GetString("Entity_LoyaltyCustomer", resourceCulture);
+            }
+        }
+
+        public static string Entity_LoyaltyPurchase {
+            get {
+                return ResourceManager.GetString("Entity_LoyaltyPurchase", resourceCulture);
+            }
+        }
+
+        public static string Entity_LoyaltyPointTransaction {
+            get {
+                return ResourceManager.GetString("Entity_LoyaltyPointTransaction", resourceCulture);
+            }
+        }
     }
 }

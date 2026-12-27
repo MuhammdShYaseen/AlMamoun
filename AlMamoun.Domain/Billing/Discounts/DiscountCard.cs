@@ -59,6 +59,13 @@ public class DiscountCard : AggregateRoot, IBranchCard
     /// <summary>البطاقة المقفلة لا تعطي حسماً. المصدر: repChangeStateFromReport.</summary>
     public void SetLocked(bool isLocked) => IsLocked = isLocked;
 
+    /// <summary>يزيد مشتريات البطاقة ونقاطها، أو ينقصها إذا كانت القيمة سالبة.</summary>
+    public void AddLoyalty(decimal purchases, decimal points)
+    {
+        TotalBuy += purchases;
+        TotalPoints += points;
+    }
+
     /// <summary>لماذا لا تصلح البطاقة في هذا التاريخ، أو null إذا كانت تصلح.</summary>
     public DomainWarning? FindObstacle(DateTime date) =>
         IsLocked ? new DomainWarning("DiscountCardLocked", Id, Messages.DiscountCardLocked, Code)

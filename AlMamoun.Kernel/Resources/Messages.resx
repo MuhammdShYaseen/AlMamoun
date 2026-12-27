@@ -1447,4 +1447,40 @@
   <data name="NoteOfferYearly" xml:space="preserve">
     <value>Yearly conditional discounts of contracts from {0} to {1}</value>
   </data>
+  <data name="LoyaltyCodeInvalid" xml:space="preserve">
+    <value>The subscription number "{0}" must be a whole number greater than zero.</value>
+  </data>
+  <data name="LoyaltyCodeLocked" xml:space="preserve">
+    <value>Subscription number {0} cannot be changed because it has purchases or points.</value>
+  </data>
+  <data name="LoyaltyCustomerRepeated" xml:space="preserve">
+    <value>This customer is already in the points program under the name {0}.</value>
+  </data>
+  <data name="LoyaltyBillRepeated" xml:space="preserve">
+    <value>Bill {0} is already recorded in the points program.</value>
+  </data>
+  <data name="LoyaltyBillCustomer" xml:space="preserve">
+    <value>Bill {0} belongs to a customer other than {1}.</value>
+  </data>
+  <data name="LoyaltyBillKind" xml:space="preserve">
+    <value>Only sales bills and sales returns enter the points program, and "{0}" is neither.</value>
+  </data>
+  <data name="LoyaltyCardOfOther" xml:space="preserve">
+    <value>Discount card {0} does not belong to {1}.</value>
+  </data>
+  <data name="LoyaltyPointsNotEnough" xml:space="preserve">
+    <value>The points balance is {0}, so {1} cannot be spent.</value>
+  </data>
+  <data name="LoyaltyPointsInvalid" xml:space="preserve">
+    <value>Points cannot be negative, and each movement either adds or spends points.</value>
+  </data>
+  <data name="Entity_LoyaltyCustomer" xml:space="preserve">
+    <value>Points program customer</value>
+  </data>
+  <data name="Entity_LoyaltyPurchase" xml:space="preserve">
+    <value>Points program purchase</value>
+  </data>
+  <data name="Entity_LoyaltyPointTransaction" xml:space="preserve">
+    <value>Points movement</value>
+  </data>
 </root>

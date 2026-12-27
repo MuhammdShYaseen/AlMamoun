@@ -99,8 +99,8 @@ public class LoyaltyCustomerConfiguration : IEntityTypeConfiguration<LoyaltyCust
         builder.Column(x => x.State, "State", "nvarchar(250)", "''");
         builder.Column(x => x.Email, "Email", "nvarchar(250)", "''");
         builder.Column(x => x.PostalAddress, "PostalAddress", "nvarchar(250)", "''");
-        builder.Column(x => x.OfferedBranch, "OfferedBransh", "uniqueidentifier", "0x00");
-        builder.Column(x => x.DealtWithBranch, "DealtWithBranch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.OfferedBranchId, "OfferedBransh", "uniqueidentifier", "0x00");
+        builder.Column(x => x.DealtWithBranchId, "DealtWithBranch", "uniqueidentifier", "0x00");
         builder.Column(x => x.FormReceiptDate, "FormReceiptDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.FormSubmitDate, "FormSubmitDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.Profession, "Profession", "nvarchar(250)", "''");
@@ -110,7 +110,7 @@ public class LoyaltyCustomerConfiguration : IEntityTypeConfiguration<LoyaltyCust
         builder.Column(x => x.Hobbies, "Hobbies", "nvarchar(250)", "''");
         builder.Column(x => x.BirthDate, "BirthDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.Interests, "Interests", "nvarchar(250)", "''");
-        builder.Column(x => x.CustomerSupplier, "CustomerSupplier", "uniqueidentifier", "0x00");
+        builder.Column(x => x.CustomerId, "CustomerSupplier", "uniqueidentifier", "0x00");
         builder.Column(x => x.Security, "Security", "float", "(0)");
 
         builder.HasIndex(x => x.Id, "SCCustomers000_ndx_211");
@@ -126,12 +126,12 @@ public class LoyaltyPointTransactionConfiguration : IEntityTypeConfiguration<Loy
 
         builder.Column(x => x.Number, "Number", "float", "(0)");
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.CustomerNumber, "CustomerNumber", "int", "(0)");
-        builder.Column(x => x.PutPoint, "PutPoint", "float", "(0)");
-        builder.Column(x => x.GetPoint, "GetPoint", "float", "(0)");
-        builder.Column(x => x.CardId, "CardID", "int", "(0)");
-        builder.Column(x => x.DateOfPointes, "DateOfPointes", "datetime", "'1/1/1980'");
-        builder.Column(x => x.Branch, "Branch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.SubscriptionNumber, "CustomerNumber", "int", "(0)");
+        builder.Column(x => x.Added, "PutPoint", "float", "(0)");
+        builder.Column(x => x.Spent, "GetPoint", "float", "(0)");
+        builder.Column(x => x.CardNumber, "CardID", "int", "(0)");
+        builder.Column(x => x.Date, "DateOfPointes", "datetime", "'1/1/1980'");
+        builder.Column(x => x.BranchId, "Branch", "uniqueidentifier", "0x00");
         builder.Column(x => x.BillNumber, "BillNumber", "float", "(0)");
         builder.Column(x => x.Note, "Note", "nvarchar(250)", "''");
     }
@@ -145,11 +145,11 @@ public class LoyaltyPurchaseConfiguration : IEntityTypeConfiguration<LoyaltyPurc
         builder.HasKey(x => x.Id).IsClustered(true);
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.CustomerNumber, "CustomerNumber", "int", "(0)");
+        builder.Column(x => x.SubscriptionNumber, "CustomerNumber", "int", "(0)");
         builder.Column(x => x.TotalBuy, "TotalBuy", "float", "(0)");
-        builder.Column(x => x.CardId, "CardID", "int", "(0)");
-        builder.Column(x => x.DateOfBuy, "DateOfBuy", "datetime", "'1/1/1980'");
-        builder.Column(x => x.Branch, "Branch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.CardNumber, "CardID", "int", "(0)");
+        builder.Column(x => x.Date, "DateOfBuy", "datetime", "'1/1/1980'");
+        builder.Column(x => x.BranchId, "Branch", "uniqueidentifier", "0x00");
         builder.Column(x => x.BillNumber, "BillNumber", "float", "(0)");
         builder.Column(x => x.OrderId, "OrderID", "uniqueidentifier", "0x00");
         builder.Column(x => x.Points, "Points", "int", "(0)");

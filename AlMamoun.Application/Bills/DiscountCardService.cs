@@ -12,6 +12,8 @@ public sealed class DiscountCardService(
     IRepository<DiscountCardStatus> statuses,
     IRepository<DiscountType> discountTypes,
     IRepository<Customer> customers,
+    IRepository<LoyaltyPurchase> loyaltyPurchases,
+    IRepository<LoyaltyPointTransaction> loyaltyPoints,
     DiscountTypeService discounts,
     CurrencyService currencies,
     BranchAccess branches,
@@ -68,7 +70,16 @@ public sealed class DiscountCardService(
             return true;
         }, ct);
 
-    public Task DeleteAsync(Guid id, CancellationToken ct = default) => DeleteAsync(cards, id, ct);
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        // حركات النقاط تشير إلى رقم البطاقة لا إلى معرّفها
+        var card = await cards.GetRequiredAsync(id, ct);
+        var number = card.CardNumber;
+        if (number != 0 && (await loyaltyPurchases.Query().AnyAsync(p => p.CardNumber == number, ct)
+            || await loyaltyPoints.Query().AnyAsync(p => p.CardNumber == number, ct)))
+            throw new DomainException("InUse", Messages.CardInUse, card);
+        await DeleteAsync(cards, id, ct);
+    }
 
     public Task SetLockedAsync(Guid id, bool isLocked, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

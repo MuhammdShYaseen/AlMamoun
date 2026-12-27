@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Offers;
@@ -40,6 +41,7 @@ public sealed class BillService(
     BillStock stock,
     MaterialParts parts,
     BillOffers offers,
+    BillLoyalty loyalty,
     Ledger ledger,
     DocumentDistributions distributions,
     CustomFieldEditor customFields,
@@ -285,6 +287,7 @@ public sealed class BillService(
         // الحفظان ضمن الـ transaction نفسها: يجب أن تختفي النسخة القديمة من القاعدة قبل أن يقرأ الترحيل الأرصدة منها
         await unitOfWork.SaveChangesAsync(ct);
         await FillAsync(bill, type, request, ct);
+        await loyalty.FollowAsync(bill, type, ct);
         await unitOfWork.SaveChangesAsync(ct);
     }
 
@@ -310,6 +313,7 @@ public sealed class BillService(
         await stock.RemoveSerialsAsync(id, ct);
         await offers.RemoveContractsAsync(bill.Items.Select(i => i.Id), ct);
         await distributions.DeleteAsync(id, ct);
+        await loyalty.RemoveByBillAsync(id, ct);
         origins.RemoveRange(await origins.Query().Where(o => o.BillId == id).ToListAsync(ct));
         relations.RemoveRange(await relations.Query().Where(r => r.BillId == id || r.RelatedBillId == id).ToListAsync(ct));
         copies.RemoveRange(await copies.Query().Where(c => c.SourceBillId == id || c.NewBillId == id).ToListAsync(ct));
@@ -333,6 +337,7 @@ public sealed class BillService(
         foreach (var itemId in itemIds)
             bill.RemoveItem(itemId);
         bill.CalculateVat(type, id => materials[id]);
+        await loyalty.FollowAsync(bill, type, ct);
         await unitOfWork.SaveChangesAsync(ct);
         return await RestoreAsync(bill, type, new BillState(wasPosted, entryNumber is not null, entryNumber), ct);
     }
