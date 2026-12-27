@@ -1,43 +1,64 @@
-﻿namespace AlMamoun.Domain.Orders;
+﻿using AlMamoun.Domain.Billing.BillTypes;
 
-/// <summary>حالة من حالات الطلبيات. الجدول: oit000</summary>
+namespace AlMamoun.Domain.Orders;
+
+/// <summary>حالة من حالات الطلبيات، تنتقل الكميات بينها بالترتيب. الجدول: oit000</summary>
 public class OrderState : AggregateRoot
 {
+    /// <summary>يساوي Sequence: الأصل يعرف الحالة الأولى مرة بهذا (fnOrderIsAnyItemPosted) ومرة بذاك (fnGetInitialState).</summary>
     public int Number { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string LatinName { get; private set; } = string.Empty;
-    public int Type { get; private set; }
-    public int PostQuantity { get; private set; }  // PostQty
-    public int Operation { get; private set; }
+    public OrderDirection Direction { get; private set; }  // Type
+    /// <summary>ترتيب الحالة بين حالات الجهة نفسها.</summary>
+    public int Sequence { get; private set; }  // PostQty
+    public OrderStateOperation Operation { get; private set; }
     public int Security { get; private set; }
-    public Guid BillId { get; private set; }  // BillGuid
-    public bool QuantityStageCompleted { get; private set; }  // QtyStageCompleted
-    public bool FixedDefaultBillType { get; private set; }
-    public int BillType { get; private set; }
+    /// <summary>نمط الفاتورة المولّدة، أو نمط إخراج المناقلة.</summary>
+    public Guid GeneratedTypeId { get; private set; }  // BillGuid
+    /// <summary>الكمية التي تصل إلى الحالة تُعدّ منجزة من الطلبية.</summary>
+    public bool CountsAsCompleted { get; private set; }  // QtyStageCompleted
+    /// <summary>لا يُسمح بتغيير النمط عند التوليد.</summary>
+    public bool IsGeneratedTypeFixed { get; private set; }  // FixedDefaultBillType
+    /// <summary>لا يقرؤه أي إجراء في القاعدة الأصلية. يبقى كما جاء.</summary>
+    public int BillTypeCode { get; private set; }  // BillType
 
     private OrderState() { }
 
-    public OrderState(string name)
+    public OrderState(OrderDirection direction, string name, int sequence)
     {
+        Direction = direction;
         Name = NotBlank(name, Name, 250);
+        MoveTo(sequence);
     }
 
+    public override string ToString() => Name;
+
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        int? number = null, string? name = null, string? latinName = null, int? type = null, int? postQuantity = null,
-        int? operation = null, int? security = null, Guid? billId = null, bool? quantityStageCompleted = null,
-        bool? fixedDefaultBillType = null, int? billType = null)
+    public void Update(string? name = null, string? latinName = null, bool? countsAsCompleted = null)
     {
-        Number = number ?? Number;
         Name = NotBlank(name, Name, 250);
         LatinName = Limit(latinName, LatinName, 250);
-        Type = type ?? Type;
-        PostQuantity = postQuantity ?? PostQuantity;
-        Operation = operation ?? Operation;
-        Security = security ?? Security;
-        BillId = billId ?? BillId;
-        QuantityStageCompleted = quantityStageCompleted ?? QuantityStageCompleted;
-        FixedDefaultBillType = fixedDefaultBillType ?? FixedDefaultBillType;
-        BillType = billType ?? BillType;
+        CountsAsCompleted = countsAsCompleted ?? CountsAsCompleted;
+    }
+
+    public void MoveTo(int sequence) => Number = Sequence = sequence;
+
+    /// <param name="generatedType">النمط المقترح عند التوليد، أو null إذا كان المستخدم يختاره كل مرة.</param>
+    public void SetOperation(OrderStateOperation operation, BillType? generatedType, bool isTypeFixed)
+    {
+        var suits = generatedType is null
+            ? !isTypeFixed
+            : operation switch
+            {
+                OrderStateOperation.Bill => !generatedType.IsOrder && !generatedType.IsPaired
+                    && generatedType.IsInput == (Direction == OrderDirection.Purchase),
+                OrderStateOperation.Transfer => generatedType.Group == BillTypeGroup.TransferOutput,
+                _ => false
+            };
+        Ensure(Enum.IsDefined(operation) && suits, "OrderStateOperation", Messages.OrderStateOperationInvalid, Name);
+        Operation = operation;
+        GeneratedTypeId = generatedType?.Id ?? Guid.Empty;
+        IsGeneratedTypeFixed = isTypeFixed;
     }
 }

@@ -3908,5 +3908,59 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_AccountReconciliation", resourceCulture);
             }
         }
+
+        public static string Entity_OrderState {
+            get {
+                return ResourceManager.GetString("Entity_OrderState", resourceCulture);
+            }
+        }
+
+        public static string Entity_OrderDocument {
+            get {
+                return ResourceManager.GetString("Entity_OrderDocument", resourceCulture);
+            }
+        }
+
+        public static string OrderStateDirectionMismatch {
+            get {
+                return ResourceManager.GetString("OrderStateDirectionMismatch", resourceCulture);
+            }
+        }
+
+        public static string OrderStateOperationInvalid {
+            get {
+                return ResourceManager.GetString("OrderStateOperationInvalid", resourceCulture);
+            }
+        }
+
+        public static string OrderStateHasQuantities {
+            get {
+                return ResourceManager.GetString("OrderStateHasQuantities", resourceCulture);
+            }
+        }
+
+        public static string OrderStateSequenceInvalid {
+            get {
+                return ResourceManager.GetString("OrderStateSequenceInvalid", resourceCulture);
+            }
+        }
+
+        public static string OrderTypeStatesInvalid {
+            get {
+                return ResourceManager.GetString("OrderTypeStatesInvalid", resourceCulture);
+            }
+        }
+
+        public static string OrderTypeCannotPost {
+            get {
+                return ResourceManager.GetString("OrderTypeCannotPost", resourceCulture);
+            }
+        }
+
+        public static string DeliveryDaysNegative {
+            get {
+                return ResourceManager.GetString("DeliveryDaysNegative", resourceCulture);
+            }
+        }
     }
 }

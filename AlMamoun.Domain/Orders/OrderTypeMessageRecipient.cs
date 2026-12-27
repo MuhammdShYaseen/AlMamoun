@@ -1,21 +1,17 @@
 ﻿namespace AlMamoun.Domain.Orders;
 
-/// <summary>متلقي رسائل نمط الطلب. الجدول: OMSG000</summary>
+/// <summary>مستخدم تصله رسائل نمط طلبيات. الجدول: OMSG000</summary>
 public class OrderTypeMessageRecipient : AggregateRoot
 {
-    public Guid ParentId { get; private set; }  // ParentGuid
+    /// <summary>النمط. مستنتج: لا يقرأ الجدولَ أي إجراء في القاعدة الأصلية إلا لنسخه.</summary>
+    public Guid OrderTypeId { get; private set; }  // ParentGuid
     public Guid ReceiverId { get; private set; }  // ReciverGUID
 
     private OrderTypeMessageRecipient() { }
 
-    public OrderTypeMessageRecipient(Guid parentId)
+    public OrderTypeMessageRecipient(Guid orderTypeId, Guid receiverId)
     {
-        ParentId = NotEmpty(parentId);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(Guid? receiverId = null)
-    {
-        ReceiverId = receiverId ?? ReceiverId;
+        OrderTypeId = NotEmpty(orderTypeId);
+        ReceiverId = NotEmpty(receiverId);
     }
 }

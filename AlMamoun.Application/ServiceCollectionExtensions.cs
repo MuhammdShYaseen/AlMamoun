@@ -10,6 +10,7 @@ using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Offers;
+using AlMamoun.Application.Orders;
 using AlMamoun.Application.Payments;
 using AlMamoun.Application.Pictures;
 using AlMamoun.Application.Reports;
@@ -51,6 +52,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillTypeService>(p => p.GetRequiredService<BillTypeService>());
         services.AddScoped<IStoreTransferTypeService, StoreTransferTypeService>();
         services.AddScoped<IAssemblyBillTypeService, AssemblyBillTypeService>();
+        services.AddScoped<IOrderTypeService, OrderTypeService>();
+        services.AddScoped<IOrderStateService, OrderStateService>();
+        services.AddScoped<IOrderDocumentService, OrderDocumentService>();
         services.AddScoped<IVoucherTypeService, VoucherTypeService>();
         services.AddScoped<IChequeTypeService, ChequeTypeService>();
         services.AddScoped<ITypeGroupService, TypeGroupService>();

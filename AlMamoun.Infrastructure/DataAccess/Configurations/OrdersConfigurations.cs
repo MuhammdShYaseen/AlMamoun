@@ -326,14 +326,14 @@ public class OrderStateConfiguration : IEntityTypeConfiguration<OrderState>
         builder.Column(x => x.Number, "Number", "int", "(0)");
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
-        builder.Column(x => x.Type, "Type", "int", "(0)");
-        builder.Column(x => x.PostQuantity, "PostQty", "int", "(0)");
+        builder.Column(x => x.Direction, "Type", "int", "(0)");
+        builder.Column(x => x.Sequence, "PostQty", "int", "(0)");
         builder.Column(x => x.Operation, "Operation", "int", "(0)");
         builder.Column(x => x.Security, "Security", "int", "(0)");
-        builder.Column(x => x.BillId, "BillGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.QuantityStageCompleted, "QtyStageCompleted", "bit", "(0)");
-        builder.Column(x => x.FixedDefaultBillType, "FixedDefaultBillType", "bit", "(0)");
-        builder.Column(x => x.BillType, "BillType", "int", "(0)");
+        builder.Column(x => x.GeneratedTypeId, "BillGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.CountsAsCompleted, "QtyStageCompleted", "bit", "(0)");
+        builder.Column(x => x.IsGeneratedTypeFixed, "FixedDefaultBillType", "bit", "(0)");
+        builder.Column(x => x.BillTypeCode, "BillType", "int", "(0)");
 
         builder.HasIndex(x => x.Number, "oit000_ndx_227");
     }
@@ -402,10 +402,10 @@ public class OrderTypeMessageRecipientConfiguration : IEntityTypeConfiguration<O
         builder.HasKey(x => x.Id).IsClustered(true);
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.ParentId, "ParentGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.OrderTypeId, "ParentGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.ReceiverId, "ReciverGUID", "uniqueidentifier", "0x00");
 
-        builder.HasIndex(x => x.ParentId, "OMSG000_ndx_237");
+        builder.HasIndex(x => x.OrderTypeId, "OMSG000_ndx_237");
         builder.HasIndex(x => x.ReceiverId, "OMSG000_ndx_238");
     }
 }

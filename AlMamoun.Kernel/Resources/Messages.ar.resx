@@ -1591,4 +1591,31 @@
   <data name="Entity_AccountReconciliation" xml:space="preserve">
     <value>مطابقة الحساب</value>
   </data>
+  <data name="Entity_OrderState" xml:space="preserve">
+    <value>حالة الطلبيات</value>
+  </data>
+  <data name="Entity_OrderDocument" xml:space="preserve">
+    <value>وثيقة الطلبيات</value>
+  </data>
+  <data name="OrderStateDirectionMismatch" xml:space="preserve">
+    <value>الحالة {0} لا تناسب النمط {1}: أحدهما لطلبيات البيع والآخر لطلبيات الشراء.</value>
+  </data>
+  <data name="OrderStateOperationInvalid" xml:space="preserve">
+    <value>النمط المولّد في الحالة {0} لا يناسب عمليتها. حالات البيع تولّد فاتورة إخراج، وحالات الشراء فاتورة إدخال، والمناقلة لها نمط إخراج المناقلة.</value>
+  </data>
+  <data name="OrderStateHasQuantities" xml:space="preserve">
+    <value>في الحالة {0} كميات من طلبيات، فلا يمكن تغيير عمليتها أو إزالتها.</value>
+  </data>
+  <data name="OrderStateSequenceInvalid" xml:space="preserve">
+    <value>يجب أن يحتوي الترتيب كل الحالات مرة واحدة.</value>
+  </data>
+  <data name="OrderTypeStatesInvalid" xml:space="preserve">
+    <value>نمط الطلبيات {0} يلزمه حالة واحدة على الأقل، دون تكرار.</value>
+  </data>
+  <data name="OrderTypeCannotPost" xml:space="preserve">
+    <value>نمط الطلبيات {0} لا يحرّك المستودع ولا الحسابات، بل الفاتورة التي تُولّد من الطلبية.</value>
+  </data>
+  <data name="DeliveryDaysNegative" xml:space="preserve">
+    <value>أيام التسليم في {0} لا تكون سالبة.</value>
+  </data>
 </root>

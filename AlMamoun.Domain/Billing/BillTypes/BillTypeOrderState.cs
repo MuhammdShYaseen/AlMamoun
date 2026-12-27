@@ -1,6 +1,9 @@
 ﻿namespace AlMamoun.Domain.Billing.BillTypes;
 
-/// <summary>حالات الطلب المتاحة لنمط. الجدول: btStateOrder000</summary>
+/// <summary>
+/// حالات الطلب المتاحة لنمط. الجدول: btStateOrder000.
+/// صيغة قديمة لا يقرؤها أي إجراء، وحلت محلها OrderTypeState. تبقى كما جاءت، وتُحذف مع النمط.
+/// </summary>
 public class BillTypeOrderState : AggregateRoot
 {
     public Guid BillTypeId { get; private set; }  // btinGUID

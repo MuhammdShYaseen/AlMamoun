@@ -1591,4 +1591,31 @@
   <data name="Entity_AccountReconciliation" xml:space="preserve">
     <value>Account reconciliation</value>
   </data>
+  <data name="Entity_OrderState" xml:space="preserve">
+    <value>Order state</value>
+  </data>
+  <data name="Entity_OrderDocument" xml:space="preserve">
+    <value>Order document</value>
+  </data>
+  <data name="OrderStateDirectionMismatch" xml:space="preserve">
+    <value>State {0} does not suit type {1}: one is for sales orders and the other for purchase orders.</value>
+  </data>
+  <data name="OrderStateOperationInvalid" xml:space="preserve">
+    <value>The generated type of state {0} does not suit its operation. Sales states generate output bills, purchase states generate input bills, and transfers use a transfer output type.</value>
+  </data>
+  <data name="OrderStateHasQuantities" xml:space="preserve">
+    <value>State {0} already holds order quantities, so it cannot be changed or removed.</value>
+  </data>
+  <data name="OrderStateSequenceInvalid" xml:space="preserve">
+    <value>The sequence must contain every state once.</value>
+  </data>
+  <data name="OrderTypeStatesInvalid" xml:space="preserve">
+    <value>Order type {0} needs at least one state, and each state once.</value>
+  </data>
+  <data name="OrderTypeCannotPost" xml:space="preserve">
+    <value>Order type {0} does not affect stores or accounts. The bill generated from the order does.</value>
+  </data>
+  <data name="DeliveryDaysNegative" xml:space="preserve">
+    <value>The delivery days of {0} cannot be negative.</value>
+  </data>
 </root>

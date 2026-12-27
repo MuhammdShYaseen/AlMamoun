@@ -118,7 +118,6 @@ public sealed record BillTypeRequest
     public bool? NoExpiredDate { get; init; }
     public bool? UsesStopDate { get; init; }
     public DateTime? StopDate { get; init; }
-    public bool? UsesStopDays { get; init; }
     public int? StopDaysCount { get; init; }
     public int? PurchaseMaxLimit { get; init; }
     /// <summary>نسبة حسم الفاتورة تُحسب من مجموعها قبل حسم الأقلام.</summary>
@@ -279,7 +278,6 @@ public sealed record BillTypeDetails
     public required bool NoExpiredDate { get; init; }
     public required bool UsesStopDate { get; init; }
     public required DateTime StopDate { get; init; }
-    public required bool UsesStopDays { get; init; }
     public required int StopDaysCount { get; init; }
     public required int PurchaseMaxLimit { get; init; }
     /// <summary>نسبة حسم الفاتورة تُحسب من مجموعها قبل حسم الأقلام.</summary>

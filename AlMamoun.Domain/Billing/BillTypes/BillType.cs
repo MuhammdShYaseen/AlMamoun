@@ -140,6 +140,7 @@ public class BillType : AggregateRoot, IBranchCard
     public DateTime StopDate { get; private set; } = NoDate;
     public Guid DefaultCurrencyId { get; private set; }  // DefCurrencyGUID
     public int PurchaseMaxLimit { get; private set; }
+    /// <summary>أيام التسليم الافتراضية للطلبية.</summary>
     public int DefaultDeliveryDays { get; private set; }
     public bool NoPrepareCmd { get; private set; }  // bNoPrepareCmd
     public bool NoGenerateCmd { get; private set; }  // bNoGenerateCmd
@@ -149,6 +150,7 @@ public class BillType : AggregateRoot, IBranchCard
     public bool TaxBeforeDiscount { get; private set; }  // taxBeforeDiscount
     public bool UseSalesTax { get; private set; }  // useSalesTax
     public bool IsApplyTaxOnGifts { get; private set; }  // isApplyTaxOnGifts
+    /// <summary>لكل طلبية جدول زمني بمراحلها. المصدر: GetOrderStates.</summary>
     public bool IsTimeScheduleEnabled { get; private set; }
     public int StopDaysCount { get; private set; }
     public bool IncludeTaxDifferenceOnSales { get; private set; }  // IncludeTTCDiffOnSales
@@ -178,8 +180,8 @@ public class BillType : AggregateRoot, IBranchCard
         bool? isPosBill = null, bool? printReceipt = null, bool? payTerms = null, long? branchMask = null,
         string? menuName = null, string? menuLatinName = null, bool? cashBill = null, bool? noExpiredDate = null,
         bool? forceCost = null, bool? forcePayType = null, bool? forceDate = null, bool? fixedDefaultValues = null,
-        bool? isStopDate = null, DateTime? stopDate = null, int? purchaseMaxLimit = null, bool? noDivideOrder = null,
-        bool? repeatedPhrase = null, bool? isTimeScheduleEnabled = null, int? stopDaysCount = null,
+        bool? isStopDate = null, DateTime? stopDate = null, int? purchaseMaxLimit = null,
+        bool? repeatedPhrase = null, int? stopDaysCount = null,
         bool? isDetermineCustomer = null, bool? showItemsCount = null)
     {
         Group = group ?? Group;
@@ -209,9 +211,7 @@ public class BillType : AggregateRoot, IBranchCard
         IsStopDate = isStopDate ?? IsStopDate;
         StopDate = stopDate ?? StopDate;
         PurchaseMaxLimit = purchaseMaxLimit ?? PurchaseMaxLimit;
-        NoDivideOrder = noDivideOrder ?? NoDivideOrder;
         RepeatedPhrase = repeatedPhrase ?? RepeatedPhrase;
-        IsTimeScheduleEnabled = isTimeScheduleEnabled ?? IsTimeScheduleEnabled;
         StopDaysCount = stopDaysCount ?? StopDaysCount;
         IsDetermineCustomer = isDetermineCustomer ?? IsDetermineCustomer;
         ShowItemsCount = showItemsCount ?? ShowItemsCount;
@@ -224,7 +224,7 @@ public class BillType : AggregateRoot, IBranchCard
         Guid? defaultExtraAccountId = null, Guid? defaultVatAccountId = null, Guid? defaultCostAccountId = null,
         Guid? defaultStockAccountId = null, Guid? defaultCostCenterId = null, Guid? defaultBonusAccountId = null,
         Guid? defaultBonusContraAccountId = null, EntryPriceSource? defaultBonusPrice = null, Guid? defaultBranchId = null,
-        Guid? defaultCurrencyId = null, int? defaultDeliveryDays = null)
+        Guid? defaultCurrencyId = null)
     {
         DefaultPrice = defaultPrice ?? DefaultPrice;
         DefaultCostPrice = defaultCostPrice ?? DefaultCostPrice;
@@ -242,7 +242,6 @@ public class BillType : AggregateRoot, IBranchCard
         DefaultBonusPrice = defaultBonusPrice ?? DefaultBonusPrice;
         DefaultBranchId = defaultBranchId ?? DefaultBranchId;
         DefaultCurrencyId = defaultCurrencyId ?? DefaultCurrencyId;
-        DefaultDeliveryDays = defaultDeliveryDays ?? DefaultDeliveryDays;
     }
 
     /// <summary>حقول رأس الفاتورة المخفية. يعدّل القيم الممررة فقط.</summary>
@@ -314,9 +313,11 @@ public class BillType : AggregateRoot, IBranchCard
     /// <summary>توليد القيد والترحيل. يعدّل القيم الممررة فقط.</summary>
     public void SetPosting(
         bool? noEntry = null, bool? autoEntry = null, bool? autoEntryPost = null, bool? noPost = null,
-        bool? autoPost = null, bool? extraToCash = null, bool? generateContraAccount = null, bool? shortEntry = null,
-        bool? noPrepareCmd = null, bool? noGenerateCmd = null, bool? noPostCmd = null)
+        bool? autoPost = null, bool? extraToCash = null, bool? generateContraAccount = null, bool? shortEntry = null)
     {
+        // الطلبية لا تحرّك المستودع ولا الحسابات، بل الفاتورة التي تُولّد منها
+        Ensure(!IsOrder || !((autoPost is true && !AutoPost) || (autoEntry is true && !AutoEntry) || (noPost is false && NoPost) || (noEntry is false && NoEntry)),
+            "OrderTypePosting", Messages.OrderTypeCannotPost, Name);
         NoEntry = noEntry ?? NoEntry;
         AutoEntry = autoEntry ?? AutoEntry;
         AutoEntryPost = autoEntryPost ?? AutoEntryPost;
@@ -325,9 +326,21 @@ public class BillType : AggregateRoot, IBranchCard
         ExtraToCash = extraToCash ?? ExtraToCash;
         GenerateContraAccount = generateContraAccount ?? GenerateContraAccount;
         ShortEntry = shortEntry ?? ShortEntry;
-        NoPrepareCmd = noPrepareCmd ?? NoPrepareCmd;
-        NoGenerateCmd = noGenerateCmd ?? NoGenerateCmd;
-        NoPostCmd = noPostCmd ?? NoPostCmd;
+    }
+
+    /// <summary>خيارات الطلبيات. يعدّل القيم الممررة فقط.</summary>
+    public void SetOrderOptions(
+        int? deliveryDays = null, bool? canPrepare = null, bool? canGenerateBills = null, bool? canPost = null,
+        bool? canDivide = null, bool? usesTimeSchedule = null)
+    {
+        EnsureIsOrder();
+        Ensure(deliveryDays is not < 0, "DeliveryDays", Messages.DeliveryDaysNegative, Name);
+        DefaultDeliveryDays = deliveryDays ?? DefaultDeliveryDays;
+        NoPrepareCmd = !(canPrepare ?? !NoPrepareCmd);
+        NoGenerateCmd = !(canGenerateBills ?? !NoGenerateCmd);
+        NoPostCmd = !(canPost ?? !NoPostCmd);
+        NoDivideOrder = !(canDivide ?? !NoDivideOrder);
+        IsTimeScheduleEnabled = usesTimeSchedule ?? IsTimeScheduleEnabled;
     }
 
     /// <summary>+1 إذا كانت الفاتورة تدخل المواد إلى المستودع، و-1 إذا كانت تخرجها.</summary>
@@ -363,6 +376,17 @@ public class BillType : AggregateRoot, IBranchCard
         };
     }
 
+    /// <summary>نمط طلبيات جديد: أعمدة نمط الفواتير المقابل وألوانه، دون أثر على المستودع أو الأسعار أو الحسابات.</summary>
+    public void UseOrderDefaultsOf(OrderDirection direction)
+    {
+        UseDefaultsOf(direction == OrderDirection.Sales ? BillKind.Sale : BillKind.Purchase);
+        Group = direction == OrderDirection.Sales ? BillTypeGroup.SalesOrder : BillTypeGroup.PurchaseOrder;
+        AutoPost = AutoEntry = AutoEntryPost = false;
+        NoPost = NoEntry = true;
+        AffectsCostPrice = DiscountAffectsCost = ExtraAffectsCost = AffectsLastPrice = AffectsCustomerPrice = false;
+        AffectsProfit = DiscountAffectsProfit = ExtraAffectsProfit = false;
+    }
+
     /// <summary>أحد نمطي مناقلة بين مستودعين.</summary>
     public bool IsTransfer => Group is BillTypeGroup.TransferInput or BillTypeGroup.TransferOutput;
 
@@ -373,6 +397,10 @@ public class BillType : AggregateRoot, IBranchCard
     public bool IsPaired => IsTransfer || IsAssembly;
 
     public bool IsOrder => Group is BillTypeGroup.SalesOrder or BillTypeGroup.PurchaseOrder;
+
+    public OrderDirection OrderDirection => Group == BillTypeGroup.SalesOrder ? OrderDirection.Sales : OrderDirection.Purchase;
+
+    public void EnsureIsOrder() => Ensure(IsOrder, "OrderType", Messages.BillTypeIsNotOrder, Name);
 
     /// <summary>أنماط النظام (أول المدة وآخرها والإدخال والإخراج) تعرفها التقارير الختامية برقمها. المصدر: prcGetFinalAcc.</summary>
     public bool IsSystem => Group == BillTypeGroup.System;

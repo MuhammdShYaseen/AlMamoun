@@ -1,10 +1,11 @@
 ﻿namespace AlMamoun.Domain.Orders;
 
-/// <summary>وثيقة مطلوبة لنمط طلب. الجدول: ORDOCVS000</summary>
+/// <summary>وثيقة مطلوبة لنمط طلبيات. الجدول: ORDOCVS000</summary>
 public class OrderTypeDocument : AggregateRoot
 {
     public Guid TypeId { get; private set; }  // TypeGuid
     public Guid DocumentId { get; private set; }  // DocGuid
+    /// <summary>صفر: لم تعد مطلوبة، ويبقى السطر لما أُنجز منها في الطلبيات السابقة.</summary>
     public int Selected { get; private set; }
 
     private OrderTypeDocument() { }
@@ -13,11 +14,8 @@ public class OrderTypeDocument : AggregateRoot
     {
         TypeId = NotEmpty(typeId);
         DocumentId = NotEmpty(documentId);
+        Select(true);
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(int? selected = null)
-    {
-        Selected = selected ?? Selected;
-    }
+    public void Select(bool isRequired) => Selected = isRequired ? 1 : 0;
 }

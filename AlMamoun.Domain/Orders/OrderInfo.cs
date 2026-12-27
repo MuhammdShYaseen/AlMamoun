@@ -71,7 +71,7 @@ public class OrderInfo : AggregateRoot
     /// </summary>
     public OrderInfo(Bill order, BillType type)
     {
-        Ensure(type.IsOrder, "OrderType", Messages.BillTypeIsNotOrder, type.Name);
+        type.EnsureIsOrder();
         OrderId = order.Id;
         SuggestedShippingDate = SuggestedArrivalDate = AgreedShippingDate = AgreedArrivalDate = ApprovalDate = order.Date;
         SuggestedDeliveryDate = AgreedDeliveryDate = ExpectedDeliveryDate = order.Date.AddDays(type.DefaultDeliveryDays);

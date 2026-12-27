@@ -1591,4 +1591,31 @@
   <data name="Entity_AccountReconciliation" xml:space="preserve">
     <value>Hesap mutabakatı</value>
   </data>
+  <data name="Entity_OrderState" xml:space="preserve">
+    <value>Sipariş durumu</value>
+  </data>
+  <data name="Entity_OrderDocument" xml:space="preserve">
+    <value>Sipariş belgesi</value>
+  </data>
+  <data name="OrderStateDirectionMismatch" xml:space="preserve">
+    <value>{0} durumu {1} türüne uymuyor: biri satış, diğeri satın alma siparişleri içindir.</value>
+  </data>
+  <data name="OrderStateOperationInvalid" xml:space="preserve">
+    <value>{0} durumunda üretilen tür işlemine uymuyor. Satış durumları çıkış faturası, satın alma durumları giriş faturası üretir; transferler transfer çıkış türünü kullanır.</value>
+  </data>
+  <data name="OrderStateHasQuantities" xml:space="preserve">
+    <value>{0} durumunda sipariş miktarları var; işlemi değiştirilemez veya kaldırılamaz.</value>
+  </data>
+  <data name="OrderStateSequenceInvalid" xml:space="preserve">
+    <value>Sıralama her durumu bir kez içermelidir.</value>
+  </data>
+  <data name="OrderTypeStatesInvalid" xml:space="preserve">
+    <value>{0} sipariş türü en az bir durum gerektirir ve her durum bir kez olmalıdır.</value>
+  </data>
+  <data name="OrderTypeCannotPost" xml:space="preserve">
+    <value>{0} sipariş türü depoları veya hesapları etkilemez; siparişten üretilen fatura etkiler.</value>
+  </data>
+  <data name="DeliveryDaysNegative" xml:space="preserve">
+    <value>{0} teslim günleri negatif olamaz.</value>
+  </data>
 </root>

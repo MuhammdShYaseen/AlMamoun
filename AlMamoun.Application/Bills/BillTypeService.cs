@@ -72,7 +72,7 @@ public sealed class BillTypeService(
             RequiresCostCenter = t.ForceCost, HasPaymentTerms = t.PayTerms, RequiresPaymentMethod = t.ForcePayType,
             RequiresDate = t.ForceDate, RequiresCustomer = t.IsDetermineCustomer, IsCashBill = t.CashBill,
             HasFixedDefaults = t.FixedDefaultValues, NoExpiredDate = t.NoExpiredDate, UsesStopDate = t.IsStopDate,
-            StopDate = t.StopDate, UsesStopDays = t.IsTimeScheduleEnabled, StopDaysCount = t.StopDaysCount,
+            StopDate = t.StopDate, StopDaysCount = t.StopDaysCount,
             PurchaseMaxLimit = t.PurchaseMaxLimit, TotalDiscountIgnoresItemDiscounts = t.TotalDiscountRegardlessItemDiscount,
             TotalExtraIgnoresItemExtras = t.TotalExtraRegardlessItemExtra, RepeatsNotes = t.RepeatedPhrase,
             ShowsItemsCount = t.ShowItemsCount, IsBarcodeBill = t.BarCodeBill, IsPosBill = t.IsPosBill,
@@ -165,7 +165,7 @@ public sealed class BillTypeService(
             color1: r.Color1, color2: r.Color2, forceCost: r.RequiresCostCenter, payTerms: r.HasPaymentTerms,
             forcePayType: r.RequiresPaymentMethod, forceDate: r.RequiresDate, isDetermineCustomer: r.RequiresCustomer,
             cashBill: r.IsCashBill, fixedDefaultValues: r.HasFixedDefaults, noExpiredDate: r.NoExpiredDate,
-            isStopDate: r.UsesStopDate, stopDate: r.StopDate, isTimeScheduleEnabled: r.UsesStopDays, stopDaysCount: r.StopDaysCount,
+            isStopDate: r.UsesStopDate, stopDate: r.StopDate, stopDaysCount: r.StopDaysCount,
             purchaseMaxLimit: r.PurchaseMaxLimit, repeatedPhrase: r.RepeatsNotes, showItemsCount: r.ShowsItemsCount,
             barCodeBill: r.IsBarcodeBill, isPosBill: r.IsPosBill, printReceipt: r.PrintsReceipt);
         type.SetDefaults(defaultStoreId: r.StoreId, defaultCostCenterId: r.CostCenterId, defaultCurrencyId: r.CurrencyId,
