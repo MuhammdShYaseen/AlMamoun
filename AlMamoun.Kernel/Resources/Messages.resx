@@ -1735,4 +1735,49 @@
   <data name="OrderScheduleDatesInvalid" xml:space="preserve">
     <value>The dates of stage {0} are not valid: it cannot start before the order or the previous stage, or end before it starts, and its vacation must leave a work day.</value>
   </data>
+  <data name="Entity_PurchasePlan" xml:space="preserve">
+    <value>Purchase plan</value>
+  </data>
+  <data name="Entity_SupplierEvaluation" xml:space="preserve">
+    <value>Supplier evaluation</value>
+  </data>
+  <data name="Entity_SupplierEvaluationCriterion" xml:space="preserve">
+    <value>Evaluation criterion</value>
+  </data>
+  <data name="Entity_MaterialEvaluation" xml:space="preserve">
+    <value>Sample evaluation</value>
+  </data>
+  <data name="PurchasePlanOrdered" xml:space="preserve">
+    <value>The purchase order of plan {0} was already generated. Delete it before changing the plan.</value>
+  </data>
+  <data name="PurchasePlanItemRepeated" xml:space="preserve">
+    <value>The same order item is in the plan twice.</value>
+  </data>
+  <data name="PurchasePlanItemElsewhere" xml:space="preserve">
+    <value>One of the items is already in plan {0}.</value>
+  </data>
+  <data name="PurchasePlanEmpty" xml:space="preserve">
+    <value>Plan {0} has no items.</value>
+  </data>
+  <data name="PurchasePlanNothingToBuy" xml:space="preserve">
+    <value>Nothing in plan {0} needs to be bought.</value>
+  </data>
+  <data name="PurchasePlanTypeInvalid" xml:space="preserve">
+    <value>Type {0} is not a purchase order type.</value>
+  </data>
+  <data name="OrderItemNothingLeft" xml:space="preserve">
+    <value>Nothing is left of item {0} in order {1}.</value>
+  </data>
+  <data name="OrderInPurchasePlan" xml:space="preserve">
+    <value>Order {0} is in purchase plan {1}, so its items cannot be changed.</value>
+  </data>
+  <data name="NoteOrderFromPlan" xml:space="preserve">
+    <value>From purchase plan {0}</value>
+  </data>
+  <data name="EvaluationDegreesInvalid" xml:space="preserve">
+    <value>The evaluation needs at least one degree that is not negative, and each criterion once.</value>
+  </data>
+  <data name="EvaluationOrderInvalid" xml:space="preserve">
+    <value>Order {0} is not a purchase order from this supplier.</value>
+  </data>
 </root>

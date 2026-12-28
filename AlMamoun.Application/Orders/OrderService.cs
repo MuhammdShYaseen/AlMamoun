@@ -26,6 +26,7 @@ public sealed class OrderService(
     IRepository<OrderDocumentAchievement> achievements,
     IRepository<Customer> customers,
     IRepository<Account> accounts,
+    IRepository<PurchasePlan> plans,
     IRepository<OrderApprover> approvers,
     IRepository<OrderApprovalDecision> decisions,
     OrderTracker tracker,
@@ -165,17 +166,25 @@ public sealed class OrderService(
     public Task<SaveResult> CreateAsync(OrderRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var type = await types.GetRequiredAsync(request.Order.BillTypeId, ct);
-            type.EnsureIsOrder();
-            EnsureItemsSuit(request.Order);
-            var order = await billService.AddAsync(type, request.Order, null, ct, isOrder: true);
-            var info = new OrderInfo(order, type);
-            Apply(info, order, request.Info);
-            await infos.AddAsync(info, ct);
-            await StartAsync(order, ct);
-            await approvals.StartAsync(order, type, ct);
-            return new SaveResult(order.Id, order.Number, await CheckLimitAsync(order, type, ct));
+            var (order, warnings) = await AddAsync(request, ct);
+            return new SaveResult(order.Id, order.Number, warnings);
         }, ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync، ويستعمله أيضاً توليد طلبيات الشراء من الخطط.</summary>
+    /// <param name="priceSource">سعر القلم الذي لم يُرسل سعره، بدل السعر الافتراضي في النمط.</param>
+    internal async Task<(Bill Order, IReadOnlyList<DomainWarning> Warnings)> AddAsync(OrderRequest request, CancellationToken ct, EntryPriceSource? priceSource = null)
+    {
+        var type = await types.GetRequiredAsync(request.Order.BillTypeId, ct);
+        type.EnsureIsOrder();
+        EnsureItemsSuit(request.Order);
+        var order = await billService.AddAsync(type, request.Order, null, ct, priceSource, isOrder: true);
+        var info = new OrderInfo(order, type);
+        Apply(info, order, request.Info);
+        await infos.AddAsync(info, ct);
+        await StartAsync(order, ct);
+        await approvals.StartAsync(order, type, ct);
+        return (order, await CheckLimitAsync(order, type, ct));
+    }
 
     public Task<SaveResult> UpdateAsync(Guid id, OrderRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
@@ -186,6 +195,8 @@ public sealed class OrderService(
             EnsureItemsSuit(request.Order);
             if (t.Progress.IsMoved || await relations.Query().AnyAsync(r => r.ParentOrderId == id, ct))
                 throw new DomainException("OrderMoved", Messages.OrderAlreadyMoved, order.Number);
+            if (await plans.Query().FirstOrDefaultAsync(p => p.Items.Any(i => i.SalesOrderId == id), ct) is { } plan)
+                throw new DomainException("OrderInPlan", Messages.OrderInPurchasePlan, order.Number, plan.Code);
 
             var branchId = await branches.ResolveAsync(request.Order.BranchId, order.BranchId, ct);
             int? newNumber = branchId == order.BranchId ? null : await billService.NextNumberAsync(type.Id, branchId, ct);

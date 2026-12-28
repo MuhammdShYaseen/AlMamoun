@@ -1735,4 +1735,49 @@
   <data name="OrderScheduleDatesInvalid" xml:space="preserve">
     <value>{0} aşamasının tarihleri geçersiz: siparişten veya önceki aşamadan önce başlayamaz, başlamadan bitemez ve tatilden sonra bir iş günü kalmalıdır.</value>
   </data>
+  <data name="Entity_PurchasePlan" xml:space="preserve">
+    <value>Satın alma planı</value>
+  </data>
+  <data name="Entity_SupplierEvaluation" xml:space="preserve">
+    <value>Tedarikçi değerlendirmesi</value>
+  </data>
+  <data name="Entity_SupplierEvaluationCriterion" xml:space="preserve">
+    <value>Değerlendirme ölçütü</value>
+  </data>
+  <data name="Entity_MaterialEvaluation" xml:space="preserve">
+    <value>Numune değerlendirmesi</value>
+  </data>
+  <data name="PurchasePlanOrdered" xml:space="preserve">
+    <value>{0} planının satın alma siparişi oluşturuldu. Planı değiştirmeden önce onu silin.</value>
+  </data>
+  <data name="PurchasePlanItemRepeated" xml:space="preserve">
+    <value>Aynı sipariş kalemi planda iki kez var.</value>
+  </data>
+  <data name="PurchasePlanItemElsewhere" xml:space="preserve">
+    <value>Kalemlerden biri zaten {0} planında.</value>
+  </data>
+  <data name="PurchasePlanEmpty" xml:space="preserve">
+    <value>{0} planında kalem yok.</value>
+  </data>
+  <data name="PurchasePlanNothingToBuy" xml:space="preserve">
+    <value>{0} planında satın alınacak bir şey yok.</value>
+  </data>
+  <data name="PurchasePlanTypeInvalid" xml:space="preserve">
+    <value>{0} bir satın alma siparişi türü değil.</value>
+  </data>
+  <data name="OrderItemNothingLeft" xml:space="preserve">
+    <value>{1} siparişindeki {0} kaleminden bir şey kalmadı.</value>
+  </data>
+  <data name="OrderInPurchasePlan" xml:space="preserve">
+    <value>{0} siparişi {1} satın alma planında; kalemleri değiştirilemez.</value>
+  </data>
+  <data name="NoteOrderFromPlan" xml:space="preserve">
+    <value>{0} satın alma planından</value>
+  </data>
+  <data name="EvaluationDegreesInvalid" xml:space="preserve">
+    <value>Değerlendirme için negatif olmayan en az bir puan gerekir ve her ölçüt bir kez olmalıdır.</value>
+  </data>
+  <data name="EvaluationOrderInvalid" xml:space="preserve">
+    <value>{0} siparişi bu tedarikçiden bir satın alma siparişi değil.</value>
+  </data>
 </root>

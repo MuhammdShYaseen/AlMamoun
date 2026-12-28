@@ -40,8 +40,14 @@ public sealed class OrderRecords(
         relations.RemoveRange(await relations.Query().Where(r => r.OrderId == orderId).ToListAsync(ct));
         schedules.RemoveRange(await schedules.Query().Where(s => s.OrderId == orderId).ToListAsync(ct));
         delays.RemoveRange(await delays.Query().Where(d => d.OrderId == orderId).ToListAsync(ct));
+        // المصدر: trg_ppi000_delete. الخطة التي لم يبق فيها شيء تُحذف
         foreach (var plan in await plans.Query().Where(p => p.Items.Any(i => i.SalesOrderId == orderId)).ToListAsync(ct))
-            foreach (var item in plan.Items.Where(i => i.SalesOrderId == orderId).ToList())
-                plan.RemoveItem(item.Id);
+        {
+            plan.RemoveItemsOf(orderId);
+            if (plan.Items.Count == 0)
+                plans.Remove(plan);
+        }
+        foreach (var plan in await plans.Query().Where(p => p.PurchaseOrderId == orderId).ToListAsync(ct))
+            plan.ClearPurchaseOrder();
     }
 }

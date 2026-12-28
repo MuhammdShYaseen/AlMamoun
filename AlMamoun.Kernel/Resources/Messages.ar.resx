@@ -1735,4 +1735,49 @@
   <data name="OrderScheduleDatesInvalid" xml:space="preserve">
     <value>تواريخ المرحلة {0} غير صحيحة: لا تبدأ قبل الطلبية أو المرحلة السابقة، ولا تنتهي قبل بدايتها، ويلزم أن يبقى فيها يوم عمل بعد العطل.</value>
   </data>
+  <data name="Entity_PurchasePlan" xml:space="preserve">
+    <value>خطة الشراء</value>
+  </data>
+  <data name="Entity_SupplierEvaluation" xml:space="preserve">
+    <value>تقييم المورد</value>
+  </data>
+  <data name="Entity_SupplierEvaluationCriterion" xml:space="preserve">
+    <value>معيار التقييم</value>
+  </data>
+  <data name="Entity_MaterialEvaluation" xml:space="preserve">
+    <value>تقييم العينة</value>
+  </data>
+  <data name="PurchasePlanOrdered" xml:space="preserve">
+    <value>وُلّدت طلبية الشراء من الخطة {0}. احذفها قبل تغيير الخطة.</value>
+  </data>
+  <data name="PurchasePlanItemRepeated" xml:space="preserve">
+    <value>قلم الطلبية نفسه مكرر في الخطة.</value>
+  </data>
+  <data name="PurchasePlanItemElsewhere" xml:space="preserve">
+    <value>أحد الأقلام موجود في الخطة {0}.</value>
+  </data>
+  <data name="PurchasePlanEmpty" xml:space="preserve">
+    <value>ليس في الخطة {0} أقلام.</value>
+  </data>
+  <data name="PurchasePlanNothingToBuy" xml:space="preserve">
+    <value>ليس في الخطة {0} ما يلزم شراؤه.</value>
+  </data>
+  <data name="PurchasePlanTypeInvalid" xml:space="preserve">
+    <value>النمط {0} ليس نمط طلبيات شراء.</value>
+  </data>
+  <data name="OrderItemNothingLeft" xml:space="preserve">
+    <value>لم يبق شيء من القلم {0} في الطلبية {1}.</value>
+  </data>
+  <data name="OrderInPurchasePlan" xml:space="preserve">
+    <value>الطلبية {0} في خطة الشراء {1}، فلا يمكن تعديل أقلامها.</value>
+  </data>
+  <data name="NoteOrderFromPlan" xml:space="preserve">
+    <value>من خطة الشراء {0}</value>
+  </data>
+  <data name="EvaluationDegreesInvalid" xml:space="preserve">
+    <value>يلزم التقييم درجة واحدة على الأقل، غير سالبة، ولكل معيار درجة واحدة.</value>
+  </data>
+  <data name="EvaluationOrderInvalid" xml:space="preserve">
+    <value>الطلبية {0} ليست طلبية شراء من هذا المورد.</value>
+  </data>
 </root>

@@ -16,17 +16,17 @@ public class MaterialEvaluationConfiguration : IEntityTypeConfiguration<Material
 
         builder.Column(x => x.Number, "Number", "int", "(0)");
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.SupplierId, "SupplierGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.SupplierCustomerId, "SupplierGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.SupplierName, "SupplierName", "nvarchar(255)", "''");
         builder.Column(x => x.MaterialId, "MatGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.MaterialName, "MatName", "nvarchar(255)", "''");
         builder.Column(x => x.SampleType, "SampleType", "nvarchar(255)", "''");
         builder.Column(x => x.OrderDept, "OrderDept", "nvarchar(255)", "''");
         builder.Column(x => x.DeliverDate, "DileverDate", "datetime", "'1/1/1980'");
-        builder.Column(x => x.EvaluationSampleDate, "EvalSampleDate", "datetime", "'1/1/1980'");
+        builder.Column(x => x.EvaluationDate, "EvalSampleDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.Security, "Security", "int", "(0)");
 
-        builder.HasIndex(x => x.SupplierId, "EVM000_ndx_243");
+        builder.HasIndex(x => x.SupplierCustomerId, "EVM000_ndx_243");
         builder.HasIndex(x => x.MaterialId, "EVM000_ndx_244");
         builder.Children(x => x.Tests, x => x.EvaluationId);
     }
@@ -439,23 +439,23 @@ public class PurchasePlanConfiguration : IEntityTypeConfiguration<PurchasePlan>
 
         builder.Column(x => x.Number, "Number", "float", "(0)");
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.OrderNumber, "OrderNum", "nvarchar(250)", "''");
-        builder.Column(x => x.Supplier, "Supplier", "uniqueidentifier", "0x00");
+        builder.Column(x => x.Code, "OrderNum", "nvarchar(250)", "''");
+        builder.Column(x => x.SupplierCustomerId, "Supplier", "uniqueidentifier", "0x00");
         builder.Column(x => x.Date, "Date", "datetime", "'1/1/1980'");
         builder.Column(x => x.CurrencyId, "CurrencyGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.CurrencyRate, "CurrencyVal", "float", "(0)");
         builder.Column(x => x.Notes, "Notes", "nvarchar(250)", "''");
-        builder.Column(x => x.OrderId, "POGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.TypeId, "TypeGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.PurchaseOrderId, "POGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.OrderTypeId, "TypeGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.Security, "Security", "int", "(0)");
         builder.Column(x => x.Type, "Type", "int", "(0)");
-        builder.Column(x => x.IsNotAvailableQuantity, "IsNotAvailableQuantity", "bit", "(0)");
+        builder.Column(x => x.OnlyShortage, "IsNotAvailableQuantity", "bit", "(0)");
 
-        builder.HasIndex(x => x.TypeId, "ppo000_ndx_212");
+        builder.HasIndex(x => x.OrderTypeId, "ppo000_ndx_212");
         builder.HasIndex(x => x.Number, "ppo000_ndx_213");
-        builder.HasIndex(x => x.OrderNumber, "ppo000_ndx_214");
-        builder.HasIndex(x => x.Supplier, "ppo000_ndx_215");
-        builder.HasIndex(x => x.OrderId, "ppo000_ndx_216");
+        builder.HasIndex(x => x.Code, "ppo000_ndx_214");
+        builder.HasIndex(x => x.SupplierCustomerId, "ppo000_ndx_215");
+        builder.HasIndex(x => x.PurchaseOrderId, "ppo000_ndx_216");
         builder.Children(x => x.Items, x => x.PurchasePlanId);
     }
 }
@@ -470,7 +470,7 @@ public class PurchasePlanItemConfiguration : IEntityTypeConfiguration<PurchasePl
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.PurchasePlanId, "PPOGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.SalesOrderId, "SOGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.SpecialOfferItemId, "SOIGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.OrderItemId, "SOIGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.MaterialId, "MatGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Type, "Type", "int", "(0)");
         builder.Column(x => x.Quantity, "Quantity", "float", "(0)");
@@ -479,7 +479,7 @@ public class PurchasePlanItemConfiguration : IEntityTypeConfiguration<PurchasePl
 
         builder.HasIndex(x => x.PurchasePlanId, "ppi000_ndx_217");
         builder.HasIndex(x => x.SalesOrderId, "ppi000_ndx_218");
-        builder.HasIndex(x => x.SpecialOfferItemId, "ppi000_ndx_219");
+        builder.HasIndex(x => x.OrderItemId, "ppi000_ndx_219");
         builder.HasIndex(x => x.MaterialId, "ppi000_ndx_220");
     }
 }
@@ -493,7 +493,7 @@ public class SupplierEvaluationConfiguration : IEntityTypeConfiguration<Supplier
 
         builder.Column(x => x.Number, "Number", "int", "(0)");
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.SupplierId, "SupplierGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.SupplierCustomerId, "SupplierGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.SupplierName, "SupplierName", "nvarchar(250)", "''");
         builder.Column(x => x.OrderTypeId, "POTypeGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.OrderTypeName, "POTypeName", "nvarchar(250)", "''");
@@ -502,7 +502,7 @@ public class SupplierEvaluationConfiguration : IEntityTypeConfiguration<Supplier
         builder.Column(x => x.Remarks, "Remarks", "nvarchar(1000)", "''");
         builder.Column(x => x.Security, "Security", "int", "(0)");
 
-        builder.HasIndex(x => x.SupplierId, "EVS000_ndx_239");
+        builder.HasIndex(x => x.SupplierCustomerId, "EVS000_ndx_239");
         builder.HasIndex(x => x.OrderTypeId, "EVS000_ndx_240");
         builder.Children(x => x.Items, x => x.EvaluationId);
     }

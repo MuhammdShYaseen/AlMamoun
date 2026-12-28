@@ -4196,5 +4196,95 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("OrderScheduleDatesInvalid", resourceCulture);
             }
         }
+
+        public static string Entity_PurchasePlan {
+            get {
+                return ResourceManager.GetString("Entity_PurchasePlan", resourceCulture);
+            }
+        }
+
+        public static string Entity_SupplierEvaluation {
+            get {
+                return ResourceManager.GetString("Entity_SupplierEvaluation", resourceCulture);
+            }
+        }
+
+        public static string Entity_SupplierEvaluationCriterion {
+            get {
+                return ResourceManager.GetString("Entity_SupplierEvaluationCriterion", resourceCulture);
+            }
+        }
+
+        public static string Entity_MaterialEvaluation {
+            get {
+                return ResourceManager.GetString("Entity_MaterialEvaluation", resourceCulture);
+            }
+        }
+
+        public static string PurchasePlanOrdered {
+            get {
+                return ResourceManager.GetString("PurchasePlanOrdered", resourceCulture);
+            }
+        }
+
+        public static string PurchasePlanItemRepeated {
+            get {
+                return ResourceManager.GetString("PurchasePlanItemRepeated", resourceCulture);
+            }
+        }
+
+        public static string PurchasePlanItemElsewhere {
+            get {
+                return ResourceManager.GetString("PurchasePlanItemElsewhere", resourceCulture);
+            }
+        }
+
+        public static string PurchasePlanEmpty {
+            get {
+                return ResourceManager.GetString("PurchasePlanEmpty", resourceCulture);
+            }
+        }
+
+        public static string PurchasePlanNothingToBuy {
+            get {
+                return ResourceManager.GetString("PurchasePlanNothingToBuy", resourceCulture);
+            }
+        }
+
+        public static string PurchasePlanTypeInvalid {
+            get {
+                return ResourceManager.GetString("PurchasePlanTypeInvalid", resourceCulture);
+            }
+        }
+
+        public static string OrderItemNothingLeft {
+            get {
+                return ResourceManager.GetString("OrderItemNothingLeft", resourceCulture);
+            }
+        }
+
+        public static string OrderInPurchasePlan {
+            get {
+                return ResourceManager.GetString("OrderInPurchasePlan", resourceCulture);
+            }
+        }
+
+        public static string NoteOrderFromPlan {
+            get {
+                return ResourceManager.GetString("NoteOrderFromPlan", resourceCulture);
+            }
+        }
+
+        public static string EvaluationDegreesInvalid {
+            get {
+                return ResourceManager.GetString("EvaluationDegreesInvalid", resourceCulture);
+            }
+        }
+
+        public static string EvaluationOrderInvalid {
+            get {
+                return ResourceManager.GetString("EvaluationOrderInvalid", resourceCulture);
+            }
+        }
     }
 }

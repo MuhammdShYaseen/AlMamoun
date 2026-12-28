@@ -10,20 +10,11 @@ public class SupplierEvaluationItem : Entity
 
     private SupplierEvaluationItem() { }
 
-    public SupplierEvaluationItem(Guid criterionId)
+    internal SupplierEvaluationItem(Guid evaluationId, Guid criterionId, int degree, string? remarks)
     {
+        EvaluationId = evaluationId;
         CriterionId = NotEmpty(criterionId);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(int? degree = null, string? remarks = null)
-    {
-        Degree = degree ?? Degree;
+        Degree = degree;
         Remarks = Limit(remarks, Remarks, 255);
-    }
-
-    internal void AttachTo(Guid parentId)
-    {
-        EvaluationId = parentId;
     }
 }

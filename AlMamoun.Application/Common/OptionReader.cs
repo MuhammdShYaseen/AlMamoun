@@ -41,6 +41,9 @@ internal static class OptionNames
     /// <summary>من يلغي موافقته على طلبية لا تُلغى معها الموافقات التي بعدها. المصدر: prcInsertOrderApprovalState.</summary>
     public const string LaterApprovalsAreKept = "AmnOrders_PreventCancelApproval";
 
+    /// <summary>أول أسماء خيارات، قيمة كل منها نمط طلبيات شراء تُحسب كمياته متوفرة في خطط الشراء. المصدر: prcCalculateUnavailableQuantity.</summary>
+    public const string PreparationSources = "AmnOrders_PreparationSources";
+
     /// <summary>خيارات لها قواعد، فتُعدّل من شاشة الإعدادات لا بالاسم.</summary>
     public static readonly string[] InSettings =
     [
