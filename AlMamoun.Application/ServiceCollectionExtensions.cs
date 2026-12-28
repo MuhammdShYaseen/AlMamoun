@@ -9,6 +9,7 @@ using AlMamoun.Application.CostCenters;
 using AlMamoun.Application.Costing;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Customers;
+using AlMamoun.Application.Files;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
@@ -71,6 +72,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVoucherService>(p => p.GetRequiredService<VoucherService>());
         services.AddScoped<IClosingService, ClosingService>();
         services.AddScoped<INewYearService, NewYearService>();
+        services.AddScoped<ILinkedFileService, LinkedFileService>();
+        services.AddScoped<IFileGroupService, FileGroupService>();
+        services.AddScoped<IContraTypeService, ContraTypeService>();
         services.AddScoped<IAllotmentService, AllotmentService>();
         services.AddScoped<IDebtSettlementService>(p => p.GetRequiredService<DebtSettlementService>());
         services.AddScoped<IAccountReconciliationService, AccountReconciliationService>();

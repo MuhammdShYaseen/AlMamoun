@@ -52,6 +52,7 @@ public static class ApiSetup
         app.UseSwagger();
         app.UseSwaggerUI();
         app.UseMiddleware<RestoreGuardMiddleware>();
+        app.UseMiddleware<LinkedDatabaseMiddleware>();
         app.MapControllers();
     }
 }

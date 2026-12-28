@@ -1903,4 +1903,70 @@
   <data name="NoteOpeningResult" xml:space="preserve">
     <value>Result of the previous year</value>
   </data>
+  <data name="FilesGap" xml:space="preserve">
+    <value>File {0} opens with a balance from {1}, and no file in the group ends on that day. Add the missing year.</value>
+  </data>
+  <data name="FileDatabaseNotFound" xml:space="preserve">
+    <value>There is no program database named {0} on the server.</value>
+  </data>
+  <data name="FileDatabaseIncompatible" xml:space="preserve">
+    <value>Database {0} is from an older version and is missing columns. Update it first.</value>
+  </data>
+  <data name="FileDatabaseIsMerged" xml:space="preserve">
+    <value>Database {0} is the result of a merge, not a year file.</value>
+  </data>
+  <data name="FileDatabaseLinked" xml:space="preserve">
+    <value>File {0} is already linked.</value>
+  </data>
+  <data name="FileDatabaseNotLinked" xml:space="preserve">
+    <value>Database {0} is not linked to this file.</value>
+  </data>
+  <data name="FileDatabaseNotReady" xml:space="preserve">
+    <value>Database {0} cannot be opened from here. Take a backup of it and restore it in this program first.</value>
+  </data>
+  <data name="LinkedFileInGroup" xml:space="preserve">
+    <value>File {0} is in a file group. Remove it from the group first.</value>
+  </data>
+  <data name="LinkedFileReadOnly" xml:space="preserve">
+    <value>Linked files are read-only here.</value>
+  </data>
+  <data name="FileGroupDuplicate" xml:space="preserve">
+    <value>The same file is in the group twice.</value>
+  </data>
+  <data name="MergeNeedsFiles" xml:space="preserve">
+    <value>Add at least one other file to the group.</value>
+  </data>
+  <data name="FilePeriodMissing" xml:space="preserve">
+    <value>Set the financial period in the settings of file {0} first.</value>
+  </data>
+  <data name="MergeUnsupported" xml:space="preserve">
+    <value>File {0} has movements that cannot be merged yet, in tables: {1}.</value>
+  </data>
+  <data name="MergeCurrency" xml:space="preserve">
+    <value>The base currency of file {0} is {1}, and here it is {2}. Amounts in different base currencies cannot be added.</value>
+  </data>
+  <data name="MergeOpeningsUnknown" xml:space="preserve">
+    <value>The opening documents of file {0} are not known, so its opening balance may be counted twice. Exclude its opening entry and opening stock in the group.</value>
+  </data>
+  <data name="MergeSettlementsLost" xml:space="preserve">
+    <value>{0} payment links to opening balances were dropped, because the original document is not known. Balances are not affected.</value>
+  </data>
+  <data name="ContraTypeInvalid" xml:space="preserve">
+    <value>Each type of the other file appears once, with a type that exists here.</value>
+  </data>
+  <data name="TransferParentUsed" xml:space="preserve">
+    <value>The cards cannot be moved: {0} has movements here, and one of the cards would go under it.</value>
+  </data>
+  <data name="BranchFileNeedsBranches" xml:space="preserve">
+    <value>This file does not have several branches.</value>
+  </data>
+  <data name="Entity_LinkedFile" xml:space="preserve">
+    <value>Linked file</value>
+  </data>
+  <data name="Entity_DatabaseGroup" xml:space="preserve">
+    <value>File group</value>
+  </data>
+  <data name="Entity_ContraTypeCard" xml:space="preserve">
+    <value>Contra types card</value>
+  </data>
 </root>

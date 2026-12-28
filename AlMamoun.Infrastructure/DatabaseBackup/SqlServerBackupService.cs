@@ -47,6 +47,9 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
 
     public bool IsRestoring => _isRestoring;
 
+    /// <summary>القاعدة التي يعمل عليها البرنامج.</summary>
+    internal string Database => _database;
+
     // ── القائمة والملفات ─────────────────────────────────────────────────────
 
     public async Task<IReadOnlyList<BackupInfo>> GetListAsync(CancellationToken ct = default)
@@ -317,15 +320,25 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
 
     /// <summary>ينسخ القاعدة الحالية إلى قاعدة جديدة، ثم ينفّذ عليها fill. إذا فشل شيء تُحذف الجديدة. القاعدة الحالية تُقرأ فقط.</summary>
     /// <param name="fill">يأخذ نص الاتصال بالقاعدة الجديدة، واتصالاً مفتوحاً عليها.</param>
-    internal Task<T> CopyAsync<T>(string target, Func<string, DbConnection, Task<T>> fill, CancellationToken ct) =>
+    /// <param name="canReplace">هل يجوز حذف قاعدة موجودة بهذا الاسم؟ يُسأل باتصال مفتوح عليها. إذا لم يُمرَّر فلا تُحذف أبداً.</param>
+    internal Task<T> CopyAsync<T>(
+        string target, Func<string, DbConnection, Task<T>> fill, CancellationToken ct, Func<DbConnection, Task<bool>>? canReplace = null) =>
         RunAsync(async () =>
         {
             await using var master = await OpenAsync("master", ct);
+            if (canReplace is not null && await ExistsAsync(master, target, ct))
+            {
+                bool allowed;
+                await using (var old = await OpenAsync(target, ct))
+                    allowed = await canReplace(old);
+                if (allowed)
+                    await DropAsync(master, target);
+            }
             if (await ExistsAsync(master, target, ct))
                 throw new DomainException("DatabaseExists", Messages.DatabaseExists, target);
             Directory.CreateDirectory(_folder);
             var stamp = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
-            var path = Path.Combine(_folder, $"copy_{stamp}.tmp");
+            var path = Path.Combine(_folder, $"copy_{target}_{stamp}.tmp");
             try
             {
                 string server;
@@ -341,7 +354,7 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
                 await using var connection = await OpenAsync(target, ct);
                 if (prepared)
                     await DatabasePreparation.RenameAsync(connection, $"{server}.{target}", ct);
-                var result = await fill(new SqlConnectionStringBuilder(_connectionString) { InitialCatalog = target }.ConnectionString, connection);
+                var result = await fill(ConnectionStringOf(target), connection);
                 _logger.LogWarning("Database {Target} was created from {Database}", target, _database);
                 return result;
             }
@@ -452,10 +465,11 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
     private static async Task<string> ProductVersionAsync(DbConnection connection, CancellationToken ct) =>
         await connection.ScalarAsync<string>("SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(128))", ct) ?? "0.0";
 
-    private async Task<DbConnection> OpenAsync(string database, CancellationToken ct)
+    internal string ConnectionStringOf(string database) => new SqlConnectionStringBuilder(_connectionString) { InitialCatalog = database }.ConnectionString;
+
+    internal async Task<DbConnection> OpenAsync(string database, CancellationToken ct)
     {
-        var builder = new SqlConnectionStringBuilder(_connectionString) { InitialCatalog = database };
-        var connection = new SqlConnection(builder.ConnectionString);
+        var connection = new SqlConnection(ConnectionStringOf(database));
         await connection.OpenAsync(ct);
         return connection;
     }

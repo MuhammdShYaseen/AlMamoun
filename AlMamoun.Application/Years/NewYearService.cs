@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+﻿using AlMamoun.Application.Files;
 using AlMamoun.Contracts.DTOs.Years;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -8,7 +8,7 @@ using AlMamoun.Domain.Inventory.Stores;
 namespace AlMamoun.Application.Years;
 
 /// <summary>تدوير السنة: يقرأ ما يُنقل من الملف الحالي، ثم يكتبه في نسخة منه أُفرغت من الحركات.</summary>
-public sealed partial class NewYearService(
+public sealed class NewYearService(
     IRepository<Account> accounts,
     IRepository<Material> materials,
     IRepository<Store> stores,
@@ -30,8 +30,7 @@ public sealed partial class NewYearService(
 
     public async Task<NewYearResult> CreateAsync(NewYearRequest request, CancellationToken ct = default)
     {
-        if (!DatabaseName().IsMatch(request.DatabaseName))
-            throw new DomainException("DatabaseName", Messages.DatabaseNameInvalid);
+        DatabaseNames.EnsureValid(request.DatabaseName);
         if (await files.FindUnsupportedAsync(ct) is { Count: > 0 } unsupported)
             throw new DomainException("YearUnsupported", Messages.YearUnsupported, string.Join(", ", unsupported));
         var year = await carryover.LoadAsync(request, ct);
@@ -57,7 +56,4 @@ public sealed partial class NewYearService(
         return [.. year.Negative.Select(g => new NegativeStockRow(g.MaterialId, cards[g.MaterialId].Code, LocalName.Of(cards[g.MaterialId].Name, cards[g.MaterialId].LatinName),
             g.StoreId, names.GetValueOrDefault(g.StoreId, ""), g.ExpireDate == Entity.NoDate ? null : g.ExpireDate, g.Quantity))];
     }
-
-    [GeneratedRegex(@"^[\p{L}_][\p{L}\p{N}_]{0,99}$")]
-    private static partial Regex DatabaseName();
 }

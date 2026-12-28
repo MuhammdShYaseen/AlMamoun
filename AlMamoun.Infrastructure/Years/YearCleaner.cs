@@ -73,8 +73,18 @@ internal static class YearCleaner
             DROP TABLE #orders; DROP TABLE #cheques;
             """, ct, ("@end", keep.PeriodEnd));
 
-        // قيم الحقول الإضافية للمستندات التي حُذفت. المصدر: prcCopyCFsValueTablesItems
-        await connection.ExecuteAsync("""
+        await RemoveOrphanValuesAsync(connection, ct);
+
+        async Task FillAsync(string table, IReadOnlyCollection<Guid> ids)
+        {
+            foreach (var chunk in ids.Distinct().Chunk(500))
+                await connection.ExecuteAsync($"INSERT INTO {table} (id) VALUES {string.Join(", ", chunk.Select(id => $"('{id}')"))};", ct);
+        }
+    }
+
+    /// <summary>قيم الحقول الإضافية للمستندات التي حُذفت. المصدر: prcCopyCFsValueTablesItems.</summary>
+    public static Task RemoveOrphanValuesAsync(DbConnection connection, CancellationToken ct) =>
+        connection.ExecuteAsync("""
             DECLARE @sql nvarchar(max);
             SET @sql = N'';
             SELECT @sql = @sql + N'DELETE FROM ' + QUOTENAME(m.[CFGroup_Table]) + N' WHERE [Orginal_Table] = N''' + REPLACE(m.[Orginal_Table], N'''', N'''''')
@@ -85,21 +95,15 @@ internal static class YearCleaner
             EXEC sp_executesql @sql;
             """, ct);
 
-        async Task FillAsync(string table, IReadOnlyCollection<Guid> ids)
-        {
-            foreach (var chunk in ids.Distinct().Chunk(500))
-                await connection.ExecuteAsync($"INSERT INTO {table} (id) VALUES {string.Join(", ", chunk.Select(id => $"('{id}')"))};", ct);
-        }
-    }
-
     /// <summary>
-    /// يسجّل المستندات الافتتاحية، فتعرفها التقارير التي تجمع عدة سنوات ولا تحسب الرصيد مرتين. المصدر: prcMultipt و prcGnerateMaturityBillEntris.
+    /// يسجّل المستندات الافتتاحية، فيعرفها دمج السنوات ولا يحسب الرصيد مرتين. ومع كل استحقاق مستنده الأصلي في Asc3، وهذا إضافة هنا. المصدر: prcMultipt و prcGnerateMaturityBillEntris.
     /// </summary>
     public static async Task RegisterAsync(DbConnection connection, YearDocuments documents, CancellationToken ct)
     {
-        var rows = documents.Bills.Select(id => (Id: id, Item: 1)).Concat(documents.Entries.Select(id => (Id: id, Item: 2)))
-            .Concat(documents.Dues.Select(id => (Id: id, Item: 3))).Select((d, i) => $"(36, {i + 1}, {d.Item}, N'{d.Id.ToString().ToUpperInvariant()}')").ToList();
+        var rows = documents.Bills.Select(id => (Id: id, Item: 1, Source: "")).Concat(documents.Entries.Select(id => (Id: id, Item: 2, Source: "")))
+            .Concat(documents.Dues.Select(d => (d.Id, Item: 3, Source: d.SourceId.ToString().ToUpperInvariant())))
+            .Select((d, i) => $"(36, {i + 1}, {d.Item}, N'{d.Id.ToString().ToUpperInvariant()}', N'{d.Source}')").ToList();
         foreach (var chunk in rows.Chunk(500))
-            await connection.ExecuteAsync($"INSERT INTO [mc000] ([Type], [Number], [Item], [Asc2]) VALUES {string.Join(", ", chunk)};", ct);
+            await connection.ExecuteAsync($"INSERT INTO [mc000] ([Type], [Number], [Item], [Asc2], [Asc3]) VALUES {string.Join(", ", chunk)};", ct);
     }
 }

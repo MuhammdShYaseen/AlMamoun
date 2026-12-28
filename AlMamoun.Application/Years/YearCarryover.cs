@@ -190,7 +190,7 @@ public sealed class YearCarryover(
             var sum = SumOf(sums, new Key(row.AccountId, centerId, row.BranchId));
             sum.Base -= signed;
             sum.Own -= convert[CurrencyOf(cards[row.AccountId], baseCurrency)](signed, term.CurrencyId, rate, row.Date);
-            dues.Add(new YearDue(row.AccountId, centerId, row.BranchId, row.BillTypeId, row.IsReceivable, row.Remaining / rate, row.Remaining, term.CurrencyId, rate,
+            dues.Add(new YearDue(row.Id, row.AccountId, centerId, row.BranchId, row.BillTypeId, row.IsReceivable, row.Remaining / rate, row.Remaining, term.CurrencyId, rate,
                 row.DueDate, row.Date, row.IsOpening ? row.Notes : $"{row.BillTypeName}: {row.Number}: {row.Date:yyyy-MM-dd}"));
         }
         return (dues, [.. posted.SelectMany(e => e)]);

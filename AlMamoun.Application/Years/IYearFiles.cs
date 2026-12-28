@@ -5,8 +5,9 @@
 public sealed record YearKeep(DateTime PeriodEnd, IReadOnlyCollection<Guid> Orders, IReadOnlyCollection<Guid> Cheques);
 
 /// <summary>المستندات الافتتاحية التي كُتبت في الملف الجديد.</summary>
+/// <param name="Dues">كل استحقاق، ومستنده الأصلي في الملف القديم.</param>
 public sealed record YearDocuments(
-    IReadOnlyList<Guid> Bills, IReadOnlyList<Guid> Entries, IReadOnlyList<Guid> Dues, IReadOnlyList<DomainWarning> Warnings);
+    IReadOnlyList<Guid> Bills, IReadOnlyList<Guid> Entries, IReadOnlyList<(Guid Id, Guid SourceId)> Dues, IReadOnlyList<DomainWarning> Warnings);
 
 /// <summary>قواعد السنوات على السيرفر. تنفذه طبقة الـ Infrastructure.</summary>
 public interface IYearFiles

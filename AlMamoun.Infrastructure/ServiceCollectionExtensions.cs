@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Common;
 using AlMamoun.Application.DatabaseBackup;
+using AlMamoun.Application.Files;
 using AlMamoun.Application.Pictures;
 using AlMamoun.Application.Years;
 using AlMamoun.Contracts.Interfaces;
@@ -7,6 +8,7 @@ using AlMamoun.Domain.Interfaces.Repositories;
 using AlMamoun.Infrastructure.CustomFields;
 using AlMamoun.Infrastructure.DatabaseBackup;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
+using AlMamoun.Infrastructure.Files;
 using AlMamoun.Infrastructure.Pictures;
 using AlMamoun.Infrastructure.Repositories;
 using AlMamoun.Infrastructure.Years;
@@ -38,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IBackupService>(provider => provider.GetRequiredService<SqlServerBackupService>());
         services.AddSingleton<IDatabaseMaintenance>(provider => provider.GetRequiredService<SqlServerBackupService>());
         services.AddSingleton<IYearFiles, YearFiles>();
+        services.AddScoped<IFileDatabases, FileDatabases>();
         services.AddSingleton<IPictureStorage>(new PictureStorage(pictures));
         return services;
     }

@@ -168,9 +168,9 @@ public sealed class YearOpening(
 
     // ── الاستحقاقات ──────────────────────────────────────────────────────────
 
-    private async Task<List<Guid>> AddDuesAsync(YearSnapshot year, List<DomainWarning> warnings, CancellationToken ct)
+    private async Task<List<(Guid Id, Guid SourceId)>> AddDuesAsync(YearSnapshot year, List<DomainWarning> warnings, CancellationToken ct)
     {
-        var result = new List<Guid>();
+        var result = new List<(Guid Id, Guid SourceId)>();
         foreach (var due in year.Dues.OrderBy(d => d.DueDate))
         {
             var saved = await dueBills.CreateOpeningAsync(new OpeningDueRequest
@@ -187,7 +187,7 @@ public sealed class YearOpening(
                 await ages.AddAsync(new DebtAge(DebtAgeType.EntryLine, line.Id, due.OriginDate, due.BaseValue, due.CurrencyId, due.CurrencyRate), ct);
                 return true;
             }, ct);
-            result.Add(saved.Id);
+            result.Add((saved.Id, due.SourceId));
         }
         return result;
     }

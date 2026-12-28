@@ -10,9 +10,10 @@ internal sealed record YearAge(DateTime Date, decimal Value, Guid CurrencyId = d
 internal sealed record YearBalance(
     Guid AccountId, Guid CostCenterId, Guid BranchId, Guid CurrencyId, decimal Balance, decimal CurrencyBalance, IReadOnlyList<YearAge> Ages);
 
+/// <param name="SourceId">الفاتورة، أو الاستحقاق الافتتاحي، في الملف القديم.</param>
 /// <param name="Value">ما بقي منه بعملته.</param>
 internal sealed record YearDue(
-    Guid AccountId, Guid CostCenterId, Guid BranchId, Guid BillTypeId, bool IsReceivable, decimal Value, decimal BaseValue, Guid CurrencyId, decimal CurrencyRate,
+    Guid SourceId, Guid AccountId, Guid CostCenterId, Guid BranchId, Guid BillTypeId, bool IsReceivable, decimal Value, decimal BaseValue, Guid CurrencyId, decimal CurrencyRate,
     DateTime DueDate, DateTime OriginDate, string Notes);
 
 /// <param name="Price">سعر الوحدة الأولى بالعملة الأساسية.</param>

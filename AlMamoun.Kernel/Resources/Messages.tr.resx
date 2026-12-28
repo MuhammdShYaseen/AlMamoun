@@ -1903,4 +1903,70 @@
   <data name="NoteOpeningResult" xml:space="preserve">
     <value>Önceki yılın sonucu</value>
   </data>
+  <data name="FilesGap" xml:space="preserve">
+    <value>{0} dosyası {1} tarihinden gelen bakiyeyle açılıyor ve grupta o gün biten bir dosya yok. Eksik yılı ekleyin.</value>
+  </data>
+  <data name="FileDatabaseNotFound" xml:space="preserve">
+    <value>Sunucuda {0} adlı bir program veritabanı yok.</value>
+  </data>
+  <data name="FileDatabaseIncompatible" xml:space="preserve">
+    <value>{0} veritabanı eski bir sürümden ve eksik sütunları var. Önce güncelleyin.</value>
+  </data>
+  <data name="FileDatabaseIsMerged" xml:space="preserve">
+    <value>{0} veritabanı bir birleştirme sonucudur, yıl dosyası değildir.</value>
+  </data>
+  <data name="FileDatabaseLinked" xml:space="preserve">
+    <value>{0} dosyası zaten bağlı.</value>
+  </data>
+  <data name="FileDatabaseNotLinked" xml:space="preserve">
+    <value>{0} veritabanı bu dosyaya bağlı değil.</value>
+  </data>
+  <data name="FileDatabaseNotReady" xml:space="preserve">
+    <value>{0} veritabanı buradan açılamaz. Önce yedeğini alıp bu programda geri yükleyin.</value>
+  </data>
+  <data name="LinkedFileInGroup" xml:space="preserve">
+    <value>{0} dosyası bir dosya grubunda. Önce gruptan çıkarın.</value>
+  </data>
+  <data name="LinkedFileReadOnly" xml:space="preserve">
+    <value>Bağlı dosyalar burada salt okunurdur.</value>
+  </data>
+  <data name="FileGroupDuplicate" xml:space="preserve">
+    <value>Aynı dosya grupta iki kez var.</value>
+  </data>
+  <data name="MergeNeedsFiles" xml:space="preserve">
+    <value>Gruba en az bir başka dosya ekleyin.</value>
+  </data>
+  <data name="FilePeriodMissing" xml:space="preserve">
+    <value>Önce {0} dosyasının ayarlarında mali dönemi belirleyin.</value>
+  </data>
+  <data name="MergeUnsupported" xml:space="preserve">
+    <value>{0} dosyasında henüz birleştirilemeyen hareketler var, tablolar: {1}.</value>
+  </data>
+  <data name="MergeCurrency" xml:space="preserve">
+    <value>{0} dosyasının ana para birimi {1}, burada ise {2}. Farklı ana para birimlerindeki tutarlar toplanamaz.</value>
+  </data>
+  <data name="MergeOpeningsUnknown" xml:space="preserve">
+    <value>{0} dosyasının açılış belgeleri bilinmiyor, açılış bakiyesi iki kez sayılabilir. Grupta açılış kaydını ve dönem başı stokunu hariç tutun.</value>
+  </data>
+  <data name="MergeSettlementsLost" xml:space="preserve">
+    <value>Asıl belgesi bilinmeyen açılış bakiyelerine ait {0} ödeme bağlantısı kaldırıldı. Bakiyeler etkilenmez.</value>
+  </data>
+  <data name="ContraTypeInvalid" xml:space="preserve">
+    <value>Diğer dosyanın her türü bir kez, burada var olan bir türle birlikte yer alır.</value>
+  </data>
+  <data name="TransferParentUsed" xml:space="preserve">
+    <value>Kartlar taşınamaz: {0} burada hareket görmüş ve kartlardan biri onun altına girecek.</value>
+  </data>
+  <data name="BranchFileNeedsBranches" xml:space="preserve">
+    <value>Bu dosyada birden fazla şube yok.</value>
+  </data>
+  <data name="Entity_LinkedFile" xml:space="preserve">
+    <value>Bağlı dosya</value>
+  </data>
+  <data name="Entity_DatabaseGroup" xml:space="preserve">
+    <value>Dosya grubu</value>
+  </data>
+  <data name="Entity_ContraTypeCard" xml:space="preserve">
+    <value>Karşı türler kartı</value>
+  </data>
 </root>

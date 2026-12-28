@@ -1903,4 +1903,70 @@
   <data name="NoteOpeningResult" xml:space="preserve">
     <value>ناتج السنة السابقة</value>
   </data>
+  <data name="FilesGap" xml:space="preserve">
+    <value>الملف {0} يبدأ برصيد من {1}، ولا ملف في المجموعة ينتهي في ذلك اليوم. أضف السنة الناقصة.</value>
+  </data>
+  <data name="FileDatabaseNotFound" xml:space="preserve">
+    <value>لا توجد على السيرفر قاعدة للبرنامج باسم {0}.</value>
+  </data>
+  <data name="FileDatabaseIncompatible" xml:space="preserve">
+    <value>القاعدة {0} من إصدار أقدم وتنقصها أعمدة. حدّثها أولاً.</value>
+  </data>
+  <data name="FileDatabaseIsMerged" xml:space="preserve">
+    <value>القاعدة {0} نتيجة دمج، وليست ملف سنة.</value>
+  </data>
+  <data name="FileDatabaseLinked" xml:space="preserve">
+    <value>الملف {0} مرتبط من قبل.</value>
+  </data>
+  <data name="FileDatabaseNotLinked" xml:space="preserve">
+    <value>القاعدة {0} ليست مرتبطة بهذا الملف.</value>
+  </data>
+  <data name="FileDatabaseNotReady" xml:space="preserve">
+    <value>القاعدة {0} لا تُفتح من هنا. خذ منها نسخة احتياطية واستعدها في هذا البرنامج أولاً.</value>
+  </data>
+  <data name="LinkedFileInGroup" xml:space="preserve">
+    <value>الملف {0} موجود في مجموعة ملفات. أخرجه منها أولاً.</value>
+  </data>
+  <data name="LinkedFileReadOnly" xml:space="preserve">
+    <value>الملفات المرتبطة للقراءة فقط.</value>
+  </data>
+  <data name="FileGroupDuplicate" xml:space="preserve">
+    <value>الملف نفسه مكرر في المجموعة.</value>
+  </data>
+  <data name="MergeNeedsFiles" xml:space="preserve">
+    <value>أضف إلى المجموعة ملفاً آخر على الأقل.</value>
+  </data>
+  <data name="FilePeriodMissing" xml:space="preserve">
+    <value>حدد أولاً المدة المالية في إعدادات الملف {0}.</value>
+  </data>
+  <data name="MergeUnsupported" xml:space="preserve">
+    <value>في الملف {0} حركات لا يمكن دمجها بعد، في الجداول: {1}.</value>
+  </data>
+  <data name="MergeCurrency" xml:space="preserve">
+    <value>العملة الأساسية في الملف {0} هي {1}، وهنا {2}. لا تُجمع مبالغ أساسها مختلف.</value>
+  </data>
+  <data name="MergeOpeningsUnknown" xml:space="preserve">
+    <value>المستندات الافتتاحية في الملف {0} غير معروفة، فقد يُحسب رصيده الافتتاحي مرتين. استبعد من المجموعة قيده الافتتاحي وبضاعة أول المدة.</value>
+  </data>
+  <data name="MergeSettlementsLost" xml:space="preserve">
+    <value>أُلغي ربط {0} دفعات برصيد افتتاحي لا يُعرف مستنده الأصلي. الأرصدة لا تتأثر.</value>
+  </data>
+  <data name="ContraTypeInvalid" xml:space="preserve">
+    <value>كل نمط من الملف الآخر يرد مرة واحدة، ومعه نمط موجود هنا.</value>
+  </data>
+  <data name="TransferParentUsed" xml:space="preserve">
+    <value>لا يمكن نقل البطاقات: على {0} حركات هنا، وإحدى البطاقات ستصير تحته.</value>
+  </data>
+  <data name="BranchFileNeedsBranches" xml:space="preserve">
+    <value>لا توجد في هذا الملف فروع متعددة.</value>
+  </data>
+  <data name="Entity_LinkedFile" xml:space="preserve">
+    <value>الملف المرتبط</value>
+  </data>
+  <data name="Entity_DatabaseGroup" xml:space="preserve">
+    <value>مجموعة الملفات</value>
+  </data>
+  <data name="Entity_ContraTypeCard" xml:space="preserve">
+    <value>بطاقة الأنماط المقابلة</value>
+  </data>
 </root>

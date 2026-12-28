@@ -4532,5 +4532,137 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("NoteOpeningResult", resourceCulture);
             }
         }
+
+        public static string FilesGap {
+            get {
+                return ResourceManager.GetString("FilesGap", resourceCulture);
+            }
+        }
+
+        public static string FileDatabaseNotFound {
+            get {
+                return ResourceManager.GetString("FileDatabaseNotFound", resourceCulture);
+            }
+        }
+
+        public static string FileDatabaseIncompatible {
+            get {
+                return ResourceManager.GetString("FileDatabaseIncompatible", resourceCulture);
+            }
+        }
+
+        public static string FileDatabaseIsMerged {
+            get {
+                return ResourceManager.GetString("FileDatabaseIsMerged", resourceCulture);
+            }
+        }
+
+        public static string FileDatabaseLinked {
+            get {
+                return ResourceManager.GetString("FileDatabaseLinked", resourceCulture);
+            }
+        }
+
+        public static string FileDatabaseNotLinked {
+            get {
+                return ResourceManager.GetString("FileDatabaseNotLinked", resourceCulture);
+            }
+        }
+
+        public static string FileDatabaseNotReady {
+            get {
+                return ResourceManager.GetString("FileDatabaseNotReady", resourceCulture);
+            }
+        }
+
+        public static string LinkedFileInGroup {
+            get {
+                return ResourceManager.GetString("LinkedFileInGroup", resourceCulture);
+            }
+        }
+
+        public static string LinkedFileReadOnly {
+            get {
+                return ResourceManager.GetString("LinkedFileReadOnly", resourceCulture);
+            }
+        }
+
+        public static string FileGroupDuplicate {
+            get {
+                return ResourceManager.GetString("FileGroupDuplicate", resourceCulture);
+            }
+        }
+
+        public static string MergeNeedsFiles {
+            get {
+                return ResourceManager.GetString("MergeNeedsFiles", resourceCulture);
+            }
+        }
+
+        public static string FilePeriodMissing {
+            get {
+                return ResourceManager.GetString("FilePeriodMissing", resourceCulture);
+            }
+        }
+
+        public static string MergeUnsupported {
+            get {
+                return ResourceManager.GetString("MergeUnsupported", resourceCulture);
+            }
+        }
+
+        public static string MergeCurrency {
+            get {
+                return ResourceManager.GetString("MergeCurrency", resourceCulture);
+            }
+        }
+
+        public static string MergeOpeningsUnknown {
+            get {
+                return ResourceManager.GetString("MergeOpeningsUnknown", resourceCulture);
+            }
+        }
+
+        public static string MergeSettlementsLost {
+            get {
+                return ResourceManager.GetString("MergeSettlementsLost", resourceCulture);
+            }
+        }
+
+        public static string ContraTypeInvalid {
+            get {
+                return ResourceManager.GetString("ContraTypeInvalid", resourceCulture);
+            }
+        }
+
+        public static string TransferParentUsed {
+            get {
+                return ResourceManager.GetString("TransferParentUsed", resourceCulture);
+            }
+        }
+
+        public static string BranchFileNeedsBranches {
+            get {
+                return ResourceManager.GetString("BranchFileNeedsBranches", resourceCulture);
+            }
+        }
+
+        public static string Entity_LinkedFile {
+            get {
+                return ResourceManager.GetString("Entity_LinkedFile", resourceCulture);
+            }
+        }
+
+        public static string Entity_DatabaseGroup {
+            get {
+                return ResourceManager.GetString("Entity_DatabaseGroup", resourceCulture);
+            }
+        }
+
+        public static string Entity_ContraTypeCard {
+            get {
+                return ResourceManager.GetString("Entity_ContraTypeCard", resourceCulture);
+            }
+        }
     }
 }
