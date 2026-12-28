@@ -27,6 +27,7 @@ public sealed class OrderMovementService(
     IRepository<StoreBalance> balances,
     IRepository<Material> materials,
     OrderTracker tracker,
+    OrderApprovals approvals,
     BillService billService,
     BillCopyService billCopies,
     StoreTransferService transfers,
@@ -72,6 +73,7 @@ public sealed class OrderMovementService(
             t.Flow.EnsureCanMove(from, to);
             if (type.NoPostCmd || (type.NoGenerateCmd && to.Operation != OrderStateOperation.None))
                 throw new DomainException("OrderCommand", Messages.OrderCommandNotAllowed, type.Name);
+            OrderApprovalPolicy.EnsureCanDeliver(await approvals.StateOfAsync(orderId, type.OrderDirection, ct), order.Number);
             var date = request.Date ?? DateTime.Today;
             if (date.Date < order.Date.Date)
                 throw new DomainException("OrderDate", Messages.OrderDateTooEarly, to.Name);

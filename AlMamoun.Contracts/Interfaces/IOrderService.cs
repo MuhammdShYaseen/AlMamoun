@@ -17,7 +17,7 @@ public interface IOrderService
     /// <summary>طلبية جديدة، كل كمياتها في الحالة الأولى. تنبّه إذا كانت ستجعل حساب الزبون يتجاوز سقفه.</summary>
     Task<SaveResult> CreateAsync(OrderRequest request, CancellationToken ct = default);
 
-    /// <summary>استبدال الطلبية. يُرفض بعد نقل أي كمية منها أو تقسيمها.</summary>
+    /// <summary>استبدال الطلبية، وتُلغى موافقاتها السابقة. يُرفض بعد نقل أي كمية منها أو تقسيمها.</summary>
     Task<SaveResult> UpdateAsync(Guid id, OrderRequest request, CancellationToken ct = default);
 
     /// <summary>تعديل معلومات الطلبية المفتوحة، ولو نُقلت كمياتها.</summary>

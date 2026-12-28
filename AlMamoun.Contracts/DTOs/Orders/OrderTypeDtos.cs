@@ -25,6 +25,8 @@ public sealed record OrderTypeRequest
     public IReadOnlyList<OrderTypeStateItem>? States { get; init; }
     /// <summary>الوثائق المطلوبة.</summary>
     public IReadOnlyList<Guid>? DocumentIds { get; init; }
+    /// <summary>من تلزم موافقتهم على طلبيات النمط الجديدة، بترتيبهم. الطلبيات القائمة لا تتغير إلا بـ orders/approvals/sync.</summary>
+    public IReadOnlyList<Guid>? ApproverIds { get; init; }
     /// <summary>المستخدمون الذين تصلهم رسائل النمط.</summary>
     public IReadOnlyList<Guid>? MessageRecipientIds { get; init; }
 }
@@ -43,10 +45,8 @@ public sealed record OrderTypeResponse(
 public sealed record OrderTypeDetails(
     Guid Id, OrderDirection Direction, BillTypeDetails Options, int DeliveryDays, bool CanPrepare, bool CanGenerateBills, bool CanPost,
     bool CanDivide, bool UsesTimeSchedule, IReadOnlyList<OrderTypeStateResponse> States, IReadOnlyList<OrderDocumentResponse> Documents,
-    IReadOnlyList<OrderTypeRecipientResponse> MessageRecipients);
+    IReadOnlyList<OrderUserName> Approvers, IReadOnlyList<OrderUserName> MessageRecipients);
 
 /// <param name="IsInitial">تبدأ فيها الطلبية الجديدة.</param>
 /// <param name="IsFinal">تنتهي الطلبية حين تصل إليها كل كمياتها.</param>
 public sealed record OrderTypeStateResponse(OrderStateResponse State, string Note, bool IsInitial, bool IsFinal);
-
-public sealed record OrderTypeRecipientResponse(Guid UserId, string LoginName);

@@ -1,6 +1,6 @@
 ﻿namespace AlMamoun.Domain.Orders;
 
-/// <summary>موافقة مدير على طلب. الجدول: MGRAPP000</summary>
+/// <summary>موافقة مدير المبيعات أو المشتريات على طلبية، وتغني عن بقية الموافقات. الجدول: MGRAPP000</summary>
 public class OrderManagerApproval : AggregateRoot
 {
     public Guid UserId { get; private set; }  // UserGUID
@@ -9,15 +9,10 @@ public class OrderManagerApproval : AggregateRoot
 
     private OrderManagerApproval() { }
 
-    public OrderManagerApproval(Guid orderId, Guid userId)
+    public OrderManagerApproval(Guid orderId, Guid userId, DateTime date)
     {
         OrderId = NotEmpty(orderId);
         UserId = NotEmpty(userId);
-    }
-
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(DateTime? approvalDate = null)
-    {
-        ApprovalDate = approvalDate ?? ApprovalDate;
+        ApprovalDate = date;
     }
 }

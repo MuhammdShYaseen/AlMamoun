@@ -67,7 +67,7 @@ public class OrderAlternativeUserConfiguration : IEntityTypeConfiguration<OrderA
         builder.Column(x => x.IsLimitedActive, "IsLimitedActive", "bit", "(0)");
         builder.Column(x => x.StartDate, "StartDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.ExpireDate, "ExpireDate", "datetime", "'1/1/1980'");
-        builder.Column(x => x.Type, "Type", "int", "(0)");
+        builder.Column(x => x.Kind, "Type", "int", "(0)");
         builder.Column(x => x.IsAllAvailableTypes, "IsAllAvailableTypes", "bit", "(0)");
 
         builder.Children(x => x.Types, x => x.ParentId);
@@ -98,7 +98,7 @@ public class OrderApprovalDecisionConfiguration : IEntityTypeConfiguration<Order
         builder.Column(x => x.Number, "Number", "int", "(0)");
         builder.Column(x => x.ParentId, "ParentGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.UserId, "UserGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.AlternativeUserId, "AlternativeUserGUID", "uniqueidentifier", "0x00");
+        builder.Column(x => x.AlternativeCardId, "AlternativeUserGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.IsApproved, "IsApproved", "bit", "(0)");
         builder.Column(x => x.OperationTime, "OperationTime", "datetime", "'1/1/1980'");
         builder.Column(x => x.ComputerName, "ComputerName", "nvarchar(500)", "''");

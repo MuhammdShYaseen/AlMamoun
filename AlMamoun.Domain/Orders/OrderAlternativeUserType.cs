@@ -1,19 +1,16 @@
 ﻿namespace AlMamoun.Domain.Orders;
 
-/// <summary>نمط طلب مسموح للبديل. الجدول: OrderAlternativeUserTypes000</summary>
+/// <summary>نمط طلبيات ينوب فيه البديل. الجدول: OrderAlternativeUserTypes000</summary>
 public class OrderAlternativeUserType : Entity
 {
     public Guid ParentId { get; private set; }  // ParentGUID
     public Guid OrderTypeId { get; private set; }  // OrderTypeGUID
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(Guid? orderTypeId = null)
-    {
-        OrderTypeId = orderTypeId ?? OrderTypeId;
-    }
+    private OrderAlternativeUserType() { }
 
-    internal void AttachTo(Guid parentId)
+    internal OrderAlternativeUserType(Guid parentId, Guid orderTypeId)
     {
         ParentId = parentId;
+        OrderTypeId = NotEmpty(orderTypeId);
     }
 }

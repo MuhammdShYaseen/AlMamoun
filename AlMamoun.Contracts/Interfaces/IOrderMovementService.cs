@@ -8,7 +8,7 @@ public interface IOrderMovementService
     /// <summary>ما نُقل من الطلبية، بترتيبه.</summary>
     Task<IReadOnlyList<OrderMovementResponse>> GetListAsync(Guid orderId, CancellationToken ct = default);
 
-    /// <summary>نقل كميات من حالة إلى أخرى، مع الفاتورة أو المناقلة التي تولّدها الحالة الجديدة.</summary>
+    /// <summary>نقل كميات من حالة إلى أخرى، مع الفاتورة أو المناقلة التي تولّدها الحالة الجديدة. يُرفض قبل اكتمال الموافقات.</summary>
     Task<OrderMoveResult> MoveAsync(Guid orderId, OrderMoveRequest request, CancellationToken ct = default);
 
     /// <summary>طلبيات مادة المفتوحة في كل مستودع، ورصيدها بعدها.</summary>

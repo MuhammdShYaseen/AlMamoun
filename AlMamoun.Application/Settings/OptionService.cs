@@ -35,7 +35,8 @@ public sealed class OptionService(
             IsOn(OptionNames.ChequeNumberCanRepeat), IsOn(OptionNames.StockIsCheckedPerStore), IsOn(OptionNames.NegativeStockIsPrevented),
             IsOn(OptionNames.OverdueCustomersAreChecked),
             IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented),
-            IsOn(OptionNames.BranchesAreEnabled));
+            IsOn(OptionNames.BranchesAreEnabled), OptionReader.ToGuid(Value(OptionNames.SalesManager)),
+            OptionReader.ToGuid(Value(OptionNames.PurchaseManager)), IsOn(OptionNames.LaterApprovalsAreKept));
 
         string? Value(string name) => values[name].FirstOrDefault();
         bool IsOn(string name) => Value(name) == "1";
@@ -51,6 +52,7 @@ public sealed class OptionService(
             if (request.CustomerParentAccountId is { } accountId && accountId != Guid.Empty
                 && await accounts.GetRequiredAsync(accountId, ct) is { AcceptsEntries: false } account)
                 throw new DomainException("MamE0045", Messages.AccountNotForEntries, account);
+            await users.LoadRequiredAsync(new[] { request.SalesManagerId, request.PurchaseManagerId }.OfType<Guid>().Where(id => id != Guid.Empty), ct);
 
             foreach (var (name, value) in new (string, string?)[]
             {
@@ -70,7 +72,10 @@ public sealed class OptionService(
                 (OptionNames.MainStoreIsPrevented, Flag(request.MainStoreIsPrevented)),
                 (OptionNames.MainCostCenterIsPrevented, Flag(request.MainCostCenterIsPrevented)),
                 (OptionNames.MainGroupIsPrevented, Flag(request.MainGroupIsPrevented)),
-                (OptionNames.BranchesAreEnabled, Flag(request.BranchesAreEnabled))
+                (OptionNames.BranchesAreEnabled, Flag(request.BranchesAreEnabled)),
+                (OptionNames.SalesManager, request.SalesManagerId?.ToString()),
+                (OptionNames.PurchaseManager, request.PurchaseManagerId?.ToString()),
+                (OptionNames.LaterApprovalsAreKept, Flag(request.LaterApprovalsAreKept))
             })
                 if (value is not null)
                     await SetGeneralAsync(new OptionOwner(), name, value, ct);

@@ -26,7 +26,10 @@ public sealed class OrderService(
     IRepository<OrderDocumentAchievement> achievements,
     IRepository<Customer> customers,
     IRepository<Account> accounts,
+    IRepository<OrderApprover> approvers,
+    IRepository<OrderApprovalDecision> decisions,
     OrderTracker tracker,
+    OrderApprovals approvals,
     OrderRecords records,
     BillService billService,
     BillCopyService billCopies,
@@ -58,6 +61,13 @@ public sealed class OrderService(
         }
         if (f.StateId is { } stateId)
             query = query.Where(b => movements.Query().Where(m => m.OrderId == b.Id && m.OrderStateId == stateId).Sum(m => m.Quantity) > Tolerance.Quantity);
+        if (f.AwaitingUserId is { } userId)
+        {
+            var open = infos.Query().Where(i => i.Finished == 0 && (i.CancelledFlag == "" || i.CancelledFlag == "0")).Select(i => i.OrderId);
+            var waiting = approvers.Query().Where(a => a.UserId == userId && !decisions.Query().Where(d => d.ParentId == a.Id)
+                .OrderByDescending(d => d.OperationTime).ThenByDescending(d => d.Number).Select(d => d.IsApproved).FirstOrDefault()).Select(a => a.OrderId);
+            query = query.Where(b => open.Contains(b.Id) && waiting.Contains(b.Id));
+        }
         query = await conditions.ApplyAsync(query, f.ConditionId, ct, SavedConditionKind.Order);
 
         var found = await query.OrderByDescending(b => b.Date).ThenByDescending(b => b.Number).Select(b => new
@@ -67,11 +77,12 @@ public sealed class OrderService(
         var ids = found.Items.Select(b => b.Id).ToList();
         var infoOf = (await infos.Query().AsNoTracking().Where(i => ids.Contains(i.OrderId)).ToListAsync(ct)).ToLookup(i => i.OrderId);
         var typeOf = await types.LoadRequiredAsync(found.Items.Select(b => b.BillTypeId), ct);
+        var stateOf = await approvals.StatesOfAsync(found.Items.ToDictionary(b => b.Id, b => typeOf[b.BillTypeId].OrderDirection), ct);
         return new PagedResult<OrderSummary>([.. found.Items.Select(b =>
         {
             var info = infoOf[b.Id].FirstOrDefault();
             return new OrderSummary(b.Id, b.Number, b.Date, b.BillTypeId, typeOf[b.BillTypeId].OrderDirection, b.CustomerId, b.CustomerName, b.Net,
-                info?.Status ?? OrderStatus.Active, info?.AgreedDeliveryDate, b.BranchId, b.Notes);
+                info?.Status ?? OrderStatus.Active, stateOf[b.Id], info?.AgreedDeliveryDate, b.BranchId, b.Notes);
         })], found.TotalCount, found.Page, found.PageSize);
     }
 
@@ -83,6 +94,7 @@ public sealed class OrderService(
         var parentId = await relations.Query().Where(r => r.OrderId == id).Select(r => (Guid?)r.ParentOrderId).FirstOrDefaultAsync(ct);
         var used = t.Progress.Lines.SelectMany(l => l.ByState.Keys).ToHashSet();
         return new OrderDetails(await billService.GetAsync(id, ct), t.Type.OrderDirection, t.Info.Status,
+            await approvals.StateOfAsync(id, t.Type.OrderDirection, ct),
             t.Info.FinishDate == Entity.NoDate ? null : t.Info.FinishDate, ToResponse(t.Info, t.Order), parentId,
             [.. t.Flow.Steps.Select(s => OrderStateService.ToResponse(s.State))],
             [.. t.Progress.Lines.Select(l =>
@@ -160,6 +172,7 @@ public sealed class OrderService(
             Apply(info, order, request.Info);
             await infos.AddAsync(info, ct);
             await StartAsync(order, ct);
+            await approvals.StartAsync(order, type, ct);
             return new SaveResult(order.Id, order.Number, await CheckLimitAsync(order, type, ct));
         }, ct);
 
@@ -180,6 +193,7 @@ public sealed class OrderService(
             await billService.RefillAsync(order, type, request.Order, branchId, newNumber, ct);
             Apply(t.Info, order, request.Info);
             await StartAsync(order, ct);
+            await approvals.CancelAllAsync(id, ct);
             await tracker.EnsureParentCoversAsync(id, ct);
             return new SaveResult(id, order.Number, await CheckLimitAsync(order, type, ct));
         }, ct);
@@ -237,6 +251,7 @@ public sealed class OrderService(
             await infos.AddAsync(OrderInfo.ForDivided(order, type, order.Date), ct);
             await relations.AddAsync(new OrderRelation(order, t.Order), ct);
             await StartAsync(order, ct);
+            await approvals.StartAsync(order, type, ct);
             return new SaveResult(order.Id, order.Number, []);
         }, ct);
 

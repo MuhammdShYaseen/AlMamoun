@@ -1684,4 +1684,28 @@
   <data name="OrderDirectionDiffers" xml:space="preserve">
     <value>{0} türü siparişle aynı tarafta değil: biri satış, diğeri satın alma içindir.</value>
   </data>
+  <data name="Entity_OrderAlternativeUser" xml:space="preserve">
+    <value>Vekil kullanıcı kartı</value>
+  </data>
+  <data name="AlternativeUserKindLocked" xml:space="preserve">
+    <value>Vekil bu kartla siparişleri onayladı; türü değiştirilemez.</value>
+  </data>
+  <data name="AlternativeUserPeriodInvalid" xml:space="preserve">
+    <value>Dönem için bir başlangıç tarihi ve ondan önce olmayan bir bitiş tarihi gerekir.</value>
+  </data>
+  <data name="AlternativeUserTypesRequired" xml:space="preserve">
+    <value>Vekilin sipariş türlerini veya tüm türleri seçin.</value>
+  </data>
+  <data name="OrderNotApproved" xml:space="preserve">
+    <value>{0} siparişinin onayları tamamlanmadı.</value>
+  </data>
+  <data name="OrderApproverNotFound" xml:space="preserve">
+    <value>Bu siparişte {0} onayı gerekmiyor ve {0} kimsenin vekili değil.</value>
+  </data>
+  <data name="OrderManagerNotSet" xml:space="preserve">
+    <value>Dosya ayarlarında bu siparişler için bir yönetici belirlenmemiş.</value>
+  </data>
+  <data name="OrderDecisionUnchanged" xml:space="preserve">
+    <value>Mevcut karar zaten bu.</value>
+  </data>
 </root>

@@ -1,6 +1,6 @@
 ﻿namespace AlMamoun.Domain.Orders;
 
-/// <summary>مستخدم موافق على نمط طلب. الجدول: USRAPP000</summary>
+/// <summary>مستخدم تلزم موافقته على طلبيات النمط. الجدول: USRAPP000</summary>
 public class OrderTypeApprover : AggregateRoot
 {
     public Guid OrderTypeId { get; private set; }  // ParentGuid
@@ -9,15 +9,12 @@ public class OrderTypeApprover : AggregateRoot
 
     private OrderTypeApprover() { }
 
-    public OrderTypeApprover(Guid orderTypeId, Guid userId)
+    public OrderTypeApprover(Guid orderTypeId, Guid userId, int order)
     {
         OrderTypeId = NotEmpty(orderTypeId);
         UserId = NotEmpty(userId);
+        Order = order;
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(int? order = null)
-    {
-        Order = order ?? Order;
-    }
+    public void MoveTo(int order) => Order = order;
 }

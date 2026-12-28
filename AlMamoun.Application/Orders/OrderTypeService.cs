@@ -58,13 +58,19 @@ public sealed class OrderTypeService(
             join u in users.Query() on r.ReceiverId equals u.Id
             where r.OrderTypeId == id
             orderby u.LoginName
-            select new OrderTypeRecipientResponse(u.Id, u.LoginName)).ToListAsync(ct);
+            select new OrderUserName(u.Id, u.LoginName)).ToListAsync(ct);
+        var signers = await (
+            from a in approvers.Query()
+            join u in users.Query() on a.UserId equals u.Id
+            where a.OrderTypeId == id
+            orderby a.Order
+            select new OrderUserName(u.Id, u.LoginName)).ToListAsync(ct);
 
         return new OrderTypeDetails(id, type.OrderDirection, await billTypes.GetAsync(id, ct), type.DefaultDeliveryDays, !type.NoPrepareCmd,
             !type.NoGenerateCmd, !type.NoPostCmd, !type.NoDivideOrder, type.IsTimeScheduleEnabled,
             [.. flow.Steps.Select(s => new OrderTypeStateResponse(
                 OrderStateService.ToResponse(s.State), s.Link.Note, s.State == flow.Initial, s.State == flow.Final))],
-            required, receivers);
+            required, signers, receivers);
     }
 
     public Task<Guid> CreateAsync(OrderTypeRequest request, CancellationToken ct = default) =>
@@ -115,6 +121,8 @@ public sealed class OrderTypeService(
             await SetStatesAsync(type, r.States, ct);
         if (r.DocumentIds is not null)
             await SetDocumentsAsync(type.Id, r.DocumentIds.ToHashSet(), ct);
+        if (r.ApproverIds is not null)
+            await SetApproversAsync(type.Id, [.. r.ApproverIds.Distinct()], ct);
         if (r.MessageRecipientIds is not null)
             await SetRecipientsAsync(type.Id, r.MessageRecipientIds.ToHashSet(), ct);
     }
@@ -165,6 +173,19 @@ public sealed class OrderTypeService(
                 typeDocuments.Remove(link);
         }
         await typeDocuments.AddRangeAsync(requested.Except(links.Select(l => l.DocumentId)).Select(d => new OrderTypeDocument(typeId, d)), ct);
+    }
+
+    /// <summary>ترتيبهم في القائمة هو ترتيبهم في النمط، من 1. الطلبيات القائمة تتبعهم بالمزامنة فقط.</summary>
+    private async Task SetApproversAsync(Guid typeId, List<Guid> requested, CancellationToken ct)
+    {
+        await users.LoadRequiredAsync(requested, ct);
+        var current = await approvers.Query().Where(a => a.OrderTypeId == typeId).ToListAsync(ct);
+        approvers.RemoveRange(current.Where(a => !requested.Contains(a.UserId)));
+        foreach (var (userId, index) in requested.Select((id, i) => (id, i)))
+            if (current.Find(a => a.UserId == userId) is { } kept)
+                kept.MoveTo(index + 1);
+            else
+                await approvers.AddAsync(new OrderTypeApprover(typeId, userId, index + 1), ct);
     }
 
     private async Task SetRecipientsAsync(Guid typeId, HashSet<Guid> requested, CancellationToken ct)

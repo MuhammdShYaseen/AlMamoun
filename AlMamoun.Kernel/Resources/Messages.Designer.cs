@@ -4094,5 +4094,53 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("OrderDirectionDiffers", resourceCulture);
             }
         }
+
+        public static string Entity_OrderAlternativeUser {
+            get {
+                return ResourceManager.GetString("Entity_OrderAlternativeUser", resourceCulture);
+            }
+        }
+
+        public static string AlternativeUserKindLocked {
+            get {
+                return ResourceManager.GetString("AlternativeUserKindLocked", resourceCulture);
+            }
+        }
+
+        public static string AlternativeUserPeriodInvalid {
+            get {
+                return ResourceManager.GetString("AlternativeUserPeriodInvalid", resourceCulture);
+            }
+        }
+
+        public static string AlternativeUserTypesRequired {
+            get {
+                return ResourceManager.GetString("AlternativeUserTypesRequired", resourceCulture);
+            }
+        }
+
+        public static string OrderNotApproved {
+            get {
+                return ResourceManager.GetString("OrderNotApproved", resourceCulture);
+            }
+        }
+
+        public static string OrderApproverNotFound {
+            get {
+                return ResourceManager.GetString("OrderApproverNotFound", resourceCulture);
+            }
+        }
+
+        public static string OrderManagerNotSet {
+            get {
+                return ResourceManager.GetString("OrderManagerNotSet", resourceCulture);
+            }
+        }
+
+        public static string OrderDecisionUnchanged {
+            get {
+                return ResourceManager.GetString("OrderDecisionUnchanged", resourceCulture);
+            }
+        }
     }
 }

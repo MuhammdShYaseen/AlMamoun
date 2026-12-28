@@ -1684,4 +1684,28 @@
   <data name="OrderDirectionDiffers" xml:space="preserve">
     <value>Type {0} is not for the same side as the order: one is for sales orders and the other for purchase orders.</value>
   </data>
+  <data name="Entity_OrderAlternativeUser" xml:space="preserve">
+    <value>Alternative user card</value>
+  </data>
+  <data name="AlternativeUserKindLocked" xml:space="preserve">
+    <value>The alternative user already approved orders with this card, so its kind cannot be changed.</value>
+  </data>
+  <data name="AlternativeUserPeriodInvalid" xml:space="preserve">
+    <value>The period needs a start date, and an end date that is not before it.</value>
+  </data>
+  <data name="AlternativeUserTypesRequired" xml:space="preserve">
+    <value>Choose the order types of the alternative user, or all types.</value>
+  </data>
+  <data name="OrderNotApproved" xml:space="preserve">
+    <value>The approvals of order {0} are not complete.</value>
+  </data>
+  <data name="OrderApproverNotFound" xml:space="preserve">
+    <value>The approval of {0} is not required on this order, and {0} does not replace anyone in it.</value>
+  </data>
+  <data name="OrderManagerNotSet" xml:space="preserve">
+    <value>No manager is set for these orders in the file settings.</value>
+  </data>
+  <data name="OrderDecisionUnchanged" xml:space="preserve">
+    <value>This is already the current decision.</value>
+  </data>
 </root>

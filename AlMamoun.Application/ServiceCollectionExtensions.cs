@@ -78,6 +78,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAssemblyBillService, AssemblyBillService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderMovementService, OrderMovementService>();
+        services.AddScoped<IOrderApprovalService, OrderApprovalService>();
+        services.AddScoped<IOrderAlternativeUserService, OrderAlternativeUserService>();
         services.AddScoped<IStoreTransferService>(p => p.GetRequiredService<StoreTransferService>());
         services.AddScoped<IStockCountService, StockCountService>();
         services.AddScoped<IPackingListService, PackingListService>();
@@ -123,6 +125,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BillLoyalty>();
         services.AddScoped<BillLetterCosts>();
         services.AddScoped<OrderTracker>();
+        services.AddScoped<OrderApprovals>();
         services.AddScoped<OrderBills>();
         services.AddScoped<OrderRecords>();
         services.AddScoped<OfferScope>();

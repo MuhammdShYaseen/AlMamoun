@@ -45,6 +45,12 @@ public sealed record FileSettingsRequest
     public bool? MainCostCenterIsPrevented { get; init; }
     /// <summary>يمنع وضع المواد في المجموعة التي تحتها مجموعات.</summary>
     public bool? MainGroupIsPrevented { get; init; }
+    /// <summary>موافقته على طلبية بيع تغني عن بقية الموافقات. Guid.Empty يلغيه.</summary>
+    public Guid? SalesManagerId { get; init; }
+    /// <summary>موافقته على طلبية شراء تغني عن بقية الموافقات. Guid.Empty يلغيه.</summary>
+    public Guid? PurchaseManagerId { get; init; }
+    /// <summary>من يلغي موافقته على طلبية لا تُلغى معها الموافقات التي جاءت بعدها.</summary>
+    public bool? LaterApprovalsAreKept { get; init; }
 }
 
 /// <param name="PeriodStart">null إذا لم يُسجّل في القاعدة.</param>
@@ -54,4 +60,5 @@ public sealed record FileSettingsResponse(
     int PriceDecimals, int QuantityDecimals, int CurrencyRateDecimals,
     bool MaterialBarcodeIsUnique, bool MaterialNameCanRepeat, bool CustomerAccountIsAutomatic, Guid CustomerParentAccountId,
     bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented, bool OverdueCustomersAreChecked,
-    bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented, bool BranchesAreEnabled);
+    bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented, bool BranchesAreEnabled,
+    Guid SalesManagerId, Guid PurchaseManagerId, bool LaterApprovalsAreKept);

@@ -30,7 +30,7 @@ public sealed class OrdersController(IOrderService service) : ControllerBase
     public Task<SaveResult> Create(OrderRequest request, CancellationToken ct) =>
         service.CreateAsync(request, ct);
 
-    /// <summary>استبدال الطلبية. يُرفض بعد نقل أي كمية منها أو تقسيمها.</summary>
+    /// <summary>استبدال الطلبية، وتُلغى موافقاتها السابقة. يُرفض بعد نقل أي كمية منها أو تقسيمها.</summary>
     [HttpPut("{id:guid}")]
     public Task<SaveResult> Update(Guid id, OrderRequest request, CancellationToken ct) =>
         service.UpdateAsync(id, request, ct);

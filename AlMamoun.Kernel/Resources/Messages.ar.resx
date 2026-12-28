@@ -1684,4 +1684,28 @@
   <data name="OrderDirectionDiffers" xml:space="preserve">
     <value>النمط {0} ليس من جهة الطلبية: أحدهما للبيع والآخر للشراء.</value>
   </data>
+  <data name="Entity_OrderAlternativeUser" xml:space="preserve">
+    <value>بطاقة المستخدم البديل</value>
+  </data>
+  <data name="AlternativeUserKindLocked" xml:space="preserve">
+    <value>وافق البديل على طلبيات بهذه البطاقة، فلا يمكن تغيير نوعها.</value>
+  </data>
+  <data name="AlternativeUserPeriodInvalid" xml:space="preserve">
+    <value>يلزم للمدة تاريخ بداية، وتاريخ نهاية لا يسبقه.</value>
+  </data>
+  <data name="AlternativeUserTypesRequired" xml:space="preserve">
+    <value>حدد أنماط الطلبيات التي ينوب فيها البديل، أو اختر كل الأنماط.</value>
+  </data>
+  <data name="OrderNotApproved" xml:space="preserve">
+    <value>لم تكتمل الموافقات على الطلبية {0}.</value>
+  </data>
+  <data name="OrderApproverNotFound" xml:space="preserve">
+    <value>موافقة {0} غير مطلوبة على هذه الطلبية، ولا ينوب {0} فيها عن أحد.</value>
+  </data>
+  <data name="OrderManagerNotSet" xml:space="preserve">
+    <value>لم يُحدد في إعدادات الملف مدير لهذه الطلبيات.</value>
+  </data>
+  <data name="OrderDecisionUnchanged" xml:space="preserve">
+    <value>هذا هو القرار الحالي أصلاً.</value>
+  </data>
 </root>

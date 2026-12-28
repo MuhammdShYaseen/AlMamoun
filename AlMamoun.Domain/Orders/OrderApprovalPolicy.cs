@@ -18,8 +18,17 @@ public static class OrderApprovalPolicy
     }
 
     /// <summary>آخر قرار للمستخدم هو المعتمد، لأنه قد يوافق ثم يلغي موافقته. المصدر: fnOrderUserIsApproved.</summary>
-    public static bool IsApproved(IEnumerable<OrderApprovalDecision> decisions) =>
-        decisions.MaxBy(d => d.OperationTime)?.IsApproved ?? false;
+    public static OrderApprovalDecision? Last(IEnumerable<OrderApprovalDecision> decisions) =>
+        decisions.MaxBy(d => (d.OperationTime, d.Number));
+
+    public static bool IsApproved(IEnumerable<OrderApprovalDecision> decisions) => Last(decisions)?.IsApproved ?? false;
+
+    /// <summary>لا تُحضّر الطلبية ولا تُسلّم قبل اكتمال موافقاتها. المصدر: repDeleverOrder و repPrepareOrders.</summary>
+    public static void EnsureCanDeliver(OrderApprovalState state, int orderNumber)
+    {
+        if (state is not (OrderApprovalState.FullyApproved or OrderApprovalState.NotRequired))
+            throw new DomainException("OrderNotApproved", Messages.OrderNotApproved, orderNumber);
+    }
 
     public static void EnsureCanModify(OrderApprovalState state, bool userCanModifyPartiallyApproved)
     {

@@ -55,6 +55,8 @@ public sealed record OrderFilter
     public OrderStatus? Status { get; init; }
     /// <summary>الطلبيات التي لها كمية في هذه الحالة.</summary>
     public Guid? StateId { get; init; }
+    /// <summary>الطلبيات المفتوحة التي لم يوافق عليها هذا المستخدم بعد، وموافقته مطلوبة.</summary>
+    public Guid? AwaitingUserId { get; init; }
     /// <summary>شرط محفوظ على الطلبيات.</summary>
     public Guid? ConditionId { get; init; }
 }
@@ -62,13 +64,13 @@ public sealed record OrderFilter
 /// <param name="NetTotal">بالعملة الأساسية.</param>
 public sealed record OrderSummary(
     Guid Id, int Number, DateTime Date, Guid OrderTypeId, OrderDirection Direction, Guid CustomerId, string CustomerName, decimal NetTotal,
-    OrderStatus Status, DateTime? AgreedDeliveryDate, Guid BranchId, string Notes);
+    OrderStatus Status, OrderApprovalState ApprovalState, DateTime? AgreedDeliveryDate, Guid BranchId, string Notes);
 
 /// <param name="FinishDate">null ما دامت مفتوحة أو ملغاة.</param>
 /// <param name="ParentId">الطلبية التي قُسّمت منها.</param>
 /// <param name="States">الحالات التي تمر بها، بترتيبها.</param>
 public sealed record OrderDetails(
-    BillResponse Order, OrderDirection Direction, OrderStatus Status, DateTime? FinishDate, OrderInfoResponse Info, Guid? ParentId,
+    BillResponse Order, OrderDirection Direction, OrderStatus Status, OrderApprovalState ApprovalState, DateTime? FinishDate, OrderInfoResponse Info, Guid? ParentId,
     IReadOnlyList<OrderStateResponse> States, IReadOnlyList<OrderItemProgressResponse> Items, IReadOnlyList<OrderDocumentStatus> Documents);
 
 /// <summary>أين وصل قلم. الكميات بوحدة القلم.</summary>

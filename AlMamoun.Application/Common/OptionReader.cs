@@ -35,13 +35,20 @@ internal static class OptionNames
     /// <summary>تفعيل الفروع. قاعدة البرنامج الأصلي تتبعه عند النسخ: BranchViews.</summary>
     public const string BranchesAreEnabled = "EnableBranches";
 
+    /// <summary>موافقته على طلبية بيع تغني عن بقية الموافقات. المصدر: fnOrderApprovalState.</summary>
+    public const string SalesManager = "SalesManager";
+    public const string PurchaseManager = "PurchaseManager";
+    /// <summary>من يلغي موافقته على طلبية لا تُلغى معها الموافقات التي بعدها. المصدر: prcInsertOrderApprovalState.</summary>
+    public const string LaterApprovalsAreKept = "AmnOrders_PreventCancelApproval";
+
     /// <summary>خيارات لها قواعد، فتُعدّل من شاشة الإعدادات لا بالاسم.</summary>
     public static readonly string[] InSettings =
     [
         PeriodStart, PeriodEnd, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
         ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented, OverdueCustomersAreChecked,
-        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled
+        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled,
+        SalesManager, PurchaseManager, LaterApprovalsAreKept
     ];
 
     /// <summary>
