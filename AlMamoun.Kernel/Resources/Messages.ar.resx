@@ -1831,4 +1831,19 @@
   <data name="MonthNamesWestern" xml:space="preserve">
     <value>يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر</value>
   </data>
+  <data name="StatementLineInvalid" xml:space="preserve">
+    <value>لا يوجد في القوائم المالية سطر برقم {0}.</value>
+  </data>
+  <data name="StatementLineOfAnother" xml:space="preserve">
+    <value>السطر {0} ليس من القائمة التي يمثلها الحساب الختامي {1}.</value>
+  </data>
+  <data name="CashFlowActivityMismatch" xml:space="preserve">
+    <value>النشاط النقدي لا يوافق السطر {0}. اتركه ليؤخذ نشاط السطر نفسه.</value>
+  </data>
+  <data name="FinalAccountNotAllowed" xml:space="preserve">
+    <value>الحساب {0} ختامي، ولا يُستعمل هنا.</value>
+  </data>
+  <data name="CorrectiveAccountRepeated" xml:space="preserve">
+    <value>الحساب {0} مكرر، أو يقع تحت حساب آخر في القائمة.</value>
+  </data>
 </root>

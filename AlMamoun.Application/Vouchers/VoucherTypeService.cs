@@ -4,12 +4,14 @@ using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Settings.CustomFields;
+using AlMamoun.Domain.Settings;
 
 namespace AlMamoun.Application.Vouchers;
 
 /// <summary>أنماط السندات: قبض، دفع، يومية...</summary>
 public sealed class VoucherTypeService(
     IRepository<JournalEntryType> types,
+    IRepository<Option> options,
     IRepository<Account> accounts,
     IRepository<Currency> currencies,
     BranchAccess branches,
@@ -67,7 +69,8 @@ public sealed class VoucherTypeService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var type = await types.GetRequiredAsync(id, ct);
-            type.EnsureCanDelete(await usage.IsUsedAsync<JournalEntryType>(id, ct, typeof(CustomFieldSelection)));
+            type.EnsureCanDelete(await usage.IsUsedAsync<JournalEntryType>(id, ct, typeof(CustomFieldSelection))
+                || await options.GetGuidAsync(OptionNames.OpeningVoucherType, ct) == id);
             await customFields.DeleteSelectionsAsync(id, ct);
             types.Remove(type);
             return true;

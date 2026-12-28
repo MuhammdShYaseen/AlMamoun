@@ -43,7 +43,7 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
         builder.Column(x => x.BranchId, "BranchGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.BranchMask, "branchMask", "bigint", "(0)");
         builder.Column(x => x.IncomeType, "IncomeType", "int", "(0)");
-        builder.Column(x => x.CashFlowType, "CashFlowType", "int", "(0)");
+        builder.Column(x => x.CashFlowActivity, "CashFlowType", "int", "(0)");
         builder.Column(x => x.BalanceSheetSectionId, "BalsheetGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.ForceCostCenter, "ForceCostCenter", "bit", "(0)");
         builder.Column(x => x.CostCenterId, "CostGuid", "uniqueidentifier", "0x00");
@@ -96,7 +96,7 @@ public class BalanceSheetSectionConfiguration : IEntityTypeConfiguration<Balance
 
         builder.Column(x => x.Number, "Number", "int", "(0)");
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.Parent, "Parent", "int", "(0)");
+        builder.Column(x => x.Group, "Parent", "int", "(0)");
         builder.Column(x => x.Name, "Name", "nvarchar(250)", "''");
         builder.Column(x => x.LatinName, "LatinName", "nvarchar(250)", "''");
         builder.Column(x => x.IsCash, "IsCash", "bit", "(0)");
@@ -112,7 +112,7 @@ public class CashFlowCorrectiveAccountConfiguration : IEntityTypeConfiguration<C
         builder.Ignore(x => x.Id);
 
         builder.Column(x => x.AccountId, "AccountGuid", "uniqueidentifier", "0x00", nullable: false);
-        builder.Column(x => x.OperationalAffect, "OperationalAffect", "int", "(0)");
+        builder.Column(x => x.OperatingEffect, "OperationalAffect", "int", "(0)");
         builder.Column(x => x.Destination, "Destination", "int", "(0)");
 
         builder.HasIndex(x => x.AccountId, "CorrectiveAccount000_ndx_186");

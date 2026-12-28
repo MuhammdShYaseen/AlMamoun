@@ -53,6 +53,10 @@ public sealed record FileSettingsRequest
     public bool? LaterApprovalsAreKept { get; init; }
     /// <summary>التنبيه إلى تجاوز الموازنات التقديرية عند ترحيل القيود وحفظ الطلبيات.</summary>
     public bool? BudgetsAreChecked { get; init; }
+    /// <summary>نمط سند القيد الافتتاحي. قائمة التدفقات النقدية تعدّ قيوده رصيد أول المدة. Guid.Empty يلغيه.</summary>
+    public Guid? OpeningVoucherTypeId { get; init; }
+    /// <summary>حساب أرباح السنة في القوائم المالية. Guid.Empty يلغيه.</summary>
+    public Guid? ProfitAccountId { get; init; }
 }
 
 /// <param name="PeriodStart">null إذا لم يُسجّل في القاعدة.</param>
@@ -63,4 +67,5 @@ public sealed record FileSettingsResponse(
     bool MaterialBarcodeIsUnique, bool MaterialNameCanRepeat, bool CustomerAccountIsAutomatic, Guid CustomerParentAccountId,
     bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented, bool OverdueCustomersAreChecked,
     bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented, bool BranchesAreEnabled,
-    Guid SalesManagerId, Guid PurchaseManagerId, bool LaterApprovalsAreKept, bool BudgetsAreChecked);
+    Guid SalesManagerId, Guid PurchaseManagerId, bool LaterApprovalsAreKept, bool BudgetsAreChecked,
+    Guid OpeningVoucherTypeId, Guid ProfitAccountId);

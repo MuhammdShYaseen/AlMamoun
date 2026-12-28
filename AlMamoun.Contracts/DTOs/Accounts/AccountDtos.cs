@@ -39,11 +39,14 @@ public sealed record AccountRequest
     public decimal? DefaultAddedValue { get; init; }
     public bool? IsDefaultAddedValueFixed { get; init; }
 
-    /// <summary>موقع الحساب في قائمة الدخل.</summary>
+    /// <summary>
+    /// للحساب الختامي: القائمة التي يمثلها (1 الدخل، 2 حقوق الملكية، 3 المركز المالي). ولغيره: رقم سطره فيها، من financial-statements/lines.
+    /// إذا لم يُرسل في الإضافة يأخذ الحساب موقع أبيه وبنده.
+    /// </summary>
     public int? IncomeType { get; init; }
-    /// <summary>موقع الحساب في قائمة التدفقات النقدية.</summary>
-    public int? CashFlowType { get; init; }
-    /// <summary>بند الحساب في قائمة المركز المالي.</summary>
+    /// <summary>إذا لم يُرسل يتبع السطر.</summary>
+    public CashFlowActivity? CashFlowActivity { get; init; }
+    /// <summary>بند الحساب في القوائم المالية. Guid.Empty يزيله.</summary>
     public Guid? BalanceSheetSectionId { get; init; }
     /// <summary>هل يُنقل الحساب إلى أجهزة المندوبين؟</summary>
     public bool? IsSync { get; init; }
@@ -89,7 +92,7 @@ public sealed record AccountDetails
     public required decimal DefaultAddedValue { get; init; }
     public required bool IsDefaultAddedValueFixed { get; init; }
     public required int IncomeType { get; init; }
-    public required int CashFlowType { get; init; }
+    public required CashFlowActivity CashFlowActivity { get; init; }
     public required Guid BalanceSheetSectionId { get; init; }
     public required bool IsSync { get; init; }
     public required int ChildrenCount { get; init; }

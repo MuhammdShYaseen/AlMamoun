@@ -25,8 +25,9 @@ public class Account : CardEntity, IBranchCard
     public Guid CurrencyId { get; private set; }  // CurrencyGUID
     public Guid BranchId { get; private set; }  // BranchGUID
     public long BranchMask { get; private set; }  // branchMask
+    /// <summary>للحساب الختامي: القائمة التي يمثلها (FinancialStatement). ولغيره: رقم سطره فيها (StatementLine).</summary>
     public int IncomeType { get; private set; }
-    public int CashFlowType { get; private set; }
+    public CashFlowActivity CashFlowActivity { get; private set; }  // CashFlowType
     public Guid BalanceSheetSectionId { get; private set; }  // BalsheetGuid
     public bool ForceCostCenter { get; private set; }
     public Guid CostCenterId { get; private set; }  // CostGuid
@@ -57,7 +58,6 @@ public class Account : CardEntity, IBranchCard
         BalanceLimitSide? balanceLimitSide = null, DateTime? checkDate = null, int? debitOrCredit = null,
         AccountType? type = null, int? state = null, decimal? number1 = null, decimal? number2 = null,
         Guid? finalAccountId = null, Guid? currencyId = null, Guid? branchId = null, long? branchMask = null,
-        int? incomeType = null, int? cashFlowType = null, Guid? balanceSheetSectionId = null,
         bool? forceCostCenter = null, Guid? costCenterId = null, Guid? addedValueAccountId = null,
         bool? isUsingAddedValue = null, decimal? defaultAddedValue = null, bool? isDefaultAddedValueFixed = null,
         bool? isSync = null, bool? isChangeableRatio = null, bool? considerChecksInBudget = null)
@@ -80,9 +80,6 @@ public class Account : CardEntity, IBranchCard
         CurrencyId = currencyId ?? CurrencyId;
         BranchId = branchId ?? BranchId;
         BranchMask = branchMask ?? BranchMask;
-        IncomeType = incomeType ?? IncomeType;
-        CashFlowType = cashFlowType ?? CashFlowType;
-        BalanceSheetSectionId = balanceSheetSectionId ?? BalanceSheetSectionId;
         ForceCostCenter = forceCostCenter ?? ForceCostCenter;
         CostCenterId = costCenterId ?? CostCenterId;
         AddedValueAccountId = addedValueAccountId ?? AddedValueAccountId;
@@ -121,6 +118,58 @@ public class Account : CardEntity, IBranchCard
     /// <param name="inUse">هل للحساب أبناء أو عليه أسطر قيود؟</param>
     public void EnsureCanChangeType(AccountType newType, bool inUse) =>
         Ensure(newType == Type || !inUse, "CardType", Messages.CardTypeLocked, this);
+
+    /// <summary>القائمة التي يمثلها الحساب الختامي.</summary>
+    public FinancialStatement Statement =>
+        Type == AccountType.Final && Enum.IsDefined((FinancialStatement)IncomeType) ? (FinancialStatement)IncomeType : FinancialStatement.None;
+
+    /// <summary>موقع الحساب في القوائم المالية. ما لا يُمرَّر يبقى كما هو، والنشاط النقدي يتبع السطر إذا لم يُمرَّر.</summary>
+    /// <param name="final">الحساب الختامي الذي يصب فيه، أو null.</param>
+    public void Classify(int? line, CashFlowActivity? activity, Guid? sectionId, Account? final)
+    {
+        BalanceSheetSectionId = sectionId ?? BalanceSheetSectionId;
+        if (Type == AccountType.Final)
+        {
+            Ensure(line is null || Enum.IsDefined((FinancialStatement)line), "StatementLine", Messages.StatementLineInvalid, line ?? 0);
+            IncomeType = line ?? IncomeType;
+            CashFlowActivity = activity ?? CashFlowActivity;
+            return;
+        }
+        if (line is null && activity is null)
+            return;
+        IncomeType = line ?? IncomeType;
+        var known = StatementLine.Find(IncomeType);
+        Ensure(IncomeType == 0 || known is not null, "StatementLine", Messages.StatementLineInvalid, IncomeType);
+        Ensure(known is null || final is null || final.Statement == FinancialStatement.None || final.Statement == known.Statement,
+            "StatementOther", Messages.StatementLineOfAnother, IncomeType, final ?? this);
+        CashFlowActivity = activity ?? known?.Activity ?? CashFlowActivity.None;
+        // قائمة التدفقات تجمع السطر ونشاطه معاً، فالحساب الذي اختلفا فيه يسقط منها
+        Ensure(known is null || known.Activity == CashFlowActivity.None || known.Activity == CashFlowActivity,
+            "CashFlowActivity", Messages.CashFlowActivityMismatch, IncomeType);
+    }
+
+    /// <summary>يأخذ حسابه الختامي وموقعه في القوائم من حساب فوقه. المصدر: prcUpdateFinancialstatementOptionsSubAcc.</summary>
+    public void ClassifyAs(Account parent)
+    {
+        FinalAccountId = parent.FinalAccountId;
+        IncomeType = parent.IncomeType;
+        CashFlowActivity = parent.CashFlowActivity;
+        BalanceSheetSectionId = parent.BalanceSheetSectionId;
+    }
+
+    public void EnsureNotFinal() =>
+        Ensure(Type != AccountType.Final, "FinalAccount", Messages.FinalAccountNotAllowed, this);
+
+    /// <summary>مبلغ الحساب التصحيحي هو حركاته وحركات ما تحته.</summary>
+    public void EnsureCanBeCorrective() => EnsureNotFinal();
+
+    /// <summary>لماذا لا يظهر الحساب في القوائم، أو null إذا كان يظهر.</summary>
+    public UnclassifiedReason? FindUnclassifiedReason(Account? final) =>
+        final is null ? UnclassifiedReason.NoFinalAccount
+        : final.Statement == FinancialStatement.None ? UnclassifiedReason.FinalAccountHasNoStatement
+        : StatementLine.Find(IncomeType) is not { } line ? UnclassifiedReason.NoLine
+        : line.Statement != final.Statement ? UnclassifiedReason.LineOfAnotherStatement
+        : null;
 
     /// <summary>الختامي لا يكون فرعاً. وفرع التوزيعي يستقبل القيد، فإما أن يقبل القيود أو يكون توزيعياً هو أيضاً.</summary>
     public void EnsureCanContain(Account item) =>

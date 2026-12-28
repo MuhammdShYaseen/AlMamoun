@@ -14,6 +14,7 @@ public sealed class AccountService(
     IRepository<CompositeAccountItem> accountItems,
     IRepository<FavoriteAccount> favorites,
     IRepository<JournalEntry> entries,
+    IRepository<BalanceSheetSection> sections,
     IRepository<Option> options,
     CurrencyService currencies,
     Ledger ledger,
@@ -43,7 +44,7 @@ public sealed class AccountService(
             ForceCostCenter = a.ForceCostCenter, CostCenterId = a.CostCenterId,
             IsUsingAddedValue = a.IsUsingAddedValue, AddedValueAccountId = a.AddedValueAccountId,
             DefaultAddedValue = a.DefaultAddedValue, IsDefaultAddedValueFixed = a.IsDefaultAddedValueFixed,
-            IncomeType = a.IncomeType, CashFlowType = a.CashFlowType, BalanceSheetSectionId = a.BalanceSheetSectionId, IsSync = a.IsSync,
+            IncomeType = a.IncomeType, CashFlowActivity = a.CashFlowActivity, BalanceSheetSectionId = a.BalanceSheetSectionId, IsSync = a.IsSync,
             ChildrenCount = a.ChildrenCount, Debit = a.Debit, Credit = a.Credit
         };
     }
@@ -107,6 +108,7 @@ public sealed class AccountService(
 
             var oldFinalId = account.FinalAccountId;
             Apply(account, request);
+            await ClassifyAsync(account, request, ct);
             await SetItemsAsync(account, request.Items, ct);
             await RefreshChildrenCountAsync([id, oldFinalId, account.FinalAccountId], ct);
             return true;
@@ -137,7 +139,7 @@ public sealed class AccountService(
         var items = await accountItems.Query().Where(i => i.ParentId == id).ToListAsync(ct);
         account.SetChildrenCount(account.ChildrenCount - items.Count);
         account.EnsureCanDelete(await usage.IsUsedAsync<Account>(id, ct, typeof(FavoriteAccount))
-            || await options.Query().AnyAsync(o => (o.Name == OptionNames.PocketCustomersAccount || o.Name == OptionNames.CustomerParentAccount)
+            || await options.Query().AnyAsync(o => (o.Name == OptionNames.PocketCustomersAccount || o.Name == OptionNames.CustomerParentAccount || o.Name == OptionNames.ProfitAccount)
                 && o.Value.Contains(id.ToString()), ct));
 
         accountItems.RemoveRange(items);
@@ -165,7 +167,11 @@ public sealed class AccountService(
             new AccountTree(i => parents.Accounts.GetValueOrDefault(i)).Move(account, parentId, await HasMovementsAsync(parentId, ct));
             if (request.FinalAccountId is null && account.Type != AccountType.Final)
                 account.Update(finalAccountId: parents.Accounts[parentId]!.FinalAccountId);
+            // حساب زبون جديد مثلاً يظهر في القوائم حيث يظهر أبوه
+            if (request.IncomeType is null && account.Type != AccountType.Final && account.FinalAccountId == parents.Accounts[parentId]!.FinalAccountId)
+                account.ClassifyAs(parents.Accounts[parentId]!);
         }
+        await ClassifyAsync(account, request, ct);
         await accounts.AddAsync(account, ct);
         await SetItemsAsync(account, request.Items, ct);
         await RefreshChildrenCountAsync([account.Id, account.ParentId, account.FinalAccountId], ct);
@@ -209,7 +215,7 @@ public sealed class AccountService(
     }
 
     /// <summary>عدد الأبناء يشمل الفروع المباشرة والحسابات التي تصب في الختامي وفروع التجميعي. المصدر: fnGetAccountNSons.</summary>
-    private async Task RefreshChildrenCountAsync(IEnumerable<Guid> ids, CancellationToken ct)
+    internal async Task RefreshChildrenCountAsync(IEnumerable<Guid> ids, CancellationToken ct)
     {
         // حفظ ضمن الـ transaction نفسها، لأن العدّ يُقرأ من القاعدة
         await unitOfWork.SaveChangesAsync(ct);
@@ -220,14 +226,23 @@ public sealed class AccountService(
                     + await accountItems.Query().CountAsync(i => i.ParentId == id, ct));
     }
 
+    private async Task ClassifyAsync(Account account, AccountRequest r, CancellationToken ct)
+    {
+        if (r.BalanceSheetSectionId is { } sectionId && sectionId != Guid.Empty)
+            await sections.GetRequiredAsync(sectionId, ct);
+        // تغيير الحساب الختامي وحده قد ينقل الحساب إلى قائمة أخرى، فيُفحص سطره أيضاً
+        var line = r.IncomeType ?? (r.FinalAccountId is not null && account.Type != AccountType.Final ? account.IncomeType : null);
+        var final = account.FinalAccountId == Guid.Empty ? null : await accounts.GetByIdAsync(account.FinalAccountId, ct);
+        account.Classify(line, r.CashFlowActivity ?? (r.IncomeType is null && line is not null ? account.CashFlowActivity : null), r.BalanceSheetSectionId, final);
+    }
+
     private static void Apply(Account account, AccountRequest r) =>
         account.Update(code: r.Code, name: r.Name, latinName: r.LatinName, notes: r.Notes, security: r.Security, type: r.Type,
             finalAccountId: r.FinalAccountId, currencyId: r.CurrencyId, currencyRate: r.CurrencyRate, isChangeableRatio: r.IsChangeableRatio,
             balanceLimit: r.BalanceLimit, balanceLimitSide: r.BalanceLimitSide, considerChecksInBudget: r.ConsiderChecksInBudget,
             forceCostCenter: r.ForceCostCenter, costCenterId: r.CostCenterId,
             isUsingAddedValue: r.IsUsingAddedValue, addedValueAccountId: r.AddedValueAccountId,
-            defaultAddedValue: r.DefaultAddedValue, isDefaultAddedValueFixed: r.IsDefaultAddedValueFixed,
-            incomeType: r.IncomeType, cashFlowType: r.CashFlowType, balanceSheetSectionId: r.BalanceSheetSectionId, isSync: r.IsSync);
+            defaultAddedValue: r.DefaultAddedValue, isDefaultAddedValueFixed: r.IsDefaultAddedValueFixed, isSync: r.IsSync);
 
     private static readonly Expression<Func<Account, AccountResponse>> ToResponse = a => new AccountResponse(
         a.Id, a.Code, a.Name, a.LatinName, a.ParentId, a.Type, a.FinalAccountId, a.ChildrenCount, a.Debit, a.Credit, a.Notes);

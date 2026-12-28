@@ -1831,4 +1831,19 @@
   <data name="MonthNamesWestern" xml:space="preserve">
     <value>Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık</value>
   </data>
+  <data name="StatementLineInvalid" xml:space="preserve">
+    <value>Mali tablolarda {0} numaralı bir satır yok.</value>
+  </data>
+  <data name="StatementLineOfAnother" xml:space="preserve">
+    <value>{0} numaralı satır, {1} sonuç hesabının tablosuna ait değil.</value>
+  </data>
+  <data name="CashFlowActivityMismatch" xml:space="preserve">
+    <value>Nakit akışı faaliyeti {0} numaralı satırla uyuşmuyor. Satırın faaliyeti kullanılsın diye boş bırakın.</value>
+  </data>
+  <data name="FinalAccountNotAllowed" xml:space="preserve">
+    <value>{0} bir sonuç hesabıdır, burada kullanılamaz.</value>
+  </data>
+  <data name="CorrectiveAccountRepeated" xml:space="preserve">
+    <value>{0} hesabı tekrarlanıyor veya listedeki başka bir hesabın altında.</value>
+  </data>
 </root>

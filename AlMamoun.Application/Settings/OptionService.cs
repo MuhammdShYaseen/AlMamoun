@@ -2,6 +2,7 @@
 using System.Linq.Expressions;
 using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Security;
 using AlMamoun.Domain.Settings;
 
@@ -15,6 +16,7 @@ public sealed class OptionService(
     IRepository<ComputerOption> computerOptions,
     IRepository<User> users,
     IRepository<Account> accounts,
+    IRepository<JournalEntryType> voucherTypes,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IOptionService
 {
@@ -36,7 +38,8 @@ public sealed class OptionService(
             IsOn(OptionNames.OverdueCustomersAreChecked),
             IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented),
             IsOn(OptionNames.BranchesAreEnabled), OptionReader.ToGuid(Value(OptionNames.SalesManager)),
-            OptionReader.ToGuid(Value(OptionNames.PurchaseManager)), IsOn(OptionNames.LaterApprovalsAreKept), IsOn(OptionNames.BudgetsAreChecked));
+            OptionReader.ToGuid(Value(OptionNames.PurchaseManager)), IsOn(OptionNames.LaterApprovalsAreKept), IsOn(OptionNames.BudgetsAreChecked),
+            OptionReader.ToGuid(Value(OptionNames.OpeningVoucherType)), OptionReader.ToGuid(Value(OptionNames.ProfitAccount)));
 
         string? Value(string name) => values[name].FirstOrDefault();
         bool IsOn(string name) => Value(name) == "1";
@@ -52,6 +55,10 @@ public sealed class OptionService(
             if (request.CustomerParentAccountId is { } accountId && accountId != Guid.Empty
                 && await accounts.GetRequiredAsync(accountId, ct) is { AcceptsEntries: false } account)
                 throw new DomainException("MamE0045", Messages.AccountNotForEntries, account);
+            if (request.OpeningVoucherTypeId is { } typeId && typeId != Guid.Empty)
+                await voucherTypes.GetRequiredAsync(typeId, ct);
+            if (request.ProfitAccountId is { } profitId && profitId != Guid.Empty)
+                (await accounts.GetRequiredAsync(profitId, ct)).EnsureAcceptsEntries();
             await users.LoadRequiredAsync(new[] { request.SalesManagerId, request.PurchaseManagerId }.OfType<Guid>().Where(id => id != Guid.Empty), ct);
 
             foreach (var (name, value) in new (string, string?)[]
@@ -76,7 +83,9 @@ public sealed class OptionService(
                 (OptionNames.SalesManager, request.SalesManagerId?.ToString()),
                 (OptionNames.PurchaseManager, request.PurchaseManagerId?.ToString()),
                 (OptionNames.LaterApprovalsAreKept, Flag(request.LaterApprovalsAreKept)),
-                (OptionNames.BudgetsAreChecked, Flag(request.BudgetsAreChecked))
+                (OptionNames.BudgetsAreChecked, Flag(request.BudgetsAreChecked)),
+                (OptionNames.OpeningVoucherType, request.OpeningVoucherTypeId?.ToString()),
+                (OptionNames.ProfitAccount, request.ProfitAccountId?.ToString())
             })
                 if (value is not null)
                     await SetGeneralAsync(new OptionOwner(), name, value, ct);

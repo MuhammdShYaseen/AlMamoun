@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
     {
         // ── البطاقات ──────────────────────────────────────────────────────────
         services.AddScoped<IAccountService>(p => p.GetRequiredService<AccountService>());
+        services.AddScoped<IFinancialStatementService, FinancialStatementService>();
         services.AddScoped<ICostCenterService, CostCenterService>();
         services.AddScoped<IBudgetPeriodService, BudgetPeriodService>();
         services.AddScoped<IAccountBudgetService, AccountBudgetService>();

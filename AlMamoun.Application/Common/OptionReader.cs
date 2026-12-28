@@ -44,6 +44,10 @@ internal static class OptionNames
     /// <summary>التنبيه إلى تجاوز الموازنة التقديرية. المصدر: trg_ce000_post.</summary>
     public const string BudgetsAreChecked = "AmnCfg_CheckBudgetBal";
 
+    /// <summary>نمط سند القيد الافتتاحي. المصدر: repCashFlow.</summary>
+    public const string OpeningVoucherType = "FSCfg_OpeningEntryType";
+    public const string ProfitAccount = "FSCfg_ProfitAccount";
+
     /// <summary>أول أسماء خيارات، قيمة كل منها نمط طلبيات شراء تُحسب كمياته متوفرة في خطط الشراء. المصدر: prcCalculateUnavailableQuantity.</summary>
     public const string PreparationSources = "AmnOrders_PreparationSources";
 
@@ -54,7 +58,7 @@ internal static class OptionNames
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
         ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented, OverdueCustomersAreChecked,
         MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled,
-        SalesManager, PurchaseManager, LaterApprovalsAreKept, BudgetsAreChecked
+        SalesManager, PurchaseManager, LaterApprovalsAreKept, BudgetsAreChecked, OpeningVoucherType, ProfitAccount
     ];
 
     /// <summary>

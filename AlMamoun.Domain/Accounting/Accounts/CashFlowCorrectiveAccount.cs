@@ -1,24 +1,25 @@
 ﻿namespace AlMamoun.Domain.Accounting.Accounts;
 
-/// <summary>حساب تصحيحي في قائمة التدفقات النقدية. الجدول: CorrectiveAccount000</summary>
+/// <summary>حساب ينقل التصحيح مبلغه بين أنشطة قائمة التدفقات النقدية، مثل الاهتلاك. الجدول: CorrectiveAccount000</summary>
 /// <remarks>لا يوجد عمود GUID في هذا الجدول: المعرّف Id غير مخزّن فيه.</remarks>
 public class CashFlowCorrectiveAccount : AggregateRoot
 {
+    /// <summary>يشمل ما تحته من حسابات.</summary>
     public Guid AccountId { get; private set; }  // AccountGuid
-    public int OperationalAffect { get; private set; }
-    public int Destination { get; private set; }
+    public CorrectiveEffect OperatingEffect { get; private set; }  // OperationalAffect
+    public CorrectiveDestination Destination { get; private set; }
 
     private CashFlowCorrectiveAccount() { }
 
-    public CashFlowCorrectiveAccount(Guid accountId)
+    public CashFlowCorrectiveAccount(Guid accountId, CorrectiveEffect operatingEffect, CorrectiveDestination destination)
     {
         AccountId = NotEmpty(accountId);
+        Update(operatingEffect, destination);
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(int? operationalAffect = null, int? destination = null)
+    public void Update(CorrectiveEffect operatingEffect, CorrectiveDestination destination)
     {
-        OperationalAffect = operationalAffect ?? OperationalAffect;
-        Destination = destination ?? Destination;
+        OperatingEffect = operatingEffect;
+        Destination = destination;
     }
 }

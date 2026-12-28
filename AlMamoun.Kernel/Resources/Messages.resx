@@ -1831,4 +1831,19 @@
   <data name="MonthNamesWestern" xml:space="preserve">
     <value>January,February,March,April,May,June,July,August,September,October,November,December</value>
   </data>
+  <data name="StatementLineInvalid" xml:space="preserve">
+    <value>There is no financial statement line with number {0}.</value>
+  </data>
+  <data name="StatementLineOfAnother" xml:space="preserve">
+    <value>Line {0} does not belong to the statement of final account {1}.</value>
+  </data>
+  <data name="CashFlowActivityMismatch" xml:space="preserve">
+    <value>The cash flow activity does not match statement line {0}. Leave it out to use the activity of the line.</value>
+  </data>
+  <data name="FinalAccountNotAllowed" xml:space="preserve">
+    <value>Account {0} is a final account and cannot be used here.</value>
+  </data>
+  <data name="CorrectiveAccountRepeated" xml:space="preserve">
+    <value>Account {0} is repeated, or is under another account in the list.</value>
+  </data>
 </root>

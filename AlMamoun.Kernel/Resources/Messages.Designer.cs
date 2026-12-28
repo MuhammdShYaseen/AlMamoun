@@ -4388,5 +4388,35 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("MonthNamesWestern", resourceCulture);
             }
         }
+
+        public static string StatementLineInvalid {
+            get {
+                return ResourceManager.GetString("StatementLineInvalid", resourceCulture);
+            }
+        }
+
+        public static string StatementLineOfAnother {
+            get {
+                return ResourceManager.GetString("StatementLineOfAnother", resourceCulture);
+            }
+        }
+
+        public static string CashFlowActivityMismatch {
+            get {
+                return ResourceManager.GetString("CashFlowActivityMismatch", resourceCulture);
+            }
+        }
+
+        public static string FinalAccountNotAllowed {
+            get {
+                return ResourceManager.GetString("FinalAccountNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CorrectiveAccountRepeated {
+            get {
+                return ResourceManager.GetString("CorrectiveAccountRepeated", resourceCulture);
+            }
+        }
     }
 }
