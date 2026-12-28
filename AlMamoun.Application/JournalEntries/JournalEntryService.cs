@@ -2,6 +2,7 @@
 using AlMamoun.Application.Payments;
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.Allotments;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
 using AlMamoun.Domain.Offers;
@@ -15,6 +16,7 @@ public sealed class JournalEntryService(
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
     IRepository<SpecialOfferPeriodEntry> offerPeriods,
+    IRepository<AllocationEntry> allocations,
     IRepository<JournalEntryType> types,
     IRepository<PaymentVoucher> vouchers,
     IRepository<Account> accounts,
@@ -171,8 +173,9 @@ public sealed class JournalEntryService(
     private async Task<JournalEntry> GetManualAsync(Guid id, CancellationToken ct)
     {
         var entry = await entries.GetRequiredAsync(id, ct);
-        // قيد الحسم المشروط لا يُربط في جدول المصادر، كالأصل، بل في فترته
-        if (await sources.Query().AnyAsync(s => s.JournalEntryId == id, ct) || await offerPeriods.Query().AnyAsync(p => p.EntryId == id, ct))
+        // قيد الحسم المشروط وقيد التخصيص لا يُربطان في جدول المصادر، كالأصل، بل في جدوليهما
+        if (await sources.Query().AnyAsync(s => s.JournalEntryId == id, ct) || await offerPeriods.Query().AnyAsync(p => p.EntryId == id, ct)
+            || await allocations.Query().AnyAsync(a => a.JournalEntryId == id, ct))
             throw new DomainException("EntryLinked", Messages.EntryLinkedToDocument, entry.Number);
         return entry;
     }

@@ -4,6 +4,7 @@ using AlMamoun.Application.Payments;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Contracts.DTOs.Vouchers;
+using AlMamoun.Domain.Accounting.Allotments;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
 
@@ -15,6 +16,7 @@ public sealed class VoucherService(
     IRepository<JournalEntryType> types,
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
+    IRepository<AllocationEntry> allocations,
     JournalEntrySelector selector,
     ConditionFilter conditions,
     CustomFieldEditor customFields,
@@ -52,7 +54,7 @@ public sealed class VoucherService(
     public Task<SaveResult> UpdateAsync(Guid id, VoucherRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var voucher = await vouchers.GetRequiredAsync(id, ct);
+            var voucher = await GetEditableAsync(id, ct);
             var type = await types.GetRequiredAsync(voucher.TypeId, ct);
             var branchId = await branches.ResolveAsync(request.BranchId, voucher.BranchId, ct);
             // لكل فرع أرقامه
@@ -68,12 +70,21 @@ public sealed class VoucherService(
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var voucher = await vouchers.GetRequiredAsync(id, ct);
+            var voucher = await GetEditableAsync(id, ct);
             await ledger.DeleteByDocumentAsync(id, ct);
             await customFields.DeleteAsync(CustomFieldTarget.Voucher, id, ct);
             vouchers.Remove(voucher);
             return true;
         }, ct);
+
+    /// <summary>سند التخصيص يُعدّل ويُحذف من بطاقته.</summary>
+    private async Task<PaymentVoucher> GetEditableAsync(Guid id, CancellationToken ct)
+    {
+        var voucher = await vouchers.GetRequiredAsync(id, ct);
+        if (await Links.AnyAsync(s => s.SourceId == id && allocations.Query().Any(a => a.JournalEntryId == s.JournalEntryId), ct))
+            throw new DomainException("EntryLinked", Messages.EntryLinkedToDocument, voucher.Number);
+        return voucher;
+    }
 
     private async Task<SaveResult> SaveAsync(
         PaymentVoucher voucher, JournalEntryType type, VoucherRequest request, int? entryNumber, IReadOnlyList<DebtLinks.Loose> links, CancellationToken ct)

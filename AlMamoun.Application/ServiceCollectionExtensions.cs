@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Accounts;
+using AlMamoun.Application.Allotments;
 using AlMamoun.Application.Bills;
 using AlMamoun.Application.Branches;
 using AlMamoun.Application.Budgets;
@@ -65,6 +66,7 @@ public static class ServiceCollectionExtensions
         // ── الحركات ───────────────────────────────────────────────────────────
         services.AddScoped<IJournalEntryService, JournalEntryService>();
         services.AddScoped<IVoucherService, VoucherService>();
+        services.AddScoped<IAllotmentService, AllotmentService>();
         services.AddScoped<IDebtSettlementService>(p => p.GetRequiredService<DebtSettlementService>());
         services.AddScoped<IAccountReconciliationService, AccountReconciliationService>();
         services.AddScoped<IDebtAgeService, DebtAgeService>();

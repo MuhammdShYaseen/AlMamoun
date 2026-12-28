@@ -1804,4 +1804,31 @@
   <data name="PeriodHasChildren" xml:space="preserve">
     <value>لا يمكن حذف الفترة {0} لأن تحتها فترات.</value>
   </data>
+  <data name="Entity_Allotment" xml:space="preserve">
+    <value>بطاقة التخصيص</value>
+  </data>
+  <data name="AllocationAccountsSame" xml:space="preserve">
+    <value>لا يكون الحساب المدين هو الدائن نفسه: {0}.</value>
+  </data>
+  <data name="AllocationTotalInvalid" xml:space="preserve">
+    <value>يجب أن يكون المبلغ المخصص أكبر من الصفر.</value>
+  </data>
+  <data name="AllocationHasEntries" xml:space="preserve">
+    <value>وُلّدت قيود للسطر {0} من بطاقة التخصيص. احذفها أولاً.</value>
+  </data>
+  <data name="AllocationNotFound" xml:space="preserve">
+    <value>أُرسل سطر ليس في بطاقة التخصيص {0}، أو أُرسل مرتين.</value>
+  </data>
+  <data name="AllotmentMonthEmpty" xml:space="preserve">
+    <value>لا مبالغ في بطاقة التخصيص {0} للأشهر المطلوبة.</value>
+  </data>
+  <data name="AllotmentVoucherTypeInvalid" xml:space="preserve">
+    <value>لنمط السند {0} حساب رئيسي. اختر نمط سند يومية لا حساب رئيسي له.</value>
+  </data>
+  <data name="MonthNames" xml:space="preserve">
+    <value>كانون الثاني,شباط,آذار,نيسان,أيار,حزيران,تموز,آب,أيلول,تشرين الأول,تشرين الثاني,كانون الأول</value>
+  </data>
+  <data name="MonthNamesWestern" xml:space="preserve">
+    <value>يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر</value>
+  </data>
 </root>

@@ -1804,4 +1804,31 @@
   <data name="PeriodHasChildren" xml:space="preserve">
     <value>Period {0} has periods under it and cannot be deleted.</value>
   </data>
+  <data name="Entity_Allotment" xml:space="preserve">
+    <value>Allotment</value>
+  </data>
+  <data name="AllocationAccountsSame" xml:space="preserve">
+    <value>The debit and credit accounts cannot be the same: {0}.</value>
+  </data>
+  <data name="AllocationTotalInvalid" xml:space="preserve">
+    <value>The allotted amount must be greater than zero.</value>
+  </data>
+  <data name="AllocationHasEntries" xml:space="preserve">
+    <value>Line {0} of the allotment has generated entries. Delete them first.</value>
+  </data>
+  <data name="AllocationNotFound" xml:space="preserve">
+    <value>A line that was sent is not in allotment {0}, or was sent twice.</value>
+  </data>
+  <data name="AllotmentMonthEmpty" xml:space="preserve">
+    <value>Allotment {0} has no amounts in the requested months.</value>
+  </data>
+  <data name="AllotmentVoucherTypeInvalid" xml:space="preserve">
+    <value>Voucher type {0} has a main account. Choose a journal voucher type without one.</value>
+  </data>
+  <data name="MonthNames" xml:space="preserve">
+    <value>January,February,March,April,May,June,July,August,September,October,November,December</value>
+  </data>
+  <data name="MonthNamesWestern" xml:space="preserve">
+    <value>January,February,March,April,May,June,July,August,September,October,November,December</value>
+  </data>
 </root>

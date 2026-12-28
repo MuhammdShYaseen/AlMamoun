@@ -16,9 +16,9 @@ public class AllocationConfiguration : IEntityTypeConfiguration<Allocation>
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
         builder.Column(x => x.AllotmentId, "AllotmentGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.AccountId, "AccountGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.CreditAccountId, "AccountGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Total, "Total", "float", "(0)");
-        builder.Column(x => x.CounterAccountId, "CounterAccountGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.DebitAccountId, "CounterAccountGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.PaymentsCount, "PaymentsCount", "int", "(0)");
         builder.Column(x => x.MonthPortion, "MonthPortion", "float", "(0)");
         builder.Column(x => x.FromMonth, "FromMonth", "datetime", "'1/1/1980'");
@@ -40,10 +40,10 @@ public class AllocationEntryConfiguration : IEntityTypeConfiguration<AllocationE
         builder.HasKey(x => x.Id).IsClustered(true);
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.BondId, "BondGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.JournalEntryId, "BondGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.AllocationId, "AllocationGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.AccountId, "AccountGuid", "uniqueidentifier", "0x00");
-        builder.Column(x => x.CounterAccountId, "CounterAccountGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.CreditAccountId, "AccountGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.DebitAccountId, "CounterAccountGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Date, "Date", "datetime", "'1/1/1980'");
         builder.Column(x => x.BranchId, "BranchGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.MonthPortion, "MonthPortion", "float", "(0)");
@@ -65,5 +65,7 @@ public class AllotmentConfiguration : IEntityTypeConfiguration<Allotment>
         builder.Column(x => x.BranchMask, "BranchMask", "bigint", "(0)");
         builder.Column(x => x.BranchId, "BranchGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Notes, "Notes", "nvarchar(250)", "''");
+
+        builder.Children(x => x.Allocations, x => x.AllotmentId);
     }
 }

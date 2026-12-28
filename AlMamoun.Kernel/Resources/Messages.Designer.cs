@@ -4334,5 +4334,59 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("PeriodHasChildren", resourceCulture);
             }
         }
+
+        public static string Entity_Allotment {
+            get {
+                return ResourceManager.GetString("Entity_Allotment", resourceCulture);
+            }
+        }
+
+        public static string AllocationAccountsSame {
+            get {
+                return ResourceManager.GetString("AllocationAccountsSame", resourceCulture);
+            }
+        }
+
+        public static string AllocationTotalInvalid {
+            get {
+                return ResourceManager.GetString("AllocationTotalInvalid", resourceCulture);
+            }
+        }
+
+        public static string AllocationHasEntries {
+            get {
+                return ResourceManager.GetString("AllocationHasEntries", resourceCulture);
+            }
+        }
+
+        public static string AllocationNotFound {
+            get {
+                return ResourceManager.GetString("AllocationNotFound", resourceCulture);
+            }
+        }
+
+        public static string AllotmentMonthEmpty {
+            get {
+                return ResourceManager.GetString("AllotmentMonthEmpty", resourceCulture);
+            }
+        }
+
+        public static string AllotmentVoucherTypeInvalid {
+            get {
+                return ResourceManager.GetString("AllotmentVoucherTypeInvalid", resourceCulture);
+            }
+        }
+
+        public static string MonthNames {
+            get {
+                return ResourceManager.GetString("MonthNames", resourceCulture);
+            }
+        }
+
+        public static string MonthNamesWestern {
+            get {
+                return ResourceManager.GetString("MonthNamesWestern", resourceCulture);
+            }
+        }
     }
 }

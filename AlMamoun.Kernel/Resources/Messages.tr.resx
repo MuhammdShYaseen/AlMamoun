@@ -1804,4 +1804,31 @@
   <data name="PeriodHasChildren" xml:space="preserve">
     <value>{0} döneminin altında dönemler var, silinemez.</value>
   </data>
+  <data name="Entity_Allotment" xml:space="preserve">
+    <value>Dağıtım kartı</value>
+  </data>
+  <data name="AllocationAccountsSame" xml:space="preserve">
+    <value>Borç ve alacak hesabı aynı olamaz: {0}.</value>
+  </data>
+  <data name="AllocationTotalInvalid" xml:space="preserve">
+    <value>Dağıtılan tutar sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="AllocationHasEntries" xml:space="preserve">
+    <value>Dağıtımın {0}. satırı için kayıtlar oluşturulmuş. Önce onları silin.</value>
+  </data>
+  <data name="AllocationNotFound" xml:space="preserve">
+    <value>Gönderilen bir satır {0} dağıtımında yok veya iki kez gönderildi.</value>
+  </data>
+  <data name="AllotmentMonthEmpty" xml:space="preserve">
+    <value>{0} dağıtımında istenen aylar için tutar yok.</value>
+  </data>
+  <data name="AllotmentVoucherTypeInvalid" xml:space="preserve">
+    <value>{0} fiş türünün ana hesabı var. Ana hesabı olmayan bir yevmiye fişi türü seçin.</value>
+  </data>
+  <data name="MonthNames" xml:space="preserve">
+    <value>Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık</value>
+  </data>
+  <data name="MonthNamesWestern" xml:space="preserve">
+    <value>Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık</value>
+  </data>
 </root>
