@@ -12,7 +12,7 @@ namespace AlMamoun.Application.Payments;
 
 /// <summary>
 /// ربط الدفعات بالديون. المصدر: repBillPayment_Debt و repBillPayment_Pay و repBillPayment_DebtPay و prcEntry_ConnectDebtPay و prcEntry_AutoDebtPay.
-/// دفعات الطلبيات تأتي مع الطلبيات.
+/// دفعات الطلبيات تُربط من OrderPaymentService، ولا تدخل في الربط الآلي هنا: الأصل يُدخلها فتأخذ الدفعات قبل الفواتير المولّدة منها.
 /// </summary>
 public sealed class DebtSettlementService(
     IRepository<DebtSettlement> settlements,
@@ -156,6 +156,27 @@ public sealed class DebtSettlementService(
             return rows.Count;
         }, ct);
 
+    // ── لدفعات الطلبيات ──────────────────────────────────────────────────────
+
+    /// <summary>سطر قيد وما بقي منه. الفارغ معرّفه غير موجود.</summary>
+    internal async Task<(DebtLine Line, bool IsDebit, Guid AccountId)> GetOpenLineAsync(Guid lineId, CancellationToken ct)
+    {
+        var found = (await LoadAsync(Rows().Where(r => r.Line.Id == lineId), ct)).FirstOrDefault() ?? throw RepositoryExtensions.NotFound<JournalEntry>();
+        return ((await DebtLinesAsync([found.Line.AccountId], ct))(found), found.IsDebit, found.Line.AccountId);
+    }
+
+    /// <summary>أسطر الحساب في إحدى جهتيه، الأقدم أولاً، وما بقي من كل منها.</summary>
+    internal async Task<List<DebtLine>> GetOpenLinesAsync(Guid accountId, bool isDebit, CancellationToken ct)
+    {
+        var loaded = await LoadAsync(Rows().Where(r => r.Line.AccountId == accountId && (isDebit ? r.Line.Debit > 0 : r.Line.Credit > 0)), ct);
+        var toDebtLine = await DebtLinesAsync([accountId], ct);
+        return [.. loaded.Select(toDebtLine).Where(l => l.IsOpen)];
+    }
+
+    /// <summary>عملة حساب الطلبية وسعرها فيها، لمطابقة دفعاتها بعملة الحساب.</summary>
+    internal async Task<(Guid CurrencyId, decimal Rate)> GetRateAsync(Bill order, CancellationToken ct) =>
+        (await RatesAsync([order.CustomerAccountId], ct))(order.CustomerAccountId, order.CurrencyId, order.CurrencyRate, order.Date);
+
     // ── أدوات ────────────────────────────────────────────────────────────────
 
     private IQueryable<Row> Rows() =>
@@ -200,18 +221,26 @@ public sealed class DebtSettlementService(
     /// <summary>المطابقة بعملة الحساب: بسعر السطر إذا كان بها، وإلا فبسعرها في تاريخه.</summary>
     private async Task<Func<Loaded, DebtLine>> DebtLinesAsync(IEnumerable<Guid> accountIds, CancellationToken ct)
     {
+        var rateOf = await RatesAsync(accountIds, ct);
+        return l =>
+        {
+            var (currencyId, rate) = rateOf(l.Line.AccountId, l.Line.CurrencyId, l.Line.CurrencyRate, l.Line.Date);
+            return new DebtLine(l.Line.Id, currencyId, rate, l.Amount - l.Settled, l.BillId);
+        };
+    }
+
+    private async Task<Func<Guid, Guid, decimal, DateTime, (Guid CurrencyId, decimal Rate)>> RatesAsync(IEnumerable<Guid> accountIds, CancellationToken ct)
+    {
         var ids = accountIds.Distinct().ToList();
         var currencyOf = await accounts.Query().Where(a => ids.Contains(a.Id)).Select(a => new { a.Id, a.CurrencyId }).ToDictionaryAsync(a => a.Id, a => a.CurrencyId, ct);
         var cards = await currencies.Query().AsNoTracking().ToDictionaryAsync(c => c.Id, ct);
         var used = currencyOf.Values.Distinct().ToList();
         var history = await rates.Query().AsNoTracking().Where(r => used.Contains(r.CurrencyId)).ToListAsync(ct);
-        return l =>
+        return (accountId, usedCurrencyId, usedRate, date) =>
         {
-            var line = l.Line;
-            var currencyId = currencyOf[line.AccountId];
-            var rate = line.CurrencyId == currencyId ? line.CurrencyRate
-                : cards.TryGetValue(currencyId, out var currency) ? CurrencyConverter.RateAt(currency, line.Date, history) : 1;
-            return new DebtLine(line.Id, currencyId, rate, l.Amount - l.Settled, l.BillId);
+            var currencyId = currencyOf[accountId];
+            return (currencyId, usedCurrencyId == currencyId ? usedRate
+                : cards.TryGetValue(currencyId, out var currency) ? CurrencyConverter.RateAt(currency, date, history) : 1);
         };
     }
 

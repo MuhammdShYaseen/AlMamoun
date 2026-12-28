@@ -1708,4 +1708,31 @@
   <data name="OrderDecisionUnchanged" xml:space="preserve">
     <value>Mevcut karar zaten bu.</value>
   </data>
+  <data name="OrderPaymentRuleInvalid" xml:space="preserve">
+    <value>Ödeme kuralı eksik: gün sayısı negatif olamaz ve sabit tarih için tarih gerekir.</value>
+  </data>
+  <data name="OrderInstallmentsInvalid" xml:space="preserve">
+    <value>Her taksit için pozitif bir yüzde veya pozitif bir tutar gerekir, ikisi birden değil.</value>
+  </data>
+  <data name="OrderInstallmentsTotal" xml:space="preserve">
+    <value>Taksitlerin toplamı {0}, siparişin toplamı {1}.</value>
+  </data>
+  <data name="OrderPaymentsNeedCredit" xml:space="preserve">
+    <value>{0} siparişi peşin; planlı ödemesi yok.</value>
+  </data>
+  <data name="OrderPaymentsLinked" xml:space="preserve">
+    <value>{0} siparişine ödemeler bağlı. Bu değişiklikten önce bağlantıları kaldırın.</value>
+  </data>
+  <data name="OrderPaymentNotFound" xml:space="preserve">
+    <value>Siparişte {0} numaralı ödeme yok.</value>
+  </data>
+  <data name="OrderScheduleStatesInvalid" xml:space="preserve">
+    <value>Takvim aşamaları sipariş türünün farklı durumları olmalıdır.</value>
+  </data>
+  <data name="OrderScheduleStateRequired" xml:space="preserve">
+    <value>{0} durumu takvimde gereklidir: ilk veya son durumdur ya da siparişten miktar içerir.</value>
+  </data>
+  <data name="OrderScheduleDatesInvalid" xml:space="preserve">
+    <value>{0} aşamasının tarihleri geçersiz: siparişten veya önceki aşamadan önce başlayamaz, başlamadan bitemez ve tatilden sonra bir iş günü kalmalıdır.</value>
+  </data>
 </root>

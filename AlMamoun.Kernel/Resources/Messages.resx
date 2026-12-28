@@ -1708,4 +1708,31 @@
   <data name="OrderDecisionUnchanged" xml:space="preserve">
     <value>This is already the current decision.</value>
   </data>
+  <data name="OrderPaymentRuleInvalid" xml:space="preserve">
+    <value>The payment rule is not complete: days cannot be negative, and a fixed date needs its date.</value>
+  </data>
+  <data name="OrderInstallmentsInvalid" xml:space="preserve">
+    <value>Each installment needs a positive percentage or a positive value, not both.</value>
+  </data>
+  <data name="OrderInstallmentsTotal" xml:space="preserve">
+    <value>The installments total {0}, and the order total is {1}.</value>
+  </data>
+  <data name="OrderPaymentsNeedCredit" xml:space="preserve">
+    <value>Order {0} is a cash order, so it has no scheduled payments.</value>
+  </data>
+  <data name="OrderPaymentsLinked" xml:space="preserve">
+    <value>Payments are linked to order {0}. Unlink them before this change.</value>
+  </data>
+  <data name="OrderPaymentNotFound" xml:space="preserve">
+    <value>The order has no payment number {0}.</value>
+  </data>
+  <data name="OrderScheduleStatesInvalid" xml:space="preserve">
+    <value>The schedule stages must be different states of the order type.</value>
+  </data>
+  <data name="OrderScheduleStateRequired" xml:space="preserve">
+    <value>State {0} is needed in the schedule: it is the first or the last state, or it holds quantities of the order.</value>
+  </data>
+  <data name="OrderScheduleDatesInvalid" xml:space="preserve">
+    <value>The dates of stage {0} are not valid: it cannot start before the order or the previous stage, or end before it starts, and its vacation must leave a work day.</value>
+  </data>
 </root>

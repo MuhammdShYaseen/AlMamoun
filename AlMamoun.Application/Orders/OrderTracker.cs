@@ -12,12 +12,15 @@ public sealed class OrderTracker(
     IRepository<OrderState> states,
     IRepository<OrderTypeState> typeStates,
     IRepository<OrderItemMovement> movements,
-    IRepository<OrderRelation> relations)
+    IRepository<OrderRelation> relations,
+    IRepository<OrderSchedule> schedules)
 {
+    /// <param name="Flow">الحالات التي تمر بها الطلبية: حالات جدولها الزمني، أو كل حالات النمط. المصدر: GetOrderStates.</param>
+    /// <param name="TypeFlow">كل حالات النمط.</param>
     /// <param name="ChildItems">أقلام الطلبيات المقسّمة منها، دون الملغاة.</param>
     internal sealed record Tracked(
         Bill Order, BillType Type, OrderInfo Info, OrderStateFlow Flow, OrderProgress Progress, IReadOnlyList<OrderItemMovement> Movements,
-        IReadOnlyList<BillItem> ChildItems);
+        IReadOnlyList<BillItem> ChildItems, OrderStateFlow TypeFlow, OrderSchedule? Schedule);
 
     internal async Task<Tracked> GetAsync(Guid id, CancellationToken ct)
     {
@@ -36,6 +39,8 @@ public sealed class OrderTracker(
         var infoOf = (await infos.Query().Where(i => ids.Contains(i.OrderId)).ToListAsync(ct)).DistinctBy(i => i.OrderId).ToDictionary(i => i.OrderId);
         var moves = (await movements.Query().Where(m => ids.Contains(m.OrderId)).ToListAsync(ct)).ToLookup(m => m.OrderId);
 
+        var scheduleOf = (await schedules.Query().Where(s => ids.Contains(s.OrderId)).ToListAsync(ct)).ToLookup(s => s.OrderId);
+
         var open = infos.Query().Where(i => i.CancelledFlag == "" || i.CancelledFlag == "0").Select(i => i.OrderId);
         var children = await relations.Query().Where(r => ids.Contains(r.ParentOrderId) && open.Contains(r.OrderId))
             .Select(r => new { r.OrderId, r.ParentOrderId }).ToListAsync(ct);
@@ -48,11 +53,15 @@ public sealed class OrderTracker(
             var type = typeOf[order.BillTypeId];
             if (!infoOf.TryGetValue(order.Id, out var info))
                 await infos.AddAsync(info = new OrderInfo(order, type), ct);
-            var flow = new OrderStateFlow(stateOf.Values, links[type.Id]);
+            var typeFlow = new OrderStateFlow(stateOf.Values, links[type.Id]);
+            var schedule = scheduleOf[order.Id].FirstOrDefault();
+            var flow = type.IsTimeScheduleEnabled && schedule is { Items.Count: > 0 }
+                ? new OrderStateFlow(stateOf.Values, links[type.Id].Where(l => schedule.Items.Any(i => i.StateId == l.OrderStateId)))
+                : typeFlow;
             var own = moves[order.Id].ToList();
             var childItems = children.Where(c => c.ParentOrderId == order.Id && childOf.ContainsKey(c.OrderId))
                 .SelectMany(c => childOf[c.OrderId].Items).ToList();
-            result.Add(new Tracked(order, type, info, flow, new OrderProgress(order, flow, own, stateOf.GetValueOrDefault, childItems), own, childItems));
+            result.Add(new Tracked(order, type, info, flow, new OrderProgress(order, flow, own, stateOf.GetValueOrDefault, childItems), own, childItems, typeFlow, schedule));
         }
         return result;
     }

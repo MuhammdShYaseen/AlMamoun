@@ -62,7 +62,7 @@ public static class ServiceCollectionExtensions
         // ── الحركات ───────────────────────────────────────────────────────────
         services.AddScoped<IJournalEntryService, JournalEntryService>();
         services.AddScoped<IVoucherService, VoucherService>();
-        services.AddScoped<IDebtSettlementService, DebtSettlementService>();
+        services.AddScoped<IDebtSettlementService>(p => p.GetRequiredService<DebtSettlementService>());
         services.AddScoped<IAccountReconciliationService, AccountReconciliationService>();
         services.AddScoped<IDebtAgeService, DebtAgeService>();
         services.AddScoped<IPaymentTermService, PaymentTermService>();
@@ -79,6 +79,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderMovementService, OrderMovementService>();
         services.AddScoped<IOrderApprovalService, OrderApprovalService>();
+        services.AddScoped<IOrderPaymentService, OrderPaymentService>();
+        services.AddScoped<IOrderScheduleService, OrderScheduleService>();
         services.AddScoped<IOrderAlternativeUserService, OrderAlternativeUserService>();
         services.AddScoped<IStoreTransferService>(p => p.GetRequiredService<StoreTransferService>());
         services.AddScoped<IStockCountService, StockCountService>();
@@ -111,6 +113,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BillTypeService>();
         services.AddScoped<DiscountTypeService>();
         services.AddScoped<Ledger>();
+        services.AddScoped<DebtSettlementService>();
         services.AddScoped<DebtLinks>();
         services.AddScoped<BillTerms>();
         services.AddScoped<BillDebts>();
@@ -126,6 +129,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BillLetterCosts>();
         services.AddScoped<OrderTracker>();
         services.AddScoped<OrderApprovals>();
+        services.AddScoped<OrderDues>();
         services.AddScoped<OrderBills>();
         services.AddScoped<OrderRecords>();
         services.AddScoped<OfferScope>();

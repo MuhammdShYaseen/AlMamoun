@@ -15,7 +15,8 @@ public interface IDueBillService
     Task<IReadOnlyList<DueBillRow>> GetAlertsAsync(CancellationToken ct = default);
 
     /// <summary>إعداد التنبيه للأنماط التي تستعمل شروط الدفع.</summary>
-    Task<IReadOnlyList<DueAlertResponse>> GetAlertSettingsAsync(CancellationToken ct = default);
+    /// <param name="ofOrders">أنماط الطلبيات بدل أنماط الفواتير.</param>
+    Task<IReadOnlyList<DueAlertResponse>> GetAlertSettingsAsync(bool ofOrders = false, CancellationToken ct = default);
 
     /// <summary>تعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
     Task SetAlertAsync(Guid billTypeId, DueAlertRequest request, CancellationToken ct = default);

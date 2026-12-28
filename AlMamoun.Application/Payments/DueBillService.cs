@@ -184,12 +184,12 @@ public sealed class DueBillService(
         return [.. rows.Where(r => r.State != SettlementState.Settled && r.DaysLeft <= daysOf[r.BillTypeId]).OrderBy(r => r.DueDate).ThenBy(r => r.Number)];
     }
 
-    public async Task<IReadOnlyList<DueAlertResponse>> GetAlertSettingsAsync(CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<DueAlertResponse>> GetAlertSettingsAsync(bool ofOrders = false, CancellationToken ct = default) =>
         [.. (await (
             from a in alerts.Query()
             join t in types.Query() on a.BillTypeId equals t.Id
-            where t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder
-            orderby t.SortNumber
+            where (t.Group == BillTypeGroup.SalesOrder || t.Group == BillTypeGroup.PurchaseOrder) == ofOrders
+            orderby t.Group, t.SortNumber
             select new { t.Id, t.Name, t.LatinName, a.IsChecked, a.DaysCount }).ToListAsync(ct))
             .Select(x => new DueAlertResponse(x.Id, LocalName.Of(x.Name, x.LatinName), x.IsChecked == 1, x.DaysCount))];
 

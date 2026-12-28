@@ -4142,5 +4142,59 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("OrderDecisionUnchanged", resourceCulture);
             }
         }
+
+        public static string OrderPaymentRuleInvalid {
+            get {
+                return ResourceManager.GetString("OrderPaymentRuleInvalid", resourceCulture);
+            }
+        }
+
+        public static string OrderInstallmentsInvalid {
+            get {
+                return ResourceManager.GetString("OrderInstallmentsInvalid", resourceCulture);
+            }
+        }
+
+        public static string OrderInstallmentsTotal {
+            get {
+                return ResourceManager.GetString("OrderInstallmentsTotal", resourceCulture);
+            }
+        }
+
+        public static string OrderPaymentsNeedCredit {
+            get {
+                return ResourceManager.GetString("OrderPaymentsNeedCredit", resourceCulture);
+            }
+        }
+
+        public static string OrderPaymentsLinked {
+            get {
+                return ResourceManager.GetString("OrderPaymentsLinked", resourceCulture);
+            }
+        }
+
+        public static string OrderPaymentNotFound {
+            get {
+                return ResourceManager.GetString("OrderPaymentNotFound", resourceCulture);
+            }
+        }
+
+        public static string OrderScheduleStatesInvalid {
+            get {
+                return ResourceManager.GetString("OrderScheduleStatesInvalid", resourceCulture);
+            }
+        }
+
+        public static string OrderScheduleStateRequired {
+            get {
+                return ResourceManager.GetString("OrderScheduleStateRequired", resourceCulture);
+            }
+        }
+
+        public static string OrderScheduleDatesInvalid {
+            get {
+                return ResourceManager.GetString("OrderScheduleDatesInvalid", resourceCulture);
+            }
+        }
     }
 }

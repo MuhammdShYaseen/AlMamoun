@@ -21,7 +21,7 @@ public sealed class OrderRecords(
     internal async Task RemoveAsync(Guid orderId, CancellationToken ct)
     {
         var ownInfos = await infos.Query().Where(i => i.OrderId == orderId).ToListAsync(ct);
-        var ownPayments = await payments.Query().Where(p => p.BillId == orderId).ToListAsync(ct);
+        var ownPayments = await payments.Query().Where(p => p.OrderId == orderId).ToListAsync(ct);
         // دفعة الطلبية تُربط بسطر القيد مباشرة، فيُحذف ربطها معها
         var paid = ownInfos.Select(i => i.Id).Concat(ownPayments.Select(p => p.Id)).ToList();
         settlements.RemoveRange(await settlements.Query().Where(s => paid.Contains(s.DebtLineId) || paid.Contains(s.PaymentLineId)).ToListAsync(ct));

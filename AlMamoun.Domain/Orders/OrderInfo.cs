@@ -18,13 +18,14 @@ public class OrderInfo : AggregateRoot
     public DateTime AgreedShippingDate { get; private set; } = NoDate;  // ASDATE
     public int Finished { get; private set; }
     public string CancelledFlag { get; private set; } = string.Empty;  // Add1
+    /// <summary>معناه غير معروف. تنبيه استحقاق الطلبيات في الأصل يشترط أن يكون "0" (prcGetMaturityOrders).</summary>
     public string Add2 { get; private set; } = string.Empty;
     public string Add3 { get; private set; } = string.Empty;
     public string Add4 { get; private set; } = string.Empty;
-    public int PaymentTermType { get; private set; }  // PTType
-    public int PaymentTermDateBasis { get; private set; }  // PTOrderDate
-    public DateTime PaymentTermDate { get; private set; } = NoDate;  // PTDate
-    public int PaymentTermDays { get; private set; }  // PTDaysCount
+    public OrderPaymentRule PaymentRule { get; private set; }  // PTType
+    public OrderDateField PaymentDateField { get; private set; }  // PTOrderDate
+    public DateTime PaymentDate { get; private set; } = NoDate;  // PTDate
+    public int PaymentDays { get; private set; }  // PTDaysCount
     public string ShippingType { get; private set; } = string.Empty;
     public string ShippingCompany { get; private set; } = string.Empty;
     public string DeliveryConditions { get; private set; } = string.Empty;
@@ -38,8 +39,7 @@ public class OrderInfo : AggregateRoot
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(
         string? shippingCondition = null, string? add2 = null, string? add3 = null, string? add4 = null,
-        int? paymentTermType = null, int? paymentTermDateBasis = null, DateTime? paymentTermDate = null,
-        int? paymentTermDays = null, string? shippingType = null, string? shippingCompany = null,
+        string? shippingType = null, string? shippingCompany = null,
         string? deliveryConditions = null, string? arrivalPosition = null, string? bank = null,
         string? accountNumber = null, string? creditNumber = null, DateTime? expectedDate = null)
     {
@@ -47,10 +47,6 @@ public class OrderInfo : AggregateRoot
         Add2 = Limit(add2, Add2, 250);
         Add3 = Limit(add3, Add3, 250);
         Add4 = Limit(add4, Add4, 250);
-        PaymentTermType = paymentTermType ?? PaymentTermType;
-        PaymentTermDateBasis = paymentTermDateBasis ?? PaymentTermDateBasis;
-        PaymentTermDate = paymentTermDate ?? PaymentTermDate;
-        PaymentTermDays = paymentTermDays ?? PaymentTermDays;
         ShippingType = Limit(shippingType, ShippingType, 250);
         ShippingCompany = Limit(shippingCompany, ShippingCompany, 250);
         DeliveryConditions = Limit(deliveryConditions, DeliveryConditions, 250);
@@ -76,7 +72,39 @@ public class OrderInfo : AggregateRoot
         OrderId = order.Id;
         SuggestedShippingDate = SuggestedArrivalDate = AgreedShippingDate = AgreedArrivalDate = ApprovalDate = order.Date;
         SuggestedDeliveryDate = AgreedDeliveryDate = ExpectedDeliveryDate = order.Date.AddDays(type.DefaultDeliveryDays);
-        CancelledFlag = "0";
+        CancelledFlag = Add2 = "0";
+        PaymentDateField = OrderDateField.AgreedDelivery;
+    }
+
+    public DateTime DateOf(OrderDateField field) => field switch
+    {
+        OrderDateField.SuggestedShipping => SuggestedShippingDate,
+        OrderDateField.SuggestedArrival => SuggestedArrivalDate,
+        OrderDateField.SuggestedDelivery => SuggestedDeliveryDate,
+        OrderDateField.AgreedShipping => AgreedShippingDate,
+        OrderDateField.AgreedArrival => AgreedArrivalDate,
+        OrderDateField.Approval => ApprovalDate,
+        OrderDateField.ExpectedDelivery => ExpectedDeliveryDate,
+        _ => AgreedDeliveryDate
+    };
+
+    /// <summary>استحقاق الدفعة الواحدة. المصدر: vwOrderPayments.</summary>
+    public DateTime SinglePaymentDate => PaymentRule switch
+    {
+        OrderPaymentRule.DaysAfterOrderDate => DateOf(PaymentDateField).AddDays(PaymentDays),
+        OrderPaymentRule.OnFixedDate => PaymentDate,
+        _ => DateOf(PaymentDateField)
+    };
+
+    public void SetPaymentRule(OrderPaymentRule rule, OrderDateField? field = null, int? days = null, DateTime? date = null)
+    {
+        EnsureActive();
+        Ensure(Enum.IsDefined(rule) && (field is null || Enum.IsDefined(field.Value)) && days is not < 0
+            && (rule != OrderPaymentRule.OnFixedDate || date is not null), "OrderPaymentRule", Messages.OrderPaymentRuleInvalid);
+        PaymentRule = rule;
+        PaymentDateField = field ?? PaymentDateField;
+        PaymentDays = rule == OrderPaymentRule.DaysAfterOrderDate ? days ?? 0 : 0;
+        PaymentDate = rule == OrderPaymentRule.OnFixedDate ? date!.Value.Date : NoDate;
     }
 
     /// <summary>طلبية مقسّمة من أخرى: كل المواعيد بعد مدة التسليم من اليوم. المصدر: prcOrderCopyOrderInfo.</summary>

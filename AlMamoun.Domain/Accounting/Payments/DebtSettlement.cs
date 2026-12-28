@@ -57,6 +57,13 @@ public class DebtSettlement : AggregateRoot
         };
     }
 
+    /// <summary>الدين دفعة طلبية، ومعرّفها في DebtLineId.</summary>
+    public DebtSettlement OnOrderPayment()
+    {
+        DebitType = 1;
+        return this;
+    }
+
     /// <summary>يربط الدفعات بالديون بالترتيب المعطى: أول دين بأول دفعة. المصدر: prcEntry_AutoDebtPay.</summary>
     public static List<DebtSettlement> MatchInOrder(IReadOnlyList<DebtLine> debts, IReadOnlyList<DebtLine> payments)
     {

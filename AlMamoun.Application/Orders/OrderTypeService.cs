@@ -41,7 +41,7 @@ public sealed class OrderTypeService(
                 t.IsTimeScheduleEnabled, counts.GetValueOrDefault(t.Id)))];
     }
 
-    // المصدر: GetOrderStates. حالات الجدولة الزمنية لطلبية بعينها مع م6.4
+    // المصدر: GetOrderStates. حالات طلبية لها جدول زمني في OrderTracker
     public async Task<OrderTypeDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var type = await GetOrderTypeAsync(id, ct);

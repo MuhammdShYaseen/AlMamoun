@@ -1708,4 +1708,31 @@
   <data name="OrderDecisionUnchanged" xml:space="preserve">
     <value>هذا هو القرار الحالي أصلاً.</value>
   </data>
+  <data name="OrderPaymentRuleInvalid" xml:space="preserve">
+    <value>شرط الدفع ناقص: الأيام لا تكون سالبة، والتاريخ المحدد يلزم إرساله.</value>
+  </data>
+  <data name="OrderInstallmentsInvalid" xml:space="preserve">
+    <value>كل دفعة يلزمها نسبة موجبة أو قيمة موجبة، لا الاثنتان معاً.</value>
+  </data>
+  <data name="OrderInstallmentsTotal" xml:space="preserve">
+    <value>مجموع الدفعات {0}، وصافي الطلبية {1}.</value>
+  </data>
+  <data name="OrderPaymentsNeedCredit" xml:space="preserve">
+    <value>الطلبية {0} نقدية، فلا دفعات مجدولة لها.</value>
+  </data>
+  <data name="OrderPaymentsLinked" xml:space="preserve">
+    <value>رُبطت دفعات بالطلبية {0}. فك ربطها قبل هذا التعديل.</value>
+  </data>
+  <data name="OrderPaymentNotFound" xml:space="preserve">
+    <value>ليس في الطلبية دفعة رقمها {0}.</value>
+  </data>
+  <data name="OrderScheduleStatesInvalid" xml:space="preserve">
+    <value>مراحل الجدول يجب أن تكون حالات مختلفة من نمط الطلبية.</value>
+  </data>
+  <data name="OrderScheduleStateRequired" xml:space="preserve">
+    <value>الحالة {0} لازمة في الجدول: هي الأولى أو الأخيرة، أو فيها كميات من الطلبية.</value>
+  </data>
+  <data name="OrderScheduleDatesInvalid" xml:space="preserve">
+    <value>تواريخ المرحلة {0} غير صحيحة: لا تبدأ قبل الطلبية أو المرحلة السابقة، ولا تنتهي قبل بدايتها، ويلزم أن يبقى فيها يوم عمل بعد العطل.</value>
+  </data>
 </root>

@@ -29,8 +29,8 @@ public sealed class DueBillsController(IDueBillService service) : ControllerBase
 
     /// <summary>إعداد التنبيه للأنماط التي تستعمل شروط الدفع.</summary>
     [HttpGet("alerts/settings")]
-    public Task<IReadOnlyList<DueAlertResponse>> GetAlertSettings(CancellationToken ct) =>
-        service.GetAlertSettingsAsync(ct);
+    public Task<IReadOnlyList<DueAlertResponse>> GetAlertSettings([FromQuery] bool? ofOrders, CancellationToken ct) =>
+        service.GetAlertSettingsAsync(ofOrders ?? false, ct);
 
     /// <summary>تعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
     [HttpPut("alerts/settings/{billTypeId:guid}")]

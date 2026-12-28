@@ -177,10 +177,10 @@ public class OrderInfoConfiguration : IEntityTypeConfiguration<OrderInfo>
         builder.Column(x => x.Add2, "Add2", "nvarchar(250)", "''");
         builder.Column(x => x.Add3, "Add3", "nvarchar(250)", "''");
         builder.Column(x => x.Add4, "Add4", "nvarchar(250)", "''");
-        builder.Column(x => x.PaymentTermType, "PTType", "int", "(0)");
-        builder.Column(x => x.PaymentTermDateBasis, "PTOrderDate", "int", "(0)");
-        builder.Column(x => x.PaymentTermDate, "PTDate", "datetime", "'1/1/1980'");
-        builder.Column(x => x.PaymentTermDays, "PTDaysCount", "int", "(0)");
+        builder.Column(x => x.PaymentRule, "PTType", "int", "(0)");
+        builder.Column(x => x.PaymentDateField, "PTOrderDate", "int", "(0)");
+        builder.Column(x => x.PaymentDate, "PTDate", "datetime", "'1/1/1980'");
+        builder.Column(x => x.PaymentDays, "PTDaysCount", "int", "(0)");
         builder.Column(x => x.ShippingType, "ShippingType", "nvarchar(250)", "''");
         builder.Column(x => x.ShippingCompany, "ShippingCompany", "nvarchar(250)", "''");
         builder.Column(x => x.DeliveryConditions, "DeliveryConditions", "nvarchar(250)", "''");
@@ -250,13 +250,13 @@ public class OrderPaymentConfiguration : IEntityTypeConfiguration<OrderPayment>
         builder.HasKey(x => x.Id).IsClustered(true);
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.BillId, "BillGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.OrderId, "BillGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Number, "Number", "int", "(0)");
         builder.Column(x => x.PayDate, "PayDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.Value, "Value", "float", "(0)");
         builder.Column(x => x.Percentage, "Percentage", "float", "(0)");
 
-        builder.HasIndex(x => x.BillId, "OrderPayments000_ndx_256");
+        builder.HasIndex(x => x.OrderId, "OrderPayments000_ndx_256");
         builder.HasIndex(x => x.Number, "OrderPayments000_ndx_257");
     }
 }
@@ -311,7 +311,7 @@ public class OrderScheduleItemConfiguration : IEntityTypeConfiguration<OrderSche
         builder.Column(x => x.StartDate, "StartDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.EndDate, "EndDate", "datetime", "'1/1/1980'");
         builder.Column(x => x.VacationDays, "VacationDays", "int", "(0)");
-        builder.Column(x => x.ResultDays, "ResultDays", "int", "(0)");
+        builder.Column(x => x.WorkDays, "ResultDays", "int", "(0)");
     }
 }
 
@@ -354,9 +354,9 @@ public class OrderStateDelayConfiguration : IEntityTypeConfiguration<OrderStateD
         builder.Column(x => x.MaterialId, "MaterialGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.DelayQuantity, "DelayQuantity", "float", "(0)");
         builder.Column(x => x.DateCreated, "DateCreated", "datetime", "'1/1/1980'");
-        builder.Column(x => x.IsUpdated, "IsUpdated", "bit", "(0)");
-        builder.Column(x => x.PartiallyPosted, "PartiallyPosted", "bit", "(0)");
-        builder.Column(x => x.NeverPostedFrom, "NeverPostedFrom", "bit", "(0)");
+        builder.Column(x => x.WasKnown, "IsUpdated", "bit", "(0)");
+        builder.Column(x => x.IsPartiallyPassed, "PartiallyPosted", "bit", "(0)");
+        builder.Column(x => x.IsNeverPassed, "NeverPostedFrom", "bit", "(0)");
     }
 }
 

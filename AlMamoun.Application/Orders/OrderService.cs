@@ -30,6 +30,7 @@ public sealed class OrderService(
     IRepository<OrderApprovalDecision> decisions,
     OrderTracker tracker,
     OrderApprovals approvals,
+    OrderDues dues,
     OrderRecords records,
     BillService billService,
     BillCopyService billCopies,
@@ -193,6 +194,7 @@ public sealed class OrderService(
             await billService.RefillAsync(order, type, request.Order, branchId, newNumber, ct);
             Apply(t.Info, order, request.Info);
             await StartAsync(order, ct);
+            await dues.FollowAsync(order, t.Info, ct);
             await approvals.CancelAllAsync(id, ct);
             await tracker.EnsureParentCoversAsync(id, ct);
             return new SaveResult(id, order.Number, await CheckLimitAsync(order, type, ct));
