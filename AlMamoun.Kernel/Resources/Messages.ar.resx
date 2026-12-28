@@ -1780,4 +1780,28 @@
   <data name="EvaluationOrderInvalid" xml:space="preserve">
     <value>الطلبية {0} ليست طلبية شراء من هذا المورد.</value>
   </data>
+  <data name="Entity_AccountBudget" xml:space="preserve">
+    <value>الموازنة</value>
+  </data>
+  <data name="BudgetExists" xml:space="preserve">
+    <value>للحساب {0} موازنة من قبل. عدّلها بدل إضافة غيرها.</value>
+  </data>
+  <data name="BudgetLineRepeated" xml:space="preserve">
+    <value>تكرر مركز الكلفة والفترة والفرع نفسها في الموازنة.</value>
+  </data>
+  <data name="BudgetAmountInvalid" xml:space="preserve">
+    <value>مبلغ الموازنة لا يكون سالباً، ولا يتساوى فيه المدين والدائن.</value>
+  </data>
+  <data name="BudgetCostCenterInvalid" xml:space="preserve">
+    <value>مركز الكلفة {0} تجميعي أو توزيعي. ضع الموازنة على فروعه.</value>
+  </data>
+  <data name="BudgetExceeded" xml:space="preserve">
+    <value>تم تجاوز الموازنة: {0}، بمقدار {1:N2}.</value>
+  </data>
+  <data name="PeriodOutsideParent" xml:space="preserve">
+    <value>الفترة {0} خارج مدة الفترة {1}.</value>
+  </data>
+  <data name="PeriodHasChildren" xml:space="preserve">
+    <value>لا يمكن حذف الفترة {0} لأن تحتها فترات.</value>
+  </data>
 </root>

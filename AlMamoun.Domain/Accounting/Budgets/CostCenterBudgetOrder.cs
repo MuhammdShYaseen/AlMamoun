@@ -3,13 +3,14 @@
 /// <summary>ترتيب مراكز الكلفة في الموازنة. الجدول: CostBugetOrderCard000</summary>
 public class CostCenterBudgetOrder : AggregateRoot
 {
-    public Guid Cost { get; private set; }
+    public Guid CostCenterId { get; private set; }  // Cost
     public int Number { get; private set; }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(Guid? cost = null, int? number = null)
+    private CostCenterBudgetOrder() { }
+
+    public CostCenterBudgetOrder(Guid costCenterId, int number)
     {
-        Cost = cost ?? Cost;
-        Number = number ?? Number;
+        CostCenterId = NotEmpty(costCenterId);
+        Number = number;
     }
 }

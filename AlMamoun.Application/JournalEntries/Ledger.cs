@@ -1,4 +1,5 @@
-﻿using AlMamoun.Domain.Accounting.Accounts;
+﻿using AlMamoun.Application.Budgets;
+using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
@@ -19,7 +20,8 @@ public sealed class Ledger(
     IRepository<CostCenterItem> costCenterItems,
     IRepository<DistributionRatioOverride> documentRatios,
     IRepository<AccountReconciliation> reconciliations,
-    BranchAccess branches)
+    BranchAccess branches,
+    BudgetGuard budgets)
 {
     /// <summary>
     /// يحمّل الحسابات المطلوبة ومعها كل ما يتصل بها: الآباء (لتحديث أرصدتهم)، وفروع الحساب التوزيعي، وحساب الضريبة.
@@ -90,14 +92,19 @@ public sealed class Ledger(
         var data = await LoadForAsync(entry, ct);
         await branches.EnsureCardsAllowedAsync(entry.BranchId, entry.Lines.Select(l => l.AccountId).Distinct().Select(data.FindAccount).OfType<IBranchCard>(), ct);
         var warnings = data.Posting.Post(entry, DateTime.Now, type, voucherAccountId);
+        budgets.Track(entry);
         var accountIds = entry.Lines.Select(l => l.AccountId).Distinct().ToList();
         var checkedTo = await reconciliations.Query().Where(r => accountIds.Contains(r.AccountId)).GroupBy(r => r.AccountId)
             .Select(g => new { g.Key, Date = g.Max(r => r.CheckedToDate) }).ToDictionaryAsync(g => g.Key, g => g.Date, ct);
-        return [.. warnings, .. AccountReconciliation.CheckPosting(entry, checkedTo, data.FindAccount)];
+        return [.. warnings, .. AccountReconciliation.CheckPosting(entry, checkedTo, data.FindAccount),
+            .. await budgets.CheckPostedAsync(entry, ct)];
     }
 
-    internal async Task UnpostAsync(JournalEntry entry, CancellationToken ct) =>
+    internal async Task UnpostAsync(JournalEntry entry, CancellationToken ct)
+    {
         (await LoadForAsync(entry, ct)).Posting.Unpost(entry);
+        budgets.Track(entry);
+    }
 
     /// <summary>القيود المولّدة من مستند.</summary>
     /// <param name="sourceType">null لكل قيود المستند، أو نوع واحد منها. للورقة المالية قيد إصدار وقيد لكل عملية.</param>

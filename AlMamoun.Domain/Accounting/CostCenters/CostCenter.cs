@@ -49,6 +49,10 @@ public class CostCenter : CardEntity, IBranchCard
     public void EnsureCanContain(CostCenter item) =>
         Ensure(item.Type == CostCenterType.Normal, "CompositeItems", Messages.CompositeItemNotAllowed, item, this);
 
+    /// <summary>قيد المركز التجميعي أو التوزيعي يُسجّل على فروعه، فالموازنة عليها لا عليه.</summary>
+    public void EnsureCanHaveBudget() =>
+        Ensure(!HasItems, "BudgetCostCenter", Messages.BudgetCostCenterInvalid, this);
+
     public void MoveTo(Guid newParentId, Func<Guid, Guid?> parentOf)
     {
         Hierarchy.EnsureValidParent(Id, newParentId, parentOf, "MamE0091", "MamE0092");

@@ -39,7 +39,7 @@ public class AccountBudgetLineConfiguration : IEntityTypeConfiguration<AccountBu
         builder.Column(x => x.Credit, "Credit", "float", "(0)");
         builder.Column(x => x.Security, "Security", "int", "(0)");
         builder.Column(x => x.ParentId, "ParentGUID", "uniqueidentifier", "0x00");
-        builder.Column(x => x.Branch, "Branch", "uniqueidentifier", "0x00");
+        builder.Column(x => x.BranchId, "Branch", "uniqueidentifier", "0x00");
 
         builder.HasIndex(x => x.ParentId, "abd000_ndx_182").IsClustered();
     }
@@ -75,10 +75,10 @@ public class CostCenterBudgetOrderConfiguration : IEntityTypeConfiguration<CostC
     public void Configure(EntityTypeBuilder<CostCenterBudgetOrder> builder)
     {
         builder.ToTable("CostBugetOrderCard000");
-        builder.HasKey(x => new { x.Cost, x.Number }).IsClustered(true);
+        builder.HasKey(x => new { x.CostCenterId, x.Number }).IsClustered(true);
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.Cost, "Cost", "uniqueidentifier", "0x00", nullable: false);
+        builder.Column(x => x.CostCenterId, "Cost", "uniqueidentifier", "0x00", nullable: false);
         builder.Column(x => x.Number, "Number", "int", "(0)", nullable: false);
 
         builder.HasIndex(x => x.Id, "CostBugetOrderCard000_ndx_185");

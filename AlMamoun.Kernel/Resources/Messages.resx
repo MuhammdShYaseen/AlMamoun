@@ -1780,4 +1780,28 @@
   <data name="EvaluationOrderInvalid" xml:space="preserve">
     <value>Order {0} is not a purchase order from this supplier.</value>
   </data>
+  <data name="Entity_AccountBudget" xml:space="preserve">
+    <value>Budget</value>
+  </data>
+  <data name="BudgetExists" xml:space="preserve">
+    <value>Account {0} already has a budget. Edit it instead.</value>
+  </data>
+  <data name="BudgetLineRepeated" xml:space="preserve">
+    <value>The same cost center, period and branch are repeated in the budget.</value>
+  </data>
+  <data name="BudgetAmountInvalid" xml:space="preserve">
+    <value>A budget amount cannot be negative, and debit and credit cannot be equal.</value>
+  </data>
+  <data name="BudgetCostCenterInvalid" xml:space="preserve">
+    <value>Cost center {0} is composite or distributive. Set the budget on its items.</value>
+  </data>
+  <data name="BudgetExceeded" xml:space="preserve">
+    <value>The budget was exceeded: {0}, by {1:N2}.</value>
+  </data>
+  <data name="PeriodOutsideParent" xml:space="preserve">
+    <value>Period {0} is outside the dates of period {1}.</value>
+  </data>
+  <data name="PeriodHasChildren" xml:space="preserve">
+    <value>Period {0} has periods under it and cannot be deleted.</value>
+  </data>
 </root>

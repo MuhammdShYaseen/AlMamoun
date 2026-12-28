@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Bills;
+using AlMamoun.Application.Budgets;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.DTOs.Orders;
@@ -38,6 +39,7 @@ public sealed class OrderService(
     BillStock stock,
     ConditionFilter conditions,
     BranchAccess branches,
+    BudgetGuard budgets,
     IUnitOfWork unitOfWork) : IOrderService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -340,7 +342,7 @@ public sealed class OrderService(
             return [];
         var total = order.NetTotal;
         var warning = type.OrderDirection == OrderDirection.Sales ? account.CheckLimit(total, 0) : account.CheckLimit(0, total);
-        return warning is null ? [] : [warning];
+        return [.. warning is null ? [] : new[] { warning }, .. await budgets.CheckOrderAsync(order, type, ct)];
     }
 
     internal static string NoteOf(OrderTracker.Tracked t) =>

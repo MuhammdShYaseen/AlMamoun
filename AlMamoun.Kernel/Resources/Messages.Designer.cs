@@ -4286,5 +4286,53 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("EvaluationOrderInvalid", resourceCulture);
             }
         }
+
+        public static string Entity_AccountBudget {
+            get {
+                return ResourceManager.GetString("Entity_AccountBudget", resourceCulture);
+            }
+        }
+
+        public static string BudgetExists {
+            get {
+                return ResourceManager.GetString("BudgetExists", resourceCulture);
+            }
+        }
+
+        public static string BudgetLineRepeated {
+            get {
+                return ResourceManager.GetString("BudgetLineRepeated", resourceCulture);
+            }
+        }
+
+        public static string BudgetAmountInvalid {
+            get {
+                return ResourceManager.GetString("BudgetAmountInvalid", resourceCulture);
+            }
+        }
+
+        public static string BudgetCostCenterInvalid {
+            get {
+                return ResourceManager.GetString("BudgetCostCenterInvalid", resourceCulture);
+            }
+        }
+
+        public static string BudgetExceeded {
+            get {
+                return ResourceManager.GetString("BudgetExceeded", resourceCulture);
+            }
+        }
+
+        public static string PeriodOutsideParent {
+            get {
+                return ResourceManager.GetString("PeriodOutsideParent", resourceCulture);
+            }
+        }
+
+        public static string PeriodHasChildren {
+            get {
+                return ResourceManager.GetString("PeriodHasChildren", resourceCulture);
+            }
+        }
     }
 }

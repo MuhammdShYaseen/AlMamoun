@@ -36,6 +36,15 @@ public static class Hierarchy
             result.AddRange(ids.Where(visited.Add).Select(id => (id, level)));
     }
 
+    /// <summary>البطاقة وكل ما فوقها.</summary>
+    /// <param name="parentOf">يعيد أب البطاقة، أو Guid.Empty للجذر، أو null إذا لم تكن البطاقة موجودة.</param>
+    public static HashSet<Guid> WithParents(Guid id, Func<Guid, Guid?> parentOf)
+    {
+        var result = new HashSet<Guid>();
+        for (var current = id; current != Guid.Empty && result.Add(current); current = parentOf(current) ?? Guid.Empty) { }
+        return result;
+    }
+
     /// <summary>يجمع كل مبلغ على بطاقته وعلى كل آبائها. المصدر: prcEntry_post.</summary>
     /// <param name="parentOf">يعيد أب البطاقة، أو Guid.Empty للجذر، أو null إذا لم تكن البطاقة موجودة.</param>
     public static Dictionary<Guid, (decimal Debit, decimal Credit)> SumWithParents(

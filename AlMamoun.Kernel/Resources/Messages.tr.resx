@@ -1780,4 +1780,28 @@
   <data name="EvaluationOrderInvalid" xml:space="preserve">
     <value>{0} siparişi bu tedarikçiden bir satın alma siparişi değil.</value>
   </data>
+  <data name="Entity_AccountBudget" xml:space="preserve">
+    <value>Bütçe</value>
+  </data>
+  <data name="BudgetExists" xml:space="preserve">
+    <value>{0} hesabının zaten bir bütçesi var. Yenisini eklemek yerine onu düzenleyin.</value>
+  </data>
+  <data name="BudgetLineRepeated" xml:space="preserve">
+    <value>Bütçede aynı maliyet merkezi, dönem ve şube tekrarlanıyor.</value>
+  </data>
+  <data name="BudgetAmountInvalid" xml:space="preserve">
+    <value>Bütçe tutarı negatif olamaz, borç ve alacak eşit olamaz.</value>
+  </data>
+  <data name="BudgetCostCenterInvalid" xml:space="preserve">
+    <value>{0} maliyet merkezi birleşik veya dağıtımlı. Bütçeyi alt merkezlerine koyun.</value>
+  </data>
+  <data name="BudgetExceeded" xml:space="preserve">
+    <value>Bütçe aşıldı: {0}, aşım tutarı {1:N2}.</value>
+  </data>
+  <data name="PeriodOutsideParent" xml:space="preserve">
+    <value>{0} dönemi, {1} döneminin tarihleri dışında.</value>
+  </data>
+  <data name="PeriodHasChildren" xml:space="preserve">
+    <value>{0} döneminin altında dönemler var, silinemez.</value>
+  </data>
 </root>

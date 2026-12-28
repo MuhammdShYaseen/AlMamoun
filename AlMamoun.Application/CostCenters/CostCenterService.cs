@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.CostCenters;
+using AlMamoun.Domain.Accounting.Budgets;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
 
@@ -10,6 +11,7 @@ public sealed class CostCenterService(
     IRepository<CostCenter> costCenters,
     IRepository<CostCenterItem> costCenterItems,
     IRepository<JournalEntry> entries,
+    IRepository<CostCenterBudgetOrder> budgetOrder,
     CustomFieldEditor customFields,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICostCenterService
@@ -74,8 +76,9 @@ public sealed class CostCenterService(
         {
             var center = await costCenters.GetRequiredAsync(id, ct);
             center.EnsureCanDelete(await costCenters.Query().AnyAsync(c => c.ParentId == id, ct),
-                await usage.IsUsedAsync<CostCenter>(id, ct));
+                await usage.IsUsedAsync<CostCenter>(id, ct, typeof(CostCenterBudgetOrder)));
             costCenterItems.RemoveRange(await costCenterItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
+            budgetOrder.RemoveRange(await budgetOrder.Query().Where(o => o.CostCenterId == id).ToListAsync(ct));
             await customFields.DeleteAsync(CustomFieldTarget.CostCenter, id, ct);
             costCenters.Remove(center);
             return true;

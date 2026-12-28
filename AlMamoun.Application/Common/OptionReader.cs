@@ -41,6 +41,9 @@ internal static class OptionNames
     /// <summary>من يلغي موافقته على طلبية لا تُلغى معها الموافقات التي بعدها. المصدر: prcInsertOrderApprovalState.</summary>
     public const string LaterApprovalsAreKept = "AmnOrders_PreventCancelApproval";
 
+    /// <summary>التنبيه إلى تجاوز الموازنة التقديرية. المصدر: trg_ce000_post.</summary>
+    public const string BudgetsAreChecked = "AmnCfg_CheckBudgetBal";
+
     /// <summary>أول أسماء خيارات، قيمة كل منها نمط طلبيات شراء تُحسب كمياته متوفرة في خطط الشراء. المصدر: prcCalculateUnavailableQuantity.</summary>
     public const string PreparationSources = "AmnOrders_PreparationSources";
 
@@ -51,7 +54,7 @@ internal static class OptionNames
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
         ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented, OverdueCustomersAreChecked,
         MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled,
-        SalesManager, PurchaseManager, LaterApprovalsAreKept
+        SalesManager, PurchaseManager, LaterApprovalsAreKept, BudgetsAreChecked
     ];
 
     /// <summary>

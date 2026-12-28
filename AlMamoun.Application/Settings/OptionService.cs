@@ -36,7 +36,7 @@ public sealed class OptionService(
             IsOn(OptionNames.OverdueCustomersAreChecked),
             IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented),
             IsOn(OptionNames.BranchesAreEnabled), OptionReader.ToGuid(Value(OptionNames.SalesManager)),
-            OptionReader.ToGuid(Value(OptionNames.PurchaseManager)), IsOn(OptionNames.LaterApprovalsAreKept));
+            OptionReader.ToGuid(Value(OptionNames.PurchaseManager)), IsOn(OptionNames.LaterApprovalsAreKept), IsOn(OptionNames.BudgetsAreChecked));
 
         string? Value(string name) => values[name].FirstOrDefault();
         bool IsOn(string name) => Value(name) == "1";
@@ -75,7 +75,8 @@ public sealed class OptionService(
                 (OptionNames.BranchesAreEnabled, Flag(request.BranchesAreEnabled)),
                 (OptionNames.SalesManager, request.SalesManagerId?.ToString()),
                 (OptionNames.PurchaseManager, request.PurchaseManagerId?.ToString()),
-                (OptionNames.LaterApprovalsAreKept, Flag(request.LaterApprovalsAreKept))
+                (OptionNames.LaterApprovalsAreKept, Flag(request.LaterApprovalsAreKept)),
+                (OptionNames.BudgetsAreChecked, Flag(request.BudgetsAreChecked))
             })
                 if (value is not null)
                     await SetGeneralAsync(new OptionOwner(), name, value, ct);

@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Accounts;
 using AlMamoun.Application.Bills;
 using AlMamoun.Application.Branches;
+using AlMamoun.Application.Budgets;
 using AlMamoun.Application.Cheques;
 using AlMamoun.Application.CostCenters;
 using AlMamoun.Application.Costing;
@@ -31,6 +32,8 @@ public static class ServiceCollectionExtensions
         // ── البطاقات ──────────────────────────────────────────────────────────
         services.AddScoped<IAccountService>(p => p.GetRequiredService<AccountService>());
         services.AddScoped<ICostCenterService, CostCenterService>();
+        services.AddScoped<IBudgetPeriodService, BudgetPeriodService>();
+        services.AddScoped<IAccountBudgetService, AccountBudgetService>();
         services.AddScoped<ICurrencyService>(p => p.GetRequiredService<CurrencyService>());
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<IMaterialService, MaterialService>();
@@ -116,6 +119,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BillTypeService>();
         services.AddScoped<DiscountTypeService>();
         services.AddScoped<Ledger>();
+        services.AddScoped<BudgetGuard>();
         services.AddScoped<DebtSettlementService>();
         services.AddScoped<DebtLinks>();
         services.AddScoped<BillTerms>();
