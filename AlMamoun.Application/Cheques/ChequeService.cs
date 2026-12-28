@@ -300,7 +300,9 @@ public sealed class ChequeService(
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await RemoveAsync(await cheques.GetRequiredAsync(id, ct), ct);
+            var cheque = await cheques.GetRequiredAsync(id, ct);
+            cheque.EnsureNotCarriedOver();
+            await RemoveAsync(cheque, ct);
             return true;
         }, ct);
 

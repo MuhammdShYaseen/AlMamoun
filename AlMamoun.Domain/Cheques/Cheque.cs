@@ -121,6 +121,27 @@ public class Cheque : AggregateRoot, IBranchDocument
     /// <summary>هل جرت على الورقة عملية بعد إصدارها؟ المصدر: fnCheque_HasEvents.</summary>
     public bool HasOperations => _history.Any(h => h.EventNumber is not (ChequeEvent.Issue or ChequeEvent.Edit));
 
+    /// <summary>
+    /// ينقل ورقة لم تنته إلى ملف سنة جديدة: المقبوضة جزئياً تصير ورقة جديدة بما بقي منها. قيدها وقيود عملياتها السابقة في الملف القديم،
+    /// وأثرها هنا في القيد الافتتاحي. المصدر: CopyPartproCh و prcReTrance.
+    /// </summary>
+    public void CarryOver()
+    {
+        TransferState = State == ChequeState.PartiallySettled ? 0 : (int)State;
+        IsTransferred = true;
+        if (State != ChequeState.PartiallySettled)
+            return;
+        Value -= CollectedValue;
+        CollectedValue = 0;
+        State = ChequeState.Pending;
+        _collections.Clear();
+        _history.RemoveAll(h => h.EventNumber == ChequeEvent.SettlePartially);
+    }
+
+    /// <summary>ما جرى في الملف السابق لا يُلغى هنا ولا يُعاد توليد قيده، لأن أثره في القيد الافتتاحي.</summary>
+    public void EnsureNotCarriedOver() =>
+        Ensure(!IsTransferred, "ChequeCarriedOver", Messages.ChequeCarriedOver, Number);
+
     /// <summary>القيمة وسعر العملة يثبتان بعد أول عملية.</summary>
     public void ChangeValue(decimal value, decimal currencyRate)
     {
@@ -129,7 +150,11 @@ public class Cheque : AggregateRoot, IBranchDocument
     }
 
     /// <summary>ما يدخل في قيد الورقة يثبت بعد أول عملية عليها.</summary>
-    public void EnsureNoOperations(string message) => Ensure(!HasOperations, "ChequeLocked", message);
+    public void EnsureNoOperations(string message)
+    {
+        EnsureNotCarriedOver();
+        Ensure(!HasOperations, "ChequeLocked", message);
+    }
 
     /// <summary>يسجّل التعديل، ويجعل حدث الإصدار تابعاً للورقة ما دامت بلا عمليات.</summary>
     public void RecordEdit(DateTime date)
@@ -197,9 +222,12 @@ public class Cheque : AggregateRoot, IBranchDocument
     }
 
     /// <summary>ورقة الدفع التي يولَّد قيدها عند التسليم: قيدها تابع لعملية التسليم، ولا يولَّد أو يُحذف وحده.</summary>
-    public void EnsureIssueEntryEditable() =>
+    public void EnsureIssueEntryEditable()
+    {
+        EnsureNotCarriedOver();
         Ensure(State != ChequeState.Undelivered && _history.All(h => h.EventNumber != ChequeEvent.Deliver),
             "ChequeEntry", Messages.ChequeEntryFollowsDelivery);
+    }
 
     /// <summary>العمليات المتاحة الآن، لعرضها في القائمة.</summary>
     public IEnumerable<ChequeOperation> AvailableOperations(ChequeType type) =>
@@ -255,6 +283,8 @@ public class Cheque : AggregateRoot, IBranchDocument
     /// <returns>قيد العملية الملغاة، ليُحذف معها.</returns>
     public Guid CancelLastOperation()
     {
+        // الورقة ما زالت كما وصلت من الملف السابق
+        Ensure(!IsTransferred || (int)State != TransferState, "ChequeCarriedOver", Messages.ChequeCarriedOver, Number);
         var last = _history.Where(h => h.EventNumber != ChequeEvent.Edit).MaxBy(h => h.Number);
         var operation = ChequeOperation.All.FirstOrDefault(o => o.CanCancel && o.Event == last?.EventNumber && o.To == State)
             ?? throw new DomainException("ChequeState", Messages.ChequeNothingToCancel, State.ToText());

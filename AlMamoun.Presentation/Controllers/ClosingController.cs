@@ -15,6 +15,11 @@ public sealed class ClosingController(IClosingService service) : ControllerBase
     public Task<ClosingCheck> Check([FromQuery] DateTime stopDate, CancellationToken ct) =>
         service.CheckAsync(stopDate, ct);
 
+    /// <summary>ترحيل كل القيود غير المرحّلة في مدة. إذا رُفض واحد منها لا يُرحّل شيء.</summary>
+    [HttpPost("post-entries")]
+    public Task<PostEntriesResult> PostEntries(PostEntriesRequest request, CancellationToken ct) =>
+        service.PostEntriesAsync(request, ct);
+
     /// <summary>أسطر قيد الإقفال والربح أو الخسارة، دون حفظ.</summary>
     [HttpPost("entries/preview")]
     public Task<ClosingPreview> PreviewEntry(ClosingEntryRequest request, CancellationToken ct) =>

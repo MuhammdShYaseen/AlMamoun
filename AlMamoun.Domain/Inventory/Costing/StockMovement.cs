@@ -49,6 +49,12 @@ public sealed record StockMovement
     /// <summary>قلم الإخراج المقابل، إذا كانت الحركة دخولاً من مناقلة. فارغ في غيرها.</summary>
     public Guid TransferredFrom { get; init; }
 
+    public Guid BranchId { get; init; }
+
+    /// <summary>الكمية بالوحدتين الثانية والثالثة إذا كان معاملهما متغيراً.</summary>
+    public decimal Quantity2 { get; init; }
+    public decimal Quantity3 { get; init; }
+
     public int Direction => IsInput ? 1 : -1;
     public decimal Moved => Quantity + Bonus;
 

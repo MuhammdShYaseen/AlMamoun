@@ -20,6 +20,7 @@ using AlMamoun.Application.Reports;
 using AlMamoun.Application.Settings;
 using AlMamoun.Application.Stores;
 using AlMamoun.Application.Vouchers;
+using AlMamoun.Application.Years;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AlMamoun.Application;
@@ -69,6 +70,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IJournalEntryService>(p => p.GetRequiredService<JournalEntryService>());
         services.AddScoped<IVoucherService>(p => p.GetRequiredService<VoucherService>());
         services.AddScoped<IClosingService, ClosingService>();
+        services.AddScoped<INewYearService, NewYearService>();
         services.AddScoped<IAllotmentService, AllotmentService>();
         services.AddScoped<IDebtSettlementService>(p => p.GetRequiredService<DebtSettlementService>());
         services.AddScoped<IAccountReconciliationService, AccountReconciliationService>();
@@ -126,6 +128,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Ledger>();
         services.AddScoped<BudgetGuard>();
         services.AddScoped<DocumentLock>();
+        services.AddScoped<YearCarryover>();
+        services.AddScoped<YearOpening>();
         services.AddScoped<JournalEntryService>();
         services.AddScoped<VoucherService>();
         services.AddScoped<DebtSettlementService>();

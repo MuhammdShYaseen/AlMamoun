@@ -8,6 +8,9 @@ public interface IClosingService
     /// <summary>ما لم يُرحّل أو لم يولَّد قيده قبل تاريخ الإيقاف المقترح.</summary>
     Task<ClosingCheck> CheckAsync(DateTime stopDate, CancellationToken ct = default);
 
+    /// <summary>يرحّل كل القيود غير المرحّلة في مدة. إذا رُفض واحد منها لا يُرحّل شيء.</summary>
+    Task<PostEntriesResult> PostEntriesAsync(PostEntriesRequest request, CancellationToken ct = default);
+
     /// <summary>أسطر قيد الإقفال، دون حفظ.</summary>
     Task<ClosingPreview> PreviewEntryAsync(ClosingEntryRequest request, CancellationToken ct = default);
 

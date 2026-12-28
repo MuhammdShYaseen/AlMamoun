@@ -77,6 +77,10 @@ internal static class DatabasePreparation
         await SetTriggersAsync(connection, enabled: false, ct);
     }
 
+    /// <summary>للنسخة من قاعدة مجهّزة: الـ triggers فيها معطّلة وعلاماتها منسوخة، فيتغير الاسم المسجّل وحده.</summary>
+    public static Task RenameAsync(DbConnection connection, string identity, CancellationToken ct) =>
+        connection.ExecuteAsync($"EXEC sp_updateextendedproperty N'{Marker}', @identity;", ct, ("@identity", identity));
+
     public static async Task<bool> IsPreparedAsync(DbConnection connection, string identity, CancellationToken ct) =>
         await connection.ScalarAsync<int>(
             $"SELECT COUNT(*) FROM sys.extended_properties WHERE class = 0 AND name = N'{Marker}' AND CAST(value AS nvarchar(300)) = @identity",

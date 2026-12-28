@@ -107,11 +107,16 @@ public sealed class JournalEntryService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var entry = await entries.GetRequiredAsync(id, ct);
-            // إلزام مركز الكلفة يأتي من نمط السند أيضاً، ولا يشمل حسابه الرئيسي
-            var voucher = await FindVoucherAsync(id, ct);
-            var type = voucher is null ? null : await types.GetByIdAsync(voucher.TypeId, ct);
-            return new SaveResult(entry.Id, entry.Number, await ledger.PostAsync(entry, ct, type, voucher?.AccountId ?? Guid.Empty));
+            return new SaveResult(entry.Id, entry.Number, await PostAsync(entry, ct));
         }, ct);
+
+    internal async Task<IReadOnlyList<DomainWarning>> PostAsync(JournalEntry entry, CancellationToken ct)
+    {
+        // إلزام مركز الكلفة يأتي من نمط السند أيضاً، ولا يشمل حسابه الرئيسي
+        var voucher = await FindVoucherAsync(entry.Id, ct);
+        var type = voucher is null ? null : await types.GetByIdAsync(voucher.TypeId, ct);
+        return await ledger.PostAsync(entry, ct, type, voucher?.AccountId ?? Guid.Empty);
+    }
 
     public Task UnpostAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

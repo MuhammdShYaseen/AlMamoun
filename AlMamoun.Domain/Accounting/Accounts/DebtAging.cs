@@ -23,6 +23,26 @@ public static class DebtAging
         return open;
     }
 
+    /// <summary>
+    /// أجزاء رصيد يُرحّل إلى ملف جديد، من الأحدث: ما بقي بعد أن سدّدت الدفعات الأقدم. وما لا مصدر له يعود في Unmatched. المصدر: prcTransAccAge و prcTransMatAge.
+    /// </summary>
+    /// <param name="newestFirst">الديون في جهة الرصيد، أو ما دخل من المادة.</param>
+    public static (List<(T Source, decimal Taken)> Parts, decimal Unmatched) Newest<T>(IEnumerable<T> newestFirst, Func<T, decimal> amountOf, decimal total)
+    {
+        var parts = new List<(T, decimal)>();
+        foreach (var source in newestFirst)
+        {
+            if (total <= Tolerance.Price)
+                break;
+            var taken = Math.Min(amountOf(source), total);
+            if (taken <= 0)
+                continue;
+            parts.Add((source, taken));
+            total -= taken;
+        }
+        return (parts, total > Tolerance.Price ? total : 0);
+    }
+
     public static int AgeOf(DateTime date, DateTime until) => (until.Date - date.Date).Days;
 
     /// <summary>يوزع الباقي على فترات متساوية. الفترة الأخيرة تشمل كل ما هو أقدم.</summary>

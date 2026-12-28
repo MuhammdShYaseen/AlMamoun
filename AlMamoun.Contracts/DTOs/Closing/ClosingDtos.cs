@@ -9,6 +9,19 @@ public sealed record ClosingCheck(DateTime StopDate, int UnpostedEntries, int Un
     public bool IsReady => UnpostedEntries + UnpostedBills + BillsWithoutEntry == 0;
 }
 
+/// <summary>ترحيل ما لم يُرحّل من قيود مدة، دفعة واحدة.</summary>
+public sealed record PostEntriesRequest
+{
+    public required DateTime From { get; init; }
+    public required DateTime To { get; init; }
+    /// <summary>أنماط الفواتير والسندات والأوراق المالية التي تُرحّل قيودها. إذا لم تُرسل فكلها.</summary>
+    public IReadOnlyList<Guid>? TypeIds { get; init; }
+    /// <summary>قيود اليومية التي لا مستند لها.</summary>
+    public bool IncludeManual { get; init; } = true;
+}
+
+public sealed record PostEntriesResult(int Posted, IReadOnlyList<DomainWarning> Warnings);
+
 /// <summary>إقفال الحسابات التي تصب في حساب ختامي، مثل الأرباح والخسائر، في حساب واحد.</summary>
 public sealed record ClosingEntryRequest
 {

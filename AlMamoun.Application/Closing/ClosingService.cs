@@ -7,6 +7,7 @@ using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Cheques;
 using AlMamoun.Domain.Settings;
 using AlMamoun.Kernel.Rules;
 
@@ -19,6 +20,7 @@ public sealed class ClosingService(
     IRepository<JournalEntrySource> sources,
     IRepository<Bill> bills,
     IRepository<BillType> billTypes,
+    IRepository<Cheque> cheques,
     IRepository<Option> options,
     JournalEntryService journalEntries,
     VoucherService vouchers,
@@ -34,6 +36,24 @@ public sealed class ClosingService(
             await old.CountAsync(b => !b.IsPosted && billTypes.Query().Any(t => t.Id == b.BillTypeId && !t.NoPost), ct),
             await old.CountAsync(b => billTypes.Query().Any(t => t.Id == b.BillTypeId && !t.NoEntry) && !sources.Query().Any(s => s.SourceId == b.Id), ct));
     }
+
+    // المصدر: prcBondCarryover
+    public Task<PostEntriesResult> PostEntriesAsync(PostEntriesRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var (from, next, typeIds, manual) = (request.From.Date, request.To.Date.AddDays(1), request.TypeIds, request.IncludeManual);
+            var query = entries.Query().Where(e => !e.IsPosted && e.Date >= from && e.Date < next)
+                .Where(e => manual || sources.Query().Any(s => s.JournalEntryId == e.Id));
+            if (typeIds is not null)
+                query = query.Where(e => typeIds.Contains(e.JournalEntryTypeId) || !sources.Query().Any(s => s.JournalEntryId == e.Id)
+                    || sources.Query().Any(s => s.JournalEntryId == e.Id && (bills.Query().Any(b => b.Id == s.SourceId && typeIds.Contains(b.BillTypeId))
+                        || cheques.Query().Any(c => c.Id == s.SourceId && typeIds.Contains(c.ChequeTypeId)))));
+            var warnings = new List<DomainWarning>();
+            var unposted = await query.OrderBy(e => e.Date).ThenBy(e => e.Number).ToListAsync(ct);
+            foreach (var entry in unposted)
+                warnings.AddRange(await journalEntries.PostAsync(entry, ct));
+            return new PostEntriesResult(unposted.Count, warnings);
+        }, ct);
 
     public async Task<ClosingPreview> PreviewEntryAsync(ClosingEntryRequest request, CancellationToken ct = default)
     {

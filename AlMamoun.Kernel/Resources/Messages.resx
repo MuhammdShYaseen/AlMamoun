@@ -1864,4 +1864,43 @@
   <data name="NoteClosing" xml:space="preserve">
     <value>Closing of {0}</value>
   </data>
+  <data name="ChequeCarriedOver" xml:space="preserve">
+    <value>Cheque {0} was carried over from the previous year. What was done to it there cannot be undone here.</value>
+  </data>
+  <data name="YearFinalsRequired" xml:space="preserve">
+    <value>Choose the final accounts that close with the year, such as profit and loss.</value>
+  </data>
+  <data name="YearGoodsTypeMissing" xml:space="preserve">
+    <value>The opening stock bill type does not exist in this file.</value>
+  </data>
+  <data name="YearGoodsAccountMissing" xml:space="preserve">
+    <value>Set the materials account in the opening stock bill type first.</value>
+  </data>
+  <data name="YearUnsupported" xml:space="preserve">
+    <value>This file has movements that cannot be carried to a new year yet, in tables: {0}.</value>
+  </data>
+  <data name="YearUnfinished" xml:space="preserve">
+    <value>There are unposted entries or bills, or documents after the end of the year. Complete them first, or allow unfinished documents.</value>
+  </data>
+  <data name="YearNegativeStock" xml:space="preserve">
+    <value>The stock of material {0} in {1} is negative. Correct it first, or skip negative stock.</value>
+  </data>
+  <data name="YearMismatch" xml:space="preserve">
+    <value>The balance of account {0} in the new year does not match the current file, so the new year was not created.</value>
+  </data>
+  <data name="DatabaseNameInvalid" xml:space="preserve">
+    <value>The database name may contain only letters, digits and _, and cannot start with a digit.</value>
+  </data>
+  <data name="DatabaseExists" xml:space="preserve">
+    <value>A database named {0} already exists on the server.</value>
+  </data>
+  <data name="NoteOpening" xml:space="preserve">
+    <value>Opening balance</value>
+  </data>
+  <data name="NoteOpeningGoods" xml:space="preserve">
+    <value>Opening stock</value>
+  </data>
+  <data name="NoteOpeningResult" xml:space="preserve">
+    <value>Result of the previous year</value>
+  </data>
 </root>

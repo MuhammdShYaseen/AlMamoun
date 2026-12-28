@@ -4454,5 +4454,83 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("NoteClosing", resourceCulture);
             }
         }
+
+        public static string ChequeCarriedOver {
+            get {
+                return ResourceManager.GetString("ChequeCarriedOver", resourceCulture);
+            }
+        }
+
+        public static string YearFinalsRequired {
+            get {
+                return ResourceManager.GetString("YearFinalsRequired", resourceCulture);
+            }
+        }
+
+        public static string YearGoodsTypeMissing {
+            get {
+                return ResourceManager.GetString("YearGoodsTypeMissing", resourceCulture);
+            }
+        }
+
+        public static string YearGoodsAccountMissing {
+            get {
+                return ResourceManager.GetString("YearGoodsAccountMissing", resourceCulture);
+            }
+        }
+
+        public static string YearUnsupported {
+            get {
+                return ResourceManager.GetString("YearUnsupported", resourceCulture);
+            }
+        }
+
+        public static string YearUnfinished {
+            get {
+                return ResourceManager.GetString("YearUnfinished", resourceCulture);
+            }
+        }
+
+        public static string YearNegativeStock {
+            get {
+                return ResourceManager.GetString("YearNegativeStock", resourceCulture);
+            }
+        }
+
+        public static string YearMismatch {
+            get {
+                return ResourceManager.GetString("YearMismatch", resourceCulture);
+            }
+        }
+
+        public static string DatabaseNameInvalid {
+            get {
+                return ResourceManager.GetString("DatabaseNameInvalid", resourceCulture);
+            }
+        }
+
+        public static string DatabaseExists {
+            get {
+                return ResourceManager.GetString("DatabaseExists", resourceCulture);
+            }
+        }
+
+        public static string NoteOpening {
+            get {
+                return ResourceManager.GetString("NoteOpening", resourceCulture);
+            }
+        }
+
+        public static string NoteOpeningGoods {
+            get {
+                return ResourceManager.GetString("NoteOpeningGoods", resourceCulture);
+            }
+        }
+
+        public static string NoteOpeningResult {
+            get {
+                return ResourceManager.GetString("NoteOpeningResult", resourceCulture);
+            }
+        }
     }
 }

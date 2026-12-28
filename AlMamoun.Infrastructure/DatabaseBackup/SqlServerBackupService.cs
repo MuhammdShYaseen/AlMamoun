@@ -313,6 +313,49 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
         }
     }
 
+    // ── نسخة باسم آخر ────────────────────────────────────────────────────────
+
+    /// <summary>ينسخ القاعدة الحالية إلى قاعدة جديدة، ثم ينفّذ عليها fill. إذا فشل شيء تُحذف الجديدة. القاعدة الحالية تُقرأ فقط.</summary>
+    /// <param name="fill">يأخذ نص الاتصال بالقاعدة الجديدة، واتصالاً مفتوحاً عليها.</param>
+    internal Task<T> CopyAsync<T>(string target, Func<string, DbConnection, Task<T>> fill, CancellationToken ct) =>
+        RunAsync(async () =>
+        {
+            await using var master = await OpenAsync("master", ct);
+            if (await ExistsAsync(master, target, ct))
+                throw new DomainException("DatabaseExists", Messages.DatabaseExists, target);
+            Directory.CreateDirectory(_folder);
+            var stamp = DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+            var path = Path.Combine(_folder, $"copy_{stamp}.tmp");
+            try
+            {
+                string server;
+                bool prepared;
+                await using (var source = await OpenAsync(_database, ct))
+                {
+                    server = await ServerNameAsync(source, ct);
+                    prepared = await IsPreparedAsync(source, $"{server}.{_database}", ct);
+                    // COPY_ONLY لا يؤثر في سلسلة النسخ الاحتياطي إذا كان السيرفر يأخذها بنفسه
+                    await source.ExecuteAsync($"BACKUP DATABASE {Quote(_database)} TO DISK = @path WITH COPY_ONLY, INIT, CHECKSUM", ct, ("@path", path));
+                }
+                await RestoreFilesAsync(master, path, target, stamp, ct);
+                await using var connection = await OpenAsync(target, ct);
+                if (prepared)
+                    await DatabasePreparation.RenameAsync(connection, $"{server}.{target}", ct);
+                var result = await fill(new SqlConnectionStringBuilder(_connectionString) { InitialCatalog = target }.ConnectionString, connection);
+                _logger.LogWarning("Database {Target} was created from {Database}", target, _database);
+                return result;
+            }
+            catch
+            {
+                await DropAsync(master, target);
+                throw;
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }, ct);
+
     // ── نقل البيانات إلى سيرفر أقدم ──────────────────────────────────────────
 
     public async Task<Stream> GetDataScriptAsync(CancellationToken ct = default)

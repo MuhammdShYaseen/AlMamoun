@@ -1864,4 +1864,43 @@
   <data name="NoteClosing" xml:space="preserve">
     <value>{0} kapanışı</value>
   </data>
+  <data name="ChequeCarriedOver" xml:space="preserve">
+    <value>{0} numaralı çek önceki yıldan devredildi. Orada yapılan işlemler burada geri alınamaz.</value>
+  </data>
+  <data name="YearFinalsRequired" xml:space="preserve">
+    <value>Yılla birlikte kapanan sonuç hesaplarını seçin, örneğin kâr ve zarar.</value>
+  </data>
+  <data name="YearGoodsTypeMissing" xml:space="preserve">
+    <value>Bu dosyada dönem başı stok fatura türü yok.</value>
+  </data>
+  <data name="YearGoodsAccountMissing" xml:space="preserve">
+    <value>Önce dönem başı stok fatura türünde malzeme hesabını belirleyin.</value>
+  </data>
+  <data name="YearUnsupported" xml:space="preserve">
+    <value>Bu dosyada henüz yeni yıla aktarılamayan hareketler var, tablolar: {0}.</value>
+  </data>
+  <data name="YearUnfinished" xml:space="preserve">
+    <value>Aktarılmamış kayıtlar veya faturalar ya da yıl sonundan sonraki belgeler var. Önce onları tamamlayın veya izin verin.</value>
+  </data>
+  <data name="YearNegativeStock" xml:space="preserve">
+    <value>{0} malzemesinin {1} deposundaki stoğu negatif. Önce düzeltin veya negatif stokları atlayın.</value>
+  </data>
+  <data name="YearMismatch" xml:space="preserve">
+    <value>Yeni yıldaki {0} hesabının bakiyesi mevcut dosyayla uyuşmuyor, bu nedenle yeni yıl oluşturulmadı.</value>
+  </data>
+  <data name="DatabaseNameInvalid" xml:space="preserve">
+    <value>Veritabanı adı yalnızca harf, rakam ve _ içerebilir ve rakamla başlayamaz.</value>
+  </data>
+  <data name="DatabaseExists" xml:space="preserve">
+    <value>Sunucuda {0} adlı bir veritabanı zaten var.</value>
+  </data>
+  <data name="NoteOpening" xml:space="preserve">
+    <value>Açılış bakiyesi</value>
+  </data>
+  <data name="NoteOpeningGoods" xml:space="preserve">
+    <value>Dönem başı stok</value>
+  </data>
+  <data name="NoteOpeningResult" xml:space="preserve">
+    <value>Önceki yılın sonucu</value>
+  </data>
 </root>

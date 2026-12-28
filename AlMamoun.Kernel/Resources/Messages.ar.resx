@@ -1864,4 +1864,43 @@
   <data name="NoteClosing" xml:space="preserve">
     <value>إقفال {0}</value>
   </data>
+  <data name="ChequeCarriedOver" xml:space="preserve">
+    <value>الورقة {0} منقولة من السنة السابقة، وما جرى لها فيها لا يُلغى هنا.</value>
+  </data>
+  <data name="YearFinalsRequired" xml:space="preserve">
+    <value>حدد الحسابات الختامية التي تُقفل مع السنة، مثل الأرباح والخسائر.</value>
+  </data>
+  <data name="YearGoodsTypeMissing" xml:space="preserve">
+    <value>لا يوجد في الملف نمط بضاعة أول المدة.</value>
+  </data>
+  <data name="YearGoodsAccountMissing" xml:space="preserve">
+    <value>حدد أولاً حساب المواد في نمط بضاعة أول المدة.</value>
+  </data>
+  <data name="YearUnsupported" xml:space="preserve">
+    <value>في الملف حركات لا يمكن نقلها إلى سنة جديدة بعد، في الجداول: {0}.</value>
+  </data>
+  <data name="YearUnfinished" xml:space="preserve">
+    <value>في الملف قيود أو فواتير لم تُرحّل، أو مستندات بعد نهاية السنة. أكملها أولاً، أو اسمح بوجودها.</value>
+  </data>
+  <data name="YearNegativeStock" xml:space="preserve">
+    <value>رصيد المادة {0} في {1} سالب. صحّحه أولاً، أو تجاوز الأرصدة السالبة.</value>
+  </data>
+  <data name="YearMismatch" xml:space="preserve">
+    <value>رصيد الحساب {0} في السنة الجديدة لا يطابق الملف الحالي، فلم تُنشأ السنة الجديدة.</value>
+  </data>
+  <data name="DatabaseNameInvalid" xml:space="preserve">
+    <value>اسم القاعدة حروف وأرقام و _ فقط، ولا يبدأ برقم.</value>
+  </data>
+  <data name="DatabaseExists" xml:space="preserve">
+    <value>توجد على السيرفر قاعدة باسم {0}.</value>
+  </data>
+  <data name="NoteOpening" xml:space="preserve">
+    <value>رصيد افتتاحي</value>
+  </data>
+  <data name="NoteOpeningGoods" xml:space="preserve">
+    <value>بضاعة أول المدة</value>
+  </data>
+  <data name="NoteOpeningResult" xml:space="preserve">
+    <value>ناتج السنة السابقة</value>
+  </data>
 </root>
