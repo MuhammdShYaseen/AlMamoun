@@ -29,6 +29,8 @@ public sealed class OptionService(
 
         return new FileSettingsResponse(
             OptionReader.ToDate(Value(OptionNames.PeriodStart)), OptionReader.ToDate(Value(OptionNames.PeriodEnd)),
+            OptionReader.ToDate(Value(OptionNames.StopDate)), IsOn(OptionNames.BillsAreStopped),
+            OptionReader.ToDate(Value(OptionNames.BillStopDate)), OptionReader.ToInt(Value(OptionNames.StopDays)),
             OptionReader.ToGuid(Value(OptionNames.DefaultCurrency)),
             OptionReader.ToInt(Value(OptionNames.PriceDecimals)), OptionReader.ToInt(Value(OptionNames.QuantityDecimals)),
             OptionReader.ToInt(Value(OptionNames.CurrencyRateDecimals)),
@@ -65,6 +67,10 @@ public sealed class OptionService(
             {
                 (OptionNames.PeriodStart, Text(request.PeriodStart)),
                 (OptionNames.PeriodEnd, Text(request.PeriodEnd)),
+                (OptionNames.StopDate, Text(request.StopDate)),
+                (OptionNames.BillsAreStopped, Flag(request.BillsAreStopped)),
+                (OptionNames.BillStopDate, Text(request.BillStopDate)),
+                (OptionNames.StopDays, request.StopDays?.ToString(CultureInfo.InvariantCulture)),
                 (OptionNames.PriceDecimals, request.PriceDecimals?.ToString(CultureInfo.InvariantCulture)),
                 (OptionNames.QuantityDecimals, request.QuantityDecimals?.ToString(CultureInfo.InvariantCulture)),
                 (OptionNames.CurrencyRateDecimals, request.CurrencyRateDecimals?.ToString(CultureInfo.InvariantCulture)),

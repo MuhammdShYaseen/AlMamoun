@@ -40,16 +40,19 @@ public sealed class VoucherService(
             .ToPagedAsync(page, pageSize, ct);
 
     public Task<SaveResult> CreateAsync(VoucherRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            var type = await types.GetRequiredAsync(request.TypeId, ct);
-            var voucher = new PaymentVoucher(type.Id);
-            var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
-            voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
-            await vouchers.AddAsync(voucher, ct);
-            await customFields.SaveAsync(CustomFieldTarget.Voucher, voucher.Id, request.CustomFields, isNew: true, ct, type.Id);
-            return await SaveAsync(voucher, type, request, null, [], ct);
-        }, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
+
+    /// <summary>يضيف السند ضمن عملية قائمة.</summary>
+    internal async Task<SaveResult> AddAsync(VoucherRequest request, CancellationToken ct)
+    {
+        var type = await types.GetRequiredAsync(request.TypeId, ct);
+        var voucher = new PaymentVoucher(type.Id);
+        var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
+        voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
+        await vouchers.AddAsync(voucher, ct);
+        await customFields.SaveAsync(CustomFieldTarget.Voucher, voucher.Id, request.CustomFields, isNew: true, ct, type.Id);
+        return await SaveAsync(voucher, type, request, null, [], ct);
+    }
 
     public Task<SaveResult> UpdateAsync(Guid id, VoucherRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

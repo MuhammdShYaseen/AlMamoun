@@ -4418,5 +4418,41 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("CorrectiveAccountRepeated", resourceCulture);
             }
         }
+
+        public static string DateClosed {
+            get {
+                return ResourceManager.GetString("DateClosed", resourceCulture);
+            }
+        }
+
+        public static string DateClosedForType {
+            get {
+                return ResourceManager.GetString("DateClosedForType", resourceCulture);
+            }
+        }
+
+        public static string FinalAccountRequired {
+            get {
+                return ResourceManager.GetString("FinalAccountRequired", resourceCulture);
+            }
+        }
+
+        public static string ClosingTargetInvalid {
+            get {
+                return ResourceManager.GetString("ClosingTargetInvalid", resourceCulture);
+            }
+        }
+
+        public static string ClosingEmpty {
+            get {
+                return ResourceManager.GetString("ClosingEmpty", resourceCulture);
+            }
+        }
+
+        public static string NoteClosing {
+            get {
+                return ResourceManager.GetString("NoteClosing", resourceCulture);
+            }
+        }
     }
 }

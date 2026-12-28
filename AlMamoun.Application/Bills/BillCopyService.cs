@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Cheques;
+﻿using AlMamoun.Application.Closing;
+using AlMamoun.Application.Cheques;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Payments;
 using AlMamoun.Application.Orders;
@@ -41,6 +42,7 @@ public sealed class BillCopyService(
     MaterialSelector materialSelector,
     CardScope scope,
     BranchAccess branches,
+    DocumentLock documentLock,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillCopyService
 {
@@ -323,6 +325,7 @@ public sealed class BillCopyService(
     private async Task SaveAsync(Draft draft, BillType type, CancellationToken ct)
     {
         var bill = draft.Bill;
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         await branches.EnsureCardsAllowedAsync(bill.BranchId, [type], ct);
         bill.Update(security: 1, userId: currentUser.UserId, number: await billService.NextNumberAsync(type.Id, bill.BranchId, ct));
         await bills.AddAsync(bill, ct);

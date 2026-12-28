@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Cheques;
+using AlMamoun.Application.Closing;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Customers;
 using AlMamoun.Application.JournalEntries;
@@ -57,6 +58,7 @@ public sealed class BillService(
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
+    DocumentLock documentLock,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillService
 {
@@ -196,6 +198,8 @@ public sealed class BillService(
         unitOfWork.ExecuteAsync(async () =>
         {
             await EnsureStandaloneAsync(id, ct);
+            var bill = await bills.GetRequiredAsync(id, ct);
+            await documentLock.EnsureOpenAsync(bill.Date, await types.GetRequiredAsync(bill.BillTypeId, ct), ct);
             return await ledger.DeleteByDocumentAsync(id, ct) is not null;
         }, ct);
 
@@ -257,6 +261,7 @@ public sealed class BillService(
     {
         if (type.IsOrder != isOrder)
             throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
+        await documentLock.EnsureOpenAsync(request.Date, type, ct);
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         var bill = new Bill(type.Id, request.Date);
         bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: number ?? await NextNumberAsync(type.Id, branchId, ct));
@@ -284,6 +289,7 @@ public sealed class BillService(
     /// <summary>يفك الترحيل ويحذف القيد والأقلام، تمهيداً لكتابتها من جديد.</summary>
     internal async Task<BillState> ClearAsync(Bill bill, BillType type, CancellationToken ct)
     {
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var wasPosted = bill.IsPosted;
         if (wasPosted)
             await stock.UnpostAsync(bill, type, ct);
@@ -300,6 +306,7 @@ public sealed class BillService(
 
     internal async Task RefillAsync(Bill bill, BillType type, BillRequest request, Guid branchId, int? newNumber, CancellationToken ct)
     {
+        await documentLock.EnsureOpenAsync(request.Date, type, ct);
         await customFields.SaveAsync(CustomFieldTarget.Bill, bill.Id, request.CustomFields, isNew: false, ct, type.Id);
         bill.ChangeDate(request.Date);
         bill.Update(branchId: branchId, number: newNumber);
@@ -325,6 +332,7 @@ public sealed class BillService(
 
     internal async Task RemoveAsync(Bill bill, BillType type, bool isGeneratedFromAssembly, CancellationToken ct)
     {
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         if (bill.IsPosted)
             await stock.UnpostAsync(bill, type, ct);
         bill.EnsureCanDelete(await letterCosts.IsLinkedAsync(bill.Id, ct), isGeneratedFromAssembly);
@@ -371,6 +379,7 @@ public sealed class BillService(
     internal async Task<IReadOnlyList<DomainWarning>> ReworkAsync(
         Bill bill, BillType type, Func<Func<Guid, Material>, Task> change, CancellationToken ct)
     {
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var materials = await stock.LoadMaterialsAsync(bill, ct);
         var wasPosted = bill.IsPosted;
         if (wasPosted)
@@ -417,13 +426,17 @@ public sealed class BillService(
         [.. await stock.UnpostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
 
     /// <summary>يعيد توليد القيد بالرقم نفسه إذا كان للفاتورة قيد.</summary>
-    internal async Task<IReadOnlyList<DomainWarning>> RefreshEntryAsync(Bill bill, BillType type, CancellationToken ct) =>
-        await ledger.DeleteByDocumentAsync(bill.Id, ct) is { } number ? await GenerateEntryAsync(bill, type, number, ct) : [];
+    internal async Task<IReadOnlyList<DomainWarning>> RefreshEntryAsync(Bill bill, BillType type, CancellationToken ct)
+    {
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
+        return await ledger.DeleteByDocumentAsync(bill.Id, ct) is { } number ? await GenerateEntryAsync(bill, type, number, ct) : [];
+    }
 
     internal async Task<IReadOnlyList<DomainWarning>> ReplaceEntryAsync(Bill bill, BillType type, CancellationToken ct)
     {
         if (type.NoEntry)
             throw new DomainException("NoEntry", Messages.BillTypeNoEntry, type.Name);
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         return await GenerateEntryAsync(bill, type, await ledger.DeleteByDocumentAsync(bill.Id, ct), ct);
     }
 

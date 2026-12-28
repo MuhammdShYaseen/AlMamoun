@@ -10,6 +10,15 @@ public sealed record FileSettingsRequest
     public DateTime? PeriodStart { get; init; }
     /// <summary>آخر يوم في السنة المالية.</summary>
     public DateTime? PeriodEnd { get; init; }
+    /// <summary>أول يوم مفتوح: لا يُضاف ولا يُعدّل ولا يُحذف مستند تاريخه قبله. التاريخ 1980-01-01 يلغيه.</summary>
+    public DateTime? StopDate { get; init; }
+    /// <summary>هل للفواتير تاريخ إيقاف خاص، زيادة على StopDate؟</summary>
+    public bool? BillsAreStopped { get; init; }
+    /// <summary>أول يوم مفتوح للفواتير. يعمل مع BillsAreStopped.</summary>
+    public DateTime? BillStopDate { get; init; }
+    /// <summary>إغلاق آلي لكل يوم مضى عليه أكثر من هذا العدد من الأيام. الصفر يلغيه.</summary>
+    [Range(0, 36500)]
+    public int? StopDays { get; init; }
 
     // ── الفروع ────────────────────────────────────────────────────────────
     /// <summary>المستند لا يقبل إلا بطاقات فرعه، والكمية تُفحص في كل فرع أيضاً. لا أثر له قبل إضافة فرعين.</summary>
@@ -62,7 +71,7 @@ public sealed record FileSettingsRequest
 /// <param name="PeriodStart">null إذا لم يُسجّل في القاعدة.</param>
 /// <param name="DefaultCurrencyId">للقراءة فقط، لأن كل الأرصدة مسجّلة بها.</param>
 public sealed record FileSettingsResponse(
-    DateTime? PeriodStart, DateTime? PeriodEnd, Guid DefaultCurrencyId,
+    DateTime? PeriodStart, DateTime? PeriodEnd, DateTime? StopDate, bool BillsAreStopped, DateTime? BillStopDate, int StopDays, Guid DefaultCurrencyId,
     int PriceDecimals, int QuantityDecimals, int CurrencyRateDecimals,
     bool MaterialBarcodeIsUnique, bool MaterialNameCanRepeat, bool CustomerAccountIsAutomatic, Guid CustomerParentAccountId,
     bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented, bool OverdueCustomersAreChecked,

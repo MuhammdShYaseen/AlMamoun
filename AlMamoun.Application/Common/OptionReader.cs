@@ -8,6 +8,11 @@ internal static class OptionNames
 {
     public const string PeriodStart = "AmnCfg_FPDate";
     public const string PeriodEnd = "AmnCfg_EPDate";
+    /// <summary>أول يوم مفتوح، وما قبله مغلق. انظر DocumentLock.</summary>
+    public const string StopDate = "AmnCfg_StopDate";
+    public const string BillsAreStopped = "AmnCfg_IsBillStoped";
+    public const string BillStopDate = "AmnCfg_BillStopDate";
+    public const string StopDays = "AmnCfg_StopDays";
     public const string DefaultCurrency = "AmnCfg_DefaultCurrency";
     public const string PriceDecimals = "AmnCfg_PricePrec";
     public const string QuantityDecimals = "AmnCfg_QtyPrec";
@@ -54,7 +59,7 @@ internal static class OptionNames
     /// <summary>خيارات لها قواعد، فتُعدّل من شاشة الإعدادات لا بالاسم.</summary>
     public static readonly string[] InSettings =
     [
-        PeriodStart, PeriodEnd, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
+        PeriodStart, PeriodEnd, StopDate, BillsAreStopped, BillStopDate, StopDays, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
         ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented, OverdueCustomersAreChecked,
         MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled,

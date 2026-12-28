@@ -1846,4 +1846,22 @@
   <data name="CorrectiveAccountRepeated" xml:space="preserve">
     <value>Account {0} is repeated, or is under another account in the list.</value>
   </data>
+  <data name="DateClosed" xml:space="preserve">
+    <value>The date {0} is closed. The first open day is {1}.</value>
+  </data>
+  <data name="DateClosedForType" xml:space="preserve">
+    <value>The date {0} is closed for type {1}. Its first open day is {2}.</value>
+  </data>
+  <data name="FinalAccountRequired" xml:space="preserve">
+    <value>Account {0} is not a final account.</value>
+  </data>
+  <data name="ClosingTargetInvalid" xml:space="preserve">
+    <value>Account {0} flows into final account {1}, so it cannot receive its result.</value>
+  </data>
+  <data name="ClosingEmpty" xml:space="preserve">
+    <value>There are no balances to close in the accounts of {0}.</value>
+  </data>
+  <data name="NoteClosing" xml:space="preserve">
+    <value>Closing of {0}</value>
+  </data>
 </root>

@@ -4,6 +4,7 @@ using AlMamoun.Application.Bills;
 using AlMamoun.Application.Branches;
 using AlMamoun.Application.Budgets;
 using AlMamoun.Application.Cheques;
+using AlMamoun.Application.Closing;
 using AlMamoun.Application.CostCenters;
 using AlMamoun.Application.Costing;
 using AlMamoun.Application.Currencies;
@@ -65,8 +66,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITypeGroupService, TypeGroupService>();
 
         // ── الحركات ───────────────────────────────────────────────────────────
-        services.AddScoped<IJournalEntryService, JournalEntryService>();
-        services.AddScoped<IVoucherService, VoucherService>();
+        services.AddScoped<IJournalEntryService>(p => p.GetRequiredService<JournalEntryService>());
+        services.AddScoped<IVoucherService>(p => p.GetRequiredService<VoucherService>());
+        services.AddScoped<IClosingService, ClosingService>();
         services.AddScoped<IAllotmentService, AllotmentService>();
         services.AddScoped<IDebtSettlementService>(p => p.GetRequiredService<DebtSettlementService>());
         services.AddScoped<IAccountReconciliationService, AccountReconciliationService>();
@@ -123,6 +125,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DiscountTypeService>();
         services.AddScoped<Ledger>();
         services.AddScoped<BudgetGuard>();
+        services.AddScoped<DocumentLock>();
+        services.AddScoped<JournalEntryService>();
+        services.AddScoped<VoucherService>();
         services.AddScoped<DebtSettlementService>();
         services.AddScoped<DebtLinks>();
         services.AddScoped<BillTerms>();

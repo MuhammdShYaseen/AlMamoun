@@ -1846,4 +1846,22 @@
   <data name="CorrectiveAccountRepeated" xml:space="preserve">
     <value>الحساب {0} مكرر، أو يقع تحت حساب آخر في القائمة.</value>
   </data>
+  <data name="DateClosed" xml:space="preserve">
+    <value>التاريخ {0} مغلق. أول يوم مفتوح هو {1}.</value>
+  </data>
+  <data name="DateClosedForType" xml:space="preserve">
+    <value>التاريخ {0} مغلق للنمط {1}. أول يوم مفتوح فيه هو {2}.</value>
+  </data>
+  <data name="FinalAccountRequired" xml:space="preserve">
+    <value>الحساب {0} ليس حساباً ختامياً.</value>
+  </data>
+  <data name="ClosingTargetInvalid" xml:space="preserve">
+    <value>الحساب {0} يصب في الحساب الختامي {1}، فلا ينتقل إليه ناتجه.</value>
+  </data>
+  <data name="ClosingEmpty" xml:space="preserve">
+    <value>لا أرصدة لإقفالها في حسابات {0}.</value>
+  </data>
+  <data name="NoteClosing" xml:space="preserve">
+    <value>إقفال {0}</value>
+  </data>
 </root>

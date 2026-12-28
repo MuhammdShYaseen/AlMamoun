@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Budgets;
+using AlMamoun.Application.Closing;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -21,7 +22,8 @@ public sealed class Ledger(
     IRepository<DistributionRatioOverride> documentRatios,
     IRepository<AccountReconciliation> reconciliations,
     BranchAccess branches,
-    BudgetGuard budgets)
+    BudgetGuard budgets,
+    DocumentLock documentLock)
 {
     /// <summary>
     /// يحمّل الحسابات المطلوبة ومعها كل ما يتصل بها: الآباء (لتحديث أرصدتهم)، وفروع الحساب التوزيعي، وحساب الضريبة.
@@ -80,6 +82,7 @@ public sealed class Ledger(
     internal async Task<IReadOnlyList<DomainWarning>> AddAsync(
         GeneratedEntry generated, bool post, CancellationToken ct, JournalEntryType? type = null, Guid voucherAccountId = default)
     {
+        await documentLock.EnsureOpenAsync(generated.Entry, ct);
         await entries.AddAsync(generated.Entry, ct);
         await sources.AddAsync(generated.Source, ct);
         await settlements.AddRangeAsync(generated.Settlements, ct);
@@ -89,6 +92,7 @@ public sealed class Ledger(
     internal async Task<IReadOnlyList<DomainWarning>> PostAsync(
         JournalEntry entry, CancellationToken ct, JournalEntryType? type = null, Guid voucherAccountId = default)
     {
+        await documentLock.EnsureOpenAsync(entry, ct);
         var data = await LoadForAsync(entry, ct);
         await branches.EnsureCardsAllowedAsync(entry.BranchId, entry.Lines.Select(l => l.AccountId).Distinct().Select(data.FindAccount).OfType<IBranchCard>(), ct);
         var warnings = data.Posting.Post(entry, DateTime.Now, type, voucherAccountId);
@@ -102,6 +106,7 @@ public sealed class Ledger(
 
     internal async Task UnpostAsync(JournalEntry entry, CancellationToken ct)
     {
+        await documentLock.EnsureOpenAsync(entry, ct);
         (await LoadForAsync(entry, ct)).Posting.Unpost(entry);
         budgets.Track(entry);
     }
@@ -131,6 +136,8 @@ public sealed class Ledger(
     {
         if (entry.IsPosted)
             await UnpostAsync(entry, ct);
+        else
+            await documentLock.EnsureOpenAsync(entry, ct);
 
         var lineIds = entry.Lines.Select(l => l.Id).ToList();
         settlements.RemoveRange(await settlements.Query()

@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Payments;
+﻿using AlMamoun.Application.Closing;
+using AlMamoun.Application.Payments;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Branches;
@@ -23,7 +24,8 @@ public sealed class BillStock(
     IRepository<CustomerMaterialPrice> customerPrices,
     IRepository<Branch> branches,
     IRepository<Option> options,
-    BillDebts debts)
+    BillDebts debts,
+    DocumentLock documentLock)
 {
     internal Task<Dictionary<Guid, Material>> LoadMaterialsAsync(Bill bill, CancellationToken ct) =>
         LoadMaterialsAsync(bill.Items.Select(i => i.MaterialId), ct);
@@ -33,6 +35,7 @@ public sealed class BillStock(
 
     internal async Task<IReadOnlyList<DomainWarning>> PostAsync(Bill bill, BillType type, CancellationToken ct)
     {
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var posting = await PrepareAsync(bill, type, ct);
         var isOverdue = type.IsOutput && bill.CustomerId != Guid.Empty && await options.IsOnAsync(OptionNames.OverdueCustomersAreChecked, ct)
             && await debts.HasOverdueAsync(bill.CustomerId, DateTime.Today, ct);
@@ -45,6 +48,7 @@ public sealed class BillStock(
 
     internal async Task<IReadOnlyList<DomainWarning>> UnpostAsync(Bill bill, BillType type, CancellationToken ct)
     {
+        await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var posting = await PrepareAsync(bill, type, ct);
         var warnings = posting.Unpost(bill, type).ToList();
         await RestoreLastPricesAsync(bill, type, ct);

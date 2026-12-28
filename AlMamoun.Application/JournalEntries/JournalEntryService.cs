@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Currencies;
+﻿using AlMamoun.Application.Closing;
+using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Payments;
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.Accounts;
@@ -26,6 +27,7 @@ public sealed class JournalEntryService(
     CurrencyService currencies,
     BranchAccess branches,
     MainCards mainCards,
+    DocumentLock documentLock,
     IUnitOfWork unitOfWork) : IJournalEntryService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -55,11 +57,14 @@ public sealed class JournalEntryService(
     // ── التعديل ──────────────────────────────────────────────────────────────
 
     public Task<SaveResult> CreateAsync(JournalEntryRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            var branchId = await branches.ResolveAsync(request.BranchId, Guid.Empty, ct);
-            return await AddAsync(request, branchId, await ledger.NumberOrNextAsync(request.Number, branchId, ct), null, [], ct);
-        }, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
+
+    /// <summary>يضيف القيد ضمن عملية قائمة.</summary>
+    internal async Task<SaveResult> AddAsync(JournalEntryRequest request, CancellationToken ct)
+    {
+        var branchId = await branches.ResolveAsync(request.BranchId, Guid.Empty, ct);
+        return await AddAsync(request, branchId, await ledger.NumberOrNextAsync(request.Number, branchId, ct), null, [], ct);
+    }
 
     public Task<SaveResult> ReplaceAsync(Guid id, JournalEntryRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
@@ -137,6 +142,7 @@ public sealed class JournalEntryService(
             entry.AddLine(line);
         await mainCards.EnsureCostCentersAllowedAsync(entry.Lines.Select(l => l.CostCenterId), ct);
 
+        await documentLock.EnsureOpenAsync(entry, ct);
         await entries.AddAsync(entry, ct);
         var warnings = await debtLinks.RestoreAsync(links, entry, entry.Id, ct);
         return new SaveResult(entry.Id, number, request.Post ? [.. await ledger.PostAsync(entry, ct), .. warnings] : warnings);

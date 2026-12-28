@@ -1846,4 +1846,22 @@
   <data name="CorrectiveAccountRepeated" xml:space="preserve">
     <value>{0} hesabı tekrarlanıyor veya listedeki başka bir hesabın altında.</value>
   </data>
+  <data name="DateClosed" xml:space="preserve">
+    <value>{0} tarihi kapalı. İlk açık gün {1}.</value>
+  </data>
+  <data name="DateClosedForType" xml:space="preserve">
+    <value>{0} tarihi {1} türü için kapalı. İlk açık gün {2}.</value>
+  </data>
+  <data name="FinalAccountRequired" xml:space="preserve">
+    <value>{0} bir sonuç hesabı değil.</value>
+  </data>
+  <data name="ClosingTargetInvalid" xml:space="preserve">
+    <value>{0} hesabı {1} sonuç hesabına akıyor, bu nedenle sonucunu alamaz.</value>
+  </data>
+  <data name="ClosingEmpty" xml:space="preserve">
+    <value>{0} hesaplarında kapatılacak bakiye yok.</value>
+  </data>
+  <data name="NoteClosing" xml:space="preserve">
+    <value>{0} kapanışı</value>
+  </data>
 </root>

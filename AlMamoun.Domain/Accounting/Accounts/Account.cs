@@ -157,6 +157,9 @@ public class Account : CardEntity, IBranchCard
         BalanceSheetSectionId = parent.BalanceSheetSectionId;
     }
 
+    public void EnsureFinal() =>
+        Ensure(Type == AccountType.Final, "FinalAccount", Messages.FinalAccountRequired, this);
+
     public void EnsureNotFinal() =>
         Ensure(Type != AccountType.Final, "FinalAccount", Messages.FinalAccountNotAllowed, this);
 
