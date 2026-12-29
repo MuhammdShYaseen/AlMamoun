@@ -4664,5 +4664,17 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_ContraTypeCard", resourceCulture);
             }
         }
+
+        public static string TooManyPeriods {
+            get {
+                return ResourceManager.GetString("TooManyPeriods", resourceCulture);
+            }
+        }
+
+        public static string ReportPeriodRequired {
+            get {
+                return ResourceManager.GetString("ReportPeriodRequired", resourceCulture);
+            }
+        }
     }
 }

@@ -14,6 +14,8 @@ internal static class OptionNames
     public const string BillStopDate = "AmnCfg_BillStopDate";
     public const string StopDays = "AmnCfg_StopDays";
     public const string DefaultCurrency = "AmnCfg_DefaultCurrency";
+    /// <summary>المصدر: fnGetPeriod.</summary>
+    public const string FirstDayOfWeek = "AmnCfg_StartOfWeekDay";
     public const string PriceDecimals = "AmnCfg_PricePrec";
     public const string QuantityDecimals = "AmnCfg_QtyPrec";
     public const string CurrencyRateDecimals = "AmnCfg_CurrPrec";

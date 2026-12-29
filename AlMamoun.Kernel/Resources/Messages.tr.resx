@@ -1969,4 +1969,10 @@
   <data name="Entity_ContraTypeCard" xml:space="preserve">
     <value>Karşı türler kartı</value>
   </data>
+  <data name="TooManyPeriods" xml:space="preserve">
+    <value>Raporda {0} dönemden fazla var. Daha uzun bir dönem veya daha kısa bir aralık seçin.</value>
+  </data>
+  <data name="ReportPeriodRequired" xml:space="preserve">
+    <value>Raporun başlangıç ve bitiş tarihlerini belirleyin.</value>
+  </data>
 </root>

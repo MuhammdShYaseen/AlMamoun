@@ -1969,4 +1969,10 @@
   <data name="Entity_ContraTypeCard" xml:space="preserve">
     <value>Contra types card</value>
   </data>
+  <data name="TooManyPeriods" xml:space="preserve">
+    <value>The report has more than {0} periods. Choose a longer period or a shorter range.</value>
+  </data>
+  <data name="ReportPeriodRequired" xml:space="preserve">
+    <value>Set the start and end of the report.</value>
+  </data>
 </root>

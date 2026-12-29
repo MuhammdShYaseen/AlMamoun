@@ -1969,4 +1969,10 @@
   <data name="Entity_ContraTypeCard" xml:space="preserve">
     <value>بطاقة الأنماط المقابلة</value>
   </data>
+  <data name="TooManyPeriods" xml:space="preserve">
+    <value>في التقرير أكثر من {0} فترة. اختر فترة أطول أو مدة أقصر.</value>
+  </data>
+  <data name="ReportPeriodRequired" xml:space="preserve">
+    <value>حدد بداية مدة التقرير ونهايتها.</value>
+  </data>
 </root>

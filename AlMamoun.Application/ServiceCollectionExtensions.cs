@@ -109,6 +109,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaterialRecostService, MaterialRecostService>();
         services.AddScoped<IChequeService>(p => p.GetRequiredService<ChequeService>());
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<ILedgerReportService, LedgerReportService>();
+        services.AddScoped<IAccountReportService, AccountReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IOptionService, OptionService>();
 
@@ -158,6 +160,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<OrderRecords>();
         services.AddScoped<OfferScope>();
         services.AddScoped<OfferProposer>();
+        services.AddScoped<EntryLines>();
+        services.AddScoped<ReportLines>();
+        services.AddScoped<AccountTrees>();
         services.AddScoped<StockOnHand>();
         services.AddScoped<StockMovements>();
         services.AddScoped<ConditionFilter>();
