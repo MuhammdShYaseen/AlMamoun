@@ -312,10 +312,7 @@ public sealed class AccountReportService(
             throw new DomainException("Period", Messages.ReportPeriodRequired);
         if (f.PeriodStarts is { Count: > 0 } starts)
             return ReportPeriods.Split(starts, to);
-        // في الأصل: الأحد 1 وما بعده إلى السبت 7، و0 يعني السبت
-        var stored = await options.OfFile().Where(o => o.Name == OptionNames.FirstDayOfWeek).Select(o => o.Value).FirstOrDefaultAsync(ct);
-        DayOfWeek? firstDay = int.TryParse(stored, out var day) && day is >= 0 and <= 7 ? (DayOfWeek)((day + 6) % 7) : null;
-        return ReportPeriods.Split(f.Period, f.From!.Value, to, firstDay);
+        return ReportPeriods.Split(f.Period, f.From!.Value, to, await options.GetFirstDayOfWeekAsync(ct));
     }
 
     // ── الشجرة ───────────────────────────────────────────────────────────────

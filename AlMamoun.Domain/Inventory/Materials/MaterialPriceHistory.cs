@@ -33,6 +33,18 @@ public class MaterialPriceHistory : AggregateRoot
         Date = date;
     }
 
+    /// <summary>سعر بيع الوحدة الأولى في ذلك اليوم، أو null لسعر لا يُحفظ في السجل.</summary>
+    public decimal? PriceOf(MaterialPriceType type) => type switch
+    {
+        MaterialPriceType.Whole => Whole,
+        MaterialPriceType.Half => Half,
+        MaterialPriceType.Export => Export,
+        MaterialPriceType.Vendor => Vendor,
+        MaterialPriceType.Retail => Retail,
+        MaterialPriceType.EndUser => EndUser,
+        _ => null
+    };
+
     /// <summary>ينسخ أسعار بطاقة المادة كما هي الآن.</summary>
     public MaterialPriceHistory(Material m, DateTime date) : this(m.Id, date)
     {

@@ -64,6 +64,9 @@ public sealed record StockMovement
     /// <summary>كلفة الوحدة، مع الحسم والإضافة المؤثرين على الكلفة.</summary>
     public decimal UnitCost => UnitPrice - (DiscountAffectsCost ? UnitDiscount : 0) + (ExtraAffectsCost ? UnitExtra : 0);
 
+    /// <summary>في حساب مستودع أو فرع وحده، ما يصله بمناقلة هو مصدر كلفته.</summary>
+    public StockMovement AsReceived() => IsTransfer ? this with { IsTransfer = false, AffectsCost = AffectsCost || IsInput } : this;
+
     /// <summary>
     /// ترتيب الحساب: التاريخ، ثم ما يؤثر على الكلفة، ثم أولوية النمط ورقم الفاتورة. دخول المناقلة بعد خروجها. المصدر: prcBill_rePost.
     /// </summary>

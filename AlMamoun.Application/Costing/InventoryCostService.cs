@@ -61,13 +61,9 @@ public sealed class InventoryCostService(
                 await AddRowAsync(card, null, all, inStores);
             else
                 foreach (var store in inStores.GroupBy(m => m.StoreId).OrderBy(g => names.GetValueOrDefault(g.Key)))
-                    await AddRowAsync(card, store.Key, filter.CostPerStore ? [.. store.Select(AsReceived)] : all, [.. store]);
+                    await AddRowAsync(card, store.Key, filter.CostPerStore ? [.. store.Select(m => m.AsReceived())] : all, [.. store]);
         }
         return new InventoryValuation(currencyId, rate, rows);
-
-        // في حساب مستودع وحده، ما يصله بمناقلة هو مصدر كلفته
-        static StockMovement AsReceived(StockMovement m) =>
-            m.IsTransfer ? m with { IsTransfer = false, AffectsCost = m.AffectsCost || m.IsInput } : m;
 
         async Task<decimal> RateAsync(Guid currency, DateTime date) =>
             rates.TryGetValue((currency, date), out var known) ? known : rates[(currency, date)] = (await currencies.ResolveAsync(currency, null, date, ct)).Rate;

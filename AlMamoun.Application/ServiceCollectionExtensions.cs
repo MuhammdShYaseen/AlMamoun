@@ -113,6 +113,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAccountReportService, AccountReportService>();
         services.AddScoped<IStatementReportService, StatementReportService>();
         services.AddScoped<IFinalAccountReportService, FinalAccountReportService>();
+        services.AddScoped<IStockReportService, StockReportService>();
+        services.AddScoped<IMaterialMoveReportService, MaterialMoveReportService>();
+        services.AddScoped<IMaterialListReportService, MaterialListReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IOptionService, OptionService>();
 
@@ -166,6 +169,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ReportLines>();
         services.AddScoped<AccountTrees>();
         services.AddScoped<GoodsValue>();
+        services.AddScoped<StockLines>();
+        services.AddScoped<StockNames>();
+        services.AddScoped<StockPrices>();
         services.AddScoped<StockOnHand>();
         services.AddScoped<StockMovements>();
         services.AddScoped<ConditionFilter>();

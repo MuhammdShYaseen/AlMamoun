@@ -311,6 +311,31 @@ public class Material : CardEntity, IBranchCard
         return factor == 0 ? 1 : factor;
     }
 
+    /// <summary>الوحدة المطلوبة إذا كانت للمادة، وإلا فالأولى.</summary>
+    public MaterialUnit UnitOr(MaterialUnit unit) => HasUnit(unit) ? unit : MaterialUnit.First;
+
+    /// <summary>
+    /// يوزّع كمية على وحدات المادة من الأكبر: صناديق كاملة، ثم علب كاملة، ثم الباقي قطعاً. الوحدة ذات المعامل المتغير لا تدخل.
+    /// المصدر: repStockCompare، الوحدة 5.
+    /// </summary>
+    public List<(MaterialUnit Unit, decimal Quantity)> Split(decimal quantity)
+    {
+        var result = new List<(MaterialUnit, decimal)>();
+        MaterialUnit[] larger = [.. new[] { MaterialUnit.Second, MaterialUnit.Third }
+            .Where(u => UnitFactor(u) > 1 && !HasVariableFactor(u)).OrderByDescending(UnitFactor)];
+        foreach (var unit in larger)
+        {
+            var whole = decimal.Truncate(quantity / UnitFactor(unit));
+            if (whole == 0)
+                continue;
+            result.Add((unit, whole));
+            quantity -= whole * UnitFactor(unit);
+        }
+        if (Math.Abs(quantity) > Tolerance.Quantity || result.Count == 0)
+            result.Add((MaterialUnit.First, quantity));
+        return result;
+    }
+
     /// <summary>السعر كما هو مخزّن في البطاقة. إذا كانت المادة تُسعّر بالنسبة فهو نسبة الربح، والسعر الفعلي في SellingPrice.</summary>
     public decimal GetPrice(MaterialPriceType priceType, MaterialUnit unit) => (priceType, unit) switch
     {

@@ -92,6 +92,11 @@ internal static class OptionReader
     public static async Task<DateTime?> GetDateAsync(this IRepository<Option> options, string name, CancellationToken ct) =>
         ToDate(await options.OfFile().Where(o => o.Name == name).Select(o => o.Value).FirstOrDefaultAsync(ct));
 
+    /// <summary>أول أيام الأسبوع. في الأصل: الأحد 1 وما بعده إلى السبت 7، و0 يعني السبت.</summary>
+    public static async Task<DayOfWeek?> GetFirstDayOfWeekAsync(this IRepository<Option> options, CancellationToken ct) =>
+        int.TryParse(await options.OfFile().Where(o => o.Name == OptionNames.FirstDayOfWeek).Select(o => o.Value).FirstOrDefaultAsync(ct), out var day)
+            && day is >= 0 and <= 7 ? (DayOfWeek)((day + 6) % 7) : null;
+
     public static Guid ToGuid(string? value) => Guid.TryParse(value, out var id) ? id : Guid.Empty;
 
     public static int ToInt(string? value) =>

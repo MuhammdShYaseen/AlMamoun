@@ -2095,4 +2095,43 @@
   <data name="StatementGoodsAccountMissing" xml:space="preserve">
     <value>قيمة بضاعة آخر المدة {0}، لكن حسابيها غير محددين في نمط بضاعة آخر المدة، فهي غير داخلة في النتيجة كاملة.</value>
   </data>
+  <data name="BillKind_Purchase" xml:space="preserve">
+    <value>مشتريات</value>
+  </data>
+  <data name="BillKind_Sale" xml:space="preserve">
+    <value>مبيعات</value>
+  </data>
+  <data name="BillKind_PurchaseReturn" xml:space="preserve">
+    <value>مرتجع مشتريات</value>
+  </data>
+  <data name="BillKind_SaleReturn" xml:space="preserve">
+    <value>مرتجع مبيعات</value>
+  </data>
+  <data name="BillKind_Input" xml:space="preserve">
+    <value>إدخال</value>
+  </data>
+  <data name="BillKind_Output" xml:space="preserve">
+    <value>إخراج</value>
+  </data>
+  <data name="BillTypeGroup_TransferInput" xml:space="preserve">
+    <value>مناقلات إدخال</value>
+  </data>
+  <data name="BillTypeGroup_TransferOutput" xml:space="preserve">
+    <value>مناقلات إخراج</value>
+  </data>
+  <data name="PaymentMethod_Cash" xml:space="preserve">
+    <value>نقدي</value>
+  </data>
+  <data name="PaymentMethod_Credit" xml:space="preserve">
+    <value>آجل</value>
+  </data>
+  <data name="PaymentMethod_Cheque" xml:space="preserve">
+    <value>ورقة مالية</value>
+  </data>
+  <data name="EntryPosting_Posted" xml:space="preserve">
+    <value>مرحّلة</value>
+  </data>
+  <data name="EntryPosting_Unposted" xml:space="preserve">
+    <value>غير مرحّلة</value>
+  </data>
 </root>

@@ -4916,5 +4916,83 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("StatementGoodsAccountMissing", resourceCulture);
             }
         }
+
+        public static string BillKind_Purchase {
+            get {
+                return ResourceManager.GetString("BillKind_Purchase", resourceCulture);
+            }
+        }
+
+        public static string BillKind_Sale {
+            get {
+                return ResourceManager.GetString("BillKind_Sale", resourceCulture);
+            }
+        }
+
+        public static string BillKind_PurchaseReturn {
+            get {
+                return ResourceManager.GetString("BillKind_PurchaseReturn", resourceCulture);
+            }
+        }
+
+        public static string BillKind_SaleReturn {
+            get {
+                return ResourceManager.GetString("BillKind_SaleReturn", resourceCulture);
+            }
+        }
+
+        public static string BillKind_Input {
+            get {
+                return ResourceManager.GetString("BillKind_Input", resourceCulture);
+            }
+        }
+
+        public static string BillKind_Output {
+            get {
+                return ResourceManager.GetString("BillKind_Output", resourceCulture);
+            }
+        }
+
+        public static string BillTypeGroup_TransferInput {
+            get {
+                return ResourceManager.GetString("BillTypeGroup_TransferInput", resourceCulture);
+            }
+        }
+
+        public static string BillTypeGroup_TransferOutput {
+            get {
+                return ResourceManager.GetString("BillTypeGroup_TransferOutput", resourceCulture);
+            }
+        }
+
+        public static string PaymentMethod_Cash {
+            get {
+                return ResourceManager.GetString("PaymentMethod_Cash", resourceCulture);
+            }
+        }
+
+        public static string PaymentMethod_Credit {
+            get {
+                return ResourceManager.GetString("PaymentMethod_Credit", resourceCulture);
+            }
+        }
+
+        public static string PaymentMethod_Cheque {
+            get {
+                return ResourceManager.GetString("PaymentMethod_Cheque", resourceCulture);
+            }
+        }
+
+        public static string EntryPosting_Posted {
+            get {
+                return ResourceManager.GetString("EntryPosting_Posted", resourceCulture);
+            }
+        }
+
+        public static string EntryPosting_Unposted {
+            get {
+                return ResourceManager.GetString("EntryPosting_Unposted", resourceCulture);
+            }
+        }
     }
 }
