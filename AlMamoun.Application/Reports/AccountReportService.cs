@@ -129,7 +129,7 @@ public sealed class AccountReportService(
                 OwnPreviousBalance = f.WithOwnCurrency && place.IsLeaf ? OwnOf(place, lineClass, o => o.OwnPrevious) : null,
                 LastDebit = moved?.Debit, LastCredit = moved?.Credit, LastPayment = moved?.Payment, CustomerId = customerOf.GetValueOrDefault(c.Id),
                 Limit = limit, IsOverLimit = limit is { } max && max <= (c.LimitSide == BalanceLimitSide.Credit ? -t.Balance : t.Balance),
-                Statement = StatementOf(c, tree), StatementLine = c.IncomeType, CashFlowActivity = c.Activity, SectionName = sectionNames.GetValueOrDefault(c.SectionId, "")
+                Statement = tree.StatementOf(c) ?? FinancialStatement.None, StatementLine = c.IncomeType, CashFlowActivity = c.Activity, SectionName = sectionNames.GetValueOrDefault(c.SectionId, "")
             };
         }
 
@@ -137,17 +137,13 @@ public sealed class AccountReportService(
             own.Where(o => o.Key.AccountId == place.Card.Id && (lineClass is null || o.Key.Class == lineClass)).Sum(o => valueOf(o.Value));
     }
 
-    private static FinancialStatement StatementOf(AccountCard card, AccountTree tree) =>
-        tree.Cards.GetValueOrDefault(card.FinalAccountId) is { Type: AccountType.Final } final && Enum.IsDefined((FinancialStatement)final.IncomeType)
-            ? (FinancialStatement)final.IncomeType : FinancialStatement.None;
-
     private static bool IsWanted(AccountCard c, AccountBalancesFilter f, AccountTree tree, Dictionary<Guid, Guid> customerOf) =>
         (f.AccountCurrencyId is null || c.CurrencyId == f.AccountCurrencyId)
         && (string.IsNullOrEmpty(f.AccountNotesContain) || c.Notes.Contains(f.AccountNotesContain, StringComparison.OrdinalIgnoreCase))
         && (string.IsNullOrEmpty(f.AccountNotesExclude) || !c.Notes.Contains(f.AccountNotesExclude, StringComparison.OrdinalIgnoreCase))
         && (f.UsesVat is null || c.UsesVat == f.UsesVat)
         && (f.Customers != true || customerOf.ContainsKey(c.Id))
-        && (f.Statement is null || StatementOf(c, tree) == f.Statement)
+        && (f.Statement is null || (tree.StatementOf(c) ?? FinancialStatement.None) == f.Statement)
         && (f.StatementLine is null || c.IncomeType == f.StatementLine)
         && (f.SectionId is null || c.SectionId == f.SectionId);
 

@@ -4676,5 +4676,245 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("ReportPeriodRequired", resourceCulture);
             }
         }
+
+        public static string StatementRowKind_SalesRevenue {
+            get {
+                return ResourceManager.GetString("StatementRowKind_SalesRevenue", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_SalesReturns {
+            get {
+                return ResourceManager.GetString("StatementRowKind_SalesReturns", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_DiscountsAndGifts {
+            get {
+                return ResourceManager.GetString("StatementRowKind_DiscountsAndGifts", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_CostOfGoodsSold {
+            get {
+                return ResourceManager.GetString("StatementRowKind_CostOfGoodsSold", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_AdministrativeExpenses {
+            get {
+                return ResourceManager.GetString("StatementRowKind_AdministrativeExpenses", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_SellingExpenses {
+            get {
+                return ResourceManager.GetString("StatementRowKind_SellingExpenses", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_NonOperating {
+            get {
+                return ResourceManager.GetString("StatementRowKind_NonOperating", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_Capital {
+            get {
+                return ResourceManager.GetString("StatementRowKind_Capital", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_RetainedEarnings {
+            get {
+                return ResourceManager.GetString("StatementRowKind_RetainedEarnings", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_AdditionalCapital {
+            get {
+                return ResourceManager.GetString("StatementRowKind_AdditionalCapital", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_Withdrawals {
+            get {
+                return ResourceManager.GetString("StatementRowKind_Withdrawals", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_FixedAssets {
+            get {
+                return ResourceManager.GetString("StatementRowKind_FixedAssets", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_AccumulatedDepreciation {
+            get {
+                return ResourceManager.GetString("StatementRowKind_AccumulatedDepreciation", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_NonCashCurrentAssets {
+            get {
+                return ResourceManager.GetString("StatementRowKind_NonCashCurrentAssets", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_Cash {
+            get {
+                return ResourceManager.GetString("StatementRowKind_Cash", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_LongTermLiabilities {
+            get {
+                return ResourceManager.GetString("StatementRowKind_LongTermLiabilities", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_CurrentLiabilities {
+            get {
+                return ResourceManager.GetString("StatementRowKind_CurrentLiabilities", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_NetSales {
+            get {
+                return ResourceManager.GetString("StatementRowKind_NetSales", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_GrossProfit {
+            get {
+                return ResourceManager.GetString("StatementRowKind_GrossProfit", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_TotalExpenses {
+            get {
+                return ResourceManager.GetString("StatementRowKind_TotalExpenses", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_OperatingProfit {
+            get {
+                return ResourceManager.GetString("StatementRowKind_OperatingProfit", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_NetProfit {
+            get {
+                return ResourceManager.GetString("StatementRowKind_NetProfit", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_NetFixedAssets {
+            get {
+                return ResourceManager.GetString("StatementRowKind_NetFixedAssets", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_CurrentAssets {
+            get {
+                return ResourceManager.GetString("StatementRowKind_CurrentAssets", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_TotalAssets {
+            get {
+                return ResourceManager.GetString("StatementRowKind_TotalAssets", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_TotalLiabilities {
+            get {
+                return ResourceManager.GetString("StatementRowKind_TotalLiabilities", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_EquityInvestments {
+            get {
+                return ResourceManager.GetString("StatementRowKind_EquityInvestments", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_NetEquity {
+            get {
+                return ResourceManager.GetString("StatementRowKind_NetEquity", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_LiabilitiesAndEquity {
+            get {
+                return ResourceManager.GetString("StatementRowKind_LiabilitiesAndEquity", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_Corrective {
+            get {
+                return ResourceManager.GetString("StatementRowKind_Corrective", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_OperatingCash {
+            get {
+                return ResourceManager.GetString("StatementRowKind_OperatingCash", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_InvestingCash {
+            get {
+                return ResourceManager.GetString("StatementRowKind_InvestingCash", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_FinancingCash {
+            get {
+                return ResourceManager.GetString("StatementRowKind_FinancingCash", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_NetCashChange {
+            get {
+                return ResourceManager.GetString("StatementRowKind_NetCashChange", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_CashAtStart {
+            get {
+                return ResourceManager.GetString("StatementRowKind_CashAtStart", resourceCulture);
+            }
+        }
+
+        public static string StatementRowKind_CashAtEnd {
+            get {
+                return ResourceManager.GetString("StatementRowKind_CashAtEnd", resourceCulture);
+            }
+        }
+
+        public static string StatementNoSection {
+            get {
+                return ResourceManager.GetString("StatementNoSection", resourceCulture);
+            }
+        }
+
+        public static string StatementGoods {
+            get {
+                return ResourceManager.GetString("StatementGoods", resourceCulture);
+            }
+        }
+
+        public static string StatementOpeningTypeUnknown {
+            get {
+                return ResourceManager.GetString("StatementOpeningTypeUnknown", resourceCulture);
+            }
+        }
+
+        public static string StatementGoodsAccountMissing {
+            get {
+                return ResourceManager.GetString("StatementGoodsAccountMissing", resourceCulture);
+            }
+        }
     }
 }

@@ -1975,4 +1975,124 @@
   <data name="ReportPeriodRequired" xml:space="preserve">
     <value>Raporun başlangıç ve bitiş tarihlerini belirleyin.</value>
   </data>
+  <data name="StatementRowKind_SalesRevenue" xml:space="preserve">
+    <value>Satış gelirleri</value>
+  </data>
+  <data name="StatementRowKind_SalesReturns" xml:space="preserve">
+    <value>Satış iadeleri</value>
+  </data>
+  <data name="StatementRowKind_DiscountsAndGifts" xml:space="preserve">
+    <value>Verilen iskontolar ve hediyeler</value>
+  </data>
+  <data name="StatementRowKind_CostOfGoodsSold" xml:space="preserve">
+    <value>Satılan malın maliyeti</value>
+  </data>
+  <data name="StatementRowKind_AdministrativeExpenses" xml:space="preserve">
+    <value>Genel yönetim giderleri</value>
+  </data>
+  <data name="StatementRowKind_SellingExpenses" xml:space="preserve">
+    <value>Satış ve dağıtım giderleri</value>
+  </data>
+  <data name="StatementRowKind_NonOperating" xml:space="preserve">
+    <value>Faaliyet dışı gelir ve giderler</value>
+  </data>
+  <data name="StatementRowKind_Capital" xml:space="preserve">
+    <value>Sermaye</value>
+  </data>
+  <data name="StatementRowKind_RetainedEarnings" xml:space="preserve">
+    <value>Geçmiş yıl kâr ve zararları</value>
+  </data>
+  <data name="StatementRowKind_AdditionalCapital" xml:space="preserve">
+    <value>Sermaye ilaveleri</value>
+  </data>
+  <data name="StatementRowKind_Withdrawals" xml:space="preserve">
+    <value>Ortakların çektikleri</value>
+  </data>
+  <data name="StatementRowKind_FixedAssets" xml:space="preserve">
+    <value>Duran varlıklar</value>
+  </data>
+  <data name="StatementRowKind_AccumulatedDepreciation" xml:space="preserve">
+    <value>Birikmiş amortismanlar</value>
+  </data>
+  <data name="StatementRowKind_NonCashCurrentAssets" xml:space="preserve">
+    <value>Nakit dışı dönen varlıklar</value>
+  </data>
+  <data name="StatementRowKind_Cash" xml:space="preserve">
+    <value>Nakit ve nakit benzerleri</value>
+  </data>
+  <data name="StatementRowKind_LongTermLiabilities" xml:space="preserve">
+    <value>Uzun vadeli yükümlülükler</value>
+  </data>
+  <data name="StatementRowKind_CurrentLiabilities" xml:space="preserve">
+    <value>Kısa vadeli yükümlülükler</value>
+  </data>
+  <data name="StatementRowKind_NetSales" xml:space="preserve">
+    <value>Net satışlar</value>
+  </data>
+  <data name="StatementRowKind_GrossProfit" xml:space="preserve">
+    <value>Brüt kâr</value>
+  </data>
+  <data name="StatementRowKind_TotalExpenses" xml:space="preserve">
+    <value>Toplam giderler</value>
+  </data>
+  <data name="StatementRowKind_OperatingProfit" xml:space="preserve">
+    <value>Net faaliyet kârı</value>
+  </data>
+  <data name="StatementRowKind_NetProfit" xml:space="preserve">
+    <value>Net kâr veya zarar</value>
+  </data>
+  <data name="StatementRowKind_NetFixedAssets" xml:space="preserve">
+    <value>Duran varlıkların defter değeri</value>
+  </data>
+  <data name="StatementRowKind_CurrentAssets" xml:space="preserve">
+    <value>Toplam dönen varlıklar</value>
+  </data>
+  <data name="StatementRowKind_TotalAssets" xml:space="preserve">
+    <value>Toplam varlıklar</value>
+  </data>
+  <data name="StatementRowKind_TotalLiabilities" xml:space="preserve">
+    <value>Toplam yükümlülükler</value>
+  </data>
+  <data name="StatementRowKind_EquityInvestments" xml:space="preserve">
+    <value>Toplam özkaynak yatırımları</value>
+  </data>
+  <data name="StatementRowKind_NetEquity" xml:space="preserve">
+    <value>Özkaynaklar</value>
+  </data>
+  <data name="StatementRowKind_LiabilitiesAndEquity" xml:space="preserve">
+    <value>Toplam yükümlülükler ve özkaynaklar</value>
+  </data>
+  <data name="StatementRowKind_Corrective" xml:space="preserve">
+    <value>Düzeltme hesabı</value>
+  </data>
+  <data name="StatementRowKind_OperatingCash" xml:space="preserve">
+    <value>İşletme faaliyetlerinden net nakit</value>
+  </data>
+  <data name="StatementRowKind_InvestingCash" xml:space="preserve">
+    <value>Yatırım faaliyetlerinden net nakit</value>
+  </data>
+  <data name="StatementRowKind_FinancingCash" xml:space="preserve">
+    <value>Finansman faaliyetlerinden net nakit</value>
+  </data>
+  <data name="StatementRowKind_NetCashChange" xml:space="preserve">
+    <value>Nakitteki net değişim</value>
+  </data>
+  <data name="StatementRowKind_CashAtStart" xml:space="preserve">
+    <value>Dönem başı nakit</value>
+  </data>
+  <data name="StatementRowKind_CashAtEnd" xml:space="preserve">
+    <value>Dönem sonu nakit</value>
+  </data>
+  <data name="StatementNoSection" xml:space="preserve">
+    <value>Bölümsüz</value>
+  </data>
+  <data name="StatementGoods" xml:space="preserve">
+    <value>Dönem sonu stoku</value>
+  </data>
+  <data name="StatementOpeningTypeUnknown" xml:space="preserve">
+    <value>Dosya ayarlarında açılış fişi türü belirlenmemiş, bu yüzden dönem içindeki açılış kaydı hareket sayılır.</value>
+  </data>
+  <data name="StatementGoodsAccountMissing" xml:space="preserve">
+    <value>Dönem sonu stoku {0}, ancak hesapları dönem sonu stok fatura türünde belirlenmemiş, bu yüzden sonuca tam olarak dahil değil.</value>
+  </data>
 </root>

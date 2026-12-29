@@ -1975,4 +1975,124 @@
   <data name="ReportPeriodRequired" xml:space="preserve">
     <value>حدد بداية مدة التقرير ونهايتها.</value>
   </data>
+  <data name="StatementRowKind_SalesRevenue" xml:space="preserve">
+    <value>إيرادات المبيعات</value>
+  </data>
+  <data name="StatementRowKind_SalesReturns" xml:space="preserve">
+    <value>مرتجع المبيعات</value>
+  </data>
+  <data name="StatementRowKind_DiscountsAndGifts" xml:space="preserve">
+    <value>الحسميات والهدايا الممنوحة</value>
+  </data>
+  <data name="StatementRowKind_CostOfGoodsSold" xml:space="preserve">
+    <value>كلفة البضاعة المباعة</value>
+  </data>
+  <data name="StatementRowKind_AdministrativeExpenses" xml:space="preserve">
+    <value>المصاريف العامة والإدارية</value>
+  </data>
+  <data name="StatementRowKind_SellingExpenses" xml:space="preserve">
+    <value>مصاريف البيع والتوزيع</value>
+  </data>
+  <data name="StatementRowKind_NonOperating" xml:space="preserve">
+    <value>الإيرادات والنفقات غير التشغيلية</value>
+  </data>
+  <data name="StatementRowKind_Capital" xml:space="preserve">
+    <value>رأس المال</value>
+  </data>
+  <data name="StatementRowKind_RetainedEarnings" xml:space="preserve">
+    <value>الأرباح والخسائر المدورة</value>
+  </data>
+  <data name="StatementRowKind_AdditionalCapital" xml:space="preserve">
+    <value>الإضافات على رأس المال</value>
+  </data>
+  <data name="StatementRowKind_Withdrawals" xml:space="preserve">
+    <value>مسحوبات الشركاء</value>
+  </data>
+  <data name="StatementRowKind_FixedAssets" xml:space="preserve">
+    <value>الموجودات الثابتة</value>
+  </data>
+  <data name="StatementRowKind_AccumulatedDepreciation" xml:space="preserve">
+    <value>مجمعات الاستهلاكات</value>
+  </data>
+  <data name="StatementRowKind_NonCashCurrentAssets" xml:space="preserve">
+    <value>الموجودات المتداولة غير النقدية</value>
+  </data>
+  <data name="StatementRowKind_Cash" xml:space="preserve">
+    <value>النقد وأشباهه</value>
+  </data>
+  <data name="StatementRowKind_LongTermLiabilities" xml:space="preserve">
+    <value>المطاليب طويلة الأجل</value>
+  </data>
+  <data name="StatementRowKind_CurrentLiabilities" xml:space="preserve">
+    <value>المطاليب المتداولة (قصيرة الأجل)</value>
+  </data>
+  <data name="StatementRowKind_NetSales" xml:space="preserve">
+    <value>صافي المبيعات</value>
+  </data>
+  <data name="StatementRowKind_GrossProfit" xml:space="preserve">
+    <value>مجمل الربح</value>
+  </data>
+  <data name="StatementRowKind_TotalExpenses" xml:space="preserve">
+    <value>إجمالي المصروفات</value>
+  </data>
+  <data name="StatementRowKind_OperatingProfit" xml:space="preserve">
+    <value>صافي الربح التشغيلي</value>
+  </data>
+  <data name="StatementRowKind_NetProfit" xml:space="preserve">
+    <value>صافي الربح أو الخسارة</value>
+  </data>
+  <data name="StatementRowKind_NetFixedAssets" xml:space="preserve">
+    <value>الموجودات الثابتة بالقيمة الدفترية</value>
+  </data>
+  <data name="StatementRowKind_CurrentAssets" xml:space="preserve">
+    <value>إجمالي الموجودات المتداولة</value>
+  </data>
+  <data name="StatementRowKind_TotalAssets" xml:space="preserve">
+    <value>إجمالي الموجودات</value>
+  </data>
+  <data name="StatementRowKind_TotalLiabilities" xml:space="preserve">
+    <value>مجموع المطاليب</value>
+  </data>
+  <data name="StatementRowKind_EquityInvestments" xml:space="preserve">
+    <value>إجمالي استثمارات حقوق الملكية</value>
+  </data>
+  <data name="StatementRowKind_NetEquity" xml:space="preserve">
+    <value>صافي حقوق الملكية</value>
+  </data>
+  <data name="StatementRowKind_LiabilitiesAndEquity" xml:space="preserve">
+    <value>مجموع المطاليب وحقوق الملكية</value>
+  </data>
+  <data name="StatementRowKind_Corrective" xml:space="preserve">
+    <value>حساب تصحيحي</value>
+  </data>
+  <data name="StatementRowKind_OperatingCash" xml:space="preserve">
+    <value>صافي النقد من الأنشطة التشغيلية</value>
+  </data>
+  <data name="StatementRowKind_InvestingCash" xml:space="preserve">
+    <value>صافي النقد من الأنشطة الاستثمارية</value>
+  </data>
+  <data name="StatementRowKind_FinancingCash" xml:space="preserve">
+    <value>صافي النقد من الأنشطة التمويلية</value>
+  </data>
+  <data name="StatementRowKind_NetCashChange" xml:space="preserve">
+    <value>الصافي في النقد</value>
+  </data>
+  <data name="StatementRowKind_CashAtStart" xml:space="preserve">
+    <value>النقد في بداية الفترة</value>
+  </data>
+  <data name="StatementRowKind_CashAtEnd" xml:space="preserve">
+    <value>النقد في نهاية الفترة</value>
+  </data>
+  <data name="StatementNoSection" xml:space="preserve">
+    <value>بلا بند</value>
+  </data>
+  <data name="StatementGoods" xml:space="preserve">
+    <value>بضاعة آخر المدة</value>
+  </data>
+  <data name="StatementOpeningTypeUnknown" xml:space="preserve">
+    <value>لم يُحدد نمط السند الافتتاحي في إعدادات الملف، فالقيد الافتتاحي داخل المدة يُحسب حركة.</value>
+  </data>
+  <data name="StatementGoodsAccountMissing" xml:space="preserve">
+    <value>قيمة بضاعة آخر المدة {0}، لكن حسابيها غير محددين في نمط بضاعة آخر المدة، فهي غير داخلة في النتيجة كاملة.</value>
+  </data>
 </root>

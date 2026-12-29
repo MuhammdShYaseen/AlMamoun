@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Domain.Accounting.Accounts;
 
 /// <summary>
-/// أسطر القوائم المالية التي تُصنّف فيها الحسابات، ورقم كل منها هو Account.IncomeType.
+/// أسطر القوائم المالية التي تُصنّف فيها الحسابات، ورقم كل منها هو Account.IncomeType، واسمه في StatementRowKind.
 /// المصدر: repGetIncomeMenue و repOwnersEquityMenue و repBalanceSheetMenue، والنشاط النقدي من repCashFlow.
 /// </summary>
 public sealed record StatementLine(int Number, FinancialStatement Statement, CashFlowActivity Activity)
@@ -19,4 +19,14 @@ public sealed record StatementLine(int Number, FinancialStatement Statement, Cas
     ];
 
     public static StatementLine? Find(int number) => All.FirstOrDefault(l => l.Number == number);
+
+    /// <summary>لماذا لا يظهر حساب في القوائم، أو null إذا كان يظهر.</summary>
+    /// <param name="statement">القائمة التي يمثلها حسابه الختامي، أو null إذا لم يكن له حساب ختامي.</param>
+    /// <param name="number">سطره في القوائم.</param>
+    public static UnclassifiedReason? FindUnclassifiedReason(FinancialStatement? statement, int number) =>
+        statement is null ? UnclassifiedReason.NoFinalAccount
+        : statement == FinancialStatement.None ? UnclassifiedReason.FinalAccountHasNoStatement
+        : Find(number) is not { } line ? UnclassifiedReason.NoLine
+        : line.Statement != statement ? UnclassifiedReason.LineOfAnotherStatement
+        : null;
 }

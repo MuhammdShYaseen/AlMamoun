@@ -54,6 +54,30 @@ internal sealed class AccountTree(IReadOnlyDictionary<Guid, AccountCard> cards, 
         ? [.. items[card.Id].Where(cards.ContainsKey).Select(i => cards[i]).Where(c => c.Type is AccountType.Normal or AccountType.Composite)]
         : [.. _children[card.Id].Where(c => c.Type == AccountType.Normal)];
 
+    /// <summary>القائمة التي يمثلها الحساب الختامي للحساب، أو null إذا لم يكن له حساب ختامي.</summary>
+    public FinancialStatement? StatementOf(AccountCard card) =>
+        cards.GetValueOrDefault(card.FinalAccountId) is not { Type: AccountType.Final } final ? null
+        : Enum.IsDefined((FinancialStatement)final.IncomeType) ? (FinancialStatement)final.IncomeType : FinancialStatement.None;
+
+    /// <summary>الحساب الختامي وما تحته من ختامية، بترتيب العرض.</summary>
+    public List<AccountPlace> WalkFinals(AccountCard root)
+    {
+        var result = new List<AccountPlace>();
+        var visited = new HashSet<Guid>();
+        Add(root, Guid.Empty, 0);
+        return result;
+
+        void Add(AccountCard card, Guid parentId, int level)
+        {
+            if (!visited.Add(card.Id))
+                return;
+            var below = _children[card.Id].Where(c => c.Type == AccountType.Final).ToList();
+            result.Add(new AccountPlace(card, parentId, level, below.Count == 0));
+            foreach (var child in below)
+                Add(child, card.Id, level + 1);
+        }
+    }
+
     /// <summary>الحسابات التجميعية كلها.</summary>
     public IEnumerable<AccountCard> Composites => cards.Values.Where(c => c.Type == AccountType.Composite).OrderBy(c => c.Code, StringComparer.Ordinal);
 }

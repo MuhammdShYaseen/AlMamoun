@@ -3,7 +3,7 @@
 /// <summary>سطر في إحدى القوائم المالية تُصنّف فيه الحسابات.</summary>
 /// <param name="Number">القيمة التي توضع في IncomeType في بطاقة الحساب.</param>
 /// <param name="CashFlowActivity">أين يظهر السطر في قائمة التدفقات النقدية.</param>
-public sealed record StatementLineResponse(int Number, FinancialStatement Statement, CashFlowActivity CashFlowActivity);
+public sealed record StatementLineResponse(int Number, string Name, FinancialStatement Statement, CashFlowActivity CashFlowActivity);
 
 /// <summary>في التعديل: ما لا يُرسل يبقى كما هو.</summary>
 public sealed record StatementSectionRequest

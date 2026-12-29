@@ -1975,4 +1975,124 @@
   <data name="ReportPeriodRequired" xml:space="preserve">
     <value>Set the start and end of the report.</value>
   </data>
+  <data name="StatementRowKind_SalesRevenue" xml:space="preserve">
+    <value>Sales revenue</value>
+  </data>
+  <data name="StatementRowKind_SalesReturns" xml:space="preserve">
+    <value>Sales returns</value>
+  </data>
+  <data name="StatementRowKind_DiscountsAndGifts" xml:space="preserve">
+    <value>Discounts and gifts granted</value>
+  </data>
+  <data name="StatementRowKind_CostOfGoodsSold" xml:space="preserve">
+    <value>Cost of goods sold</value>
+  </data>
+  <data name="StatementRowKind_AdministrativeExpenses" xml:space="preserve">
+    <value>General and administrative expenses</value>
+  </data>
+  <data name="StatementRowKind_SellingExpenses" xml:space="preserve">
+    <value>Selling and distribution expenses</value>
+  </data>
+  <data name="StatementRowKind_NonOperating" xml:space="preserve">
+    <value>Non-operating revenues and expenses</value>
+  </data>
+  <data name="StatementRowKind_Capital" xml:space="preserve">
+    <value>Capital</value>
+  </data>
+  <data name="StatementRowKind_RetainedEarnings" xml:space="preserve">
+    <value>Retained earnings</value>
+  </data>
+  <data name="StatementRowKind_AdditionalCapital" xml:space="preserve">
+    <value>Additions to capital</value>
+  </data>
+  <data name="StatementRowKind_Withdrawals" xml:space="preserve">
+    <value>Partners' withdrawals</value>
+  </data>
+  <data name="StatementRowKind_FixedAssets" xml:space="preserve">
+    <value>Fixed assets</value>
+  </data>
+  <data name="StatementRowKind_AccumulatedDepreciation" xml:space="preserve">
+    <value>Accumulated depreciation</value>
+  </data>
+  <data name="StatementRowKind_NonCashCurrentAssets" xml:space="preserve">
+    <value>Non-cash current assets</value>
+  </data>
+  <data name="StatementRowKind_Cash" xml:space="preserve">
+    <value>Cash and cash equivalents</value>
+  </data>
+  <data name="StatementRowKind_LongTermLiabilities" xml:space="preserve">
+    <value>Long-term liabilities</value>
+  </data>
+  <data name="StatementRowKind_CurrentLiabilities" xml:space="preserve">
+    <value>Current liabilities</value>
+  </data>
+  <data name="StatementRowKind_NetSales" xml:space="preserve">
+    <value>Net sales</value>
+  </data>
+  <data name="StatementRowKind_GrossProfit" xml:space="preserve">
+    <value>Gross profit</value>
+  </data>
+  <data name="StatementRowKind_TotalExpenses" xml:space="preserve">
+    <value>Total expenses</value>
+  </data>
+  <data name="StatementRowKind_OperatingProfit" xml:space="preserve">
+    <value>Net operating profit</value>
+  </data>
+  <data name="StatementRowKind_NetProfit" xml:space="preserve">
+    <value>Net profit or loss</value>
+  </data>
+  <data name="StatementRowKind_NetFixedAssets" xml:space="preserve">
+    <value>Fixed assets at book value</value>
+  </data>
+  <data name="StatementRowKind_CurrentAssets" xml:space="preserve">
+    <value>Total current assets</value>
+  </data>
+  <data name="StatementRowKind_TotalAssets" xml:space="preserve">
+    <value>Total assets</value>
+  </data>
+  <data name="StatementRowKind_TotalLiabilities" xml:space="preserve">
+    <value>Total liabilities</value>
+  </data>
+  <data name="StatementRowKind_EquityInvestments" xml:space="preserve">
+    <value>Total equity investments</value>
+  </data>
+  <data name="StatementRowKind_NetEquity" xml:space="preserve">
+    <value>Owners' equity</value>
+  </data>
+  <data name="StatementRowKind_LiabilitiesAndEquity" xml:space="preserve">
+    <value>Total liabilities and equity</value>
+  </data>
+  <data name="StatementRowKind_Corrective" xml:space="preserve">
+    <value>Corrective account</value>
+  </data>
+  <data name="StatementRowKind_OperatingCash" xml:space="preserve">
+    <value>Net cash from operating activities</value>
+  </data>
+  <data name="StatementRowKind_InvestingCash" xml:space="preserve">
+    <value>Net cash from investing activities</value>
+  </data>
+  <data name="StatementRowKind_FinancingCash" xml:space="preserve">
+    <value>Net cash from financing activities</value>
+  </data>
+  <data name="StatementRowKind_NetCashChange" xml:space="preserve">
+    <value>Net change in cash</value>
+  </data>
+  <data name="StatementRowKind_CashAtStart" xml:space="preserve">
+    <value>Cash at the beginning of the period</value>
+  </data>
+  <data name="StatementRowKind_CashAtEnd" xml:space="preserve">
+    <value>Cash at the end of the period</value>
+  </data>
+  <data name="StatementNoSection" xml:space="preserve">
+    <value>Without a section</value>
+  </data>
+  <data name="StatementGoods" xml:space="preserve">
+    <value>Closing stock</value>
+  </data>
+  <data name="StatementOpeningTypeUnknown" xml:space="preserve">
+    <value>The opening voucher type is not set in the file settings, so an opening entry inside the period is counted as movement.</value>
+  </data>
+  <data name="StatementGoodsAccountMissing" xml:space="preserve">
+    <value>The closing stock is {0}, but its accounts are not set in the closing stock bill type, so it is missing from the result.</value>
+  </data>
 </root>

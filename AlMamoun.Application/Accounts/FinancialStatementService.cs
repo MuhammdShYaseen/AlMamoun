@@ -14,7 +14,7 @@ public sealed class FinancialStatementService(
     IUnitOfWork unitOfWork) : IFinancialStatementService
 {
     public Task<IReadOnlyList<StatementLineResponse>> GetLinesAsync(CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<StatementLineResponse>>([.. StatementLine.All.Select(l => new StatementLineResponse(l.Number, l.Statement, l.Activity))]);
+        Task.FromResult<IReadOnlyList<StatementLineResponse>>([.. StatementLine.All.Select(l => new StatementLineResponse(l.Number, ((StatementRowKind)l.Number).ToText(), l.Statement, l.Activity))]);
 
     // ── البنود ───────────────────────────────────────────────────────────────
 

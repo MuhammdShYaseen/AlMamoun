@@ -168,11 +168,7 @@ public class Account : CardEntity, IBranchCard
 
     /// <summary>لماذا لا يظهر الحساب في القوائم، أو null إذا كان يظهر.</summary>
     public UnclassifiedReason? FindUnclassifiedReason(Account? final) =>
-        final is null ? UnclassifiedReason.NoFinalAccount
-        : final.Statement == FinancialStatement.None ? UnclassifiedReason.FinalAccountHasNoStatement
-        : StatementLine.Find(IncomeType) is not { } line ? UnclassifiedReason.NoLine
-        : line.Statement != final.Statement ? UnclassifiedReason.LineOfAnotherStatement
-        : null;
+        StatementLine.FindUnclassifiedReason(final?.Statement, IncomeType);
 
     /// <summary>الختامي لا يكون فرعاً. وفرع التوزيعي يستقبل القيد، فإما أن يقبل القيود أو يكون توزيعياً هو أيضاً.</summary>
     public void EnsureCanContain(Account item) =>
