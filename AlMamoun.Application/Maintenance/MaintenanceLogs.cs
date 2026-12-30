@@ -12,6 +12,9 @@ internal static class MaintenanceLogs
     public const int RegenerateEntries = 1001;
     public const int MoveMovements = 1002;
 
+    public const int DeleteCards = 1003;
+    public const int ChangeCodes = 1004;
+
     public const int BillSource = 0x10010000;
     public const int AccountSource = 0x10017000;
     public const int MaterialSource = 0x10019000;

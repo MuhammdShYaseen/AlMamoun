@@ -2374,4 +2374,13 @@
   <data name="BillTypesRequired" xml:space="preserve">
     <value>Fatura türlerini seçin.</value>
   </data>
+  <data name="RenumberMergeNotAllowed" xml:space="preserve">
+    <value>Transfer ve montaj faturaları başka türlerle ortak numaralandırılamaz: {0}.</value>
+  </data>
+  <data name="CardKindsRequired" xml:space="preserve">
+    <value>Kart türlerini seçin.</value>
+  </data>
+  <data name="CardNoLongerUnused" xml:space="preserve">
+    <value>Kart kullanımda veya bakiyesi var.</value>
+  </data>
 </root>

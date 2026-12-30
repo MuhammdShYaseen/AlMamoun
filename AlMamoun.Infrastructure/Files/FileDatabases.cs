@@ -1,5 +1,6 @@
 ﻿using System.Data.Common;
 using AlMamoun.Application.Files;
+using AlMamoun.Application.Maintenance;
 using AlMamoun.Contracts.DTOs.Files;
 using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
@@ -156,6 +157,13 @@ public sealed class FileDatabases(AlMamounContext context, SqlServerBackupServic
         }, ct);
 
     /// <summary>أرصدة الحسابات ومراكز الكلفة من القيود التي في القاعدة الجديدة، بخدمة الصيانة نفسها.</summary>
+    public async Task<IReadOnlyCollection<Guid>> FindUsedCardsAsync(string database, UnusedCardKind kind, IReadOnlyCollection<Guid> ids, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<AlMamounContext>().Database.SetConnectionString(databases.ConnectionStringOf(database));
+        return await scope.ServiceProvider.GetRequiredService<CardUsage>().FindUsedAsync(kind, ids, ct);
+    }
+
     private async Task RebuildAsync(string connectionString, FileSettingsRequest? settings, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();

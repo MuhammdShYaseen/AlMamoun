@@ -19,7 +19,7 @@ public sealed class MaintenanceController(IMaintenanceService service) : Control
     public Task<BalanceCheck> RebuildBalances(CancellationToken ct) =>
         service.RebuildBalancesAsync(ct);
 
-    /// <summary>إعادة ترقيم القيود أو السندات أو كليهما من تاريخ محدد. خذ نسخة احتياطية قبلها، فلا يمكن التراجع عنها.</summary>
+    /// <summary>إعادة ترقيم القيود أو السندات أو الفواتير أو الأوراق المالية من تاريخ محدد. خذ نسخة احتياطية قبلها، فلا يمكن التراجع عنها.</summary>
     [HttpPost("renumber")]
     public Task<RenumberResult> Renumber(RenumberRequest request, CancellationToken ct) =>
         service.RenumberAsync(request, ct);

@@ -2374,4 +2374,13 @@
   <data name="BillTypesRequired" xml:space="preserve">
     <value>حدد أنماط الفواتير.</value>
   </data>
+  <data name="RenumberMergeNotAllowed" xml:space="preserve">
+    <value>لا يدخل نمط المناقلة أو التجميع في ترقيم مشترك مع أنماط أخرى: {0}.</value>
+  </data>
+  <data name="CardKindsRequired" xml:space="preserve">
+    <value>حدد أنواع البطاقات.</value>
+  </data>
+  <data name="CardNoLongerUnused" xml:space="preserve">
+    <value>البطاقة مستعملة أو لها رصيد.</value>
+  </data>
 </root>

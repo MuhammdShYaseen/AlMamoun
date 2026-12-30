@@ -2374,4 +2374,13 @@
   <data name="BillTypesRequired" xml:space="preserve">
     <value>Choose the bill types.</value>
   </data>
+  <data name="RenumberMergeNotAllowed" xml:space="preserve">
+    <value>Transfers and assembly bills cannot share one sequence with other types: {0}.</value>
+  </data>
+  <data name="CardKindsRequired" xml:space="preserve">
+    <value>Choose the kinds of cards.</value>
+  </data>
+  <data name="CardNoLongerUnused" xml:space="preserve">
+    <value>The card is in use, or it has a balance.</value>
+  </data>
 </root>

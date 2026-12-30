@@ -39,6 +39,10 @@ public interface IFileDatabases
     Task<IReadOnlyList<LinkedCardResponse>> GetMissingCardsAsync(string database, LinkedCardKind kind, CancellationToken ct);
     Task<TransferCardsResult> TransferCardsAsync(string database, TransferCardsRequest request, CancellationToken ct);
     Task<IReadOnlyList<LinkedTypeResponse>> GetTypesAsync(string database, CancellationToken ct);
+
+    /// <summary>المستعمل من هذه البطاقات في ملف آخر.</summary>
+    Task<IReadOnlyCollection<Guid>> FindUsedCardsAsync(string database, UnusedCardKind kind, IReadOnlyCollection<Guid> ids, CancellationToken ct);
+
     Task<MergeReport> MergeAsync(MergePlan plan, CancellationToken ct);
 
     /// <param name="ownsUnassigned">المستندات والبطاقات التي بلا فرع له.</param>

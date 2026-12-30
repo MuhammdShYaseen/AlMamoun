@@ -354,6 +354,9 @@ public class Bill : AggregateRoot, IBranchDocument
         }
     }
 
+    /// <summary>إعادة الترقيم تشمل الفواتير المرحّلة.</summary>
+    public void ChangeNumber(int number) => Number = number;
+
     /// <summary>يعدّل البيان وملاحظات الأقلام، ولو كانت الفاتورة مرحّلة. القيد لا يتغير. المصدر: prcupdatebuNote و prcupdatebiNote.</summary>
     /// <param name="notes">null يُبقي البيان كما هو.</param>
     /// <param name="itemNotes">الملاحظة لكل رقم قلم.</param>

@@ -40,6 +40,8 @@ public sealed class BillLoyalty(
         await ChangeCardAsync(purchase.CardNumber, purchase.TotalBuy - before, 0, ct);
     }
 
+    internal async Task FollowNumberAsync(Bill bill, CancellationToken ct) => (await FindAsync(bill.Id, ct))?.ChangeBillNumber(bill.Number);
+
     internal async Task RemoveByBillAsync(Guid billId, CancellationToken ct)
     {
         if (await FindAsync(billId, ct) is { } purchase)

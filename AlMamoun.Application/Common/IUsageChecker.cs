@@ -10,4 +10,8 @@ public interface IUsageChecker
     /// <param name="ignored">كيانات لا يمنع وجودها الحذف، مثل رصيد المادة في المستودع.</param>
     Task<bool> IsUsedAsync<TEntity>(Guid id, CancellationToken ct = default, params Type[] ignored)
         where TEntity : AggregateRoot;
+
+    /// <summary>المستعمل من هذه البطاقات، بالشروط نفسها. استعلام واحد لكل عمود بدل استعلام لكل بطاقة.</summary>
+    Task<HashSet<Guid>> FindUsedAsync<TEntity>(IReadOnlyCollection<Guid> ids, CancellationToken ct = default, params Type[] ignored)
+        where TEntity : AggregateRoot;
 }

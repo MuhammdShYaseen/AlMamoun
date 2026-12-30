@@ -5474,5 +5474,23 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("BillTypesRequired", resourceCulture);
             }
         }
+
+        public static string RenumberMergeNotAllowed {
+            get {
+                return ResourceManager.GetString("RenumberMergeNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string CardKindsRequired {
+            get {
+                return ResourceManager.GetString("CardKindsRequired", resourceCulture);
+            }
+        }
+
+        public static string CardNoLongerUnused {
+            get {
+                return ResourceManager.GetString("CardNoLongerUnused", resourceCulture);
+            }
+        }
     }
 }

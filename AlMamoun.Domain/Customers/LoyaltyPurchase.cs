@@ -43,6 +43,9 @@ public class LoyaltyPurchase : AggregateRoot
         BillNumber = bill.Number;
     }
 
+    /// <summary>بعد إعادة ترقيم الفواتير.</summary>
+    public void ChangeBillNumber(int number) => BillNumber = number;
+
     private static int SignOf(BillType type)
     {
         Ensure(!type.IsOrder && type.Kind is BillKind.Sale or BillKind.SaleReturn, "LoyaltyBillKind", Messages.LoyaltyBillKind, type.Name);

@@ -205,6 +205,15 @@ public class Cheque : AggregateRoot, IBranchDocument
         _collections.Find(c => c.Id == operation.ChequeCollectionId)?.SetEntry(entryId);
     }
 
+    /// <summary>أرقام القيود في السجل بعد إعادة ترقيمها.</summary>
+    /// <param name="numbers">الرقم الجديد لكل قيد تغيّر رقمه.</param>
+    public void ChangeEntryNumbers(IReadOnlyDictionary<Guid, int> numbers)
+    {
+        foreach (var entry in _history)
+            if (numbers.TryGetValue(entry.EntryId, out var number))
+                entry.ChangeEntryNumber(number);
+    }
+
     /// <summary>قيد الإصدار في السجل. المصدر: prcNote_genEntry، الذي يكتب الرقم على كل الأحداث.</summary>
     public void SetIssueMovement(ChequeMovement movement) => _history.Find(h => h.EventNumber == ChequeEvent.Issue)?.SetMovement(movement);
 

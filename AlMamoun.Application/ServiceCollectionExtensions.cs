@@ -133,6 +133,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaterialAgeService, MaterialAgeService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<StockRebuilder>();
+        services.AddScoped<CardUsage>();
+        services.AddScoped<ICardMaintenanceService, CardMaintenanceService>();
         services.AddScoped<IRegenerationService, RegenerationService>();
         services.AddScoped<ICardMovementService, CardMovementService>();
         services.AddScoped<IOptionService, OptionService>();

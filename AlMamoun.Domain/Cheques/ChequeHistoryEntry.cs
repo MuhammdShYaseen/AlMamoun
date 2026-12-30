@@ -63,6 +63,8 @@ public class ChequeHistoryEntry : Entity
         ExchangeRatesValue = exchangeDifference;
     }
 
+    internal void ChangeEntryNumber(int number) => EntryNumber = number;
+
     internal void ReplaceAccount(Guid from, Guid to) =>
         (DebitAccount, CreditAccount) = (DebitAccount == from ? to : DebitAccount, CreditAccount == from ? to : CreditAccount);
 
