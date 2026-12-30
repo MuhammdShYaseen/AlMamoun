@@ -132,6 +132,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAccountRoundingService, AccountRoundingService>();
         services.AddScoped<IMaterialAgeService, MaterialAgeService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
+        services.AddScoped<IMaintenanceLogService, MaintenanceLogService>();
         services.AddScoped<StockRebuilder>();
         services.AddScoped<CardUsage>();
         services.AddScoped<ICardMaintenanceService, CardMaintenanceService>();

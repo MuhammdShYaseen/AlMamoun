@@ -5492,5 +5492,125 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("CardNoLongerUnused", resourceCulture);
             }
         }
+
+        public static string MaintenanceOperation_ReindexDatabase {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_ReindexDatabase", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_RenumberBills {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_RenumberBills", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_RebuildStock {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_RebuildStock", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_RebuildBalances {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_RebuildBalances", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_GenerateRates {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_GenerateRates", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_RepriceBills {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_RepriceBills", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_Renumber {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_Renumber", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_CollectBills {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_CollectBills", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_CarryMaterialAges {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_CarryMaterialAges", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_FixData {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_FixData", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_RegenerateEntries {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_RegenerateEntries", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_MoveMovements {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_MoveMovements", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_DeleteCards {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_DeleteCards", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_ChangeCodes {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_ChangeCodes", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperation_DeleteLogs {
+            get {
+                return ResourceManager.GetString("MaintenanceOperation_DeleteLogs", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceSeverity_None {
+            get {
+                return ResourceManager.GetString("MaintenanceSeverity_None", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceSeverity_Changed {
+            get {
+                return ResourceManager.GetString("MaintenanceSeverity_Changed", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceSeverity_Corrected {
+            get {
+                return ResourceManager.GetString("MaintenanceSeverity_Corrected", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceSeverity_Problem {
+            get {
+                return ResourceManager.GetString("MaintenanceSeverity_Problem", resourceCulture);
+            }
+        }
+
+        public static string MaintenanceOperationUnknown {
+            get {
+                return ResourceManager.GetString("MaintenanceOperationUnknown", resourceCulture);
+            }
+        }
     }
 }

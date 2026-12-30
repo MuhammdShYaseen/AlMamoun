@@ -308,6 +308,6 @@ public sealed class CardMovementService(
     }
 
     private Task AddLogAsync(DateTime started, string table, CardMovementsRequest r, int documents, CancellationToken ct) =>
-        logs.AddAsync(MaintenanceLogs.Create(MaintenanceLogs.MoveMovements, started, currentUser.UserId,
+        logs.AddAsync(MaintenanceLogs.Create(MaintenanceOperation.MoveMovements, started, currentUser.UserId,
             $"{table} {r.SourceId} -> {r.TargetId} {r.From:yyyy-MM-dd}..{r.To:yyyy-MM-dd}: {documents}"), ct);
 }

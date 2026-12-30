@@ -2383,4 +2383,64 @@
   <data name="CardNoLongerUnused" xml:space="preserve">
     <value>The card is in use, or it has a balance.</value>
   </data>
+  <data name="MaintenanceOperation_ReindexDatabase" xml:space="preserve">
+    <value>Reindex the database</value>
+  </data>
+  <data name="MaintenanceOperation_RenumberBills" xml:space="preserve">
+    <value>Renumber bills</value>
+  </data>
+  <data name="MaintenanceOperation_RebuildStock" xml:space="preserve">
+    <value>Repost bills</value>
+  </data>
+  <data name="MaintenanceOperation_RebuildBalances" xml:space="preserve">
+    <value>Rebuild balances</value>
+  </data>
+  <data name="MaintenanceOperation_GenerateRates" xml:space="preserve">
+    <value>Generate currency rates</value>
+  </data>
+  <data name="MaintenanceOperation_RepriceBills" xml:space="preserve">
+    <value>Reprice bills</value>
+  </data>
+  <data name="MaintenanceOperation_Renumber" xml:space="preserve">
+    <value>Renumber documents</value>
+  </data>
+  <data name="MaintenanceOperation_CollectBills" xml:space="preserve">
+    <value>Collect bills</value>
+  </data>
+  <data name="MaintenanceOperation_CarryMaterialAges" xml:space="preserve">
+    <value>Carry material ages</value>
+  </data>
+  <data name="MaintenanceOperation_FixData" xml:space="preserve">
+    <value>Fix data</value>
+  </data>
+  <data name="MaintenanceOperation_RegenerateEntries" xml:space="preserve">
+    <value>Regenerate entries</value>
+  </data>
+  <data name="MaintenanceOperation_MoveMovements" xml:space="preserve">
+    <value>Move card movements</value>
+  </data>
+  <data name="MaintenanceOperation_DeleteCards" xml:space="preserve">
+    <value>Delete unused cards</value>
+  </data>
+  <data name="MaintenanceOperation_ChangeCodes" xml:space="preserve">
+    <value>Change card codes</value>
+  </data>
+  <data name="MaintenanceOperation_DeleteLogs" xml:space="preserve">
+    <value>Delete the maintenance log</value>
+  </data>
+  <data name="MaintenanceSeverity_None" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="MaintenanceSeverity_Changed" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="MaintenanceSeverity_Corrected" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="MaintenanceSeverity_Problem" xml:space="preserve">
+    <value>Problem left as is</value>
+  </data>
+  <data name="MaintenanceOperationUnknown" xml:space="preserve">
+    <value>Operation {0}</value>
+  </data>
 </root>

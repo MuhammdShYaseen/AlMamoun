@@ -55,7 +55,7 @@ public sealed class MaintenanceService(
             foreach (var d in wrong.CostCenters)
                 allCostCenters[d.Id].CorrectBalance(d.CorrectDebit, d.CorrectCredit);
 
-            var log = MaintenanceLogs.Create(MaintenanceLogs.RebuildBalances, started, currentUser.UserId);
+            var log = MaintenanceLogs.Create(MaintenanceOperation.RebuildBalances, started, currentUser.UserId);
             AddItems(log, wrong);
             await logs.AddAsync(log, ct);
             return wrong;
@@ -111,7 +111,7 @@ public sealed class MaintenanceService(
                 .Concat(newCheques.Select(x => (x.Cheque.Id, x.Number))).ToDictionary(x => x.Id, x => x.Number),
                 newBills.ConvertAll(x => x.Bill), newEntries.ToDictionary(x => x.Entry.Id, x => x.Number), ct);
 
-            await logs.AddAsync(MaintenanceLogs.Create(MaintenanceLogs.Renumber, started, currentUser.UserId, $"FromDate:{from:yyyy-MM-dd}"), ct);
+            await logs.AddAsync(MaintenanceLogs.Create(MaintenanceOperation.Renumber, started, currentUser.UserId, $"FromDate:{from:yyyy-MM-dd}"), ct);
             return new RenumberResult(newEntries.Count, newVouchers.Count, newBills.Count, newCheques.Count);
         }, ct);
 
@@ -229,7 +229,7 @@ public sealed class MaintenanceService(
     private static void AddItems(MaintenanceLog log, BalanceCheck corrected)
     {
         foreach (var d in corrected.Accounts)
-            log.Add(MaintenanceLogs.Corrected, d.Id, MaintenanceLogs.AccountSource, string.Create(CultureInfo.InvariantCulture,
+            log.Add(MaintenanceSeverity.Corrected, d.Id, MaintenanceLogs.AccountSource, string.Create(CultureInfo.InvariantCulture,
                 $"{d.Code}-{d.Name} debit {d.CorrectDebit}:{d.StoredDebit} credit {d.CorrectCredit}:{d.StoredCredit}"));
     }
 }

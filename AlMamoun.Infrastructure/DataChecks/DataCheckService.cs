@@ -1,5 +1,6 @@
 ﻿using System.Data.Common;
 using AlMamoun.Application.Common;
+using AlMamoun.Application.Maintenance;
 using AlMamoun.Contracts.DTOs.Maintenance;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Common;
@@ -22,10 +23,6 @@ public sealed class DataCheckService(
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IDataCheckService
 {
-    /// <summary>رقم العملية في سجل الصيانة. خاص بالمأمون، لأن رقمها في الأصل ليس في القاعدة.</summary>
-    private const int LogNumber = 1000;
-    private const byte Corrected = 2;
-    private const string Completed = "3";
     /// <summary>أكثر ما يُسجّل من كل فحص في سجل الصيانة.</summary>
     private const int LoggedRows = 200;
     private const int MaxTop = 1000;
@@ -59,7 +56,7 @@ public sealed class DataCheckService(
 
         var started = DateTime.Now;
         var result = new List<DataFixResult>();
-        var log = new MaintenanceLog();
+        List<(DataCheckRule Rule, List<DataProblem> Problems)> fixedProblems = [];
         await using (var connection = await databases.OpenAsync(databases.Database, ct))
         {
             // القفل نفسه الذي تأخذه عمليات الحفظ
@@ -75,7 +72,7 @@ public sealed class DataCheckService(
                     if (before.Count > 0)
                     {
                         await FixAsync(connection, rule, ct);
-                        AddItems(log, rule, before.Problems);
+                        fixedProblems.Add((rule, before.Problems));
                     }
                     result.Add(new DataFixResult(rule.Check, rule.Check.ToText(), before.Count, before.Count == 0 ? 0 : (await FindAsync(connection, rule, 1, ct)).Count));
                 }
@@ -95,8 +92,9 @@ public sealed class DataCheckService(
         if (result.Exists(r => r.Found > 0))
             await unitOfWork.ExecuteAsync(async () =>
             {
-                log.Update(startLogTime: started, endLogTime: DateTime.Now, sequenceNumber: LogNumber, parameters: string.Join(", ", rules.Select(r => r.Check)),
-                    userId: currentUser.UserId, computer: Environment.MachineName, closeReason: Completed);
+                var log = MaintenanceLogs.Create(MaintenanceOperation.FixData, started, currentUser.UserId, string.Join(", ", rules.Select(r => r.Check)));
+                foreach (var (rule, problems) in fixedProblems)
+                    AddItems(log, rule, problems);
                 await logs.AddAsync(log, ct);
                 return true;
             }, ct);
@@ -107,14 +105,17 @@ public sealed class DataCheckService(
 
     private static void AddItems(MaintenanceLog log, DataCheckRule rule, List<DataProblem> problems)
     {
-        // رقما الحسابات والفواتير كما يكتبهما الأصل
-        var type = rule.Subject switch { Subject.Account => 0x10017000, Subject.Bill => 0x10010000, _ => 0 };
-        foreach (var problem in problems)
+        var type = rule.Subject switch
         {
-            var item = new MaintenanceLogItem();
-            item.Update(severity: Corrected, logTime: DateTime.Now, errorSourceId1: problem.Id, errorSourceType1: type, notes: $"{rule.Check}: {problem.Name}");
-            log.AddItem(item);
-        }
+            Subject.Account => MaintenanceLogs.AccountSource,
+            Subject.Bill => MaintenanceLogs.BillSource,
+            Subject.CostCenter => MaintenanceLogs.CostCenterSource,
+            Subject.Material => MaintenanceLogs.MaterialSource,
+            Subject.Store => MaintenanceLogs.StoreSource,
+            _ => 0
+        };
+        foreach (var problem in problems)
+            log.Add(MaintenanceSeverity.Corrected, problem.Id, type, $"{rule.Check.ToText()}: {problem.Name}");
     }
 
     // ── البحث ────────────────────────────────────────────────────────────────

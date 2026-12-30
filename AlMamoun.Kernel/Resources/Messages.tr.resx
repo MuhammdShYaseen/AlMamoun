@@ -2383,4 +2383,64 @@
   <data name="CardNoLongerUnused" xml:space="preserve">
     <value>Kart kullanımda veya bakiyesi var.</value>
   </data>
+  <data name="MaintenanceOperation_ReindexDatabase" xml:space="preserve">
+    <value>Veritabanını yeniden dizinleme</value>
+  </data>
+  <data name="MaintenanceOperation_RenumberBills" xml:space="preserve">
+    <value>Faturaları yeniden numaralandırma</value>
+  </data>
+  <data name="MaintenanceOperation_RebuildStock" xml:space="preserve">
+    <value>Faturaları yeniden işleme</value>
+  </data>
+  <data name="MaintenanceOperation_RebuildBalances" xml:space="preserve">
+    <value>Bakiyeleri yeniden hesaplama</value>
+  </data>
+  <data name="MaintenanceOperation_GenerateRates" xml:space="preserve">
+    <value>Döviz kurlarını oluşturma</value>
+  </data>
+  <data name="MaintenanceOperation_RepriceBills" xml:space="preserve">
+    <value>Faturaları yeniden fiyatlandırma</value>
+  </data>
+  <data name="MaintenanceOperation_Renumber" xml:space="preserve">
+    <value>Belgeleri yeniden numaralandırma</value>
+  </data>
+  <data name="MaintenanceOperation_CollectBills" xml:space="preserve">
+    <value>Faturaları birleştirme</value>
+  </data>
+  <data name="MaintenanceOperation_CarryMaterialAges" xml:space="preserve">
+    <value>Malzeme yaşlarını aktarma</value>
+  </data>
+  <data name="MaintenanceOperation_FixData" xml:space="preserve">
+    <value>Verileri düzeltme</value>
+  </data>
+  <data name="MaintenanceOperation_RegenerateEntries" xml:space="preserve">
+    <value>Kayıtları yeniden oluşturma</value>
+  </data>
+  <data name="MaintenanceOperation_MoveMovements" xml:space="preserve">
+    <value>Kart hareketlerini taşıma</value>
+  </data>
+  <data name="MaintenanceOperation_DeleteCards" xml:space="preserve">
+    <value>Kullanılmayan kartları silme</value>
+  </data>
+  <data name="MaintenanceOperation_ChangeCodes" xml:space="preserve">
+    <value>Kart kodlarını değiştirme</value>
+  </data>
+  <data name="MaintenanceOperation_DeleteLogs" xml:space="preserve">
+    <value>Bakım günlüğünü silme</value>
+  </data>
+  <data name="MaintenanceSeverity_None" xml:space="preserve">
+    <value>Belirtilmemiş</value>
+  </data>
+  <data name="MaintenanceSeverity_Changed" xml:space="preserve">
+    <value>Değişiklik</value>
+  </data>
+  <data name="MaintenanceSeverity_Corrected" xml:space="preserve">
+    <value>Düzeltme</value>
+  </data>
+  <data name="MaintenanceSeverity_Problem" xml:space="preserve">
+    <value>Düzeltilmemiş sorun</value>
+  </data>
+  <data name="MaintenanceOperationUnknown" xml:space="preserve">
+    <value>İşlem {0}</value>
+  </data>
 </root>

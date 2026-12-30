@@ -2383,4 +2383,64 @@
   <data name="CardNoLongerUnused" xml:space="preserve">
     <value>البطاقة مستعملة أو لها رصيد.</value>
   </data>
+  <data name="MaintenanceOperation_ReindexDatabase" xml:space="preserve">
+    <value>إعادة فهرسة القاعدة</value>
+  </data>
+  <data name="MaintenanceOperation_RenumberBills" xml:space="preserve">
+    <value>إعادة ترقيم الفواتير</value>
+  </data>
+  <data name="MaintenanceOperation_RebuildStock" xml:space="preserve">
+    <value>إعادة ترحيل الفواتير</value>
+  </data>
+  <data name="MaintenanceOperation_RebuildBalances" xml:space="preserve">
+    <value>إعادة حساب الأرصدة</value>
+  </data>
+  <data name="MaintenanceOperation_GenerateRates" xml:space="preserve">
+    <value>توليد أسعار العملات</value>
+  </data>
+  <data name="MaintenanceOperation_RepriceBills" xml:space="preserve">
+    <value>إعادة تسعير الفواتير</value>
+  </data>
+  <data name="MaintenanceOperation_Renumber" xml:space="preserve">
+    <value>إعادة ترقيم المستندات</value>
+  </data>
+  <data name="MaintenanceOperation_CollectBills" xml:space="preserve">
+    <value>تجميع الفواتير</value>
+  </data>
+  <data name="MaintenanceOperation_CarryMaterialAges" xml:space="preserve">
+    <value>نقل أعمار المواد</value>
+  </data>
+  <data name="MaintenanceOperation_FixData" xml:space="preserve">
+    <value>تصحيح البيانات</value>
+  </data>
+  <data name="MaintenanceOperation_RegenerateEntries" xml:space="preserve">
+    <value>إعادة توليد القيود</value>
+  </data>
+  <data name="MaintenanceOperation_MoveMovements" xml:space="preserve">
+    <value>نقل حركات بطاقة</value>
+  </data>
+  <data name="MaintenanceOperation_DeleteCards" xml:space="preserve">
+    <value>حذف البطاقات غير المستعملة</value>
+  </data>
+  <data name="MaintenanceOperation_ChangeCodes" xml:space="preserve">
+    <value>إعادة ترميز البطاقات</value>
+  </data>
+  <data name="MaintenanceOperation_DeleteLogs" xml:space="preserve">
+    <value>حذف سجل الصيانة</value>
+  </data>
+  <data name="MaintenanceSeverity_None" xml:space="preserve">
+    <value>غير محدد</value>
+  </data>
+  <data name="MaintenanceSeverity_Changed" xml:space="preserve">
+    <value>تغيير</value>
+  </data>
+  <data name="MaintenanceSeverity_Corrected" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="MaintenanceSeverity_Problem" xml:space="preserve">
+    <value>مشكلة لم تُصحّح</value>
+  </data>
+  <data name="MaintenanceOperationUnknown" xml:space="preserve">
+    <value>عملية رقم {0}</value>
+  </data>
 </root>

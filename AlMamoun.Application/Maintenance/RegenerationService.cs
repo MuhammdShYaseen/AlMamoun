@@ -64,12 +64,12 @@ public sealed class RegenerationService(
         {
             var started = DateTime.Now;
             var result = await stock.ApplyAsync(resetsUnmovedPrices, ct);
-            var log = MaintenanceLogs.Create(MaintenanceLogs.RebuildStock, started, currentUser.UserId);
+            var log = MaintenanceLogs.Create(MaintenanceOperation.RebuildStock, started, currentUser.UserId);
             foreach (var d in result.Materials)
-                log.Add(MaintenanceLogs.Corrected, d.MaterialId, MaintenanceLogs.MaterialSource, string.Create(CultureInfo.InvariantCulture,
+                log.Add(MaintenanceSeverity.Corrected, d.MaterialId, MaintenanceLogs.MaterialSource, string.Create(CultureInfo.InvariantCulture,
                     $"{d.Code}-{d.Name} qty {d.Quantity}:{d.StoredQuantity} avgPrice {d.AveragePrice}:{d.StoredAveragePrice}"));
             foreach (var s in result.Shortages)
-                log.Add(MaintenanceLogs.Problem, s.BillId, MaintenanceLogs.BillSource, string.Create(CultureInfo.InvariantCulture, $"Neg out Quantity:{s.Quantity} {s.MaterialName}"));
+                log.Add(MaintenanceSeverity.Problem, s.BillId, MaintenanceLogs.BillSource, string.Create(CultureInfo.InvariantCulture, $"Neg out Quantity:{s.Quantity} {s.MaterialName}"));
             await logs.AddAsync(log, ct);
             return result;
         }, ct);
@@ -151,7 +151,7 @@ public sealed class RegenerationService(
         if (count > 0)
             await unitOfWork.ExecuteAsync(async () =>
             {
-                await logs.AddAsync(MaintenanceLogs.Create(MaintenanceLogs.RegenerateEntries, started, currentUser.UserId, $"{sourceType}: {count}"), ct);
+                await logs.AddAsync(MaintenanceLogs.Create(MaintenanceOperation.RegenerateEntries, started, currentUser.UserId, $"{sourceType}: {count}"), ct);
                 return true;
             }, ct);
         return new RegenerationResult(count, skipped, Distinct(warnings));
@@ -232,10 +232,10 @@ public sealed class RegenerationService(
             var warnings = await billService.InOrderAsync(changed.Select<Bill, Func<Task<IReadOnlyList<DomainWarning>>>>(b =>
                 () => billService.RefreshEntryAsync(b, types[b.BillTypeId], ct)), ct);
 
-            var log = MaintenanceLogs.Create(MaintenanceLogs.RepriceBills, started, currentUser.UserId, string.Create(CultureInfo.InvariantCulture,
+            var log = MaintenanceLogs.Create(MaintenanceOperation.RepriceBills, started, currentUser.UserId, string.Create(CultureInfo.InvariantCulture,
                 $"FromDate:{request.From:yyyy-MM-dd} ToDate:{request.To:yyyy-MM-dd} PriceType:{(request.UsesPeriodAverage ? "PeriodAverage" : request.PriceType)} Percent:{request.Percent}"));
             foreach (var bill in changed)
-                log.Add(MaintenanceLogs.Changed, bill.Id, MaintenanceLogs.BillSource, $"{typeNames.GetValueOrDefault(bill.BillTypeId)}:{bill.Number}");
+                log.Add(MaintenanceSeverity.Changed, bill.Id, MaintenanceLogs.BillSource, $"{typeNames.GetValueOrDefault(bill.BillTypeId)}:{bill.Number}");
             await logs.AddAsync(log, ct);
             return new BillRepricingResult(changed.Count, changed.Sum(b => prices[b.Id].Count), rebuilt, skipped, Distinct(warnings));
         }, ct);

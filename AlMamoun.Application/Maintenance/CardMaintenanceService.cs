@@ -151,9 +151,9 @@ public sealed class CardMaintenanceService(
     {
         if (changes.Count == 0)
             return;
-        var log = MaintenanceLogs.Create(MaintenanceLogs.ChangeCodes, started, currentUser.UserId);
+        var log = MaintenanceLogs.Create(MaintenanceOperation.ChangeCodes, started, currentUser.UserId);
         foreach (var change in changes)
-            log.Add(MaintenanceLogs.Changed, change.Id, 0, $"{change.Name}: {change.OldCode} -> {change.NewCode}");
+            log.Add(MaintenanceSeverity.Changed, change.Id, 0, $"{change.Name}: {change.OldCode} -> {change.NewCode}");
         await logs.AddAsync(log, ct);
     }
 
@@ -210,9 +210,9 @@ public sealed class CardMaintenanceService(
         if (deleted.Count > 0)
             await unitOfWork.ExecuteAsync(async () =>
             {
-                var log = MaintenanceLogs.Create(MaintenanceLogs.DeleteCards, started, currentUser.UserId, string.Join(", ", request.Kinds.Distinct()));
+                var log = MaintenanceLogs.Create(MaintenanceOperation.DeleteCards, started, currentUser.UserId, string.Join(", ", request.Kinds.Distinct()));
                 foreach (var card in deleted)
-                    log.Add(MaintenanceLogs.Changed, card.Id, 0, $"{card.Kind}: {card.Code} - {card.Name}");
+                    log.Add(MaintenanceSeverity.Changed, card.Id, 0, $"{card.Kind}: {card.Code} - {card.Name}");
                 await logs.AddAsync(log, ct);
                 return true;
             }, ct);
