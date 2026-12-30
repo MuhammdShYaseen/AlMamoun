@@ -29,7 +29,12 @@ public sealed class LedgerReportService(
     public async Task<LedgerReport> GetLedgerAsync(Guid accountId, LedgerFilter filter, CancellationToken ct = default)
     {
         var tree = await trees.LoadAsync(ct);
-        var places = tree.Walk(accountId);
+        return await GetLedgerAsync(tree, tree.Walk(accountId), filter, ct);
+    }
+
+    /// <summary>دفتر حسابات محددة بترتيبها.</summary>
+    internal async Task<LedgerReport> GetLedgerAsync(AccountTree tree, List<AccountPlace> places, LedgerFilter filter, CancellationToken ct)
+    {
         var ids = places.ConvertAll(p => p.Card.Id);
         var convert = await currencies.ConverterAsync(filter.CurrencyId, ct);
         var starts = await StartsAsync(ids, filter, ct);
@@ -57,7 +62,7 @@ public sealed class LedgerReportService(
             built = Merge(built, l => l.EntryId == Guid.Empty ? l : (l.AccountId, l.EntryId, l.Date, l.CurrencyId, l.CurrencyRate, l.ContraAccountId, l.CostCenterId, l.Class),
                 keepsEntry: true);
 
-        var previous = await PreviousAsync(accountId, ids, starts, filter, convert, ct);
+        var previous = await PreviousAsync(ids, starts, filter, convert, ct);
         var own = built.ToLookup(l => l.AccountId);
         var totals = places.ToDictionary(p => p.Card.Id, p => (Previous: previous.GetValueOrDefault(p.Card.Id), Debit: own[p.Card.Id].Sum(l => l.Debit), Credit: own[p.Card.Id].Sum(l => l.Credit)));
         var (before, debit, credit) = (totals.Values.Sum(t => t.Previous), totals.Values.Sum(t => t.Debit), totals.Values.Sum(t => t.Credit));
@@ -94,7 +99,7 @@ public sealed class LedgerReportService(
 
     /// <summary>رصيد كل حساب قبل بدايته، وقبل أول تاريخ ترحيل إذا طُلب.</summary>
     private async Task<Dictionary<Guid, decimal>> PreviousAsync(
-        Guid accountId, List<Guid> ids, Dictionary<Guid, DateTime> starts, LedgerFilter f, Func<decimal, Guid, decimal, DateTime, decimal> convert, CancellationToken ct)
+        List<Guid> ids, Dictionary<Guid, DateTime> starts, LedgerFilter f, Func<decimal, Guid, decimal, DateTime, decimal> convert, CancellationToken ct)
     {
         if (starts.Count == 0 && f.PostedFrom is null)
             return [];

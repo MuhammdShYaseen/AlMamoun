@@ -8,6 +8,8 @@ public sealed record DebtAgeFilter
     /// <summary>المركز وما تحته.</summary>
     public Guid? CostCenterId { get; init; }
     public Guid? BranchId { get; init; }
+    /// <summary>أنماط المستندات التي تدخل في الحساب، ديوناً ودفعات. القيود اليدوية نمطها 00000000-0000-0000-0000-000000000000.</summary>
+    public IReadOnlyList<Guid>? TypeIds { get; init; }
     public bool CustomersOnly { get; init; }
     /// <summary>شرط زبائن محفوظ. معه لا تظهر إلا حسابات الزبائن.</summary>
     public Guid? CustomerConditionId { get; init; }

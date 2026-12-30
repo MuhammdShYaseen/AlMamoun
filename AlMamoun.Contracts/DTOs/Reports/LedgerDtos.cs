@@ -1,7 +1,7 @@
 ﻿namespace AlMamoun.Contracts.DTOs.Reports;
 
 /// <summary>دفتر الأستاذ.</summary>
-public sealed record LedgerFilter : EntryReportFilter
+public record LedgerFilter : EntryReportFilter
 {
     /// <summary>الحسابات التي فوق هذا المستوى فقط. 1 للحساب المطلوب وحده، و 0 لكل ما تحته.</summary>
     public int MaxLevel { get; init; }

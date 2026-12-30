@@ -7,6 +7,7 @@ internal sealed class StockSum
 {
     private decimal _quantity, _bonus, _quantity2, _quantity3, _value, _discount, _extra, _vat, _cost;
     private int _moves;
+    private readonly HashSet<Guid> _bills = [];
 
     public decimal Moved => _quantity + _bonus;
 
@@ -24,9 +25,10 @@ internal sealed class StockSum
         if (!l.IsInput)
             _cost += l.Cost;
         _moves++;
+        _bills.Add(l.BillId);
     }
 
-    public StockTotals ToTotals() => new(_quantity, _bonus, _quantity2, _quantity3, _value, _discount, _extra, _vat, _cost, _moves);
+    public StockTotals ToTotals() => new(_quantity, _bonus, _quantity2, _quantity3, _value, _discount, _extra, _vat, _cost, _moves, _bills.Count);
 }
 
 /// <summary>سطر تقرير أثناء الحساب: ما قبل المدة، وما دخل وخرج في كل فترة.</summary>
@@ -42,7 +44,7 @@ internal sealed class StockBucket(StockKey[] keys, StockLine first, int periods)
     public decimal Opening, OpeningValue, Quantity, Quantity2, Quantity3, Value, SoldQuantity;
     /// <summary>بالوحدة الأولى، لتوزيعها على وحدات المادة.</summary>
     public decimal FirstUnitQuantity;
-    public DateTime? FirstPurchase, LastSale;
+    public DateTime? FirstPurchase, LastSale, LastMove;
     public HashSet<Guid> MaterialIds { get; } = [];
 
     /// <param name="period">رقم الفترة، أو -1 لما قبل المدة.</param>
@@ -67,6 +69,7 @@ internal sealed class StockBucket(StockKey[] keys, StockLine first, int periods)
         }
         (l.IsInput ? In : Out)[period].Add(l, factor);
         (l.IsInput ? AllIn : AllOut).Add(l, factor);
+        LastMove = LastMove is { } latest && latest > l.Date ? latest : l.Date;
         if (l.IsSale)
         {
             SoldQuantity += l.Quantity / factor;

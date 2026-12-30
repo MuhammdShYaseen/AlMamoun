@@ -31,8 +31,10 @@ public sealed class DebtAgeService(
     {
         var until = (filter.Until ?? DateTime.Today).Date;
         var next = until.AddDays(1);
-        var lines = entries.Query().AsNoTracking().Where(e => e.IsPosted && (filter.BranchId == null || e.BranchId == filter.BranchId))
-            .SelectMany(e => e.Lines, (e, l) => new { EntryId = e.Id, EntryNumber = e.Number, Line = l })
+        var selectedEntries = entries.Query().AsNoTracking().Where(e => e.IsPosted && (filter.BranchId == null || e.BranchId == filter.BranchId));
+        if (filter.TypeIds is { Count: > 0 } typeIds)
+            selectedEntries = selectedEntries.Where(e => typeIds.Contains(e.JournalEntryTypeId));
+        var lines = selectedEntries.SelectMany(e => e.Lines, (e, l) => new { EntryId = e.Id, EntryNumber = e.Number, Line = l })
             .Where(x => x.Line.Date < next && (x.Line.Debit > 0 || x.Line.Credit > 0));
         if (filter.AccountId is { } accountId)
         {

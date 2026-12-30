@@ -25,6 +25,7 @@ internal sealed record StockLine
     public Guid BranchId { get; init; }
     public Guid CustomerId { get; init; }
     public string CustomerName { get; init; } = "";
+    public Guid CustomerAccountId { get; init; }
     public PaymentMethod PaymentMethod { get; init; }
     public long SalesmanNumber { get; init; }
     public long VendorNumber { get; init; }
@@ -34,6 +35,8 @@ internal sealed record StockLine
     public int SortFlag { get; init; }
     public bool IsInput { get; init; }
     public bool AffectsProfit { get; init; }
+    /// <summary>من فاتورة بضاعة أول المدة.</summary>
+    public bool IsOpening { get; init; }
     public DateTime ExpireDate { get; init; } = Entity.NoDate;
 
     public decimal Quantity { get; init; }
@@ -122,8 +125,8 @@ public sealed class StockLines(
         var found = await rows.Select(r => new
         {
             r.Item, r.Bill.Id, r.Bill.Number, r.Bill.Date, r.Bill.Notes, r.Bill.IsPosted, r.Bill.StoreId, r.Bill.CostCenterId, r.Bill.BranchId, r.Bill.CustomerId,
-            r.Bill.CustomerName, r.Bill.PaymentMethod, r.Bill.SalesmanNumber, r.Bill.VendorNumber, r.Bill.Total, r.Bill.CurrencyId, r.Bill.CurrencyRate,
-            Discount = r.Bill.Adjustments.Sum(a => a.Discount), Extra = r.Bill.Adjustments.Sum(a => a.Extra), TypeId = r.Type.Id, r.Type.Group, r.Type.Kind, r.Type.SortFlag,
+            r.Bill.CustomerName, r.Bill.CustomerAccountId, r.Bill.PaymentMethod, r.Bill.SalesmanNumber, r.Bill.VendorNumber, r.Bill.Total, r.Bill.CurrencyId, r.Bill.CurrencyRate,
+            Discount = r.Bill.Adjustments.Sum(a => a.Discount), Extra = r.Bill.Adjustments.Sum(a => a.Extra), TypeId = r.Type.Id, r.Type.Group, r.Type.Kind, r.Type.SortFlag, r.Type.SortNumber,
             r.Type.IsInput, r.Type.AffectsProfit, r.Type.VatSystem, r.Type.DiscountAffectsProfit, r.Type.ExtraAffectsProfit
         }).AsNoTracking().ToListAsync(ct);
 
@@ -144,8 +147,9 @@ public sealed class StockLines(
             {
                 Card = card, Item = i, BillId = r.Id, BillNumber = r.Number, Date = r.Date, BillNotes = r.Notes, IsPosted = r.IsPosted,
                 StoreId = i.StoreId == Guid.Empty ? r.StoreId : i.StoreId, CostCenterId = i.CostCenterId == Guid.Empty ? r.CostCenterId : i.CostCenterId,
-                BranchId = r.BranchId, CustomerId = r.CustomerId, CustomerName = r.CustomerName, PaymentMethod = r.PaymentMethod, SalesmanNumber = r.SalesmanNumber,
+                BranchId = r.BranchId, CustomerId = r.CustomerId, CustomerName = r.CustomerName, CustomerAccountId = r.CustomerAccountId, PaymentMethod = r.PaymentMethod, SalesmanNumber = r.SalesmanNumber,
                 VendorNumber = r.VendorNumber, TypeId = r.TypeId, Group = r.Group, Kind = r.Kind, SortFlag = r.SortFlag, IsInput = r.IsInput, AffectsProfit = r.AffectsProfit,
+                IsOpening = r.Group == BillTypeGroup.System && r.SortNumber == 1,
                 ExpireDate = card.HasExpireDate ? i.ExpireDate : Entity.NoDate, Quantity = i.Quantity, Bonus = i.BonusQuantity,
                 Quantity2 = InUnit(card, MaterialUnit.Second, i.Quantity, i.Quantity2), Quantity3 = InUnit(card, MaterialUnit.Third, i.Quantity, i.Quantity3),
                 BilledFactor = billed, BasePrice = i.UnitPrice(card) * inReport, UnitPrice = i.UnitPrice(card) * (r.VatSystem == VatSystem.Included ? 1 + i.VatRatio / 100 : 1) * inReport,

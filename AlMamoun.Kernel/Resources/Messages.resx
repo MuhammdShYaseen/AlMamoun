@@ -2134,4 +2134,16 @@
   <data name="EntryPosting_Unposted" xml:space="preserve">
     <value>Not posted</value>
   </data>
+  <data name="RoundingStepNotPositive" xml:space="preserve">
+    <value>The rounding amount must be greater than zero.</value>
+  </data>
+  <data name="RoundingEmpty" xml:space="preserve">
+    <value>No balances need to be rounded under these conditions.</value>
+  </data>
+  <data name="NoteRounding" xml:space="preserve">
+    <value>Balance rounding</value>
+  </data>
+  <data name="NoteBalanceSettlement" xml:space="preserve">
+    <value>Settlement of small balances</value>
+  </data>
 </root>

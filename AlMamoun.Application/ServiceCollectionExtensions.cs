@@ -109,7 +109,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaterialRecostService, MaterialRecostService>();
         services.AddScoped<IChequeService>(p => p.GetRequiredService<ChequeService>());
         services.AddScoped<IReportService, ReportService>();
-        services.AddScoped<ILedgerReportService, LedgerReportService>();
+        services.AddScoped<ILedgerReportService>(p => p.GetRequiredService<LedgerReportService>());
         services.AddScoped<IAccountReportService, AccountReportService>();
         services.AddScoped<IStatementReportService, StatementReportService>();
         services.AddScoped<IFinalAccountReportService, FinalAccountReportService>();
@@ -118,6 +118,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaterialListReportService, MaterialListReportService>();
         services.AddScoped<ISalesReportService, SalesReportService>();
         services.AddScoped<IBillReportService, BillReportService>();
+        services.AddScoped<ICustomerReportService, CustomerReportService>();
+        services.AddScoped<ICustomerStatementService, CustomerStatementService>();
+        services.AddScoped<IAccountRoundingService, AccountRoundingService>();
+        services.AddScoped<IMaterialAgeService, MaterialAgeService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IOptionService, OptionService>();
 
@@ -134,6 +138,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CurrencyService>();
         services.AddScoped<BillService>();
         services.AddScoped<ChequeService>();
+        services.AddScoped<LedgerReportService>();
+        services.AddScoped<ReportCustomers>();
         services.AddScoped<BillCopyService>();
         services.AddScoped<StoreTransferService>();
         services.AddScoped<BillTypeService>();

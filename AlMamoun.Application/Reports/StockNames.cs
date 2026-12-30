@@ -21,8 +21,18 @@ public sealed class StockNames(
 {
     internal sealed record Card(Guid Id, string Code, string Name, Guid ParentId);
 
+    /// <summary>الأبعاد التي قيمتها من بطاقة الزبون.</summary>
+    internal static readonly IReadOnlyDictionary<StockDimension, CustomerField> CustomerFields = new Dictionary<StockDimension, CustomerField>
+    {
+        [StockDimension.CustomerCountry] = CustomerField.Country, [StockDimension.CustomerCity] = CustomerField.City, [StockDimension.CustomerArea] = CustomerField.Area,
+        [StockDimension.CustomerStreet] = CustomerField.Street, [StockDimension.CustomerAddress] = CustomerField.Address,
+        [StockDimension.CustomerNationality] = CustomerField.Nationality, [StockDimension.CustomerJob] = CustomerField.Job,
+        [StockDimension.CustomerJobCategory] = CustomerField.JobCategory, [StockDimension.CustomerDiscountRatio] = CustomerField.DiscountRatio,
+        [StockDimension.CustomerNotes] = CustomerField.Notes
+    };
+
     /// <summary>الأبعاد التي قيمتها من بطاقة المادة وحدها.</summary>
-    internal static bool IsOfMaterial(StockDimension d) => d is StockDimension.Material or StockDimension.MaterialGroup or >= StockDimension.MaterialName;
+    internal static bool IsOfMaterial(StockDimension d) => d is StockDimension.Material or StockDimension.MaterialGroup or (>= StockDimension.MaterialName and <= StockDimension.Provenance);
 
     internal static bool IsTree(StockDimension d) =>
         d is StockDimension.MaterialGroup or StockDimension.Store or StockDimension.CostCenter or StockDimension.Branch or StockDimension.CustomerAccount;
@@ -58,13 +68,15 @@ public sealed class StockNames(
         // حساب الزبون من بطاقته
         if (cards.ContainsKey(StockDimension.CustomerAccount) && !cards.ContainsKey(StockDimension.Customer))
             cards[StockDimension.Customer] = await LoadAsync(StockDimension.Customer, ct);
-        return new StockKeys(dimensions, cards, rollUp);
+        var owners = dimensions.Exists(CustomerFields.ContainsKey) ? await customers.Query().AsNoTracking().ToDictionaryAsync(c => c.Id, ct) : [];
+        return new StockKeys(dimensions, cards, owners, rollUp);
     }
 }
 
 /// <summary>مفاتيح أقلام في تقرير واحد.</summary>
 internal sealed class StockKeys(
-    List<StockDimension> dimensions, IReadOnlyDictionary<StockDimension, IReadOnlyDictionary<Guid, StockNames.Card>> cards, bool rollUp)
+    List<StockDimension> dimensions, IReadOnlyDictionary<StockDimension, IReadOnlyDictionary<Guid, StockNames.Card>> cards, IReadOnlyDictionary<Guid, Customer> owners,
+    bool rollUp)
 {
     private readonly Dictionary<(StockDimension, Guid, string), StockKey> _known = [];
 
@@ -136,7 +148,8 @@ internal sealed class StockKeys(
         StockDimension.Color => Text(d, l.Card.Color),
         StockDimension.Model => Text(d, l.Card.Model),
         StockDimension.Quality => Text(d, l.Card.Quality),
-        _ => Text(d, l.Card.Provenance)
+        StockDimension.Provenance => Text(d, l.Card.Provenance),
+        _ => Text(d, owners.GetValueOrDefault(l.CustomerId)?.TextOf(StockNames.CustomerFields[d]))
     };
 
     /// <summary>وحدة السطر، إذا كانت لكل أقلامه وحدة واحدة.</summary>

@@ -37,5 +37,17 @@ public enum StockDimension
     Color = 27,
     Model = 28,
     Quality = 29,
-    Provenance = 30
+    Provenance = 30,
+
+    // من بطاقة الزبون
+    CustomerCountry = 40,
+    CustomerCity = 41,
+    CustomerArea = 42,
+    CustomerStreet = 43,
+    CustomerAddress = 44,
+    CustomerNationality = 45,
+    CustomerJob = 46,
+    CustomerJobCategory = 47,
+    CustomerDiscountRatio = 48,
+    CustomerNotes = 49
 }

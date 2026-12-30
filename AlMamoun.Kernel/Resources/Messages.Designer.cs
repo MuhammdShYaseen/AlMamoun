@@ -4994,5 +4994,29 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("EntryPosting_Unposted", resourceCulture);
             }
         }
+
+        public static string RoundingStepNotPositive {
+            get {
+                return ResourceManager.GetString("RoundingStepNotPositive", resourceCulture);
+            }
+        }
+
+        public static string RoundingEmpty {
+            get {
+                return ResourceManager.GetString("RoundingEmpty", resourceCulture);
+            }
+        }
+
+        public static string NoteRounding {
+            get {
+                return ResourceManager.GetString("NoteRounding", resourceCulture);
+            }
+        }
+
+        public static string NoteBalanceSettlement {
+            get {
+                return ResourceManager.GetString("NoteBalanceSettlement", resourceCulture);
+            }
+        }
     }
 }

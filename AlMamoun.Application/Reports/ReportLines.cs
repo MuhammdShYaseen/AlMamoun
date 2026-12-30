@@ -65,13 +65,7 @@ public sealed class ReportLines(
             foreach (var link in await sources.Query().AsNoTracking().Where(s => ids.Contains(s.JournalEntryId)).ToListAsync(ct))
                 links.TryAdd(link.JournalEntryId, link);
 
-        var names = new Dictionary<Guid, string>();
-        foreach (var t in await billTypes.Query().Select(t => new { t.Id, t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation }).ToListAsync(ct))
-            names[t.Id] = Short(t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation);
-        foreach (var t in await voucherTypes.Query().Select(t => new { t.Id, t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation }).ToListAsync(ct))
-            names[t.Id] = Short(t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation);
-        var chequeNames = (await chequeTypes.Query().Select(t => new { t.Id, t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation }).ToListAsync(ct))
-            .ToDictionary(t => t.Id, t => Short(t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation));
+        var (names, chequeNames) = await TypeNamesAsync(ct);
         var chequeNumbers = new Dictionary<Guid, string>();
         var chequeTypeIds = chequeNames.Keys.ToHashSet();
         foreach (var ids in rows.Where(r => chequeTypeIds.Contains(r.TypeId) && links.ContainsKey(r.EntryId)).Select(r => links[r.EntryId].SourceId).Distinct().Chunk(Chunk))
@@ -89,6 +83,18 @@ public sealed class ReportLines(
             result[r.EntryId] = new EntryOrigin(link?.SourceType ?? JournalEntrySourceType.None, link?.SourceId ?? Guid.Empty, link?.SourceNumber ?? 0, name);
         }
         return result;
+    }
+
+    /// <summary>أسماء الأنماط المختصرة: الفواتير والسندات، ثم الأوراق المالية.</summary>
+    internal async Task<(Dictionary<Guid, string> Documents, Dictionary<Guid, string> Cheques)> TypeNamesAsync(CancellationToken ct)
+    {
+        var names = new Dictionary<Guid, string>();
+        foreach (var t in await billTypes.Query().Select(t => new { t.Id, t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation }).ToListAsync(ct))
+            names[t.Id] = Short(t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation);
+        foreach (var t in await voucherTypes.Query().Select(t => new { t.Id, t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation }).ToListAsync(ct))
+            names[t.Id] = Short(t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation);
+        return (names, (await chequeTypes.Query().Select(t => new { t.Id, t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation }).ToListAsync(ct))
+            .ToDictionary(t => t.Id, t => Short(t.Name, t.LatinName, t.Abbreviation, t.LatinAbbreviation)));
     }
 
     private static string Short(string name, string latinName, string abbreviation, string latinAbbreviation) =>

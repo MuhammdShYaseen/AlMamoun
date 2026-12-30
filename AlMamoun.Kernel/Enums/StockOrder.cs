@@ -10,5 +10,7 @@ public enum StockOrder
     /// <summary>الأكثر أقلاماً في الفواتير.</summary>
     Moves = 2,
     /// <summary>الأكبر قيمة بعد الحسم والإضافة.</summary>
-    Value = 3
+    Value = 3,
+    /// <summary>الأكثر فواتير.</summary>
+    Bills = 4
 }

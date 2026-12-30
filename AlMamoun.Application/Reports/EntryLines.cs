@@ -25,6 +25,10 @@ internal sealed class EntryRow
 /// <summary>مجموع أسطر متشابهة في كل ما يلزم لتحويل عملتها. المبالغ بالعملة الأساسية.</summary>
 internal sealed record LineSum(Guid AccountId, Guid CostCenterId, string Class, Guid CurrencyId, decimal Rate, DateTime Date, decimal Debit, decimal Credit);
 
+/// <summary>آخر حركات حساب بعملة التقرير.</summary>
+/// <param name="Payment">آخر دائن من سند.</param>
+internal sealed record LastMovements(LastMovement? Debit, LastMovement? Credit, LastMovement? Payment);
+
 /// <summary>أسطر القيود التي تحقق شروط التقرير. المصدر: fnExtended_En_Fixed_Src و prcGetEntriesList.</summary>
 public sealed class EntryLines(
     IRepository<JournalEntry> entries,
@@ -102,6 +106,43 @@ public sealed class EntryLines(
                 && !matched.Contains(s.SourceId)));
         }
         return selected;
+    }
+
+    /// <summary>المدة وأول تاريخ ترحيل، اللذان لا يطبقهما SelectAsync.</summary>
+    /// <param name="withPrevious">يبقى ما قبل المدة.</param>
+    internal static IQueryable<EntryRow> Within(IQueryable<EntryRow> rows, EntryReportFilter f, bool withPrevious = false)
+    {
+        if (f.To is { } to)
+        {
+            var end = NextDay(to);
+            rows = rows.Where(r => r.Line.Date < end);
+        }
+        if (!withPrevious && f.From is { } from)
+        {
+            var start = from.Date;
+            rows = rows.Where(r => r.Line.Date >= start);
+        }
+        if (f.PostedFrom is { } postedFrom)
+            rows = rows.Where(r => !r.IsPosted || r.PostedDate >= postedFrom);
+        return rows;
+    }
+
+    /// <summary>آخر حركات كل حساب، أو كل مركز كلفة على الحساب. المصدر: repGetLastDebit و repGetLastCredit و repGetLastPay.</summary>
+    internal async Task<Dictionary<(Guid AccountId, Guid CostCenterId), LastMovements>> LastAsync(
+        IQueryable<EntryRow> rows, Func<decimal, Guid, decimal, DateTime, decimal> convert, CancellationToken ct, bool perCostCenter = false)
+    {
+        var vouchersOnly = sources.Query().Where(s => s.SourceType == JournalEntrySourceType.PaymentVoucher).Select(s => s.JournalEntryId);
+        var all = await rows.Select(r => new { r.Line, r.EntryNumber, r.EntryNotes, IsVoucher = vouchersOnly.Contains(r.EntryId) }).ToListAsync(ct);
+        return all.GroupBy(r => (r.Line.AccountId, perCostCenter ? r.Line.CostCenterId : Guid.Empty)).ToDictionary(g => g.Key, g =>
+        {
+            var sorted = g.OrderByDescending(r => r.Line.Date).ThenByDescending(r => r.EntryNumber).ThenByDescending(r => r.Line.Number).ToList();
+            var (debit, credit, payment) = (sorted.Find(r => r.Line.Debit > 0), sorted.Find(r => r.Line.Credit > 0), sorted.Find(r => r.Line.Credit > 0 && r.IsVoucher));
+            return new LastMovements(debit is null ? null : ToLast(debit.Line, debit.EntryNotes), credit is null ? null : ToLast(credit.Line, credit.EntryNotes),
+                payment is null ? null : ToLast(payment.Line, payment.EntryNotes));
+        });
+
+        LastMovement ToLast(JournalEntryLine l, string entryNotes) =>
+            new(l.Date, convert(l.Debit + l.Credit, l.CurrencyId, l.CurrencyRate, l.Date), l.Notes.Length > 0 ? l.Notes : entryNotes);
     }
 
     internal static async Task<List<LineSum>> SumAsync(IQueryable<EntryRow> rows, CancellationToken ct) =>

@@ -2134,4 +2134,16 @@
   <data name="EntryPosting_Unposted" xml:space="preserve">
     <value>İşlenmemiş</value>
   </data>
+  <data name="RoundingStepNotPositive" xml:space="preserve">
+    <value>Yuvarlama tutarı sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="RoundingEmpty" xml:space="preserve">
+    <value>Bu koşullarda yuvarlanacak bakiye yok.</value>
+  </data>
+  <data name="NoteRounding" xml:space="preserve">
+    <value>Bakiye yuvarlama</value>
+  </data>
+  <data name="NoteBalanceSettlement" xml:space="preserve">
+    <value>Küçük bakiyelerin kapatılması</value>
+  </data>
 </root>

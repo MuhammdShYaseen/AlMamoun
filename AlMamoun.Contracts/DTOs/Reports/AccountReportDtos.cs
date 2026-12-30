@@ -50,7 +50,7 @@ public sealed record AccountBalancesFilter : EntryReportFilter
     public decimal? FixedRate { get; init; }
 }
 
-public sealed record LastMovement(DateTime Date, decimal Amount);
+public sealed record LastMovement(DateTime Date, decimal Amount, string Notes = "");
 
 /// <summary>أرصدة حساب. أرقام الأب مجموع ما تحته: رصيده المدين مجموع أرصدتهم المدينة، والدائن كذلك.</summary>
 public sealed record AccountBalanceRow

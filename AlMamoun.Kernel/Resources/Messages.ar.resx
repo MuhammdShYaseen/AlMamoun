@@ -2134,4 +2134,16 @@
   <data name="EntryPosting_Unposted" xml:space="preserve">
     <value>غير مرحّلة</value>
   </data>
+  <data name="RoundingStepNotPositive" xml:space="preserve">
+    <value>يجب أن يكون مبلغ التقريب أكبر من صفر.</value>
+  </data>
+  <data name="RoundingEmpty" xml:space="preserve">
+    <value>لا أرصدة تحتاج إلى تقريب ضمن هذه الشروط.</value>
+  </data>
+  <data name="NoteRounding" xml:space="preserve">
+    <value>تقريب الأرصدة</value>
+  </data>
+  <data name="NoteBalanceSettlement" xml:space="preserve">
+    <value>تصفير الأرصدة الصغيرة</value>
+  </data>
 </root>

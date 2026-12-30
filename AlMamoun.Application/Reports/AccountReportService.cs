@@ -16,7 +16,6 @@ namespace AlMamoun.Application.Reports;
 /// </summary>
 public sealed class AccountReportService(
     IRepository<JournalEntry> entries,
-    IRepository<JournalEntrySource> sources,
     IRepository<BalanceSheetSection> sections,
     IRepository<Customer> customers,
     IRepository<CostCenter> costCenters,
@@ -83,7 +82,7 @@ public sealed class AccountReportService(
         foreach (var place in Enumerable.Reverse(places).Where(p => p.ParentId != Guid.Empty))
             totals[place.ParentId].Add(totals[place.Card.Id]);
 
-        var last = f.WithLastMovements ? await LastMovementsAsync(rows, f, wanted, convert, ct) : [];
+        var last = f.WithLastMovements ? await lines.LastAsync(rows, convert, ct) : [];
         var limitDate = f.To ?? DateTime.Today;
         var leavesOnly = f.LeavesOnly || f.Side != BalanceSide.Both || f.OverLimitOnly;
         var result = new List<AccountBalanceRow>();
@@ -119,7 +118,7 @@ public sealed class AccountReportService(
         {
             var c = place.Card;
             decimal? limit = place.IsLeaf && c.LimitSide != BalanceLimitSide.None ? currencyConvert(c.Limit, c.CurrencyId, c.CurrencyRate, limitDate) : null;
-            var moved = last.GetValueOrDefault(c.Id);
+            var moved = last.GetValueOrDefault((c.Id, Guid.Empty));
             return new AccountBalanceRow
             {
                 AccountId = c.Id, Code = c.Code, Name = c.Name, ParentId = place.ParentId, Level = place.Level, Type = c.Type, IsLeaf = place.IsLeaf, Class = lineClass,
@@ -211,28 +210,6 @@ public sealed class AccountReportService(
         foreach (var t in result.Values)
             t.Settle();
         return result;
-    }
-
-    private sealed record LastMovements(LastMovement? Debit, LastMovement? Credit, LastMovement? Payment);
-
-    /// <summary>آخر الحركات في المدة كلها، والرصيد السابق منها.</summary>
-    private async Task<Dictionary<Guid, LastMovements>> LastMovementsAsync(
-        IQueryable<EntryRow> rows, AccountBalancesFilter f, Dictionary<Guid, AccountCard> wanted, Func<decimal, Guid, decimal, DateTime, decimal> convert, CancellationToken ct)
-    {
-        var vouchers = sources.Query().Where(s => s.SourceType == JournalEntrySourceType.PaymentVoucher).Select(s => s.JournalEntryId);
-        var all = await rows.Select(r => new
-        {
-            r.Line.AccountId, r.Line.Date, r.EntryNumber, r.Line.Number, r.Line.Debit, r.Line.Credit, r.Line.CurrencyId, r.Line.CurrencyRate, IsVoucher = vouchers.Contains(r.EntryId)
-        }).ToListAsync(ct);
-        return all.Where(l => wanted.ContainsKey(l.AccountId)).GroupBy(l => l.AccountId).ToDictionary(g => g.Key, g =>
-        {
-            var sorted = g.OrderByDescending(l => l.Date).ThenByDescending(l => l.EntryNumber).ThenByDescending(l => l.Number).ToList();
-            var (debit, credit, payment) = (sorted.Find(l => l.Debit > 0), sorted.Find(l => l.Credit > 0), sorted.Find(l => l.Credit > 0 && l.IsVoucher));
-            return new LastMovements(
-                debit is null ? null : new LastMovement(debit.Date, convert(debit.Debit, debit.CurrencyId, debit.CurrencyRate, debit.Date)),
-                credit is null ? null : new LastMovement(credit.Date, convert(credit.Credit, credit.CurrencyId, credit.CurrencyRate, credit.Date)),
-                payment is null ? null : new LastMovement(payment.Date, convert(payment.Credit, payment.CurrencyId, payment.CurrencyRate, payment.Date)));
-        });
     }
 
     // ── الحركة حسب الفترات ───────────────────────────────────────────────────

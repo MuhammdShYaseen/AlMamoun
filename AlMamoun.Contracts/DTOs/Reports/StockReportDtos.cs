@@ -14,8 +14,9 @@ public sealed record StockKey(StockDimension Dimension, Guid Id, string Code, st
 /// <param name="Discount">حسم الأقلام وحصتها من حسم الفاتورة.</param>
 /// <param name="Cost">كلفة ما خرج بالسعر الوسطي عند ترحيله.</param>
 /// <param name="Moves">عدد الأقلام.</param>
+/// <param name="Bills">عدد الفواتير.</param>
 public sealed record StockTotals(
-    decimal Quantity, decimal Bonus, decimal Quantity2, decimal Quantity3, decimal Value, decimal Discount, decimal Extra, decimal Vat, decimal Cost, int Moves)
+    decimal Quantity, decimal Bonus, decimal Quantity2, decimal Quantity3, decimal Value, decimal Discount, decimal Extra, decimal Vat, decimal Cost, int Moves, int Bills)
 {
     public decimal Moved => Quantity + Bonus;
     public decimal Net => Value - Discount + Extra;
@@ -75,6 +76,8 @@ public sealed record StockMovementFilter : StockReportFilter
     /// <summary>إذا أُرسل حُسبت قيمة صافي الحركة بهذا السعر.</summary>
     public InventoryPriceMethod? Method { get; init; }
     public StockOrder Order { get; init; }
+    /// <summary>كيف يُجمع الإدخال والإخراج في Order؟</summary>
+    public StockFlow Flow { get; init; }
     /// <summary>أول الأسطر فقط. 0 لكلها.</summary>
     public int Top { get; init; }
     /// <summary>المواد التي لم تتحرك أيضاً. يصلح إذا كانت الأبعاد من بطاقة المادة وحدها.</summary>
@@ -90,9 +93,10 @@ public sealed record StockCell(StockTotals In, StockTotals Out, decimal Balance)
 /// <param name="Percent">نصيبه من مجموع الأسطر حسب Order، أو null مع Code.</param>
 /// <param name="FirstPurchase">أول شراء في المدة.</param>
 /// <param name="LastSale">آخر بيع فيها.</param>
+/// <param name="LastMove">آخر حركة فيها من أي نوع.</param>
 public sealed record StockMovementRow(
     IReadOnlyList<StockKey> Keys, string Unit, decimal Opening, IReadOnlyList<StockCell> Cells, StockTotals In, StockTotals Out, decimal Balance,
-    decimal? PricedValue, decimal? Percent, DateTime? FirstPurchase, DateTime? LastSale);
+    decimal? PricedValue, decimal? Percent, DateTime? FirstPurchase, DateTime? LastSale, DateTime? LastMove);
 
 public sealed record StockMovementReport(IReadOnlyList<MovementPeriod> Periods, IReadOnlyList<StockMovementRow> Rows, StockTotals In, StockTotals Out);
 

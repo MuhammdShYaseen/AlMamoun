@@ -113,6 +113,21 @@ public class Cheque : AggregateRoot, IBranchDocument
         or ChequeState.Endorsed or ChequeState.UnderCollection or ChequeState.UnderDiscounting or ChequeState.Discounted
         ? Value - CollectedValue : 0;
 
+    /// <summary>حالات الورقة التي لم تنته، في تقارير الزبائن. المصدر: repCPS و repSummaryDueCusts.</summary>
+    /// <param name="endorsedAreReceived">المظهّرة تُعد مقبوضة، ولو لم يقبضها من ظُهّرت إليه بعد.</param>
+    /// <param name="discountedAreReceived">المخصومة تُعد مقبوضة.</param>
+    public static List<ChequeState> PendingStates(bool endorsedAreReceived, bool discountedAreReceived, bool withUndelivered)
+    {
+        List<ChequeState> states = [ChequeState.Pending, ChequeState.PartiallySettled, ChequeState.UnderCollection, ChequeState.UnderDiscounting];
+        if (!endorsedAreReceived)
+            states.Add(ChequeState.Endorsed);
+        if (!discountedAreReceived)
+            states.Add(ChequeState.Discounted);
+        if (withUndelivered)
+            states.Add(ChequeState.Undelivered);
+        return states;
+    }
+
     /// <summary>الدفعات التي غطت كامل القيمة تُبقي الحالة PartiallySettled. المصدر: fnGetChequesByState.</summary>
     public bool IsClosed => State is ChequeState.Settled or ChequeState.Collected
         or ChequeState.SettledByEndorsement or ChequeState.SettledByDiscounting

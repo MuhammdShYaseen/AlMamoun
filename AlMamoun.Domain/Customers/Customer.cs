@@ -67,6 +67,21 @@ public class Customer : AggregateRoot
     public Guid CostCenterId { get; private set; }  // CostGUID
     public string Head { get; private set; } = string.Empty;
 
+    /// <summary>قيمة حقل تُجمع حسبه التقارير.</summary>
+    public string TextOf(CustomerField field) => field switch
+    {
+        CustomerField.Country => Country,
+        CustomerField.City => City,
+        CustomerField.Area => Area,
+        CustomerField.Street => Street,
+        CustomerField.Address => Address,
+        CustomerField.Nationality => Nationality,
+        CustomerField.Job => Job,
+        CustomerField.JobCategory => JobCategory,
+        CustomerField.DiscountRatio => DiscountRatio == 0 ? "" : DiscountRatio.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture),
+        _ => Notes
+    };
+
     private Customer() { }
 
     public Customer(string customerName, Guid accountId)

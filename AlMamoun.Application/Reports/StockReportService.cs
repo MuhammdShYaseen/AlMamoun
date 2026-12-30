@@ -9,7 +9,7 @@ namespace AlMamoun.Application.Reports;
 /// <summary>
 /// جرد المواد وحركتها الإجمالية. المصدر: prcCallPricesProcs2 و prcCalcQnt_mt2 و prcCallQnt و prcCallVrtInvPricesProcs و repStockAnalyzer و repStockCompare،
 /// و prcCallCalcInOutMtMove و rep_GroupMoveByBType و repMtMonthlyMove و repTotalMatMoveMonthly و repAnnualProuductsTrialBalance و repStoreMoveAndCostCenter
-/// و repMatMaxMove و repMatMoveByUnits، و repMatOverflow و repInOutMatTerms و repMatNoMove و repNegativeOut و repCheckStock و GetMatDetails.
+/// و repMatMaxMove و repMatMoveByUnits، و repCustMaxMove و repCustMoveByBill و repCustomerMonthlyMove و repMatMoveByCust، و repMatOverflow و repInOutMatTerms و repMatNoMove و repNegativeOut و repCheckStock و GetMatDetails.
 /// </summary>
 public sealed class StockReportService(
     IRepository<Option> options,
@@ -73,27 +73,34 @@ public sealed class StockReportService(
             (l.IsInput ? total.In : total.Out).Add(l, StockLines.FactorOf(f.Unit, l));
 
         var (allIn, allOut) = (total.In.ToTotals(), total.Out.ToTotals());
-        var whole = Weight(f.Order, allIn, allOut);
+        var whole = Weight(f, allIn, allOut);
         var rows = buckets.ConvertAll(b =>
         {
             var (goodsIn, goodsOut) = (b.AllIn.ToTotals(), b.AllOut.ToTotals());
             var balance = b.Opening;
             var cells = b.In.Zip(b.Out, (i, o) => new StockCell(i.ToTotals(), o.ToTotals(), balance += i.Moved - o.Moved)).ToList();
             return new StockMovementRow(b.Keys, UnitName(f.Unit, keys, b), b.Opening, cells, goodsIn, goodsOut, balance, f.Method is null ? null : b.Value - b.OpeningValue,
-                f.Order == StockOrder.Code ? null : whole == 0 ? 0 : Weight(f.Order, goodsIn, goodsOut) / whole * 100, b.FirstPurchase, b.LastSale);
+                f.Order == StockOrder.Code ? null : whole == 0 ? 0 : Weight(f, goodsIn, goodsOut) / whole * 100, b.FirstPurchase, b.LastSale, b.LastMove);
         });
         if (f.Order != StockOrder.Code)
-            rows = [.. rows.OrderByDescending(r => Weight(f.Order, r.In, r.Out))];
+            rows = [.. rows.OrderByDescending(r => Weight(f, r.In, r.Out))];
         return new StockMovementReport([.. periods.Select((p, i) => new MovementPeriod(i + 1, p.Start, p.End))], f.Top > 0 ? [.. rows.Take(f.Top)] : rows, allIn, allOut);
     }
 
-    private static decimal Weight(StockOrder order, StockTotals goodsIn, StockTotals goodsOut) => order switch
+    private static decimal Weight(StockMovementFilter f, StockTotals goodsIn, StockTotals goodsOut)
     {
-        StockOrder.Quantity => goodsIn.Moved + goodsOut.Moved,
-        StockOrder.Moves => goodsIn.Moves + goodsOut.Moves,
-        StockOrder.Value => goodsIn.Net + goodsOut.Net,
-        _ => 0
-    };
+        var (into, outOf) = (Of(goodsIn), Of(goodsOut));
+        return f.Flow switch { StockFlow.In => into - outOf, StockFlow.Out => outOf - into, _ => into + outOf };
+
+        decimal Of(StockTotals t) => f.Order switch
+        {
+            StockOrder.Quantity => t.Moved,
+            StockOrder.Moves => t.Moves,
+            StockOrder.Value => t.Net,
+            StockOrder.Bills => t.Bills,
+            _ => 0
+        };
+    }
 
     private async Task<List<DatePeriod>> PeriodsAsync(StockMovementFilter f, DateTime? from, DateTime to, CancellationToken ct)
     {
