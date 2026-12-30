@@ -21,6 +21,12 @@ public enum StockDimension
     ExpireDate = 13,
     /// <summary>الوحدة المكتوبة في القلم.</summary>
     BilledUnit = 14,
+    /// <summary>حساب الزبون. مع تجميع الآباء تظهر شجرة الحسابات.</summary>
+    CustomerAccount = 15,
+    /// <summary>يوم الفاتورة</summary>
+    Day = 16,
+    /// <summary>شهرها</summary>
+    Month = 17,
     MaterialName = 20,
     MaterialLatinName = 21,
     Specification = 22,

@@ -3,7 +3,7 @@
 /// <summary>قيمة بُعد في سطر، مثل مستودع أو لون.</summary>
 /// <param name="Id">Guid.Empty لما ليس بطاقة، مثل اللون والفئة.</param>
 /// <param name="Name">فارغ للأقلام التي بلا قيمة في هذا البعد.</param>
-/// <param name="ParentId">أبوه: للمادة مجموعتها.</param>
+/// <param name="ParentId">أبوه: للمادة مجموعتها، وللزبون حسابه.</param>
 /// <param name="Level">مستواه في شجرته من الصفر.</param>
 public sealed record StockKey(StockDimension Dimension, Guid Id, string Code, string Name, Guid ParentId, int Level);
 

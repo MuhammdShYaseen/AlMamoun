@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
+using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Branches;
@@ -15,6 +16,7 @@ public sealed class StockNames(
     IRepository<Branch> branches,
     IRepository<BillType> billTypes,
     IRepository<Customer> customers,
+    IRepository<Account> accounts,
     IRepository<MaterialGroup> groups)
 {
     internal sealed record Card(Guid Id, string Code, string Name, Guid ParentId);
@@ -23,7 +25,7 @@ public sealed class StockNames(
     internal static bool IsOfMaterial(StockDimension d) => d is StockDimension.Material or StockDimension.MaterialGroup or >= StockDimension.MaterialName;
 
     internal static bool IsTree(StockDimension d) =>
-        d is StockDimension.MaterialGroup or StockDimension.Store or StockDimension.CostCenter or StockDimension.Branch;
+        d is StockDimension.MaterialGroup or StockDimension.Store or StockDimension.CostCenter or StockDimension.Branch or StockDimension.CustomerAccount;
 
     internal async Task<IReadOnlyDictionary<Guid, Card>> LoadAsync(StockDimension dimension, CancellationToken ct) => dimension switch
     {
@@ -37,8 +39,10 @@ public sealed class StockNames(
             b => new Card(b.Id, b.Code, LocalName.Of(b.Name, b.LatinName), b.ParentId)),
         StockDimension.BillType => ById(await billTypes.Query().Select(t => new { t.Id, t.Abbreviation, t.LatinAbbreviation, t.Name, t.LatinName }).ToListAsync(ct),
             t => new Card(t.Id, LocalName.Of(t.Abbreviation, t.LatinAbbreviation), LocalName.Of(t.Name, t.LatinName), Guid.Empty)),
-        StockDimension.Customer => ById(await customers.Query().Select(c => new { c.Id, c.CustomerName, c.LatinName }).ToListAsync(ct),
-            c => new Card(c.Id, "", LocalName.Of(c.CustomerName, c.LatinName), Guid.Empty)),
+        StockDimension.Customer => ById(await customers.Query().Select(c => new { c.Id, c.CustomerName, c.LatinName, c.AccountId }).ToListAsync(ct),
+            c => new Card(c.Id, "", LocalName.Of(c.CustomerName, c.LatinName), c.AccountId)),
+        StockDimension.CustomerAccount => ById(await accounts.Query().Select(a => new { a.Id, a.Code, a.Name, a.LatinName, a.ParentId }).ToListAsync(ct),
+            a => new Card(a.Id, a.Code, LocalName.Of(a.Name, a.LatinName), a.ParentId)),
         _ => new Dictionary<Guid, Card>()
     };
 
@@ -51,6 +55,9 @@ public sealed class StockNames(
         var cards = new Dictionary<StockDimension, IReadOnlyDictionary<Guid, Card>>();
         foreach (var d in dimensions)
             cards[d] = await LoadAsync(d, ct);
+        // حساب الزبون من بطاقته
+        if (cards.ContainsKey(StockDimension.CustomerAccount) && !cards.ContainsKey(StockDimension.Customer))
+            cards[StockDimension.Customer] = await LoadAsync(StockDimension.Customer, ct);
         return new StockKeys(dimensions, cards, rollUp);
     }
 }
@@ -108,6 +115,9 @@ internal sealed class StockKeys(
         StockDimension.Branch => CardKey(d, l.BranchId),
         StockDimension.BillType => CardKey(d, l.TypeId),
         StockDimension.Customer => l.CustomerId == Guid.Empty ? Text(d, l.CustomerName) : CardKey(d, l.CustomerId),
+        StockDimension.CustomerAccount => CardKey(d, cards[StockDimension.Customer].GetValueOrDefault(l.CustomerId)?.ParentId ?? Guid.Empty),
+        StockDimension.Day => Text(d, l.Date.ToString("yyyy-MM-dd")),
+        StockDimension.Month => Text(d, l.Date.ToString("yyyy-MM")),
         StockDimension.BillKind => l.IsTransfer ? Value(d, l.Group) : Value(d, l.Kind),
         StockDimension.PaymentMethod => Value(d, l.PaymentMethod),
         StockDimension.Posting => Value(d, l.IsPosted ? EntryPosting.Posted : EntryPosting.Unposted),
@@ -128,6 +138,9 @@ internal sealed class StockKeys(
         StockDimension.Quality => Text(d, l.Card.Quality),
         _ => Text(d, l.Card.Provenance)
     };
+
+    /// <summary>وحدة السطر، إذا كانت لكل أقلامه وحدة واحدة.</summary>
+    public string UnitName(ReportUnit unit, StockLine first) => !HasMaterial || unit == ReportUnit.Billed ? "" : first.Card.UnitName(StockLines.UnitOf(unit, first.Card));
 
     internal static string NameOf(Material card) => LocalName.Of(card.Name, card.LatinName);
 

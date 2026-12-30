@@ -72,6 +72,10 @@ public sealed record BillRequest
     public Guid? CurrencyId { get; init; }
     public decimal? CurrencyRate { get; init; }
     public string? Notes { get; init; }
+    /// <summary>رقم المندوب. في التعديل: null يبقيه كما هو.</summary>
+    public long? VendorNumber { get; init; }
+    /// <summary>رقم البائع. في التعديل: null يبقيه كما هو.</summary>
+    public long? SalesmanNumber { get; init; }
     /// <summary>نسب توزيع خاصة بهذه الفاتورة، إذا كان أحد حساباتها أو مركز كلفتها توزيعياً ويسمح بتغيير نسبه. في التعديل: null تُبقي النسب كما هي.</summary>
     public IReadOnlyList<DocumentDistribution>? Distributions { get; init; }
     /// <summary>قيم الحقول الإضافية. في التعديل: الحقل الذي لا يُرسل يبقى كما هو.</summary>
@@ -107,7 +111,8 @@ public sealed record BillResponse(
     decimal Total, decimal TotalDiscount, decimal TotalExtra, decimal Vat, decimal NetTotal, decimal FirstPayment,
     decimal Profits, bool IsPosted, bool HasEntry, string Notes,
     IReadOnlyList<BillItemResponse> Items, IReadOnlyList<BillAdjustmentResponse> Adjustments,
-    IReadOnlyList<DocumentDistribution> Distributions, Guid BranchId, IReadOnlyList<CustomFieldValueResponse> CustomFields, DateTime? DueDate);
+    IReadOnlyList<DocumentDistribution> Distributions, Guid BranchId, IReadOnlyList<CustomFieldValueResponse> CustomFields, DateTime? DueDate,
+    long VendorNumber, long SalesmanNumber);
 
 public sealed record BillSummary(
     Guid Id, int Number, DateTime Date, Guid BillTypeId, Guid CustomerId, string CustomerName, PaymentMethod PaymentMethod,

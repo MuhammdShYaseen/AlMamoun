@@ -387,6 +387,14 @@ public class BillType : AggregateRoot, IBranchCard
         AffectsProfit = DiscountAffectsProfit = ExtraAffectsProfit = false;
     }
 
+    /// <summary>هل يسجّل قيد فواتير النمط أقلامها على هذا الحساب؟</summary>
+    public bool Records(CheckedAccount account) => !NoEntry && account switch
+    {
+        CheckedAccount.Cost => ContinuousInventory,
+        CheckedAccount.Bonus => DefaultBonusPrice > EntryPriceSource.None || ConsideredGiftsOfSales,
+        _ => true
+    };
+
     /// <summary>أحد نمطي مناقلة بين مستودعين.</summary>
     public bool IsTransfer => Group is BillTypeGroup.TransferInput or BillTypeGroup.TransferOutput;
 

@@ -257,8 +257,7 @@ public sealed class StockReportService(
             yield return new StockLine { Card = card };
     }
 
-    private static string UnitName(ReportUnit unit, StockKeys keys, StockBucket bucket) =>
-        !keys.HasMaterial || unit == ReportUnit.Billed ? "" : bucket.First.Card.UnitName(StockLines.UnitOf(unit, bucket.First.Card));
+    private static string UnitName(ReportUnit unit, StockKeys keys, StockBucket bucket) => keys.UnitName(unit, bucket.First);
 
     internal static string LineUnit(ReportUnit unit, StockLine l) =>
         l.Card.UnitName(unit == ReportUnit.Billed ? l.Item?.Unit ?? MaterialUnit.First : StockLines.UnitOf(unit, l.Card));

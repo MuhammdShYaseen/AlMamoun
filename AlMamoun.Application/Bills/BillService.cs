@@ -95,7 +95,7 @@ public sealed class BillService(
                 new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
             await distributions.GetAsync(id, DistributionFields, ct), b.BranchId,
             await customFields.GetAsync(CustomFieldTarget.Bill, id, ct, type.Id),
-            (await billTerms.FindAsync(PaymentTermOwner.Bill, id, ct))?.DueDate);
+            (await billTerms.FindAsync(PaymentTermOwner.Bill, id, ct))?.DueDate, b.VendorNumber, b.SalesmanNumber);
     }
 
     // المصدر: GetBillList و prcFindBills و repRelatedBills
@@ -470,7 +470,7 @@ public sealed class BillService(
             paymentMethod: request.PaymentMethod, firstPayment: request.FirstPayment * rate,
             firstPaymentAccountId: request.FirstPaymentAccountId ?? Guid.Empty, storeId: storeId,
             costCenterId: request.CostCenterId ?? type.DefaultCostCenterId, currencyId: currencyId, currencyRate: rate,
-            notes: request.Notes ?? "");
+            notes: request.Notes ?? "", vendorNumber: request.VendorNumber, salesmanNumber: request.SalesmanNumber);
         await mainCards.EnsureCostCentersAllowedAsync(request.Items.Select(i => i.CostCenterId ?? Guid.Empty).Append(bill.CostCenterId), ct);
 
         var items = new List<(BillItem Item, BillItemRequest Request)>();

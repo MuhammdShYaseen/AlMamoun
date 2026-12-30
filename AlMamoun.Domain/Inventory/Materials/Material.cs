@@ -1,4 +1,5 @@
-﻿using AlMamoun.Domain.Inventory.Costing;
+﻿using System.Globalization;
+using AlMamoun.Domain.Inventory.Costing;
 
 namespace AlMamoun.Domain.Inventory.Materials;
 
@@ -385,6 +386,28 @@ public class Material : CardEntity, IBranchCard
             _ => unit switch { MaterialUnit.Second => MaxPrice2, MaterialUnit.Third => MaxPrice3, _ => MaxPrice }
         };
         return basis * (1 + value / 100);
+    }
+
+    /// <summary>
+    /// وزن الوحدة الأولى عند توزيع مبلغ على المواد: 1 للكمية، أو الرقم المكتوب في حقل نصي من البطاقة، أو صفر إذا لم يكن رقماً.
+    /// </summary>
+    public decimal ApportionFactor(CostApportionment method)
+    {
+        var text = method switch
+        {
+            CostApportionment.Quantity => "1",
+            CostApportionment.Dimensions => Dimensions,
+            CostApportionment.Origin => Origin,
+            CostApportionment.Position => Position,
+            CostApportionment.Company => Company,
+            CostApportionment.Color => Color,
+            CostApportionment.Provenance => Provenance,
+            CostApportionment.Quality => Quality,
+            CostApportionment.Model => Model,
+            _ => ""
+        };
+        return decimal.TryParse(text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite | NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture, out var number) ? number : 0;
     }
 
     public void EnsureCanDelete(bool isUsed) =>

@@ -29,7 +29,7 @@ public sealed class MaterialMoveReportService(
     private const int Chunk = 1000;
 
     /// <summary>أسماء البطاقات التي ترد في الأقلام.</summary>
-    private sealed record Names(
+    internal sealed record Names(
         IReadOnlyDictionary<Guid, StockNames.Card> Types, IReadOnlyDictionary<Guid, StockNames.Card> Stores, IReadOnlyDictionary<Guid, StockNames.Card> Centers,
         IReadOnlyDictionary<Guid, StockNames.Card> Branches);
 
@@ -183,14 +183,16 @@ public sealed class MaterialMoveReportService(
 
     // ── المشترك ──────────────────────────────────────────────────────────────
 
-    private async Task<Names> NamesAsync(CancellationToken ct) => new(
+    private Task<Names> NamesAsync(CancellationToken ct) => NamesAsync(names, ct);
+
+    internal static async Task<Names> NamesAsync(StockNames names, CancellationToken ct) => new(
         await names.LoadAsync(StockDimension.BillType, ct), await names.LoadAsync(StockDimension.Store, ct), await names.LoadAsync(StockDimension.CostCenter, ct),
         await names.LoadAsync(StockDimension.Branch, ct));
 
-    private static IEnumerable<StockLine> InOrder(IEnumerable<StockLine> lines) =>
+    internal static IEnumerable<StockLine> InOrder(IEnumerable<StockLine> lines) =>
         lines.OrderBy(l => l.Date).ThenBy(l => l.SortFlag).ThenBy(l => l.BillNumber).ThenByDescending(l => !l.IsInput && l.IsTransfer).ThenBy(l => l.Item!.Number);
 
-    private static MaterialMoveRow ToRow(StockLine l, ReportUnit unit, Names names)
+    internal static MaterialMoveRow ToRow(StockLine l, ReportUnit unit, Names names)
     {
         var (i, factor) = (l.Item!, StockLines.FactorOf(unit, l));
         return new MaterialMoveRow

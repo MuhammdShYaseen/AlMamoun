@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using AlMamoun.Domain.Billing.Bills;
+﻿using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Inventory.Materials;
 
 namespace AlMamoun.Domain.Billing.LettersOfCredit;
@@ -58,20 +57,6 @@ public class LetterOfCreditField : Entity
     private decimal WeightOf(BillItem item, Material material) => item.Price == 0 ? 0 : Method switch
     {
         CostApportionment.Value => item.Price * item.QuantityInUnit(material),
-        CostApportionment.Quantity => item.Quantity,
-        CostApportionment.Dimensions => item.Quantity * NumberIn(material.Dimensions),
-        CostApportionment.Origin => item.Quantity * NumberIn(material.Origin),
-        CostApportionment.Position => item.Quantity * NumberIn(material.Position),
-        CostApportionment.Company => item.Quantity * NumberIn(material.Company),
-        CostApportionment.Color => item.Quantity * NumberIn(material.Color),
-        CostApportionment.Provenance => item.Quantity * NumberIn(material.Provenance),
-        CostApportionment.Quality => item.Quantity * NumberIn(material.Quality),
-        CostApportionment.Model => item.Quantity * NumberIn(material.Model),
-        _ => 0
+        _ => item.Quantity * material.ApportionFactor(Method)
     };
-
-    /// <summary>الرقم المكتوب في حقل نصي من بطاقة المادة، أو صفر إذا لم يكن رقماً.</summary>
-    private static decimal NumberIn(string text) =>
-        decimal.TryParse(text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite | NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture, out var number) ? number : 0;
 }

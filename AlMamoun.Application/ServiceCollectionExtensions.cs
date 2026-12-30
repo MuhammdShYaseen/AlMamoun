@@ -116,6 +116,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStockReportService, StockReportService>();
         services.AddScoped<IMaterialMoveReportService, MaterialMoveReportService>();
         services.AddScoped<IMaterialListReportService, MaterialListReportService>();
+        services.AddScoped<ISalesReportService, SalesReportService>();
+        services.AddScoped<IBillReportService, BillReportService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IOptionService, OptionService>();
 

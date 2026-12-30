@@ -73,6 +73,18 @@ public sealed class BillEntryGenerator(
         return work.Build(entryNumber);
     }
 
+    /// <summary>الحسابات التي يُسجّل عليها قلم، لمطابقة القيد. المصدر: repBillEntriesMoveByPrice.</summary>
+    public Guid AccountOf(CheckedAccount account, BillItem item, Bill bill, BillType type)
+    {
+        var row = ToRow(item, bill, type, null, Guid.Empty);
+        return account switch
+        {
+            CheckedAccount.Cost => row.CostAccount,
+            CheckedAccount.Bonus => row.BonusAccount,
+            _ => row.MaterialAccount
+        };
+    }
+
     // ── الأقلام ──────────────────────────────────────────────────────────────
 
     private static void AddItems(Work w, List<Row> rows)
