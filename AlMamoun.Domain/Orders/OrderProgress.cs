@@ -28,6 +28,7 @@ public sealed class OrderProgress
     }
 
     private readonly OrderStateFlow _flow;
+    private readonly HashSet<Guid> _completing;
 
     public IReadOnlyList<Line> Lines { get; }
 
@@ -40,6 +41,7 @@ public sealed class OrderProgress
         Bill order, OrderStateFlow flow, IEnumerable<OrderItemMovement> movements, Func<Guid, OrderState?> stateOf, IEnumerable<BillItem> childItems)
     {
         _flow = flow;
+        _completing = [];
         Lines = [.. order.Items.OrderBy(i => i.Number).Select(i => new Line(i))];
         var lineOf = Lines.ToDictionary(l => l.Item.Id);
         foreach (var movement in movements)
@@ -47,6 +49,8 @@ public sealed class OrderProgress
             if (!lineOf.TryGetValue(movement.OrderItemId, out var line))
                 continue;
             line.Quantities[movement.OrderStateId] = line.InState(movement.OrderStateId) + movement.Quantity;
+            if (stateOf(movement.OrderStateId) is { CountsAsCompleted: true } completing)
+                _completing.Add(completing.Id);
             line.BonusPosted += movement.BonusPostedQuantity;
             line.LastNumber = Math.Max(line.LastNumber, movement.Number);
             if (movement.BillId != Guid.Empty && stateOf(movement.OrderStateId)?.Operation == OrderStateOperation.Bill)
@@ -74,6 +78,18 @@ public sealed class OrderProgress
 
     /// <summary>ما وصل من القلم إلى الحالة الأخيرة.</summary>
     public decimal Achieved(Line line) => _flow.Final is { } final ? line.InState(final.Id) : 0;
+
+    /// <summary>
+    /// ما أُنجز من القلم: الموجود في الحالة الأخيرة وفي كل حالة تُعدّ كميتها منجزة. تقارير الأصل تجمع ما دخل هذه الحالات، فتعدّ الكمية التي تمر باثنتين منها مرتين.
+    /// </summary>
+    public decimal Fulfilled(Line line) =>
+        line.ByState.Where(s => IsCompleting(s.Key)).Sum(s => s.Value);
+
+    /// <summary>ما بقي على هذه الطلبية نفسها، دون ما انتقل إلى طلبيات مقسّمة منها.</summary>
+    public decimal Remaining(Line line) => Math.Max(0, line.Item.Quantity - line.Divided - Fulfilled(line));
+
+    /// <summary>هل تُعدّ الكمية منجزة حين تصل إلى هذه الحالة؟ النمط ذو الحالة الواحدة لا تُنجز طلبياته من تلقاء نفسها.</summary>
+    public bool IsCompleting(Guid stateId) => _completing.Contains(stateId) || (stateId == _flow.Final?.Id && stateId != _flow.Initial?.Id);
 
     /// <summary>هل نُقلت أي كمية من الحالة الأولى؟ المصدر: fnOrderIsAnyItemPosted.</summary>
     public bool IsMoved => Lines.Any(l => l.LastNumber > 0);

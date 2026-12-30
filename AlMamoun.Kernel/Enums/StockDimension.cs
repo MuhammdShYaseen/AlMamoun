@@ -27,6 +27,8 @@ public enum StockDimension
     Day = 16,
     /// <summary>شهرها</summary>
     Month = 17,
+    /// <summary>الفاتورة نفسها، أو الطلبية في تقارير الطلبيات.</summary>
+    Bill = 18,
     MaterialName = 20,
     MaterialLatinName = 21,
     Specification = 22,

@@ -65,6 +65,9 @@ public sealed class StockNames(
         var cards = new Dictionary<StockDimension, IReadOnlyDictionary<Guid, Card>>();
         foreach (var d in dimensions)
             cards[d] = await LoadAsync(d, ct);
+        // اسم الفاتورة من نمطها
+        if (cards.ContainsKey(StockDimension.Bill) && !cards.ContainsKey(StockDimension.BillType))
+            cards[StockDimension.BillType] = await LoadAsync(StockDimension.BillType, ct);
         // حساب الزبون من بطاقته
         if (cards.ContainsKey(StockDimension.CustomerAccount) && !cards.ContainsKey(StockDimension.Customer))
             cards[StockDimension.Customer] = await LoadAsync(StockDimension.Customer, ct);
@@ -130,6 +133,8 @@ internal sealed class StockKeys(
         StockDimension.CustomerAccount => CardKey(d, cards[StockDimension.Customer].GetValueOrDefault(l.CustomerId)?.ParentId ?? Guid.Empty),
         StockDimension.Day => Text(d, l.Date.ToString("yyyy-MM-dd")),
         StockDimension.Month => Text(d, l.Date.ToString("yyyy-MM")),
+        StockDimension.Bill => Known(d, l.BillId, "", () =>
+            new StockKey(d, l.BillId, l.BillNumber.ToString(), $"{cards[StockDimension.BillType].GetValueOrDefault(l.TypeId)?.Name}: {l.BillNumber}", l.TypeId, 0)),
         StockDimension.BillKind => l.IsTransfer ? Value(d, l.Group) : Value(d, l.Kind),
         StockDimension.PaymentMethod => Value(d, l.PaymentMethod),
         StockDimension.Posting => Value(d, l.IsPosted ? EntryPosting.Posted : EntryPosting.Unposted),
@@ -190,10 +195,13 @@ internal sealed class StockKeys(
             var index = i;
             ordered = rollUp && StockNames.IsTree(dimensions[i])
                 ? ordered.ThenBy(r => PathOf(keysOf(r)[index]), StringComparer.Ordinal)
-                : ordered.ThenBy(r => keysOf(r)[index].Code, StringComparer.Ordinal).ThenBy(r => keysOf(r)[index].Name, StringComparer.Ordinal);
+                : ordered.ThenBy(r => OrderOf(keysOf(r)[index]), StringComparer.Ordinal).ThenBy(r => keysOf(r)[index].Name, StringComparer.Ordinal);
         }
         return ordered;
     }
+
+    /// <summary>أرقام الفواتير تُرتّب أعداداً لا نصوصاً.</summary>
+    private static string OrderOf(StockKey key) => key.Dimension == StockDimension.Bill ? key.Code.PadLeft(10) : key.Code;
 
     private string PathOf(StockKey key)
     {

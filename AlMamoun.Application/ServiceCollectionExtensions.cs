@@ -120,6 +120,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillReportService, BillReportService>();
         services.AddScoped<ICustomerReportService, CustomerReportService>();
         services.AddScoped<IChequeReportService, ChequeReportService>();
+        services.AddScoped<IOrderReportService, OrderReportService>();
+        services.AddScoped<IOrderMaterialReportService, OrderMaterialReportService>();
         services.AddScoped<ICustomerStatementService, CustomerStatementService>();
         services.AddScoped<IAccountRoundingService, AccountRoundingService>();
         services.AddScoped<IMaterialAgeService, MaterialAgeService>();
@@ -141,6 +143,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ChequeService>();
         services.AddScoped<LedgerReportService>();
         services.AddScoped<ReportCustomers>();
+        services.AddScoped<OrderLines>();
         services.AddScoped<BillCopyService>();
         services.AddScoped<StoreTransferService>();
         services.AddScoped<BillTypeService>();
