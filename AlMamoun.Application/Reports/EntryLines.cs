@@ -23,7 +23,8 @@ internal sealed class EntryRow
 }
 
 /// <summary>مجموع أسطر متشابهة في كل ما يلزم لتحويل عملتها. المبالغ بالعملة الأساسية.</summary>
-internal sealed record LineSum(Guid AccountId, Guid CostCenterId, string Class, Guid CurrencyId, decimal Rate, DateTime Date, decimal Debit, decimal Credit);
+internal sealed record LineSum(
+    Guid AccountId, Guid CostCenterId, Guid BranchId, Guid TypeId, string Class, Guid CurrencyId, decimal Rate, DateTime Date, decimal Debit, decimal Credit);
 
 /// <summary>آخر حركات حساب بعملة التقرير.</summary>
 /// <param name="Payment">آخر دائن من سند.</param>
@@ -146,9 +147,10 @@ public sealed class EntryLines(
     }
 
     internal static async Task<List<LineSum>> SumAsync(IQueryable<EntryRow> rows, CancellationToken ct) =>
-        (await rows.GroupBy(r => new { r.Line.AccountId, r.Line.CostCenterId, r.Line.Class, r.Line.CurrencyId, r.Line.CurrencyRate, r.Line.Date })
+        (await rows.GroupBy(r => new { r.Line.AccountId, r.Line.CostCenterId, r.BranchId, r.TypeId, r.Line.Class, r.Line.CurrencyId, r.Line.CurrencyRate, r.Line.Date })
             .Select(g => new { g.Key, Debit = g.Sum(r => r.Line.Debit), Credit = g.Sum(r => r.Line.Credit) }).ToListAsync(ct))
-        .ConvertAll(g => new LineSum(g.Key.AccountId, g.Key.CostCenterId, g.Key.Class, g.Key.CurrencyId, g.Key.CurrencyRate, g.Key.Date, g.Debit, g.Credit));
+        .ConvertAll(g => new LineSum(
+            g.Key.AccountId, g.Key.CostCenterId, g.Key.BranchId, g.Key.TypeId, g.Key.Class, g.Key.CurrencyId, g.Key.CurrencyRate, g.Key.Date, g.Debit, g.Credit));
 
     /// <summary>نهاية المدة يوم كامل، ولو حمل تاريخ السطر وقتاً.</summary>
     internal static DateTime NextDay(DateTime date) => date.Date.AddDays(1);

@@ -2146,4 +2146,10 @@
   <data name="NoteBalanceSettlement" xml:space="preserve">
     <value>تصفير الأرصدة الصغيرة</value>
   </data>
+  <data name="ExchangeDifferencesEmpty" xml:space="preserve">
+    <value>لا فروق أسعار صرف ضمن هذه الشروط.</value>
+  </data>
+  <data name="NoteExchangeDifferences" xml:space="preserve">
+    <value>فروق أسعار الصرف</value>
+  </data>
 </root>

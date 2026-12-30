@@ -5018,5 +5018,17 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("NoteBalanceSettlement", resourceCulture);
             }
         }
+
+        public static string ExchangeDifferencesEmpty {
+            get {
+                return ResourceManager.GetString("ExchangeDifferencesEmpty", resourceCulture);
+            }
+        }
+
+        public static string NoteExchangeDifferences {
+            get {
+                return ResourceManager.GetString("NoteExchangeDifferences", resourceCulture);
+            }
+        }
     }
 }

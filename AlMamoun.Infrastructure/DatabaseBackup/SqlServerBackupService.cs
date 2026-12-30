@@ -301,13 +301,27 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
         }
     }
 
+    /// <summary>رقم خطأ SQL Server: القاعدة قيد الاستعمال.</summary>
+    private const int DatabaseInUse = 3702;
+    private const int DropAttempts = 6;
+
     private async Task DropAsync(DbConnection master, string database)
     {
         try
         {
-            SqlConnection.ClearAllPools();
-            if (await ExistsAsync(master, database, CancellationToken.None))
-                await master.ExecuteAsync($"DROP DATABASE {Quote(database)}", CancellationToken.None);
+            for (var attempt = 1; await ExistsAsync(master, database, CancellationToken.None); attempt++)
+            {
+                SqlConnection.ClearAllPools();
+                try
+                {
+                    await master.ExecuteAsync($"DROP DATABASE {Quote(database)}", CancellationToken.None);
+                }
+                catch (SqlException exception) when (exception.Number == DatabaseInUse && attempt < DropAttempts)
+                {
+                    // اتصال أُغلق الآن قد يبقى على القاعدة لحظة. لا يُقطع اتصال أحد
+                    await Task.Delay(TimeSpan.FromMilliseconds(500), CancellationToken.None);
+                }
+            }
         }
         catch (DbException exception)
         {

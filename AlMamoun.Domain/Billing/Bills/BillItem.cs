@@ -168,6 +168,12 @@ public class BillItem : Entity
 
     internal void SetPrice(decimal price) => Price = price;
 
+    internal void ChangeRate(decimal rate)
+    {
+        var factor = rate / (CurrencyRate == 0 ? 1 : CurrencyRate);
+        (Price, Discount, BonusDiscount, Extra, CurrencyRate) = (Price * factor, Discount * factor, BonusDiscount * factor, Extra * factor, rate);
+    }
+
     internal void SetExpireDate(DateTime expireDate) => ExpireDate = expireDate;
 
     /// <summary>قلم جديد بجزء من الكمية، وبحصته من الحسم والإضافة والضريبة. لا يحمل العرض الخاص ولا الربح.</summary>

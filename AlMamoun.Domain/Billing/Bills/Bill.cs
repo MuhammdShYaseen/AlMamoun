@@ -168,6 +168,20 @@ public class Bill : AggregateRoot, IBranchDocument
         _adjustments.RemoveAll(a => a.Id == adjustmentId);
     }
 
+    /// <summary>
+    /// يصحح سعر عملة الفاتورة: المبالغ بعملتها تبقى، وتتغير بالعملة الأساسية. يلزم بعدها CalculateVat. المصدر: prcModifyCurValDifferences.
+    /// </summary>
+    public void ChangeRate(decimal rate)
+    {
+        EnsureNotPosted();
+        FirstPayment *= rate / (CurrencyRate == 0 ? 1 : CurrencyRate);
+        CurrencyRate = rate;
+        foreach (var item in _items)
+            item.ChangeRate(rate);
+        foreach (var adjustment in _adjustments)
+            adjustment.ChangeRate(rate);
+    }
+
     /// <summary>يعيد حساب المجاميع من الأقلام. المصدر: prcCheckDB_bu_Sums.</summary>
     public void RecalculateTotals(Func<Guid, Material> findMaterial)
     {

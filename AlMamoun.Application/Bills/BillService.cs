@@ -375,6 +375,20 @@ public sealed class BillService(
         }, ct);
     }
 
+    /// <summary>يصحح سعر عملة الفاتورة، ويعيد ترحيلها وقيدها كما كانا.</summary>
+    internal Task<SaveResult> ChangeRateAsync(Guid id, decimal rate, CancellationToken ct) =>
+        ChangeAsync(id, async (bill, type) =>
+        {
+            // إضافات الأقلام فيها حصص من كلف الاعتماد، ولها أسعارها
+            if (await letterCosts.IsLinkedAsync(bill.Id, ct))
+                throw new DomainException("LetterOfCreditBill", Messages.BillLinkedToLetterOfCredit, bill.Number);
+            return await ReworkAsync(bill, type, _ =>
+            {
+                bill.ChangeRate(rate);
+                return Task.CompletedTask;
+            }, ct);
+        }, ct);
+
     /// <summary>يفك ترحيل الفاتورة وقيدها، ويغيّر أقلامها، ثم يعيدهما كما كانا.</summary>
     internal async Task<IReadOnlyList<DomainWarning>> ReworkAsync(
         Bill bill, BillType type, Func<Func<Guid, Material>, Task> change, CancellationToken ct)

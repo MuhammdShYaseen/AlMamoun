@@ -100,6 +100,22 @@ public class JournalEntry : AggregateRoot, IBranchDocument
     /// <summary>المصدر: SetEntryPrinted.</summary>
     public void MarkPrinted() => IsPrinted = true;
 
+    /// <summary>
+    /// يصحح أسعار العملات في القيد وأسطره. القيد الذي يختل توازنه لا يُصحَّح، مثل قيد صرف عملة بأخرى. المصدر: prcModifyCurValDifferences.
+    /// </summary>
+    /// <param name="rateOf">السعر الصحيح لعملة في يوم، أو null لما لا يتغير.</param>
+    public void ChangeRates(Func<Guid, DateTime, decimal?> rateOf)
+    {
+        EnsureNotPosted();
+        var wasBalanced = IsBalanced;
+        foreach (var line in _lines)
+            if (rateOf(line.CurrencyId, line.Date) is { } rate && Currencies.ExchangeDifference.IsRealRate(line.CurrencyRate))
+                line.ChangeRate(rate);
+        CurrencyRate = rateOf(CurrencyId, Date) ?? CurrencyRate;
+        RecalculateTotals();
+        Ensure(!wasBalanced || IsBalanced, "MamE0042", Messages.EntryNotBalanced, Number, Debit, Credit);
+    }
+
     public void EnsureCanDelete() =>
         Ensure(!IsPosted, "MamE0001", Messages.EntryDeletePosted, Number);
 

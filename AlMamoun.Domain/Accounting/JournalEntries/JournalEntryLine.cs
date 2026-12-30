@@ -59,6 +59,13 @@ public class JournalEntryLine : Entity
             Date = entryDate;
     }
 
+    /// <summary>يبقى المبلغ بعملة السطر نفسه، ويتغير بالعملة الأساسية.</summary>
+    internal void ChangeRate(decimal rate)
+    {
+        var factor = rate / (CurrencyRate == 0 ? 1 : CurrencyRate);
+        (Debit, Credit, CurrencyRate) = (Debit * factor, Credit * factor, rate);
+    }
+
     internal void UseCostCenter(Guid costCenterId) => CostCenterId = costCenterId;
 
     internal void ChangeNotes(string notes) => Notes = Limit(notes, Notes, 1000);

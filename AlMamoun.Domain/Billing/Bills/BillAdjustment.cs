@@ -50,6 +50,12 @@ public class BillAdjustment : Entity
         Extra += other.Extra;
     }
 
+    internal void ChangeRate(decimal rate)
+    {
+        var factor = rate / (CurrencyRate == 0 ? 1 : CurrencyRate);
+        (Discount, Extra, CurrencyRate) = (Discount * factor, Extra * factor, rate);
+    }
+
     internal void AttachTo(Guid parentId, int number)
     {
         BillId = parentId;

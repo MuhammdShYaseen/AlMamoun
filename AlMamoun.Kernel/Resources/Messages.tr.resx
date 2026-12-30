@@ -2146,4 +2146,10 @@
   <data name="NoteBalanceSettlement" xml:space="preserve">
     <value>Küçük bakiyelerin kapatılması</value>
   </data>
+  <data name="ExchangeDifferencesEmpty" xml:space="preserve">
+    <value>Bu koşullarda kur farkı olan hesap yok.</value>
+  </data>
+  <data name="NoteExchangeDifferences" xml:space="preserve">
+    <value>Kur farkları</value>
+  </data>
 </root>

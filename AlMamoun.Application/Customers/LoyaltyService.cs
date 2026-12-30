@@ -35,7 +35,8 @@ public sealed class LoyaltyService(
         DateTime? to = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
     {
         var owned = cards.Query();
-        var first = from?.Date ?? DateTime.MinValue;
+        // أول يوم يقبله عمود datetime
+        var first = from?.Date ?? new DateTime(1753, 1, 1);
         var next = to?.Date.AddDays(1) ?? DateTime.MaxValue;
         var (byReceipt, bySubmit) = (dateField != LoyaltyDateField.FormSubmit, dateField != LoyaltyDateField.FormReceipt);
         var query = members.Query()

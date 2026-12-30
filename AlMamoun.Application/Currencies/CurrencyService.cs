@@ -96,7 +96,7 @@ public sealed class CurrencyService(
             var until = request.To.Date.AddDays(1);
             var baseIds = await currencies.Query().Where(c => c.Number == 1).Select(c => c.Id).ToListAsync(ct);
             var used = await entries.Query().SelectMany(e => e.Lines)
-                .Where(l => l.Date >= request.From.Date && l.Date < until && l.CurrencyRate > 0 && !baseIds.Contains(l.CurrencyId))
+                .Where(l => l.Date >= request.From.Date && l.Date < until && l.CurrencyRate > 0 && l.CurrencyRate < ExchangeDifference.NeutralRate && !baseIds.Contains(l.CurrencyId))
                 .Where(l => request.CurrencyId == null || l.CurrencyId == request.CurrencyId)
                 .Select(l => new { l.CurrencyId, l.Date, l.CurrencyRate }).ToListAsync(ct);
             var known = (await currencies.Query().Select(c => c.Id).ToListAsync(ct)).ToHashSet();

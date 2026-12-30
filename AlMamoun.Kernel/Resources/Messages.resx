@@ -2146,4 +2146,10 @@
   <data name="NoteBalanceSettlement" xml:space="preserve">
     <value>Settlement of small balances</value>
   </data>
+  <data name="ExchangeDifferencesEmpty" xml:space="preserve">
+    <value>No account has an exchange difference under these conditions.</value>
+  </data>
+  <data name="NoteExchangeDifferences" xml:space="preserve">
+    <value>Exchange rate differences</value>
+  </data>
 </root>
