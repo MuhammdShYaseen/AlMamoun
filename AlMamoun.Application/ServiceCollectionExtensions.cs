@@ -119,6 +119,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISalesReportService, SalesReportService>();
         services.AddScoped<IBillReportService, BillReportService>();
         services.AddScoped<ICustomerReportService, CustomerReportService>();
+        services.AddScoped<IChequeReportService, ChequeReportService>();
         services.AddScoped<ICustomerStatementService, CustomerStatementService>();
         services.AddScoped<IAccountRoundingService, AccountRoundingService>();
         services.AddScoped<IMaterialAgeService, MaterialAgeService>();

@@ -113,6 +113,14 @@ public class Cheque : AggregateRoot, IBranchDocument
         or ChequeState.Endorsed or ChequeState.UnderCollection or ChequeState.UnderDiscounting or ChequeState.Discounted
         ? Value - CollectedValue : 0;
 
+    /// <summary>ما قُبض أو دُفع: كامل القيمة إذا انتهت الورقة. المصدر: repChequeOperations.</summary>
+    public decimal Realized => State is ChequeState.Settled or ChequeState.Collected or ChequeState.SettledByEndorsement or ChequeState.SettledByDiscounting
+        ? Value : CollectedValue;
+
+    /// <summary>ما أُعيد إلى صاحب الورقة.</summary>
+    public decimal ReturnedValue => State is ChequeState.Returned or ChequeState.ReturnedFromCollection or ChequeState.ReturnedFromEndorsement
+        or ChequeState.ReturnedFromDiscounting ? Value - CollectedValue : 0;
+
     /// <summary>حالات الورقة التي لم تنته، في تقارير الزبائن. المصدر: repCPS و repSummaryDueCusts.</summary>
     /// <param name="endorsedAreReceived">المظهّرة تُعد مقبوضة، ولو لم يقبضها من ظُهّرت إليه بعد.</param>
     /// <param name="discountedAreReceived">المخصومة تُعد مقبوضة.</param>
