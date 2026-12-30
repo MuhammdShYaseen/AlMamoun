@@ -50,6 +50,11 @@ public class BillAdjustment : Entity
         Extra += other.Extra;
     }
 
+    internal void Scale(decimal discountFactor, decimal extraFactor) => (Discount, Extra) = (Discount * discountFactor, Extra * extraFactor);
+
+    internal void ReplaceAccount(Guid from, Guid to) =>
+        (AccountId, ContraAccountId) = (AccountId == from ? to : AccountId, ContraAccountId == from ? to : ContraAccountId);
+
     internal void ChangeRate(decimal rate)
     {
         var factor = rate / (CurrencyRate == 0 ? 1 : CurrencyRate);

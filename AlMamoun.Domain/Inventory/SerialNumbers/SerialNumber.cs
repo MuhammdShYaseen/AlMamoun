@@ -33,6 +33,13 @@ public class SerialNumber : AggregateRoot
 
     public void RemoveMovement(Guid id) => _movements.RemoveAll(x => x.Id == id);
 
+    /// <summary>ينقل حركات هذه الأقلام إلى مستودع آخر.</summary>
+    public void ChangeStore(IReadOnlySet<Guid> billItemIds, Guid storeId)
+    {
+        foreach (var movement in _movements.Where(m => billItemIds.Contains(m.BillItemId)))
+            movement.LinkTo(movement.BillId, storeId);
+    }
+
     /// <summary>+1 عند الدخول و-1 عند الخروج.</summary>
     internal void Move(int direction) => Quantity += direction;
 

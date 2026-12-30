@@ -28,13 +28,6 @@ public sealed class MaintenanceService(
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IMaintenanceService
 {
-    // القيم نفسها التي يكتبها البرنامج الأصلي في سجل الصيانة
-    private const int RebuildBalances = 7;
-    private const int RenumberDocuments = 16;
-    private const int AccountSource = 0x10017000;
-    private const byte Corrected = 2;
-    private const string Completed = "3";
-
     public async Task<BalanceCheck> CheckBalancesAsync(CancellationToken ct = default) =>
         Compare(await accounts.Query().AsNoTracking().ToDictionaryAsync(a => a.Id, ct),
             await costCenters.Query().AsNoTracking().ToDictionaryAsync(c => c.Id, ct), await SumAsync(ct));
@@ -52,7 +45,7 @@ public sealed class MaintenanceService(
             foreach (var d in wrong.CostCenters)
                 allCostCenters[d.Id].CorrectBalance(d.CorrectDebit, d.CorrectCredit);
 
-            var log = CreateLog(RebuildBalances, started);
+            var log = MaintenanceLogs.Create(MaintenanceLogs.RebuildBalances, started, currentUser.UserId);
             AddItems(log, wrong);
             await logs.AddAsync(log, ct);
             return wrong;
@@ -95,7 +88,7 @@ public sealed class MaintenanceService(
                 voucher.Update(number: number);
             await UpdateSourceNumbersAsync(newVouchers, request.VoucherTypeIds, ct);
 
-            await logs.AddAsync(CreateLog(RenumberDocuments, started), ct);
+            await logs.AddAsync(MaintenanceLogs.Create(MaintenanceLogs.Renumber, started, currentUser.UserId), ct);
             return new RenumberResult(newEntries.Count, newVouchers.Count);
         }, ct);
 
@@ -169,23 +162,10 @@ public sealed class MaintenanceService(
             select new BalanceDifference(card.Id, card.Code, LocalName.Of(card.Name, card.LatinName),
                 old.Debit, old.Credit, correct.Debit, correct.Credit)];
 
-    private MaintenanceLog CreateLog(int operation, DateTime started)
-    {
-        var log = new MaintenanceLog();
-        log.Update(startLogTime: started, endLogTime: DateTime.Now, sequenceNumber: operation,
-            userId: currentUser.UserId, computer: Environment.MachineName, closeReason: Completed);
-        return log;
-    }
-
     private static void AddItems(MaintenanceLog log, BalanceCheck corrected)
     {
         foreach (var d in corrected.Accounts)
-        {
-            var item = new MaintenanceLogItem();
-            item.Update(severity: Corrected, logTime: DateTime.Now, errorSourceId1: d.Id, errorSourceType1: AccountSource,
-                notes: string.Create(CultureInfo.InvariantCulture,
-                    $"{d.Code}-{d.Name} debit {d.CorrectDebit}:{d.StoredDebit} credit {d.CorrectCredit}:{d.StoredCredit}"));
-            log.AddItem(item);
-        }
+            log.Add(MaintenanceLogs.Corrected, d.Id, MaintenanceLogs.AccountSource, string.Create(CultureInfo.InvariantCulture,
+                $"{d.Code}-{d.Name} debit {d.CorrectDebit}:{d.StoredDebit} credit {d.CorrectCredit}:{d.StoredCredit}"));
     }
 }

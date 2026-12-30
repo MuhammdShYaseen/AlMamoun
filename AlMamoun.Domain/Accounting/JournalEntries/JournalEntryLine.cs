@@ -70,5 +70,8 @@ public class JournalEntryLine : Entity
 
     internal void ChangeNotes(string notes) => Notes = Limit(notes, Notes, 1000);
 
+    internal void ReplaceAccount(Guid from, Guid to) =>
+        (AccountId, ContraAccountId) = (AccountId == from ? to : AccountId, ContraAccountId == from ? to : ContraAccountId);
+
     internal void SetContraAccount(Guid accountId) => ContraAccountId = accountId;
 }

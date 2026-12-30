@@ -353,7 +353,7 @@ public sealed class ChequeService(
         return Task.FromResult(new SaveResult(cheque.Id, cheque.Number, []));
     }
 
-    private async Task<SaveResult> ReissueAsync(Cheque cheque, ChequeType type, CancellationToken ct)
+    internal async Task<SaveResult> ReissueAsync(Cheque cheque, ChequeType type, CancellationToken ct)
     {
         var links = await debtLinks.TakeAsync(await ledger.GetByDocumentAsync(cheque.Id, ct, JournalEntrySourceType.Cheque), ct);
         return await IssueAsync(cheque, type, await DeleteIssueEntryAsync(cheque, ct), links, ct);

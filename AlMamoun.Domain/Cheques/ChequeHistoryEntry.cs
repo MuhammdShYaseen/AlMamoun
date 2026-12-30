@@ -63,6 +63,9 @@ public class ChequeHistoryEntry : Entity
         ExchangeRatesValue = exchangeDifference;
     }
 
+    internal void ReplaceAccount(Guid from, Guid to) =>
+        (DebitAccount, CreditAccount) = (DebitAccount == from ? to : DebitAccount, CreditAccount == from ? to : CreditAccount);
+
     /// <summary>حدث الإصدار يتبع الورقة إذا عُدّلت قبل أي عملية.</summary>
     internal void Follow(Cheque cheque)
     {

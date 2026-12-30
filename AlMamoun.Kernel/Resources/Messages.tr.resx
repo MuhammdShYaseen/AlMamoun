@@ -2359,4 +2359,19 @@
   <data name="MissingCostCenterName" xml:space="preserve">
     <value>Eksik masraf merkezi {0}</value>
   </data>
+  <data name="MovementSameCard" xml:space="preserve">
+    <value>İki farklı kart seçin.</value>
+  </data>
+  <data name="MovementMaterialsDiffer" xml:space="preserve">
+    <value>{0} malzemesinden {1} malzemesine hareket taşınamaz: ikisi de mal ya da hizmet olmalı, son kullanma tarihleri de aynı şekilde izlenmeli.</value>
+  </data>
+  <data name="MovementMaterialSerials" xml:space="preserve">
+    <value>Seri numaralı malzemenin hareketleri taşınamaz: {0}.</value>
+  </data>
+  <data name="MovementUnitMissing" xml:space="preserve">
+    <value>Bir kalemin birimi {0} kartında aynı şekilde tanımlı değil.</value>
+  </data>
+  <data name="BillTypesRequired" xml:space="preserve">
+    <value>Fatura türlerini seçin.</value>
+  </data>
 </root>

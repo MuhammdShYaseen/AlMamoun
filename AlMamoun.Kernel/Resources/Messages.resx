@@ -2359,4 +2359,19 @@
   <data name="MissingCostCenterName" xml:space="preserve">
     <value>Missing cost center {0}</value>
   </data>
+  <data name="MovementSameCard" xml:space="preserve">
+    <value>Choose two different cards.</value>
+  </data>
+  <data name="MovementMaterialsDiffer" xml:space="preserve">
+    <value>Movements cannot move from {0} to {1}: both must be goods or services, and both with or without expiry dates.</value>
+  </data>
+  <data name="MovementMaterialSerials" xml:space="preserve">
+    <value>Movements of a material with serial numbers cannot be moved: {0}.</value>
+  </data>
+  <data name="MovementUnitMissing" xml:space="preserve">
+    <value>The unit of an item is not defined the same way on {0}.</value>
+  </data>
+  <data name="BillTypesRequired" xml:space="preserve">
+    <value>Choose the bill types.</value>
+  </data>
 </root>

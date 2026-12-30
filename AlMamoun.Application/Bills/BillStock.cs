@@ -210,11 +210,17 @@ public sealed class BillStock(
                 price = new CustomerMaterialPrice(bill.CustomerId, materialId);
                 await customerPrices.AddAsync(price, ct);
             }
-            var factor = item.Quantity == 0 ? 0 : (await materials.GetRequiredAsync(materialId, ct)).UnitFactor(unit) / item.Quantity;
-            price.Update(unit: (int)unit, date: source.Date, currencyId: source.CurrencyId, currencyRate: source.CurrencyRate,
-                price: item.Price * (vatSystem == VatSystem.Included ? 1 + item.VatRatio / 100 : 1),
-                discountValue: item.Discount * factor, extraValue: item.Extra * factor);
+            WritePrice(price, item, source.Date, source.CurrencyId, source.CurrencyRate, vatSystem, await materials.GetRequiredAsync(materialId, ct));
         }
+    }
+
+    internal static void WritePrice(
+        CustomerMaterialPrice price, BillItem item, DateTime date, Guid currencyId, decimal currencyRate, VatSystem vatSystem, Material material)
+    {
+        var factor = item.Quantity == 0 ? 0 : material.UnitFactor(item.Unit) / item.Quantity;
+        price.Update(unit: (int)item.Unit, date: date, currencyId: currencyId, currencyRate: currencyRate,
+            price: item.Price * (vatSystem == VatSystem.Included ? 1 + item.VatRatio / 100 : 1),
+            discountValue: item.Discount * factor, extraValue: item.Extra * factor);
     }
 
     /// <summary>بعد فك الترحيل يعود آخر سعر إلى أحدث فاتورة باقية. المصدر: prcMaterial_SetLastPrice.</summary>

@@ -2359,4 +2359,19 @@
   <data name="MissingCostCenterName" xml:space="preserve">
     <value>مركز كلفة مفقود {0}</value>
   </data>
+  <data name="MovementSameCard" xml:space="preserve">
+    <value>اختر بطاقتين مختلفتين.</value>
+  </data>
+  <data name="MovementMaterialsDiffer" xml:space="preserve">
+    <value>لا يمكن نقل الحركات من {0} إلى {1}: يجب أن تكون المادتان بضاعة أو خدمة معاً، وبتاريخ صلاحية أو بدونه معاً.</value>
+  </data>
+  <data name="MovementMaterialSerials" xml:space="preserve">
+    <value>لا يمكن نقل حركات مادة لها أرقام تسلسلية: {0}.</value>
+  </data>
+  <data name="MovementUnitMissing" xml:space="preserve">
+    <value>وحدة أحد الأقلام غير معرّفة بالطريقة نفسها في {0}.</value>
+  </data>
+  <data name="BillTypesRequired" xml:space="preserve">
+    <value>حدد أنماط الفواتير.</value>
+  </data>
 </root>

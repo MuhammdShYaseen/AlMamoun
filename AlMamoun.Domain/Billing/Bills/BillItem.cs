@@ -168,6 +168,19 @@ public class BillItem : Entity
 
     internal void SetPrice(decimal price) => Price = price;
 
+    internal void ChangePrice(decimal price, Bill.RepricingRules rules)
+    {
+        var factor = rules.KeepsAmounts || Price == 0 ? 1 : price / Price;
+        (Price, Discount, Extra) = (price, rules.ClearsDiscounts ? 0 : Discount * factor, rules.ClearsExtras ? 0 : Extra * factor);
+    }
+
+    internal void MoveTo(Material from, Material to)
+    {
+        if (!from.HasVariableFactor(Unit))
+            Price *= to.UnitFactor(Unit) / from.UnitFactor(Unit);
+        MaterialId = to.Id;
+    }
+
     internal void ChangeRate(decimal rate)
     {
         var factor = rate / (CurrencyRate == 0 ? 1 : CurrencyRate);

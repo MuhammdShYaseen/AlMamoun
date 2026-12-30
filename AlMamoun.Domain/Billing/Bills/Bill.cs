@@ -262,6 +262,76 @@ public class Bill : AggregateRoot, IBranchDocument
         Profits = _items.Sum(i => i.Profits);
     }
 
+    /// <summary>كيف تتغير الحسميات والإضافات عند إعادة التسعير.</summary>
+    /// <param name="KeepsAmounts">تبقى مبالغها، وإلا تتغير بنسبة تغيّر السعر.</param>
+    /// <param name="ClearsDiscounts">تُحذف حسميات الأقلام.</param>
+    /// <param name="ClearsExtras">تُحذف إضافات الأقلام.</param>
+    public readonly record struct RepricingRules(bool KeepsAmounts, bool ClearsDiscounts, bool ClearsExtras);
+
+    /// <summary>
+    /// يبدّل أسعار بعض الأقلام، ولو كانت الفاتورة مرحّلة، ثم يحسب الضريبة والمجاميع. يلزم بعده إعادة حساب المخزون والأرباح. المصدر: prcBill_rePrice.
+    /// </summary>
+    /// <param name="prices">سعر وحدة القلم بالعملة الأساسية دون ضريبة.</param>
+    public void ChangePrices(BillType type, IReadOnlyDictionary<Guid, decimal> prices, RepricingRules rules, Func<Guid, Material> findMaterial)
+    {
+        var (discountBase, extraBase) = (Total - ItemsDiscount, Total + ItemsExtra);
+        foreach (var item in _items)
+            if (prices.TryGetValue(item.Id, out var price))
+                item.ChangePrice(price, rules);
+        SumItems(findMaterial);
+        if (!rules.KeepsAmounts)
+            foreach (var adjustment in _adjustments)
+                adjustment.Scale(discountBase == 0 ? 1 : (Total - ItemsDiscount) / discountBase, extraBase == 0 ? 1 : (Total + ItemsExtra) / extraBase);
+        ApplyVat(type, findMaterial);
+    }
+
+    /// <summary>يكتب أرباح الأقلام بعد إعادة حساب المخزون.</summary>
+    public void CorrectProfits(IReadOnlyDictionary<Guid, decimal> profits)
+    {
+        foreach (var item in _items)
+            if (profits.TryGetValue(item.Id, out var profit))
+                item.SetProfits(profit);
+        Profits = _items.Sum(i => i.Profits);
+    }
+
+    // ── نقل الحركات من بطاقة إلى أخرى ────────────────────────────────────────
+    // تعمل على فاتورة مرحّلة، ويلزم بعد نقل المادة أو المستودع إعادة حساب المخزون
+
+    /// <summary>المصدر: repTransAcc.</summary>
+    /// <param name="customer">الزبون الجديد واسمه، أو null ليبقى زبون الفاتورة.</param>
+    public void ReplaceAccount(Guid from, Guid to, (Guid Id, string Name)? customer)
+    {
+        Guid New(Guid id) => id == from ? to : id;
+        (CustomerAccountId, MaterialAccountId, ItemsDiscountAccountId, BonusDiscountAccountId, FirstPaymentAccountId, ItemsExtraAccountId) =
+            (New(CustomerAccountId), New(MaterialAccountId), New(ItemsDiscountAccountId), New(BonusDiscountAccountId), New(FirstPaymentAccountId), New(ItemsExtraAccountId));
+        (CostAccountId, StockAccountId, VatAccountId, BonusAccountId, BonusContraAccountId) =
+            (New(CostAccountId), New(StockAccountId), New(VatAccountId), New(BonusAccountId), New(BonusContraAccountId));
+        if (customer is { } c)
+            (CustomerId, CustomerName) = (c.Id, Limit(c.Name, CustomerName, 250));
+        foreach (var adjustment in _adjustments)
+            adjustment.ReplaceAccount(from, to);
+    }
+
+    /// <summary>كميات الأقلام وقيمها لا تتغير: سعر الوحدة الأولى يبقى، ويتغير سعر الوحدة الثانية والثالثة بمعاملها الجديد. المصدر: repTrnMatMove.</summary>
+    public void ReplaceMaterial(Material from, Material to)
+    {
+        foreach (var item in _items.Where(i => i.MaterialId == from.Id))
+        {
+            Ensure(to.HasUnit(item.Unit) && to.HasVariableFactor(item.Unit) == from.HasVariableFactor(item.Unit), "MovementUnit", Messages.MovementUnitMissing, to);
+            item.MoveTo(from, to);
+        }
+    }
+
+    /// <returns>الأقلام التي تغيّر مستودعها. المصدر: repTrnStoreMove.</returns>
+    public IReadOnlySet<Guid> ReplaceStore(Guid from, Guid to)
+    {
+        var moved = _items.Where(i => StoreOf(i) == from).ToList();
+        moved.ForEach(i => i.MoveTo(to, null));
+        if (StoreId == from)
+            StoreId = to;
+        return moved.Select(i => i.Id).ToHashSet();
+    }
+
     /// <summary>
     /// يكتب تاريخ الصلاحية الناقص في قلم، ولو كانت الفاتورة مرحّلة، ويقسمه إذا أُخذ من أكثر من تاريخ. مجاميع الفاتورة لا تتغير.
     /// المصدر: prcCheckExpireDate.

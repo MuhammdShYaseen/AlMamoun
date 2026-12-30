@@ -80,6 +80,32 @@ public sealed class VoucherService(
             return true;
         }, ct);
 
+    /// <summary>
+    /// يعيد توليد قيد السند من أسطره كما أُدخلت: يحذف أسطر الحساب الرئيسي، ويعيد الضريبة إلى سطرها، ثم يولّد القيد بخيارات النمط الآن.
+    /// المصدر: prcReGenEntry_Py.
+    /// </summary>
+    internal async Task<IReadOnlyList<DomainWarning>> RegenerateAsync(Guid id, CancellationToken ct)
+    {
+        var voucher = await GetEditableAsync(id, ct);
+        var type = await types.GetRequiredAsync(voucher.TypeId, ct);
+        var old = await ledger.GetByDocumentAsync(id, ct);
+        var entry = old[0];
+        var lines = entry.Lines.Where(l => l.ParentVatLineId == Guid.Empty && l.AccountId != voucher.AccountId).OrderBy(l => l.Number).Select(l =>
+        {
+            var taxes = entry.Lines.Where(x => x.ParentVatLineId == l.Id).ToList();
+            return new JournalEntryLine(l.AccountId, l.Date, l.Debit + taxes.Sum(x => x.Debit), l.Credit + taxes.Sum(x => x.Credit), l.Notes, l.CurrencyRate, l.Class,
+                l.Number1, l.Number2, l.VendorNumber, l.SalesmanNumber, l.CurrencyId, l.CostCenterId, l.ContraAccountId, l.AddedValue);
+        }).ToList();
+
+        var links = await debtLinks.TakeAsync(old, ct);
+        var data = await ledger.LoadAsync(lines.Select(l => l.AccountId), [], [], ct);
+        var generated = new PaymentVoucherEntryGenerator(data.FindAccount).Generate(voucher, type, lines, entry.Number);
+        var wasPosted = entry.IsPosted;
+        await ledger.DeleteByDocumentAsync(id, ct);
+        var warnings = await ledger.AddAsync(generated, wasPosted, ct, type, voucher.AccountId);
+        return [.. warnings, .. await debtLinks.RestoreAsync(links, generated.Entry, voucher.Id, ct)];
+    }
+
     /// <summary>سند التخصيص يُعدّل ويُحذف من بطاقته.</summary>
     private async Task<PaymentVoucher> GetEditableAsync(Guid id, CancellationToken ct)
     {

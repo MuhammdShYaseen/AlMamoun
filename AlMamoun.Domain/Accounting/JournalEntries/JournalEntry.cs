@@ -116,6 +116,14 @@ public class JournalEntry : AggregateRoot, IBranchDocument
         Ensure(!wasBalanced || IsBalanced, "MamE0042", Messages.EntryNotBalanced, Number, Debit, Credit);
     }
 
+    /// <summary>ينقل أسطر حساب ومقابلاته إلى حساب آخر. المبالغ ومعرّفات الأسطر تبقى، فتبقى الدفعات مربوطة. المصدر: repTransAcc.</summary>
+    public void ReplaceAccount(Guid from, Guid to)
+    {
+        EnsureNotPosted();
+        foreach (var line in _lines)
+            line.ReplaceAccount(from, to);
+    }
+
     public void EnsureCanDelete() =>
         Ensure(!IsPosted, "MamE0001", Messages.EntryDeletePosted, Number);
 

@@ -5444,5 +5444,35 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("MissingCostCenterName", resourceCulture);
             }
         }
+
+        public static string MovementSameCard {
+            get {
+                return ResourceManager.GetString("MovementSameCard", resourceCulture);
+            }
+        }
+
+        public static string MovementMaterialsDiffer {
+            get {
+                return ResourceManager.GetString("MovementMaterialsDiffer", resourceCulture);
+            }
+        }
+
+        public static string MovementMaterialSerials {
+            get {
+                return ResourceManager.GetString("MovementMaterialSerials", resourceCulture);
+            }
+        }
+
+        public static string MovementUnitMissing {
+            get {
+                return ResourceManager.GetString("MovementUnitMissing", resourceCulture);
+            }
+        }
+
+        public static string BillTypesRequired {
+            get {
+                return ResourceManager.GetString("BillTypesRequired", resourceCulture);
+            }
+        }
     }
 }

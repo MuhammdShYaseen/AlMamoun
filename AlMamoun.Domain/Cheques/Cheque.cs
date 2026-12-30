@@ -236,6 +236,15 @@ public class Cheque : AggregateRoot, IBranchDocument
         _history.Where(h => h.EventNumber == ChequeEvent.Endorse && h.Number <= number).MaxBy(h => h.Number)?.DebitAccount is { } id && id != Guid.Empty
             ? id : EndorseAccountId;
 
+    /// <summary>ينقل الورقة وسجل عملياتها إلى حساب آخر، فتُقفل العمليات اللاحقة الحساب الجديد. المصدر: repTransAcc.</summary>
+    public void ReplaceAccount(Guid from, Guid to)
+    {
+        Guid New(Guid id) => id == from ? to : id;
+        (AccountId, Account2Id, EndorseAccountId) = (New(AccountId), New(Account2Id), New(EndorseAccountId));
+        foreach (var entry in _history)
+            entry.ReplaceAccount(from, to);
+    }
+
     /// <summary>ما يلزم النمط بإدخاله في كل ورقة.</summary>
     public void EnsureComplete(ChequeType type)
     {

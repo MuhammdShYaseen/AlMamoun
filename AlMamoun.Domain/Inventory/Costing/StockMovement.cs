@@ -64,6 +64,13 @@ public sealed record StockMovement
     /// <summary>كلفة الوحدة، مع الحسم والإضافة المؤثرين على الكلفة.</summary>
     public decimal UnitCost => UnitPrice - (DiscountAffectsCost ? UnitDiscount : 0) + (ExtraAffectsCost ? UnitExtra : 0);
 
+    public Guid CurrencyId { get; init; }
+    public decimal CurrencyRate { get; init; }
+
+    /// <summary>المصدر: fnGetProfit.</summary>
+    public decimal ProfitAt(decimal averagePrice) =>
+        Quantity * (UnitPrice - averagePrice + (ExtraAffectsProfit ? UnitExtra : 0) - (DiscountAffectsProfit ? UnitDiscount : 0)) - averagePrice * Bonus;
+
     /// <summary>في حساب مستودع أو فرع وحده، ما يصله بمناقلة هو مصدر كلفته.</summary>
     public StockMovement AsReceived() => IsTransfer ? this with { IsTransfer = false, AffectsCost = AffectsCost || IsInput } : this;
 

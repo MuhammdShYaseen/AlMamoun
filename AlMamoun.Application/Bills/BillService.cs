@@ -237,6 +237,12 @@ public sealed class BillService(
     {
         if (await transfers.Query().AnyAsync(t => t.OutBillId == billId || t.InBillId == billId, ct))
             throw new DomainException("TransferBill", Messages.BillBelongsToTransfer);
+        await EnsureNotGeneratedAsync(billId, ct);
+    }
+
+    /// <summary>فواتير بطاقة التكليف والتجميع كلفتها محسوبة من بطاقتها، فلا تتغير وحدها.</summary>
+    internal async Task EnsureNotGeneratedAsync(Guid billId, CancellationToken ct)
+    {
         if (await recosts.Query().AnyAsync(r => r.OutBillId == billId || r.InBillId == billId, ct))
             throw new DomainException("RecostBill", Messages.BillBelongsToRecost);
         if (await assemblies.Query().AnyAsync(a => a.OutBillId == billId || a.InBillId == billId || a.FinalBillId == billId || a.VirtualFinalBillId == billId, ct))

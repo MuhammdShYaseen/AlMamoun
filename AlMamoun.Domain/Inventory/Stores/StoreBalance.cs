@@ -22,5 +22,8 @@ public class StoreBalance : AggregateRoot
         Booked = booked ?? Booked;
     }
 
+    /// <summary>الكمية بعد إعادة ترحيل كل الفواتير.</summary>
+    public void Correct(decimal quantity) => Quantity = quantity;
+
     internal void Apply(decimal change) => Quantity += change;
 }

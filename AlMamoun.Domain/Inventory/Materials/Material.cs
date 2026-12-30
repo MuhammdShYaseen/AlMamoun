@@ -477,6 +477,14 @@ public class Material : CardEntity, IBranchCard
             RecordLastPrice(price, date, currencyRate);
     }
 
+    /// <summary>يكتب ما أعطته إعادة ترحيل كل الفواتير. آخر سعر يكتبه RestoreLastPrice قبله. المصدر: prcBill_rePost.</summary>
+    public void CorrectStock(decimal quantity, decimal averagePrice, decimal maxPrice) =>
+        (Quantity, AveragePrice, MaxPrice, MaxPrice2, MaxPrice3) = (quantity, averagePrice, maxPrice, maxPrice * Unit2Factor, maxPrice * Unit3Factor);
+
+    /// <summary>يمحو آخر سعر من مادة لا فاتورة تعطيها سعراً.</summary>
+    public void ClearLastPrice() =>
+        (LastPrice, LastPrice2, LastPrice3, LastPriceDate, LastPriceCurrencyRate, DisableLastPrice) = (0, 0, 0, NoDate, CurrencyRate, false);
+
     /// <summary>يصحّح السعر الوسطي بعد إعادة حسابه من الفواتير المرحّلة.</summary>
     public void CorrectAveragePrice(decimal averagePrice) => AveragePrice = averagePrice;
 
