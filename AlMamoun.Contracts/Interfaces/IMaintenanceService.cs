@@ -14,6 +14,11 @@ public interface IMaintenanceService
     /// <summary>يعيد ترقيم القيود والسندات، ويسجل العملية في سجل الصيانة.</summary>
     Task<RenumberResult> RenumberAsync(RenumberRequest request, CancellationToken ct = default);
 
+    /// <summary>الأرقام الناقصة بين أول رقم وآخر رقم، لكل نمط وفرع.</summary>
+    /// <param name="typeIds">أنماط الفواتير والسندات والأوراق المالية، وGuid.Empty للقيود. إذا لم تُرسل فكلها.</param>
+    /// <param name="from">أول رقم يُفحص.</param>
+    Task<IReadOnlyList<MissingNumbers>> GetMissingNumbersAsync(IReadOnlyCollection<Guid>? typeIds = null, int from = 1, CancellationToken ct = default);
+
     /// <summary>يملأ الحساب المقابل الفارغ في كل القيود التي فيها مدين واحد أو دائن واحد. لا يغيّر المملوء.</summary>
     /// <returns>عدد الأسطر التي مُلئت.</returns>
     Task<int> AssignContraAccountsAsync(CancellationToken ct = default);

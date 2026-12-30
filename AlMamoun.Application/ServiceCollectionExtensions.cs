@@ -127,6 +127,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRateMismatchService, RateMismatchService>();
         services.AddScoped<IBudgetReportService, BudgetReportService>();
         services.AddScoped<IReportCheckService, ReportCheckService>();
+        services.AddScoped<IStockAccountCheckService, StockAccountCheckService>();
         services.AddScoped<ICustomerStatementService, CustomerStatementService>();
         services.AddScoped<IAccountRoundingService, AccountRoundingService>();
         services.AddScoped<IMaterialAgeService, MaterialAgeService>();

@@ -2152,4 +2152,211 @@
   <data name="NoteExchangeDifferences" xml:space="preserve">
     <value>Kur farkları</value>
   </data>
+  <data name="DataCheck_AccountTree" xml:space="preserve">
+    <value>Hesap ağacında eksik üst hesap veya döngü</value>
+  </data>
+  <data name="DataCheck_AccountParentType" xml:space="preserve">
+    <value>Kapanış hesabı altında normal hesap veya tersi</value>
+  </data>
+  <data name="DataCheck_AccountType" xml:space="preserve">
+    <value>Bilinmeyen hesap türü</value>
+  </data>
+  <data name="DataCheck_AccountFinal" xml:space="preserve">
+    <value>Eksik kapanış hesabı</value>
+  </data>
+  <data name="DataCheck_AccountItems" xml:space="preserve">
+    <value>Hesabı eksik bileşik hesap kalemi</value>
+  </data>
+  <data name="DataCheck_AccountChildren" xml:space="preserve">
+    <value>Alt hesap sayısı yanlış</value>
+  </data>
+  <data name="DataCheck_AccountCurrency" xml:space="preserve">
+    <value>Hesap para birimi eksik veya kuru yanlış</value>
+  </data>
+  <data name="DataCheck_AccountBranches" xml:space="preserve">
+    <value>Üst hesabın görünmediği şubede görünen hesap</value>
+  </data>
+  <data name="DataCheck_AccountUsage" xml:space="preserve">
+    <value>Hesap kullanım sayacı güncel değil</value>
+  </data>
+  <data name="DataCheck_CostCenterTree" xml:space="preserve">
+    <value>Masraf merkezi ağacında eksik üst merkez veya döngü</value>
+  </data>
+  <data name="DataCheck_CostCenterItems" xml:space="preserve">
+    <value>Merkezi eksik bileşik masraf merkezi kalemi</value>
+  </data>
+  <data name="DataCheck_MaterialGroupTree" xml:space="preserve">
+    <value>Grup ağacında eksik üst grup veya döngü</value>
+  </data>
+  <data name="DataCheck_MaterialUnits" xml:space="preserve">
+    <value>Geçersiz malzeme birimleri veya çarpanları</value>
+  </data>
+  <data name="DataCheck_MaterialSerials" xml:space="preserve">
+    <value>Seri numarası kullanmayan malzemede seri zorunlu</value>
+  </data>
+  <data name="DataCheck_MaterialPriceType" xml:space="preserve">
+    <value>Malzemede bilinmeyen fiyatlandırma yöntemi</value>
+  </data>
+  <data name="DataCheck_MaterialCurrency" xml:space="preserve">
+    <value>Malzeme para birimi eksik veya kuru yanlış</value>
+  </data>
+  <data name="DataCheck_MaterialCodes" xml:space="preserve">
+    <value>Yinelenen malzeme kodu</value>
+  </data>
+  <data name="DataCheck_StoreTree" xml:space="preserve">
+    <value>Depo ağacında eksik üst depo veya döngü</value>
+  </data>
+  <data name="DataCheck_BaseCurrency" xml:space="preserve">
+    <value>Kuru 1 olan tek bir para birimi olmalı</value>
+  </data>
+  <data name="DataCheck_BillTypeStore" xml:space="preserve">
+    <value>Fatura türünün deposu eksik</value>
+  </data>
+  <data name="DataCheck_BillTypeAccounts" xml:space="preserve">
+    <value>Fatura türü hesabı eksik veya üst hesap</value>
+  </data>
+  <data name="DataCheck_VoucherTypeAccount" xml:space="preserve">
+    <value>Varsayılan hesap gerektiren fiş türü</value>
+  </data>
+  <data name="DataCheck_ChequeTypeAccounts" xml:space="preserve">
+    <value>Çek türünde eksik hesap veya masraf merkezi</value>
+  </data>
+  <data name="DataCheck_BillCustomer" xml:space="preserve">
+    <value>Faturanın müşterisi eksik</value>
+  </data>
+  <data name="DataCheck_BillCustomerAccount" xml:space="preserve">
+    <value>Faturanın müşteri hesabı eksik</value>
+  </data>
+  <data name="DataCheck_BillStore" xml:space="preserve">
+    <value>Faturanın deposu eksik</value>
+  </data>
+  <data name="DataCheck_BillItemStore" xml:space="preserve">
+    <value>Fatura kaleminin deposu eksik veya boş</value>
+  </data>
+  <data name="DataCheck_BillItemMaterial" xml:space="preserve">
+    <value>Fatura kaleminin malzemesi eksik</value>
+  </data>
+  <data name="DataCheck_BillItemQuantity" xml:space="preserve">
+    <value>Fatura kaleminde eksi veya aşırı miktar</value>
+  </data>
+  <data name="DataCheck_BillItemUnits" xml:space="preserve">
+    <value>Kalemin birimi malzeme kartında yok veya miktarı eksik</value>
+  </data>
+  <data name="DataCheck_BillCurrency" xml:space="preserve">
+    <value>Faturada veya kaleminde eksik para birimi ya da sıfır kur</value>
+  </data>
+  <data name="DataCheck_BillTotals" xml:space="preserve">
+    <value>Fatura toplamları kalemlerle uyuşmuyor</value>
+  </data>
+  <data name="DataCheck_BillWithoutEntry" xml:space="preserve">
+    <value>Türü kayıt üreten, kaydı olmayan işlenmiş fatura</value>
+  </data>
+  <data name="DataCheck_BillWithoutItems" xml:space="preserve">
+    <value>Kalemi olmayan işlenmiş fatura</value>
+  </data>
+  <data name="DataCheck_OrphanBillItems" xml:space="preserve">
+    <value>Faturası olmayan kalem veya indirimler</value>
+  </data>
+  <data name="DataCheck_TransferBills" xml:space="preserve">
+    <value>İki faturasından biri kaybolmuş transfer</value>
+  </data>
+  <data name="DataCheck_BillPayments" xml:space="preserve">
+    <value>Yanlış veya eksik faturaya bağlı ödeme</value>
+  </data>
+  <data name="DataCheck_EntryType" xml:space="preserve">
+    <value>Türü olmayan belge kaydı</value>
+  </data>
+  <data name="DataCheck_EntryCurrency" xml:space="preserve">
+    <value>Kayıtta veya satırında eksik para birimi ya da yanlış kur</value>
+  </data>
+  <data name="DataCheck_EntryForeignRate" xml:space="preserve">
+    <value>Kuru 1 olan yabancı para satırı</value>
+  </data>
+  <data name="DataCheck_EntryTotals" xml:space="preserve">
+    <value>Kayıt toplamları satırlarla uyuşmuyor</value>
+  </data>
+  <data name="DataCheck_EntryUnbalanced" xml:space="preserve">
+    <value>Dengesiz kayıt</value>
+  </data>
+  <data name="DataCheck_EntryAccount" xml:space="preserve">
+    <value>Kayıt satırının hesabı eksik</value>
+  </data>
+  <data name="DataCheck_EntryParentAccount" xml:space="preserve">
+    <value>Üst veya normal olmayan hesapta kayıt satırı</value>
+  </data>
+  <data name="DataCheck_EntryContraAccount" xml:space="preserve">
+    <value>Karşı hesap eksik</value>
+  </data>
+  <data name="DataCheck_EntryCostCenter" xml:space="preserve">
+    <value>Kayıt satırının masraf merkezi eksik</value>
+  </data>
+  <data name="DataCheck_EntryWithoutLines" xml:space="preserve">
+    <value>Satırı olmayan kayıt</value>
+  </data>
+  <data name="DataCheck_OrphanEntryLines" xml:space="preserve">
+    <value>Kaydı olmayan satırlar</value>
+  </data>
+  <data name="DataCheck_EntryRepeatedSource" xml:space="preserve">
+    <value>Birden çok belgeye bağlı kayıt</value>
+  </data>
+  <data name="DataCheck_DocumentRepeatedEntry" xml:space="preserve">
+    <value>Birden çok kaydı olan belge</value>
+  </data>
+  <data name="DataCheck_EntryMissingSource" xml:space="preserve">
+    <value>Kaydın kaynak belgesi eksik</value>
+  </data>
+  <data name="DataCheck_OrphanEntrySources" xml:space="preserve">
+    <value>Eksik kayda bağlantı</value>
+  </data>
+  <data name="DataCheck_EntryBranches" xml:space="preserve">
+    <value>Kayıt şubesinde görünmeyen hesap</value>
+  </data>
+  <data name="DataCheck_ChequeAccount" xml:space="preserve">
+    <value>Çekin hesabı eksik</value>
+  </data>
+  <data name="DataCheck_EmptyValues" xml:space="preserve">
+    <value>Programın okuyamadığı boş değerler</value>
+  </data>
+  <data name="DataCheckGroup_Accounts" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="DataCheckGroup_CostCenters" xml:space="preserve">
+    <value>Masraf merkezleri</value>
+  </data>
+  <data name="DataCheckGroup_Materials" xml:space="preserve">
+    <value>Malzemeler</value>
+  </data>
+  <data name="DataCheckGroup_Stores" xml:space="preserve">
+    <value>Depolar</value>
+  </data>
+  <data name="DataCheckGroup_Currencies" xml:space="preserve">
+    <value>Para birimleri</value>
+  </data>
+  <data name="DataCheckGroup_DocumentTypes" xml:space="preserve">
+    <value>Belge türleri</value>
+  </data>
+  <data name="DataCheckGroup_Bills" xml:space="preserve">
+    <value>Faturalar</value>
+  </data>
+  <data name="DataCheckGroup_Entries" xml:space="preserve">
+    <value>Kayıtlar</value>
+  </data>
+  <data name="DataCheckGroup_Cheques" xml:space="preserve">
+    <value>Çekler</value>
+  </data>
+  <data name="DataCheckGroup_Fields" xml:space="preserve">
+    <value>Alanlar</value>
+  </data>
+  <data name="DataCheckNotFixable" xml:space="preserve">
+    <value>Bu sorunun otomatik düzeltmesi yok: {0}.</value>
+  </data>
+  <data name="DataChecksRequired" xml:space="preserve">
+    <value>Düzeltilecekleri seçin.</value>
+  </data>
+  <data name="MissingAccountName" xml:space="preserve">
+    <value>Eksik hesap {0}</value>
+  </data>
+  <data name="MissingCostCenterName" xml:space="preserve">
+    <value>Eksik masraf merkezi {0}</value>
+  </data>
 </root>

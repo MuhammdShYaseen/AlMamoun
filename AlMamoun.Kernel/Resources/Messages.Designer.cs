@@ -5030,5 +5030,419 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("NoteExchangeDifferences", resourceCulture);
             }
         }
+
+        public static string DataCheck_AccountTree {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountTree", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountParentType {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountParentType", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountType {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountType", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountFinal {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountFinal", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountItems {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountItems", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountChildren {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountChildren", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountCurrency {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountCurrency", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountBranches {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountBranches", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_AccountUsage {
+            get {
+                return ResourceManager.GetString("DataCheck_AccountUsage", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_CostCenterTree {
+            get {
+                return ResourceManager.GetString("DataCheck_CostCenterTree", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_CostCenterItems {
+            get {
+                return ResourceManager.GetString("DataCheck_CostCenterItems", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_MaterialGroupTree {
+            get {
+                return ResourceManager.GetString("DataCheck_MaterialGroupTree", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_MaterialUnits {
+            get {
+                return ResourceManager.GetString("DataCheck_MaterialUnits", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_MaterialSerials {
+            get {
+                return ResourceManager.GetString("DataCheck_MaterialSerials", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_MaterialPriceType {
+            get {
+                return ResourceManager.GetString("DataCheck_MaterialPriceType", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_MaterialCurrency {
+            get {
+                return ResourceManager.GetString("DataCheck_MaterialCurrency", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_MaterialCodes {
+            get {
+                return ResourceManager.GetString("DataCheck_MaterialCodes", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_StoreTree {
+            get {
+                return ResourceManager.GetString("DataCheck_StoreTree", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BaseCurrency {
+            get {
+                return ResourceManager.GetString("DataCheck_BaseCurrency", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillTypeStore {
+            get {
+                return ResourceManager.GetString("DataCheck_BillTypeStore", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillTypeAccounts {
+            get {
+                return ResourceManager.GetString("DataCheck_BillTypeAccounts", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_VoucherTypeAccount {
+            get {
+                return ResourceManager.GetString("DataCheck_VoucherTypeAccount", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_ChequeTypeAccounts {
+            get {
+                return ResourceManager.GetString("DataCheck_ChequeTypeAccounts", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillCustomer {
+            get {
+                return ResourceManager.GetString("DataCheck_BillCustomer", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillCustomerAccount {
+            get {
+                return ResourceManager.GetString("DataCheck_BillCustomerAccount", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillStore {
+            get {
+                return ResourceManager.GetString("DataCheck_BillStore", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillItemStore {
+            get {
+                return ResourceManager.GetString("DataCheck_BillItemStore", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillItemMaterial {
+            get {
+                return ResourceManager.GetString("DataCheck_BillItemMaterial", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillItemQuantity {
+            get {
+                return ResourceManager.GetString("DataCheck_BillItemQuantity", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillItemUnits {
+            get {
+                return ResourceManager.GetString("DataCheck_BillItemUnits", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillCurrency {
+            get {
+                return ResourceManager.GetString("DataCheck_BillCurrency", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillTotals {
+            get {
+                return ResourceManager.GetString("DataCheck_BillTotals", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillWithoutEntry {
+            get {
+                return ResourceManager.GetString("DataCheck_BillWithoutEntry", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillWithoutItems {
+            get {
+                return ResourceManager.GetString("DataCheck_BillWithoutItems", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_OrphanBillItems {
+            get {
+                return ResourceManager.GetString("DataCheck_OrphanBillItems", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_TransferBills {
+            get {
+                return ResourceManager.GetString("DataCheck_TransferBills", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_BillPayments {
+            get {
+                return ResourceManager.GetString("DataCheck_BillPayments", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryType {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryType", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryCurrency {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryCurrency", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryForeignRate {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryForeignRate", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryTotals {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryTotals", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryUnbalanced {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryUnbalanced", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryAccount {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryAccount", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryParentAccount {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryParentAccount", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryContraAccount {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryContraAccount", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryCostCenter {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryCostCenter", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryWithoutLines {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryWithoutLines", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_OrphanEntryLines {
+            get {
+                return ResourceManager.GetString("DataCheck_OrphanEntryLines", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryRepeatedSource {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryRepeatedSource", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_DocumentRepeatedEntry {
+            get {
+                return ResourceManager.GetString("DataCheck_DocumentRepeatedEntry", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryMissingSource {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryMissingSource", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_OrphanEntrySources {
+            get {
+                return ResourceManager.GetString("DataCheck_OrphanEntrySources", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EntryBranches {
+            get {
+                return ResourceManager.GetString("DataCheck_EntryBranches", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_ChequeAccount {
+            get {
+                return ResourceManager.GetString("DataCheck_ChequeAccount", resourceCulture);
+            }
+        }
+
+        public static string DataCheck_EmptyValues {
+            get {
+                return ResourceManager.GetString("DataCheck_EmptyValues", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Accounts {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Accounts", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_CostCenters {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_CostCenters", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Materials {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Materials", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Stores {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Stores", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Currencies {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Currencies", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_DocumentTypes {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_DocumentTypes", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Bills {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Bills", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Entries {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Entries", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Cheques {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Cheques", resourceCulture);
+            }
+        }
+
+        public static string DataCheckGroup_Fields {
+            get {
+                return ResourceManager.GetString("DataCheckGroup_Fields", resourceCulture);
+            }
+        }
+
+        public static string DataCheckNotFixable {
+            get {
+                return ResourceManager.GetString("DataCheckNotFixable", resourceCulture);
+            }
+        }
+
+        public static string DataChecksRequired {
+            get {
+                return ResourceManager.GetString("DataChecksRequired", resourceCulture);
+            }
+        }
+
+        public static string MissingAccountName {
+            get {
+                return ResourceManager.GetString("MissingAccountName", resourceCulture);
+            }
+        }
+
+        public static string MissingCostCenterName {
+            get {
+                return ResourceManager.GetString("MissingCostCenterName", resourceCulture);
+            }
+        }
     }
 }

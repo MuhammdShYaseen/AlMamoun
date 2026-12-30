@@ -40,19 +40,22 @@ internal static class DatabasePreparation
     public static async Task<int> FillNullsAsync(DbConnection connection, AlMamounContext context, CancellationToken ct)
     {
         var changed = 0;
-        foreach (var (table, columns) in DomainTables(context))
+        foreach (var (table, columns) in NullableColumns(context))
         {
-            var nullable = columns.Where(c => c.FindAnnotation(SchemaMapping.Nullable) is not null && ZeroValue(c) is not null)
-                .Select(c => (Name: Quote(c.GetColumnName()), Value: c.GetDefaultValueSql() ?? ZeroValue(c)!)).ToList();
-            if (nullable.Count == 0)
-                continue;
-
-            var set = string.Join(", ", nullable.Select(c => $"{c.Name} = ISNULL({c.Name}, {c.Value})"));
-            var where = string.Join(" OR ", nullable.Select(c => $"{c.Name} IS NULL"));
-            changed += await connection.ExecuteAsync($"UPDATE {Quote(table)} SET {set} WHERE {where}", ct);
+            var set = string.Join(", ", columns.Select(c => $"{c.Name} = ISNULL({c.Name}, {c.Value})"));
+            changed += await connection.ExecuteAsync($"UPDATE {Quote(table)} SET {set} WHERE {IsNull(columns)}", ct);
         }
         return changed;
     }
+
+    /// <summary>الجداول التي قد يكون فيها NULL، وشرط كل منها.</summary>
+    internal static IEnumerable<(string Table, string Where)> NullableTables(AlMamounContext context) => NullableColumns(context).Select(t => (t.Table, IsNull(t.Columns)));
+
+    private static string IsNull(List<(string Name, string Value)> columns) => string.Join(" OR ", columns.Select(c => $"{c.Name} IS NULL"));
+
+    private static IEnumerable<(string Table, List<(string Name, string Value)> Columns)> NullableColumns(AlMamounContext context) =>
+        DomainTables(context).Select(t => (t.Name, t.Columns.Where(c => c.FindAnnotation(SchemaMapping.Nullable) is not null && ZeroValue(c) is not null)
+            .Select(c => (Quote(c.GetColumnName()), c.GetDefaultValueSql() ?? ZeroValue(c)!)).ToList())).Where(t => t.Item2.Count > 0);
 
     /// <summary>يعطّل الـ triggers أول مرة، ويضع العلامات.</summary>
     /// <param name="identity">السيرفر.القاعدة بالاسم النهائي للقاعدة.</param>

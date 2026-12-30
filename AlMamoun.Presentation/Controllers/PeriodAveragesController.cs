@@ -14,6 +14,11 @@ public sealed class PeriodAveragesController(IPeriodAverageService service) : Co
     public Task<IReadOnlyList<PeriodAverageRow>> GetList(DateTime? from, DateTime? to, Guid? materialId, Guid? groupId, Guid? conditionId, CancellationToken ct) =>
         service.GetListAsync(from, to, materialId, groupId, conditionId, ct);
 
+    /// <summary>الأسعار المخزّنة التي تخالف الفواتير.</summary>
+    [HttpGet("check")]
+    public Task<IReadOnlyList<PeriodAverageDifference>> Check([FromQuery] PeriodAverageRequest request, CancellationToken ct) =>
+        service.CheckAsync(request, ct);
+
     /// <summary>حساب الأسعار لفترات متتالية، وحذف الفترات التي بعدها للمواد نفسها. يعيد عدد الأسعار.</summary>
     [HttpPost("calculate")]
     public Task<int> Calculate(PeriodAverageRequest request, CancellationToken ct) =>

@@ -2152,4 +2152,211 @@
   <data name="NoteExchangeDifferences" xml:space="preserve">
     <value>Exchange rate differences</value>
   </data>
+  <data name="DataCheck_AccountTree" xml:space="preserve">
+    <value>Missing parent or loop in the account tree</value>
+  </data>
+  <data name="DataCheck_AccountParentType" xml:space="preserve">
+    <value>Normal account under a final one, or the reverse</value>
+  </data>
+  <data name="DataCheck_AccountType" xml:space="preserve">
+    <value>Unknown account type</value>
+  </data>
+  <data name="DataCheck_AccountFinal" xml:space="preserve">
+    <value>Missing final account</value>
+  </data>
+  <data name="DataCheck_AccountItems" xml:space="preserve">
+    <value>Composite account item with a missing account</value>
+  </data>
+  <data name="DataCheck_AccountChildren" xml:space="preserve">
+    <value>Wrong number of child accounts</value>
+  </data>
+  <data name="DataCheck_AccountCurrency" xml:space="preserve">
+    <value>Missing account currency or wrong rate</value>
+  </data>
+  <data name="DataCheck_AccountBranches" xml:space="preserve">
+    <value>Account visible in a branch where its parent is not</value>
+  </data>
+  <data name="DataCheck_AccountUsage" xml:space="preserve">
+    <value>Outdated account usage counter</value>
+  </data>
+  <data name="DataCheck_CostCenterTree" xml:space="preserve">
+    <value>Missing parent or loop in the cost center tree</value>
+  </data>
+  <data name="DataCheck_CostCenterItems" xml:space="preserve">
+    <value>Composite cost center item with a missing center</value>
+  </data>
+  <data name="DataCheck_MaterialGroupTree" xml:space="preserve">
+    <value>Missing parent or loop in the group tree</value>
+  </data>
+  <data name="DataCheck_MaterialUnits" xml:space="preserve">
+    <value>Invalid material units or factors</value>
+  </data>
+  <data name="DataCheck_MaterialSerials" xml:space="preserve">
+    <value>Serial numbers required on a material without serials</value>
+  </data>
+  <data name="DataCheck_MaterialPriceType" xml:space="preserve">
+    <value>Unknown pricing method on a material</value>
+  </data>
+  <data name="DataCheck_MaterialCurrency" xml:space="preserve">
+    <value>Missing material currency or wrong rate</value>
+  </data>
+  <data name="DataCheck_MaterialCodes" xml:space="preserve">
+    <value>Repeated material code</value>
+  </data>
+  <data name="DataCheck_StoreTree" xml:space="preserve">
+    <value>Missing parent or loop in the store tree</value>
+  </data>
+  <data name="DataCheck_BaseCurrency" xml:space="preserve">
+    <value>Exactly one currency must have the rate 1</value>
+  </data>
+  <data name="DataCheck_BillTypeStore" xml:space="preserve">
+    <value>Missing store of a bill type</value>
+  </data>
+  <data name="DataCheck_BillTypeAccounts" xml:space="preserve">
+    <value>Bill type account missing or having children</value>
+  </data>
+  <data name="DataCheck_VoucherTypeAccount" xml:space="preserve">
+    <value>Voucher type that needs a default account</value>
+  </data>
+  <data name="DataCheck_ChequeTypeAccounts" xml:space="preserve">
+    <value>Missing account or cost center of a cheque type</value>
+  </data>
+  <data name="DataCheck_BillCustomer" xml:space="preserve">
+    <value>Missing bill customer</value>
+  </data>
+  <data name="DataCheck_BillCustomerAccount" xml:space="preserve">
+    <value>Missing customer account of a bill</value>
+  </data>
+  <data name="DataCheck_BillStore" xml:space="preserve">
+    <value>Missing bill store</value>
+  </data>
+  <data name="DataCheck_BillItemStore" xml:space="preserve">
+    <value>Missing or empty store of a bill item</value>
+  </data>
+  <data name="DataCheck_BillItemMaterial" xml:space="preserve">
+    <value>Missing material of a bill item</value>
+  </data>
+  <data name="DataCheck_BillItemQuantity" xml:space="preserve">
+    <value>Negative or huge quantity in a bill item</value>
+  </data>
+  <data name="DataCheck_BillItemUnits" xml:space="preserve">
+    <value>Item unit not on the material card, or its quantity is missing</value>
+  </data>
+  <data name="DataCheck_BillCurrency" xml:space="preserve">
+    <value>Missing currency or zero rate on a bill or its items</value>
+  </data>
+  <data name="DataCheck_BillTotals" xml:space="preserve">
+    <value>Bill totals do not match its items</value>
+  </data>
+  <data name="DataCheck_BillWithoutEntry" xml:space="preserve">
+    <value>Posted bill without the entry its type generates</value>
+  </data>
+  <data name="DataCheck_BillWithoutItems" xml:space="preserve">
+    <value>Posted bill without items</value>
+  </data>
+  <data name="DataCheck_OrphanBillItems" xml:space="preserve">
+    <value>Items or discounts without a bill</value>
+  </data>
+  <data name="DataCheck_TransferBills" xml:space="preserve">
+    <value>Transfer that lost one of its two bills</value>
+  </data>
+  <data name="DataCheck_BillPayments" xml:space="preserve">
+    <value>Payment linked to a wrong or missing bill</value>
+  </data>
+  <data name="DataCheck_EntryType" xml:space="preserve">
+    <value>Document entry without a type</value>
+  </data>
+  <data name="DataCheck_EntryCurrency" xml:space="preserve">
+    <value>Missing currency or wrong rate on an entry or its lines</value>
+  </data>
+  <data name="DataCheck_EntryForeignRate" xml:space="preserve">
+    <value>Foreign currency line with the rate 1</value>
+  </data>
+  <data name="DataCheck_EntryTotals" xml:space="preserve">
+    <value>Entry totals do not match its lines</value>
+  </data>
+  <data name="DataCheck_EntryUnbalanced" xml:space="preserve">
+    <value>Unbalanced entry</value>
+  </data>
+  <data name="DataCheck_EntryAccount" xml:space="preserve">
+    <value>Missing account of an entry line</value>
+  </data>
+  <data name="DataCheck_EntryParentAccount" xml:space="preserve">
+    <value>Entry line on a parent or non-normal account</value>
+  </data>
+  <data name="DataCheck_EntryContraAccount" xml:space="preserve">
+    <value>Missing contra account</value>
+  </data>
+  <data name="DataCheck_EntryCostCenter" xml:space="preserve">
+    <value>Missing cost center of an entry line</value>
+  </data>
+  <data name="DataCheck_EntryWithoutLines" xml:space="preserve">
+    <value>Entry without lines</value>
+  </data>
+  <data name="DataCheck_OrphanEntryLines" xml:space="preserve">
+    <value>Lines without an entry</value>
+  </data>
+  <data name="DataCheck_EntryRepeatedSource" xml:space="preserve">
+    <value>Entry linked to more than one document</value>
+  </data>
+  <data name="DataCheck_DocumentRepeatedEntry" xml:space="preserve">
+    <value>Document with more than one entry</value>
+  </data>
+  <data name="DataCheck_EntryMissingSource" xml:space="preserve">
+    <value>Missing source document of an entry</value>
+  </data>
+  <data name="DataCheck_OrphanEntrySources" xml:space="preserve">
+    <value>Link to a missing entry</value>
+  </data>
+  <data name="DataCheck_EntryBranches" xml:space="preserve">
+    <value>Entry account not visible in the entry branch</value>
+  </data>
+  <data name="DataCheck_ChequeAccount" xml:space="preserve">
+    <value>Missing cheque account</value>
+  </data>
+  <data name="DataCheck_EmptyValues" xml:space="preserve">
+    <value>Null values the program cannot read</value>
+  </data>
+  <data name="DataCheckGroup_Accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="DataCheckGroup_CostCenters" xml:space="preserve">
+    <value>Cost centers</value>
+  </data>
+  <data name="DataCheckGroup_Materials" xml:space="preserve">
+    <value>Materials</value>
+  </data>
+  <data name="DataCheckGroup_Stores" xml:space="preserve">
+    <value>Stores</value>
+  </data>
+  <data name="DataCheckGroup_Currencies" xml:space="preserve">
+    <value>Currencies</value>
+  </data>
+  <data name="DataCheckGroup_DocumentTypes" xml:space="preserve">
+    <value>Document types</value>
+  </data>
+  <data name="DataCheckGroup_Bills" xml:space="preserve">
+    <value>Bills</value>
+  </data>
+  <data name="DataCheckGroup_Entries" xml:space="preserve">
+    <value>Entries</value>
+  </data>
+  <data name="DataCheckGroup_Cheques" xml:space="preserve">
+    <value>Cheques</value>
+  </data>
+  <data name="DataCheckGroup_Fields" xml:space="preserve">
+    <value>Fields</value>
+  </data>
+  <data name="DataCheckNotFixable" xml:space="preserve">
+    <value>This problem has no automatic fix: {0}.</value>
+  </data>
+  <data name="DataChecksRequired" xml:space="preserve">
+    <value>Choose what to fix.</value>
+  </data>
+  <data name="MissingAccountName" xml:space="preserve">
+    <value>Missing account {0}</value>
+  </data>
+  <data name="MissingCostCenterName" xml:space="preserve">
+    <value>Missing cost center {0}</value>
+  </data>
 </root>

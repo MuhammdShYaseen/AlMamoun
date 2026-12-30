@@ -1,16 +1,19 @@
 ﻿using System.Globalization;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Reports;
 using AlMamoun.Contracts.DTOs.Maintenance;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
+using AlMamoun.Domain.Billing.Bills;
+using AlMamoun.Domain.Cheques;
 using AlMamoun.Domain.Settings;
 using AlMamoun.Kernel.Rules;
 
 namespace AlMamoun.Application.Maintenance;
 
-/// <summary>صيانة البيانات. المصدر: prcEntry_rePost و prcEntry_reNumber و prcEntry_assignContraAcc.</summary>
+/// <summary>صيانة البيانات. المصدر: prcEntry_rePost و prcEntry_reNumber و prcEntry_assignContraAcc و repMissingEntriesNumber.</summary>
 public sealed class MaintenanceService(
     IRepository<Account> accounts,
     IRepository<CostCenter> costCenters,
@@ -18,6 +21,10 @@ public sealed class MaintenanceService(
     IRepository<JournalEntrySource> sources,
     IRepository<PaymentVoucher> vouchers,
     IRepository<MaintenanceLog> logs,
+    IRepository<Bill> bills,
+    IRepository<Cheque> cheques,
+    ReportLines reportLines,
+    StockNames names,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IMaintenanceService
 {
@@ -96,6 +103,23 @@ public sealed class MaintenanceService(
         unitOfWork.ExecuteAsync(async () =>
             (await entries.Query().Where(e => e.Lines.Any(l => l.ContraAccountId == Guid.Empty)).ToListAsync(ct))
                 .Sum(e => e.AssignContraAccounts(matchAmounts: false)), ct);
+
+    public async Task<IReadOnlyList<MissingNumbers>> GetMissingNumbersAsync(IReadOnlyCollection<Guid>? typeIds = null, int from = 1, CancellationToken ct = default)
+    {
+        var (documents, papers) = await reportLines.TypeNamesAsync(ct);
+        var branches = await names.LoadAsync(StockDimension.Branch, ct);
+        var numbers = (await entries.Query().Select(e => new { e.BranchId, e.Number }).ToListAsync(ct)).Select(e => new { TypeId = Guid.Empty, e.BranchId, e.Number })
+            .Concat(await bills.Query().Select(b => new { TypeId = b.BillTypeId, b.BranchId, b.Number }).ToListAsync(ct))
+            .Concat(await vouchers.Query().Select(v => new { v.TypeId, v.BranchId, v.Number }).ToListAsync(ct))
+            .Concat(await cheques.Query().Select(c => new { TypeId = c.ChequeTypeId, c.BranchId, c.Number }).ToListAsync(ct));
+        return [.. numbers.Where(n => n.Number >= from && (typeIds is not { Count: > 0 } || typeIds.Contains(n.TypeId))).GroupBy(n => (n.TypeId, n.BranchId)).SelectMany(g =>
+            {
+                var typeName = g.Key.TypeId == Guid.Empty ? Messages.Entity_JournalEntry : documents.GetValueOrDefault(g.Key.TypeId) ?? papers.GetValueOrDefault(g.Key.TypeId, "");
+                var sorted = g.Select(n => n.Number).Distinct().Order().Prepend(from - 1).ToList();
+                return sorted.Zip(sorted.Skip(1)).Where(p => p.Second > p.First + 1)
+                    .Select(p => new MissingNumbers(g.Key.TypeId, typeName, g.Key.BranchId, StockReportService.NameOf(branches, g.Key.BranchId), p.First + 1, p.Second - 1));
+            }).OrderBy(m => m.TypeName, StringComparer.CurrentCulture).ThenBy(m => m.BranchName, StringComparer.CurrentCulture).ThenBy(m => m.From)];
+    }
 
     /// <summary>أرقام متتالية في كل فرع، تبدأ بعد آخر رقم قبل التاريخ. يعيد ما يتغير رقمه فقط.</summary>
     private static List<(T Document, int Number)> Renumber<T>(List<T> sorted, Func<T, Guid> branchOf, Func<T, int> numberOf, int last) =>

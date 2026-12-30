@@ -24,6 +24,11 @@ public sealed class MaintenanceController(IMaintenanceService service) : Control
     public Task<RenumberResult> Renumber(RenumberRequest request, CancellationToken ct) =>
         service.RenumberAsync(request, ct);
 
+    /// <summary>الأرقام الناقصة في كل نمط. typeIds=00000000-0000-0000-0000-000000000000 للقيود.</summary>
+    [HttpGet("missing-numbers")]
+    public Task<IReadOnlyList<MissingNumbers>> GetMissingNumbers([FromQuery] Guid[]? typeIds, int from = 1, CancellationToken ct = default) =>
+        service.GetMissingNumbersAsync(typeIds, from, ct);
+
     /// <summary>ملء الحساب المقابل الفارغ في كل القيود. يعيد عدد الأسطر التي مُلئت.</summary>
     [HttpPost("contra-accounts")]
     public Task<int> AssignContraAccounts(CancellationToken ct) =>

@@ -2152,4 +2152,211 @@
   <data name="NoteExchangeDifferences" xml:space="preserve">
     <value>فروق أسعار الصرف</value>
   </data>
+  <data name="DataCheck_AccountTree" xml:space="preserve">
+    <value>حساب رئيسي مفقود أو حلقة في شجرة الحسابات</value>
+  </data>
+  <data name="DataCheck_AccountParentType" xml:space="preserve">
+    <value>حساب عادي تحت ختامي أو ختامي تحت عادي</value>
+  </data>
+  <data name="DataCheck_AccountType" xml:space="preserve">
+    <value>نوع حساب غير معروف</value>
+  </data>
+  <data name="DataCheck_AccountFinal" xml:space="preserve">
+    <value>حساب ختامي مفقود</value>
+  </data>
+  <data name="DataCheck_AccountItems" xml:space="preserve">
+    <value>فرع حساب تجميعي أو توزيعي يشير إلى حساب مفقود</value>
+  </data>
+  <data name="DataCheck_AccountChildren" xml:space="preserve">
+    <value>عدد الحسابات الفرعية خاطئ</value>
+  </data>
+  <data name="DataCheck_AccountCurrency" xml:space="preserve">
+    <value>عملة الحساب مفقودة أو سعرها خاطئ</value>
+  </data>
+  <data name="DataCheck_AccountBranches" xml:space="preserve">
+    <value>حساب يظهر في فرع لا يظهر فيه حسابه الرئيسي</value>
+  </data>
+  <data name="DataCheck_AccountUsage" xml:space="preserve">
+    <value>عدّاد استعمال الحساب قديم</value>
+  </data>
+  <data name="DataCheck_CostCenterTree" xml:space="preserve">
+    <value>مركز رئيسي مفقود أو حلقة في شجرة مراكز الكلفة</value>
+  </data>
+  <data name="DataCheck_CostCenterItems" xml:space="preserve">
+    <value>فرع مركز تجميعي أو توزيعي يشير إلى مركز مفقود</value>
+  </data>
+  <data name="DataCheck_MaterialGroupTree" xml:space="preserve">
+    <value>مجموعة رئيسية مفقودة أو حلقة في شجرة المجموعات</value>
+  </data>
+  <data name="DataCheck_MaterialUnits" xml:space="preserve">
+    <value>وحدات المادة أو معاملاتها غير صحيحة</value>
+  </data>
+  <data name="DataCheck_MaterialSerials" xml:space="preserve">
+    <value>إلزام بالأرقام التسلسلية في مادة لا تستعملها</value>
+  </data>
+  <data name="DataCheck_MaterialPriceType" xml:space="preserve">
+    <value>طريقة تسعير غير معروفة في بطاقة المادة</value>
+  </data>
+  <data name="DataCheck_MaterialCurrency" xml:space="preserve">
+    <value>عملة المادة مفقودة أو سعرها خاطئ</value>
+  </data>
+  <data name="DataCheck_MaterialCodes" xml:space="preserve">
+    <value>رمز مادة مكرر</value>
+  </data>
+  <data name="DataCheck_StoreTree" xml:space="preserve">
+    <value>مستودع رئيسي مفقود أو حلقة في شجرة المستودعات</value>
+  </data>
+  <data name="DataCheck_BaseCurrency" xml:space="preserve">
+    <value>يجب أن تكون عملة واحدة فقط سعرها 1</value>
+  </data>
+  <data name="DataCheck_BillTypeStore" xml:space="preserve">
+    <value>مستودع نمط الفاتورة مفقود</value>
+  </data>
+  <data name="DataCheck_BillTypeAccounts" xml:space="preserve">
+    <value>حساب في نمط الفاتورة مفقود أو رئيسي</value>
+  </data>
+  <data name="DataCheck_VoucherTypeAccount" xml:space="preserve">
+    <value>نمط سند يلزمه حساب افتراضي</value>
+  </data>
+  <data name="DataCheck_ChequeTypeAccounts" xml:space="preserve">
+    <value>حساب أو مركز كلفة مفقود في نمط الورقة المالية</value>
+  </data>
+  <data name="DataCheck_BillCustomer" xml:space="preserve">
+    <value>زبون الفاتورة مفقود</value>
+  </data>
+  <data name="DataCheck_BillCustomerAccount" xml:space="preserve">
+    <value>حساب زبون الفاتورة مفقود</value>
+  </data>
+  <data name="DataCheck_BillStore" xml:space="preserve">
+    <value>مستودع الفاتورة مفقود</value>
+  </data>
+  <data name="DataCheck_BillItemStore" xml:space="preserve">
+    <value>مستودع القلم مفقود أو فارغ</value>
+  </data>
+  <data name="DataCheck_BillItemMaterial" xml:space="preserve">
+    <value>مادة القلم مفقودة</value>
+  </data>
+  <data name="DataCheck_BillItemQuantity" xml:space="preserve">
+    <value>كمية سالبة أو كبيرة جداً في قلم</value>
+  </data>
+  <data name="DataCheck_BillItemUnits" xml:space="preserve">
+    <value>وحدة القلم ليست في بطاقة المادة، أو كميتها ناقصة</value>
+  </data>
+  <data name="DataCheck_BillCurrency" xml:space="preserve">
+    <value>عملة الفاتورة أو أحد أقلامها مفقودة، أو السعر صفر</value>
+  </data>
+  <data name="DataCheck_BillTotals" xml:space="preserve">
+    <value>مجاميع الفاتورة لا تساوي أقلامها</value>
+  </data>
+  <data name="DataCheck_BillWithoutEntry" xml:space="preserve">
+    <value>فاتورة مرحّلة بلا قيد ونمطها يولّد القيد</value>
+  </data>
+  <data name="DataCheck_BillWithoutItems" xml:space="preserve">
+    <value>فاتورة مرحّلة بلا أقلام</value>
+  </data>
+  <data name="DataCheck_OrphanBillItems" xml:space="preserve">
+    <value>أقلام أو حسميات بلا فاتورة</value>
+  </data>
+  <data name="DataCheck_TransferBills" xml:space="preserve">
+    <value>مناقلة فُقدت إحدى فاتورتيها</value>
+  </data>
+  <data name="DataCheck_BillPayments" xml:space="preserve">
+    <value>ربط دفعة بفاتورة خاطئة أو مفقودة</value>
+  </data>
+  <data name="DataCheck_EntryType" xml:space="preserve">
+    <value>قيد مستند بلا نمط</value>
+  </data>
+  <data name="DataCheck_EntryCurrency" xml:space="preserve">
+    <value>عملة القيد أو أحد أسطره مفقودة، أو سعرها خاطئ</value>
+  </data>
+  <data name="DataCheck_EntryForeignRate" xml:space="preserve">
+    <value>سطر بعملة أجنبية سعرها 1</value>
+  </data>
+  <data name="DataCheck_EntryTotals" xml:space="preserve">
+    <value>مجموعا القيد لا يساويان أسطره</value>
+  </data>
+  <data name="DataCheck_EntryUnbalanced" xml:space="preserve">
+    <value>قيد غير متوازن</value>
+  </data>
+  <data name="DataCheck_EntryAccount" xml:space="preserve">
+    <value>حساب السطر مفقود</value>
+  </data>
+  <data name="DataCheck_EntryParentAccount" xml:space="preserve">
+    <value>سطر على حساب رئيسي أو غير عادي</value>
+  </data>
+  <data name="DataCheck_EntryContraAccount" xml:space="preserve">
+    <value>الحساب المقابل مفقود</value>
+  </data>
+  <data name="DataCheck_EntryCostCenter" xml:space="preserve">
+    <value>مركز كلفة السطر مفقود</value>
+  </data>
+  <data name="DataCheck_EntryWithoutLines" xml:space="preserve">
+    <value>قيد بلا أسطر</value>
+  </data>
+  <data name="DataCheck_OrphanEntryLines" xml:space="preserve">
+    <value>أسطر بلا قيد</value>
+  </data>
+  <data name="DataCheck_EntryRepeatedSource" xml:space="preserve">
+    <value>قيد مربوط بأكثر من مستند</value>
+  </data>
+  <data name="DataCheck_DocumentRepeatedEntry" xml:space="preserve">
+    <value>مستند له أكثر من قيد</value>
+  </data>
+  <data name="DataCheck_EntryMissingSource" xml:space="preserve">
+    <value>المستند الذي ولّد القيد مفقود</value>
+  </data>
+  <data name="DataCheck_OrphanEntrySources" xml:space="preserve">
+    <value>ربط بقيد مفقود</value>
+  </data>
+  <data name="DataCheck_EntryBranches" xml:space="preserve">
+    <value>حساب في القيد لا يظهر في فرع القيد</value>
+  </data>
+  <data name="DataCheck_ChequeAccount" xml:space="preserve">
+    <value>حساب الورقة المالية مفقود</value>
+  </data>
+  <data name="DataCheck_EmptyValues" xml:space="preserve">
+    <value>قيم خالية لا يقبلها البرنامج</value>
+  </data>
+  <data name="DataCheckGroup_Accounts" xml:space="preserve">
+    <value>الحسابات</value>
+  </data>
+  <data name="DataCheckGroup_CostCenters" xml:space="preserve">
+    <value>مراكز الكلفة</value>
+  </data>
+  <data name="DataCheckGroup_Materials" xml:space="preserve">
+    <value>المواد</value>
+  </data>
+  <data name="DataCheckGroup_Stores" xml:space="preserve">
+    <value>المستودعات</value>
+  </data>
+  <data name="DataCheckGroup_Currencies" xml:space="preserve">
+    <value>العملات</value>
+  </data>
+  <data name="DataCheckGroup_DocumentTypes" xml:space="preserve">
+    <value>أنماط المستندات</value>
+  </data>
+  <data name="DataCheckGroup_Bills" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="DataCheckGroup_Entries" xml:space="preserve">
+    <value>القيود</value>
+  </data>
+  <data name="DataCheckGroup_Cheques" xml:space="preserve">
+    <value>الأوراق المالية</value>
+  </data>
+  <data name="DataCheckGroup_Fields" xml:space="preserve">
+    <value>الحقول</value>
+  </data>
+  <data name="DataCheckNotFixable" xml:space="preserve">
+    <value>لا تصحيح آلياً لهذه المشكلة: {0}.</value>
+  </data>
+  <data name="DataChecksRequired" xml:space="preserve">
+    <value>حدد ما تريد تصحيحه.</value>
+  </data>
+  <data name="MissingAccountName" xml:space="preserve">
+    <value>حساب مفقود {0}</value>
+  </data>
+  <data name="MissingCostCenterName" xml:space="preserve">
+    <value>مركز كلفة مفقود {0}</value>
+  </data>
 </root>

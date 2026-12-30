@@ -11,7 +11,7 @@ using AlMamoun.Kernel.Rules;
 
 namespace AlMamoun.Application.Costing;
 
-/// <summary>الوسطي المرجح الثابت لكل شهر. المصدر: prcOutbalanceAveragePrice و repOutbalanceAvgPriceList.</summary>
+/// <summary>الوسطي المرجح الثابت لكل شهر. المصدر: prcOutbalanceAveragePrice و repOutbalanceAvgPriceList و repOutbalanceAvgCheck.</summary>
 public sealed class PeriodAverageService(
     IRepository<MaterialOutBalanceAveragePrice> prices,
     IRepository<Bill> bills,
@@ -91,6 +91,39 @@ public sealed class PeriodAverageService(
             }
             return count;
         }, ct);
+
+    public async Task<IReadOnlyList<PeriodAverageDifference>> CheckAsync(PeriodAverageRequest request, CancellationToken ct = default)
+    {
+        var (start, to) = (request.From.Date, request.To.Date);
+        if (start > to)
+            throw new DomainException("Period", Messages.PeriodEndBeforeStart);
+        var periods = new List<(DateTime First, DateTime Next)>();
+        for (var first = start; first <= to; first = first.AddMonths(1))
+            periods.Add((first, first.AddMonths(1)));
+        var end = periods[^1].Next.AddDays(-1);
+
+        var cards = await (await SelectAsync(request.MaterialId, request.GroupId, request.ConditionId, ct)).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
+        var ids = cards.Keys.ToList();
+        var movements = await stockMovements.LoadAsync(cards, null, end, ct);
+        var fileStart = await options.GetDateAsync(OptionNames.PeriodStart, ct) ?? DateTime.MinValue;
+        var recostTypes = await types.Query().Where(MaterialRecostService.IsRecostType).Select(t => t.Id).ToListAsync(ct);
+        var purchaseDays = await PurchaseDaysAsync(start, end, recostTypes, ct);
+        var stored = (await prices.Query().AsNoTracking().Where(p => ids.Contains(p.MaterialId)).ToListAsync(ct)).ToLookup(p => p.MaterialId);
+        return [.. cards.Values.OrderBy(c => c.Code, StringComparer.Ordinal).SelectMany(card =>
+        {
+            var all = movements[card.Id].Where(m => m.Date >= fileStart).ToList();
+            return periods.Select(p =>
+            {
+                var inPeriod = all.FindAll(m => m.Date >= p.First && m.Date < p.Next);
+                var opening = Sum(all.Where(m => m.Date < p.First));
+                // كل فترة تُفحص بسعر التي قبلها كما خُزّن، حتى لا يظهر الخطأ الواحد في كل ما بعده
+                var previous = stored[card.Id].Where(s => s.StartDate < p.First && s.EndDate >= p.First.AddDays(-1)).Select(s => (decimal?)s.Price).FirstOrDefault();
+                var own = stored[card.Id].Where(s => s.StartDate == p.First).Select(s => (decimal?)s.Price).FirstOrDefault();
+                return new PeriodAverageDifference(card.Id, card.Code, LocalName.Of(card.Name, card.LatinName), p.First, p.Next.AddDays(-1), own,
+                    PeriodAverage.Of(inPeriod, opening, previous, recostTypes, purchaseDays.Exists(d => d >= p.First && d < p.Next)));
+            }).Where(d => Math.Abs((d.Stored ?? 0) - d.Expected) > Tolerance.Price);
+        })];
+    }
 
     /// <summary>أيام فيها فواتير تؤثر على الكلفة، لأي مادة، غير بطاقات التكليف.</summary>
     private Task<List<DateTime>> PurchaseDaysAsync(DateTime start, DateTime end, List<Guid> recostTypes, CancellationToken ct)

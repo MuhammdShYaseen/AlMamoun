@@ -505,7 +505,7 @@ public sealed class BillService(
             var item = bill.AddItem(new BillItem(material.Id, quantity: line.Quantity * factor, bonusQuantity: line.BonusQuantity * factor,
                 unit: line.Unit, quantity2: QuantityIn(MaterialUnit.Second, line.Quantity2), quantity3: QuantityIn(MaterialUnit.Third, line.Quantity3),
                 price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
-                currencyId: currencyId, currencyRate: rate, storeId: line.StoreId, costCenterId: line.CostCenterId,
+                currencyId: currencyId, currencyRate: rate, storeId: line.StoreId ?? storeId, costCenterId: line.CostCenterId,
                 expireDate: line.ExpireDate, notes: line.Notes, className: line.Class, specialOfferId: line.SpecialOfferLineId,
                 specialOfferType: BillOffers.TypeOf(line.SpecialOfferLineId ?? Guid.Empty, usedOffers), specialOfferGroup: line.SpecialOfferGroup));
             await offers.AddContractAsync(item, line.ContractItemId, line.ContractDiscount * rate, ct);

@@ -13,6 +13,10 @@ public sealed record PeriodAverageRequest
     public bool KeepEmptyInFirstPeriod { get; init; }
 }
 
+/// <summary>سعر مخزّن لا يساوي ما تعطيه الفواتير الآن.</summary>
+/// <param name="Stored">null إذا لم يُحسب.</param>
+public sealed record PeriodAverageDifference(Guid MaterialId, string Code, string Name, DateTime Start, DateTime End, decimal? Stored, decimal Expected);
+
 public sealed record PeriodAveragePrice(DateTime Start, DateTime End, decimal Price);
 
 public sealed record PeriodAverageRow(
