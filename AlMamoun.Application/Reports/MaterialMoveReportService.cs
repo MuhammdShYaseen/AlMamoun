@@ -24,6 +24,7 @@ public sealed class MaterialMoveReportService(
     StockPrices stockPrices,
     StockMovements stockMovements,
     CardScope scope,
+    ReportChecks checks,
     CurrencyService currencies) : IMaterialMoveReportService
 {
     private const int Chunk = 1000;
@@ -33,7 +34,7 @@ public sealed class MaterialMoveReportService(
         IReadOnlyDictionary<Guid, StockNames.Card> Types, IReadOnlyDictionary<Guid, StockNames.Card> Stores, IReadOnlyDictionary<Guid, StockNames.Card> Centers,
         IReadOnlyDictionary<Guid, StockNames.Card> Branches);
 
-    public async Task<MaterialLedger> GetLedgerAsync(Guid materialId, StockReportFilter filter, CancellationToken ct = default)
+    public async Task<MaterialLedger> GetLedgerAsync(Guid materialId, MaterialLedgerFilter filter, CancellationToken ct = default)
     {
         var card = await materials.GetRequiredAsync(materialId, ct);
         var f = filter with { MaterialId = materialId, GroupId = null, ConditionId = null, MaterialType = null };
@@ -45,7 +46,10 @@ public sealed class MaterialMoveReportService(
         var (factor, balance) = (card.UnitFactor(unit), before.Sum(l => l.Signed));
         var opening = balance / factor;
         var loaded = await NamesAsync(ct);
-        var rows = InOrder(data.Lines.Where(l => from is null || l.Date >= from)).Select(l => ToRow(l, f.Unit, loaded) with { Balance = (balance += l.Signed) / factor }).ToList();
+        var marks = await checks.LoadAsync(CheckedReport.MaterialMoves, filter.IsChecked, filter.AllUsersChecks, ct);
+        var rows = InOrder(data.Lines.Where(l => from is null || l.Date >= from))
+            .Select(l => (Line: l, Row: ToRow(l, f.Unit, loaded) with { Balance = (balance += l.Signed) / factor, Check = MarkOf(marks, l) })).ToList()
+            .FindAll(x => marks.IsWanted(x.Line.Item?.Id ?? Guid.Empty)).ConvertAll(x => x.Row);
         var openingPrice = from is { } start ? (await stockPrices.LoadAsync(f, InventoryPriceMethod.Average, start.AddDays(-1), ct))(materialId, Guid.Empty) : 0;
         var closingPrice = (await stockPrices.LoadAsync(f, InventoryPriceMethod.Average, to, ct))(materialId, Guid.Empty);
         return new MaterialLedger(card.Id, card.Code, StockKeys.NameOf(card), card.UnitName(unit), opening, openingPrice * factor, rows, balance / factor, closingPrice * factor);
@@ -58,9 +62,10 @@ public sealed class MaterialMoveReportService(
         var price = f.CompareWith == PriceReference.MaterialPrice ? await stockPrices.LoadAsync(f, f.Method, to, ct) : (_, _) => 0;
         var loaded = await NamesAsync(ct);
         var rows = new List<MaterialMoveRow>();
-        foreach (var l in InOrder(lines))
+        var marks = await checks.LoadAsync(CheckedReport.MaterialMoves, f.IsChecked, f.AllUsersChecks, ct);
+        foreach (var l in InOrder(lines).Where(l => marks.IsWanted(l.Item?.Id ?? Guid.Empty)))
         {
-            var row = ToRow(l, f.Unit, loaded);
+            var row = ToRow(l, f.Unit, loaded) with { Check = MarkOf(marks, l) };
             if (f.CompareWith is { } reference)
             {
                 // قلم الهدايا وحدها لا سعر له
@@ -84,6 +89,9 @@ public sealed class MaterialMoveReportService(
             .ThenBy(g => g.Key.Price).Select(g => new MaterialPriceRow(g.Key.MaterialId, g.First().Code, g.First().Name, g.Key.Unit, g.Key.Price, g.Sum(r => r.Quantity),
                 g.Sum(r => r.Bonus), g.Count()))]);
     }
+
+    /// <summary>سطر إعادة التكليف ليس قلم فاتورة، فلا علامة له.</summary>
+    private static CheckMark? MarkOf(ReportMarks marks, StockLine line) => line.Item is { } item ? marks.Of(item.Id) : null;
 
     private static bool IsWanted(PriceComparison comparison, decimal difference) => comparison switch
     {

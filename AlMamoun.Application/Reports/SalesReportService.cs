@@ -25,6 +25,7 @@ public sealed class SalesReportService(
     StockPrices stockPrices,
     EntryLines entryLines,
     CardScope scope,
+    ReportChecks checks,
     CurrencyService currencies) : ISalesReportService
 {
     private const int Chunk = 1000;
@@ -39,10 +40,11 @@ public sealed class SalesReportService(
     public async Task<SalesBillsReport> GetBillsAsync(SalesBillsFilter f, CancellationToken ct = default)
     {
         var (from, to) = StockLines.PeriodOf(f);
+        var marks = await checks.LoadAsync(CheckedReport.Bills, f.IsChecked, f.AllUsersChecks, ct);
         var lines = (await stockLines.LoadAsync(f, from, to, ct)).Lines
-            .Where(l => (f.NumberFrom is null || l.BillNumber >= f.NumberFrom) && (f.NumberTo is null || l.BillNumber <= f.NumberTo));
+            .Where(l => marks.IsWanted(l.BillId) && (f.NumberFrom is null || l.BillNumber >= f.NumberFrom) && (f.NumberTo is null || l.BillNumber <= f.NumberTo));
         var rows = (await BuildAsync(lines, f, f.WithItems, ct)).Where(r => (f.NetFrom is null || r.Net >= f.NetFrom) && (f.NetTo is null || r.Net <= f.NetTo)
-            && (f.HasEntry is null || r.HasEntry == f.HasEntry) && (f.ChequeTypeId is null || r.ChequeTypeId == f.ChequeTypeId)).ToList();
+            && (f.HasEntry is null || r.HasEntry == f.HasEntry) && (f.ChequeTypeId is null || r.ChequeTypeId == f.ChequeTypeId)).Select(r => r with { Check = marks.Of(r.BillId) }).ToList();
         IReadOnlyList<SalesBillRow> ordered = f.Order switch
         {
             SalesBillOrder.Number => [.. rows.OrderBy(r => r.Number)],

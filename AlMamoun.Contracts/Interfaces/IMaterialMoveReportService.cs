@@ -6,7 +6,7 @@ namespace AlMamoun.Contracts.Interfaces;
 public interface IMaterialMoveReportService
 {
     /// <summary>حركة مادة واحدة مع الكمية بعد كل قلم.</summary>
-    Task<MaterialLedger> GetLedgerAsync(Guid materialId, StockReportFilter filter, CancellationToken ct = default);
+    Task<MaterialLedger> GetLedgerAsync(Guid materialId, MaterialLedgerFilter filter, CancellationToken ct = default);
 
     /// <summary>أقلام أي مواد، مع مقارنة أسعارها إن طُلبت.</summary>
     Task<MaterialMovesReport> GetMovesAsync(MaterialMovesFilter filter, CancellationToken ct = default);

@@ -22,6 +22,7 @@ public sealed class LedgerReportService(
     EntryLines lines,
     ReportLines reportLines,
     AccountTrees trees,
+    ReportChecks checks,
     CurrencyService currencies) : ILedgerReportService
 {
     // ── دفتر الأستاذ ─────────────────────────────────────────────────────────
@@ -64,6 +65,7 @@ public sealed class LedgerReportService(
 
         var previous = await PreviousAsync(ids, starts, filter, convert, ct);
         var own = built.ToLookup(l => l.AccountId);
+        var marks = await checks.LoadAsync(CheckedReport.AccountLedger, filter.IsChecked, filter.AllUsersChecks, ct);
         var totals = places.ToDictionary(p => p.Card.Id, p => (Previous: previous.GetValueOrDefault(p.Card.Id), Debit: own[p.Card.Id].Sum(l => l.Debit), Credit: own[p.Card.Id].Sum(l => l.Credit)));
         var (before, debit, credit) = (totals.Values.Sum(t => t.Previous), totals.Values.Sum(t => t.Debit), totals.Values.Sum(t => t.Credit));
         // ما تحت كل حساب يأتي بعده، فالمرور من النهاية يجمع الأبناء قبل آبائهم
@@ -76,13 +78,13 @@ public sealed class LedgerReportService(
         var accounts = places.Where(p => filter.MaxLevel <= 0 || p.Level < filter.MaxLevel)
             .Where(p => filter.ShowEmpty || p.Level == 0 || totals[p.Card.Id] is not (0, 0, 0))
             .Select(p => new LedgerAccount(p.Card.Id, p.Card.Code, p.Card.Name, p.Level, starts.TryGetValue(p.Card.Id, out var start) ? start : null,
-                totals[p.Card.Id].Previous, totals[p.Card.Id].Debit, totals[p.Card.Id].Credit, WithBalance(own[p.Card.Id], previous.GetValueOrDefault(p.Card.Id))))
+                totals[p.Card.Id].Previous, totals[p.Card.Id].Debit, totals[p.Card.Id].Credit, WithBalance(own[p.Card.Id], previous.GetValueOrDefault(p.Card.Id), marks)))
             .ToList();
         return new LedgerReport(accounts, before, debit, credit);
     }
 
-    private static List<LedgerRow> WithBalance(IEnumerable<ReportLine> rows, decimal balance) =>
-        [.. rows.Select(l => new LedgerRow(l, balance += l.Debit - l.Credit))];
+    private static List<LedgerRow> WithBalance(IEnumerable<ReportLine> rows, decimal balance, ReportMarks marks) =>
+        [.. rows.Select(l => new LedgerRow(l, balance += l.Debit - l.Credit) { Check = marks.Of(l.LineId) }).Where(r => marks.IsWanted(r.Line.LineId))];
 
     /// <summary>أول يوم في كل حساب. الحساب الذي ليس في النتيجة يبدأ من أول الملف.</summary>
     private async Task<Dictionary<Guid, DateTime>> StartsAsync(List<Guid> ids, LedgerFilter f, CancellationToken ct)
@@ -141,7 +143,8 @@ public sealed class LedgerReportService(
     public async Task<JournalReport> GetJournalAsync(JournalFilter filter, CancellationToken ct = default)
     {
         var (rows, built) = await SelectJournalAsync(filter, await trees.LoadAsync(ct), ct);
-        var result = ToEntries(rows, built, filter);
+        var marks = await checks.LoadAsync(CheckedReport.Journal, filter.IsChecked, filter.AllUsersChecks, ct);
+        var result = ToEntries(rows, built, filter).Where(e => marks.IsWanted(e.Id)).Select(e => e with { Check = marks.Of(e.Id) }).ToList();
         return new JournalReport(result, result.Sum(e => e.Debit), result.Sum(e => e.Credit));
     }
 
@@ -149,7 +152,8 @@ public sealed class LedgerReportService(
     {
         var tree = await trees.LoadAsync(ct);
         var (_, built) = await SelectJournalAsync(filter, tree, ct);
-        return [.. built.GroupBy(l => (l.AccountId, l.CurrencyId, IsDebit: l.Debit > 0))
+        var marks = await checks.LoadAsync(CheckedReport.Journal, filter.IsChecked, filter.AllUsersChecks, ct);
+        return [.. built.Where(l => marks.IsWanted(l.EntryId)).GroupBy(l => (l.AccountId, l.CurrencyId, IsDebit: l.Debit > 0))
             .Select(g => new JournalAccountRow(g.Key.AccountId, g.First().AccountCode, g.First().AccountName, tree.Cards.GetValueOrDefault(g.Key.AccountId)?.ParentId ?? Guid.Empty,
                 g.Key.CurrencyId, g.First().CurrencyCode, g.Sum(l => l.Debit), g.Sum(l => l.Credit), g.Sum(l => l.OwnDebit), g.Sum(l => l.OwnCredit)))
             .OrderBy(r => r.Code, StringComparer.Ordinal).ThenBy(r => r.CurrencyCode, StringComparer.Ordinal).ThenByDescending(r => r.Debit)];

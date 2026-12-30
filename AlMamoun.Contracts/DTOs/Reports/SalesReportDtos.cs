@@ -5,6 +5,10 @@
 /// <summary>فواتير المدة. شرط يخص الأقلام (مادة أو مستودع أو مركز كلفة أو فئة أو بيان) يجعل مبالغ كل فاتورة مبالغ أقلامها المطابقة وحدها.</summary>
 public sealed record SalesBillsFilter : StockReportFilter
 {
+    /// <summary>true للأسطر التي عليها علامة مراجعة، و false للتي ليست عليها.</summary>
+    public bool? IsChecked { get; init; }
+    /// <summary>علامات كل المستخدمين، لا علامات المستخدم الحالي وحده.</summary>
+    public bool AllUsersChecks { get; init; }
     public int? NumberFrom { get; init; }
     public int? NumberTo { get; init; }
     /// <summary>الصافي مع الضريبة بعملة التقرير.</summary>
@@ -22,6 +26,8 @@ public sealed record SalesBillsFilter : StockReportFilter
 /// <summary>فاتورة في تقرير. المبالغ موجبة، وIsInput يبيّن اتجاهها.</summary>
 public sealed record SalesBillRow
 {
+    /// <summary>null إذا لم تُراجَع.</summary>
+    public CheckMark? Check { get; init; }
     public required Guid BillId { get; init; }
     public required int Number { get; init; }
     public required DateTime Date { get; init; }

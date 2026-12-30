@@ -36,6 +36,7 @@ public sealed class OrderReportService(
     ReportCustomers customers,
     EntryLines entryLines,
     StockNames names,
+    ReportChecks checks,
     CurrencyService currencies) : IOrderReportService
 {
     // ── الطلبيات ─────────────────────────────────────────────────────────────
@@ -51,7 +52,8 @@ public sealed class OrderReportService(
 
         var chosen = new List<OrderLine>();
         var rows = new List<OrderReportRow>();
-        foreach (var group in lines.GroupBy(l => l.Tracked))
+        var marks = await checks.LoadAsync(CheckedReport.Orders, f.IsChecked, f.AllUsersChecks, ct);
+        foreach (var group in lines.GroupBy(l => l.Tracked).Where(g => marks.IsWanted(g.Key.Order.Id)))
         {
             var (t, own) = (group.Key, group.ToList());
             var stage = StageOf(t, own);
@@ -72,7 +74,7 @@ public sealed class OrderReportService(
             rows.Add(new OrderReportRow(t.Order.Id, t.Order.Number, t.Type.Id, OrderLines.TypeName(t), t.Type.OrderDirection, t.Order.Date, t.Order.CustomerId, t.Order.CustomerName,
                 t.Order.PaymentMethod, t.Order.BranchId, t.Info.Status, approvalOf[t.Order.Id], stage, t.Info.AgreedDeliveryDate, daysLate, quantity, fulfilled,
                 own.Sum(l => l.Divided), own.Sum(l => l.Remaining), Percent(fulfilled, own.Sum(l => l.Own)), own.Sum(l => l.Net), own.Sum(l => l.ValueOf(l.Remaining)), t.Order.Notes,
-                f.WithItems ? own.ConvertAll(ToItem) : []));
+                f.WithItems ? own.ConvertAll(ToItem) : []) { Check = marks.Of(t.Order.Id) });
         }
 
         var states = await orderLines.StatesAsync(chosen, ct);

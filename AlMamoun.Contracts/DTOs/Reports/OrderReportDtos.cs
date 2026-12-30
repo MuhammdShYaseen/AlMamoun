@@ -44,6 +44,10 @@ public sealed record OrderStateAmount(Guid StateId, decimal Quantity);
 
 public sealed record OrdersReportFilter : OrderReportFilter
 {
+    /// <summary>true للأسطر التي عليها علامة مراجعة، و false للتي ليست عليها.</summary>
+    public bool? IsChecked { get; init; }
+    /// <summary>علامات كل المستخدمين، لا علامات المستخدم الحالي وحده.</summary>
+    public bool AllUsersChecks { get; init; }
     public OrderStage? Stage { get; init; }
     /// <summary>المفتوحة التي فات موعد تسليمها المتفق عليه.</summary>
     public bool LateOnly { get; init; }
@@ -68,7 +72,11 @@ public sealed record OrderItemRow(
 public sealed record OrderReportRow(
     Guid Id, int Number, Guid OrderTypeId, string OrderTypeName, OrderDirection Direction, DateTime Date, Guid CustomerId, string CustomerName, PaymentMethod PaymentMethod,
     Guid BranchId, OrderStatus Status, OrderApprovalState ApprovalState, OrderStage Stage, DateTime AgreedDeliveryDate, int DaysLate, decimal Quantity, decimal Fulfilled,
-    decimal Divided, decimal Remaining, decimal Percent, decimal Net, decimal RemainingNet, string Notes, IReadOnlyList<OrderItemRow> Items);
+    decimal Divided, decimal Remaining, decimal Percent, decimal Net, decimal RemainingNet, string Notes, IReadOnlyList<OrderItemRow> Items)
+{
+    /// <summary>null إذا لم تُراجَع.</summary>
+    public CheckMark? Check { get; init; }
+}
 
 /// <summary>ما في حالة من كميات وقيمتها.</summary>
 public sealed record OrderStateTotal(Guid StateId, decimal Quantity, decimal Value, decimal CashValue, decimal CreditValue);

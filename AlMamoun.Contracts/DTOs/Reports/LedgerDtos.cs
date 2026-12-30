@@ -3,6 +3,10 @@
 /// <summary>دفتر الأستاذ.</summary>
 public record LedgerFilter : EntryReportFilter
 {
+    /// <summary>true للأسطر التي عليها علامة مراجعة، و false للتي ليست عليها. الأرصدة والمجاميع تبقى من كل الأسطر، والسطر المجموع لا علامة له.</summary>
+    public bool? IsChecked { get; init; }
+    /// <summary>علامات كل المستخدمين، لا علامات المستخدم الحالي وحده.</summary>
+    public bool AllUsersChecks { get; init; }
     /// <summary>الحسابات التي فوق هذا المستوى فقط. 1 للحساب المطلوب وحده، و 0 لكل ما تحته.</summary>
     public int MaxLevel { get; init; }
     /// <summary>يبدأ كل حساب من اليوم التالي لآخر مطابقة له قبل نهاية المدة. الحساب الذي لم يُطابَق يبدأ من From.</summary>
@@ -62,7 +66,11 @@ public sealed record ReportLine
 public sealed record LineMaterial(Guid Id, string Name, decimal Quantity, string Unit);
 
 /// <param name="Balance">رصيد الحساب بعد السطر.</param>
-public sealed record LedgerRow(ReportLine Line, decimal Balance);
+public sealed record LedgerRow(ReportLine Line, decimal Balance)
+{
+    /// <summary>null إذا لم يُراجَع.</summary>
+    public CheckMark? Check { get; init; }
+}
 
 /// <summary>حساب في الدفتر. أرقامه تشمل ما تحته، وأسطره أسطره وحده.</summary>
 public sealed record LedgerAccount(
@@ -79,6 +87,10 @@ public sealed record LedgerReport(IReadOnlyList<LedgerAccount> Accounts, decimal
 /// <summary>اليومية. المدة هنا على تاريخ القيد لا تاريخ السطر.</summary>
 public sealed record JournalFilter : EntryReportFilter
 {
+    /// <summary>true للأسطر التي عليها علامة مراجعة، و false للتي ليست عليها.</summary>
+    public bool? IsChecked { get; init; }
+    /// <summary>علامات كل المستخدمين، لا علامات المستخدم الحالي وحده.</summary>
+    public bool AllUsersChecks { get; init; }
     public int? NumberFrom { get; init; }
     public int? NumberTo { get; init; }
     /// <summary>مبلغ السطر بعملة التقرير، والحدّان داخلان.</summary>
@@ -95,7 +107,11 @@ public sealed record JournalFilter : EntryReportFilter
 /// <summary>قيد في اليومية، بأسطره التي تحقق الشروط.</summary>
 public sealed record JournalReportEntry(
     Guid Id, int Number, DateTime Date, bool IsPosted, DateTime? PostedDate, string Notes, Guid BranchId, string BranchName, EntryOrigin Origin,
-    decimal Debit, decimal Credit, IReadOnlyList<ReportLine> Lines);
+    decimal Debit, decimal Credit, IReadOnlyList<ReportLine> Lines)
+{
+    /// <summary>null إذا لم يُراجَع.</summary>
+    public CheckMark? Check { get; init; }
+}
 
 public sealed record JournalReport(IReadOnlyList<JournalReportEntry> Entries, decimal Debit, decimal Credit);
 

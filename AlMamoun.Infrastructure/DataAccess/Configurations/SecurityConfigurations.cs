@@ -42,10 +42,10 @@ public class ReportCheckConfiguration : IEntityTypeConfiguration<ReportCheck>
         builder.Column(x => x.ObjectId, "ObjGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.UserId, "UserGUID", "uniqueidentifier", "0x00");
         builder.Column(x => x.CheckDate, "Date", "datetime", "'1/1/1980'");
-        builder.Column(x => x.Type, "Type", "float", "(0)");
+        builder.Column(x => x.Report, "Type", "float", "(0)");
 
         builder.HasIndex(x => x.UserId, "rch000_ndx_183");
-        builder.HasIndex(x => x.Type, "rch000_ndx_184");
+        builder.HasIndex(x => x.Report, "rch000_ndx_184");
     }
 }
 

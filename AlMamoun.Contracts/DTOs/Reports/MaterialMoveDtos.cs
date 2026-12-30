@@ -3,6 +3,8 @@
 /// <summary>قلم فاتورة في تقارير المواد. الكميات والأسعار بوحدة التقرير، والمبالغ بعملته.</summary>
 public sealed record MaterialMoveRow
 {
+    /// <summary>null إذا لم يُراجَع.</summary>
+    public CheckMark? Check { get; init; }
     public required Guid BillId { get; init; }
     public required Guid ItemId { get; init; }
     public required int BillNumber { get; init; }
@@ -64,6 +66,10 @@ public sealed record MaterialLedger(
 /// <summary>أقلام الفواتير، ويمكن أن يبقى منها ما بيع أو اشتُري بسعر أقل أو أكثر من سعر معيّن.</summary>
 public sealed record MaterialMovesFilter : StockReportFilter
 {
+    /// <summary>true للأسطر التي عليها علامة مراجعة، و false للتي ليست عليها.</summary>
+    public bool? IsChecked { get; init; }
+    /// <summary>علامات كل المستخدمين، لا علامات المستخدم الحالي وحده.</summary>
+    public bool AllUsersChecks { get; init; }
     /// <summary>إذا لم يُرسل فلا مقارنة.</summary>
     public PriceReference? CompareWith { get; init; }
     public PriceComparison Comparison { get; init; }
@@ -100,3 +106,12 @@ public sealed record LowestPurchasePriceRow(
 public sealed record BranchPriceRow(
     Guid MaterialId, string Code, string Name, string Unit, Guid BranchId, string BranchName, Guid? StoreId, string? StoreName, decimal Quantity,
     decimal AveragePrice, decimal LastPrice, DateTime? LastPriceDate, decimal MaxPrice);
+
+/// <summary>حركة مادة واحدة. العلامة تُخفي الأقلام وحدها، والرصيد بعد كل قلم من كل الأقلام.</summary>
+public sealed record MaterialLedgerFilter : StockReportFilter
+{
+    /// <summary>true للأسطر التي عليها علامة مراجعة، و false للتي ليست عليها.</summary>
+    public bool? IsChecked { get; init; }
+    /// <summary>علامات كل المستخدمين، لا علامات المستخدم الحالي وحده.</summary>
+    public bool AllUsersChecks { get; init; }
+}

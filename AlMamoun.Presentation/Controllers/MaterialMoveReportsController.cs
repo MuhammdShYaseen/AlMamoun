@@ -16,7 +16,7 @@ public sealed class MaterialMoveReportsController(IMaterialMoveReportService ser
 
     /// <summary>حركة مادة واحدة مع الكمية بعد كل قلم.</summary>
     [HttpGet("ledger/{materialId:guid}")]
-    public Task<MaterialLedger> GetLedger(Guid materialId, [FromQuery] StockReportFilter filter, CancellationToken ct) => service.GetLedgerAsync(materialId, filter, ct);
+    public Task<MaterialLedger> GetLedger(Guid materialId, [FromQuery] MaterialLedgerFilter filter, CancellationToken ct) => service.GetLedgerAsync(materialId, filter, ct);
 
     /// <summary>المناقلات وأقلامها.</summary>
     [HttpGet("transfers")]
