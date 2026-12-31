@@ -7,6 +7,15 @@ namespace AlMamoun.Domain.Billing.BillTypes;
 /// <summary>نمط فاتورة. الجدول: bt000</summary>
 public class BillType : AggregateRoot, IBranchCard
 {
+    /// <summary>الصلاحية التي تحكم فواتير هذا النمط. المصدر: fnGetUserBillSec.</summary>
+    public PermissionSubject PermissionSubject => this switch
+    {
+        { Group: BillTypeGroup.System, SortNumber: 5 or 6 } => PermissionSubject.Manufacturing,
+        { Group: BillTypeGroup.AssemblyOutput or BillTypeGroup.AssemblyInput } => PermissionSubject.AssemblyBill,
+        { Kind: BillKind.Input or BillKind.Output, SortNumber: 0 } => PermissionSubject.MaterialCostCard,
+        _ => PermissionSubject.Bill
+    };
+
     public BillTypeGroup Group { get; private set; } = BillTypeGroup.Standard;  // Type
     public int SortNumber { get; private set; }  // SortNum
     public int MenuGroup { get; private set; }  // BillGroup

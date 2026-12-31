@@ -5774,5 +5774,240 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("UserInUse", resourceCulture);
             }
         }
+
+        public static string PermissionSubject_MaterialBalance {
+            get {
+                return ResourceManager.GetString("PermissionSubject_MaterialBalance", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_AccountBalance {
+            get {
+                return ResourceManager.GetString("PermissionSubject_AccountBalance", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_MaterialLastPrice {
+            get {
+                return ResourceManager.GetString("PermissionSubject_MaterialLastPrice", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_AveragePrice {
+            get {
+                return ResourceManager.GetString("PermissionSubject_AveragePrice", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_ChangeReconciled {
+            get {
+                return ResourceManager.GetString("PermissionSubject_ChangeReconciled", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_ChangeReviewed {
+            get {
+                return ResourceManager.GetString("PermissionSubject_ChangeReviewed", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Bill {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Bill", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_JournalEntry {
+            get {
+                return ResourceManager.GetString("PermissionSubject_JournalEntry", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Cheque {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Cheque", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Voucher {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Voucher", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Account {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Account", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Customer {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Customer", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Material {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Material", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_MaterialGroup {
+            get {
+                return ResourceManager.GetString("PermissionSubject_MaterialGroup", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_CostCenter {
+            get {
+                return ResourceManager.GetString("PermissionSubject_CostCenter", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Store {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Store", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Branch {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Branch", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_AssemblyBill {
+            get {
+                return ResourceManager.GetString("PermissionSubject_AssemblyBill", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_Manufacturing {
+            get {
+                return ResourceManager.GetString("PermissionSubject_Manufacturing", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_MaterialCostCard {
+            get {
+                return ResourceManager.GetString("PermissionSubject_MaterialCostCard", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_ModifyApprovedOrder {
+            get {
+                return ResourceManager.GetString("PermissionSubject_ModifyApprovedOrder", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_DeleteApprovedOrder {
+            get {
+                return ResourceManager.GetString("PermissionSubject_DeleteApprovedOrder", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_Enter {
+            get {
+                return ResourceManager.GetString("PermissionOperation_Enter", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_Browse {
+            get {
+                return ResourceManager.GetString("PermissionOperation_Browse", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_Modify {
+            get {
+                return ResourceManager.GetString("PermissionOperation_Modify", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_Delete {
+            get {
+                return ResourceManager.GetString("PermissionOperation_Delete", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_Post {
+            get {
+                return ResourceManager.GetString("PermissionOperation_Post", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_GenerateEntry {
+            get {
+                return ResourceManager.GetString("PermissionOperation_GenerateEntry", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_PostEntry {
+            get {
+                return ResourceManager.GetString("PermissionOperation_PostEntry", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_ChangePrice {
+            get {
+                return ResourceManager.GetString("PermissionOperation_ChangePrice", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_ReadPrice {
+            get {
+                return ResourceManager.GetString("PermissionOperation_ReadPrice", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_BrowsePosted {
+            get {
+                return ResourceManager.GetString("PermissionOperation_BrowsePosted", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_ModifyUnposted {
+            get {
+                return ResourceManager.GetString("PermissionOperation_ModifyUnposted", resourceCulture);
+            }
+        }
+
+        public static string PermissionOperation_DeleteUnposted {
+            get {
+                return ResourceManager.GetString("PermissionOperation_DeleteUnposted", resourceCulture);
+            }
+        }
+
+
+        public static string PermissionUnknown {
+            get {
+                return ResourceManager.GetString("PermissionUnknown", resourceCulture);
+            }
+        }
+
+        public static string PermissionLevelInvalid {
+            get {
+                return ResourceManager.GetString("PermissionLevelInvalid", resourceCulture);
+            }
+        }
+
+        public static string BillPermissionBrowse {
+            get {
+                return ResourceManager.GetString("BillPermissionBrowse", resourceCulture);
+            }
+        }
+
+        public static string BillPermissionModify {
+            get {
+                return ResourceManager.GetString("BillPermissionModify", resourceCulture);
+            }
+        }
+
+        public static string BillPermissionDelete {
+            get {
+                return ResourceManager.GetString("BillPermissionDelete", resourceCulture);
+            }
+        }
     }
 }

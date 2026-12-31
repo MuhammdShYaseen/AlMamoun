@@ -38,7 +38,7 @@ public sealed class UserCards(
     public async Task ApplyAsync(User user, string? name, bool? isAdmin, IReadOnlyList<Guid>? roleIds, UserTree tree, CancellationToken ct)
     {
         await EnsureNameIsFreeAsync(name, user.Id, ct);
-        user.Update(loginName: name?.Trim(), admin: isAdmin, isDirty: true);
+        user.Update(loginName: name?.Trim(), admin: isAdmin);
         await ChangeAsync(tree, () =>
         {
             tree.Set(new UserNode(user.Id, user.Type, user.LoginName, user.Admin));
@@ -47,12 +47,18 @@ public sealed class UserCards(
         }, ct);
         if (roleIds is not null)
             await SetRolesAsync(user, roleIds, tree, ct);
-        if (user.Type == User.RoleType)
-        {
-            var under = tree.AllUnder(user.Id).ToList();
-            foreach (var child in await users.Query().Where(u => under.Contains(u.Id)).ToListAsync(ct))
-                child.Update(isDirty: true);
-        }
+        await MarkChangedAsync(user, tree, ct);
+    }
+
+    /// <summary>علامة إعادة الحساب على المستخدم، أو على كل من تحت الدور.</summary>
+    public async Task MarkChangedAsync(User user, UserTree tree, CancellationToken ct)
+    {
+        user.Update(isDirty: true);
+        if (user.Type != User.RoleType)
+            return;
+        var under = tree.AllUnder(user.Id).ToList();
+        foreach (var child in await users.Query().Where(u => under.Contains(u.Id)).ToListAsync(ct))
+            child.Update(isDirty: true);
     }
 
     private async Task SetRolesAsync(User user, IReadOnlyList<Guid> roleIds, UserTree tree, CancellationToken ct)

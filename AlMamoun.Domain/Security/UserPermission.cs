@@ -10,7 +10,24 @@ public class UserPermission : AggregateRoot
     public int PermType { get; private set; }
     public int Permission { get; private set; }
 
+    /// <summary>قيمة System لصلاحيات هذا البرنامج. غيرها لبرامج أخرى على القاعدة نفسها.</summary>
+    public const int MainSystem = 1;
+    /// <summary>أعلى درجة، وهي درجة المدير. المصدر: fnGetMaxSecurityLevel.</summary>
+    public const int MaxLevel = 3;
+    /// <summary>موروثة من الأدوار: لا أثر للسطر نفسه.</summary>
+    public const int Inherited = -1;
+    /// <summary>ممنوعة: تغلب كل درجة أخرى من الأدوار.</summary>
+    public const int Denied = -2;
+
     private UserPermission() { }
+
+    public UserPermission(Guid userId, PermissionSubject subject, Guid subId, PermissionOperation operation) : this(userId)
+    {
+        ReportId = (int)subject;
+        SubId = subId;
+        System = MainSystem;
+        PermType = (int)operation;
+    }
 
     public UserPermission(Guid userId)
     {

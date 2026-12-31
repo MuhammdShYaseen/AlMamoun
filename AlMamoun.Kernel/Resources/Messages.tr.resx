@@ -2524,4 +2524,121 @@
   <data name="UserInUse" xml:space="preserve">
     <value>{0} kullanıcısı silinemez çünkü adına kayıtlı işlemler var. Bunun yerine kullanıcıyı durdurun.</value>
   </data>
+  <data name="PermissionSubject_MaterialBalance" xml:space="preserve">
+    <value>Malzeme miktarları</value>
+  </data>
+  <data name="PermissionSubject_AccountBalance" xml:space="preserve">
+    <value>Hesap bakiyeleri</value>
+  </data>
+  <data name="PermissionSubject_MaterialLastPrice" xml:space="preserve">
+    <value>Son malzeme fiyatı</value>
+  </data>
+  <data name="PermissionSubject_AveragePrice" xml:space="preserve">
+    <value>Ortalama fiyat</value>
+  </data>
+  <data name="PermissionSubject_ChangeReconciled" xml:space="preserve">
+    <value>Mutabık hesaba kayıt</value>
+  </data>
+  <data name="PermissionSubject_ChangeReviewed" xml:space="preserve">
+    <value>İncelenmiş kayıtları değiştirme</value>
+  </data>
+  <data name="PermissionSubject_Bill" xml:space="preserve">
+    <value>Faturalar</value>
+  </data>
+  <data name="PermissionSubject_JournalEntry" xml:space="preserve">
+    <value>Yevmiye kayıtları</value>
+  </data>
+  <data name="PermissionSubject_Cheque" xml:space="preserve">
+    <value>Çekler ve senetler</value>
+  </data>
+  <data name="PermissionSubject_Voucher" xml:space="preserve">
+    <value>Fişler</value>
+  </data>
+  <data name="PermissionSubject_Account" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="PermissionSubject_Customer" xml:space="preserve">
+    <value>Müşteriler</value>
+  </data>
+  <data name="PermissionSubject_Material" xml:space="preserve">
+    <value>Malzemeler</value>
+  </data>
+  <data name="PermissionSubject_MaterialGroup" xml:space="preserve">
+    <value>Malzeme grupları</value>
+  </data>
+  <data name="PermissionSubject_CostCenter" xml:space="preserve">
+    <value>Maliyet merkezleri</value>
+  </data>
+  <data name="PermissionSubject_Store" xml:space="preserve">
+    <value>Depolar</value>
+  </data>
+  <data name="PermissionSubject_Branch" xml:space="preserve">
+    <value>Şubeler</value>
+  </data>
+  <data name="PermissionSubject_AssemblyBill" xml:space="preserve">
+    <value>Montaj faturaları</value>
+  </data>
+  <data name="PermissionSubject_Manufacturing" xml:space="preserve">
+    <value>Üretim</value>
+  </data>
+  <data name="PermissionSubject_MaterialCostCard" xml:space="preserve">
+    <value>Malzeme maliyet kartı</value>
+  </data>
+  <data name="PermissionSubject_ModifyApprovedOrder" xml:space="preserve">
+    <value>Kısmen onaylı siparişi değiştirme</value>
+  </data>
+  <data name="PermissionSubject_DeleteApprovedOrder" xml:space="preserve">
+    <value>Kısmen onaylı siparişi silme</value>
+  </data>
+  <data name="PermissionOperation_Enter" xml:space="preserve">
+    <value>Giriş</value>
+  </data>
+  <data name="PermissionOperation_Browse" xml:space="preserve">
+    <value>Görüntüleme</value>
+  </data>
+  <data name="PermissionOperation_Modify" xml:space="preserve">
+    <value>Değiştirme</value>
+  </data>
+  <data name="PermissionOperation_Delete" xml:space="preserve">
+    <value>Silme</value>
+  </data>
+  <data name="PermissionOperation_Post" xml:space="preserve">
+    <value>Kaydetme</value>
+  </data>
+  <data name="PermissionOperation_GenerateEntry" xml:space="preserve">
+    <value>Kayıt oluşturma</value>
+  </data>
+  <data name="PermissionOperation_PostEntry" xml:space="preserve">
+    <value>Kaydı işleme</value>
+  </data>
+  <data name="PermissionOperation_ChangePrice" xml:space="preserve">
+    <value>Fiyat değiştirme</value>
+  </data>
+  <data name="PermissionOperation_ReadPrice" xml:space="preserve">
+    <value>Fiyat görme</value>
+  </data>
+  <data name="PermissionOperation_BrowsePosted" xml:space="preserve">
+    <value>Kaydedilmişi görüntüleme</value>
+  </data>
+  <data name="PermissionOperation_ModifyUnposted" xml:space="preserve">
+    <value>Kaydedilmemişi değiştirme</value>
+  </data>
+  <data name="PermissionOperation_DeleteUnposted" xml:space="preserve">
+    <value>Kaydedilmemişi silme</value>
+  </data>
+  <data name="PermissionUnknown" xml:space="preserve">
+    <value>Bu tür için {0} - {1} yetkisi yok.</value>
+  </data>
+  <data name="PermissionLevelInvalid" xml:space="preserve">
+    <value>{0} - {1} derecesi -2 ile {2} arasında olmalı.</value>
+  </data>
+  <data name="BillPermissionBrowse" xml:space="preserve">
+    <value>Kaydedilmemişi görüntüleme</value>
+  </data>
+  <data name="BillPermissionModify" xml:space="preserve">
+    <value>Kaydedilmişi değiştirme</value>
+  </data>
+  <data name="BillPermissionDelete" xml:space="preserve">
+    <value>Kaydedilmişi silme</value>
+  </data>
 </root>

@@ -2524,4 +2524,121 @@
   <data name="UserInUse" xml:space="preserve">
     <value>The user {0} cannot be deleted because operations are recorded under this name. Stop the user instead.</value>
   </data>
+  <data name="PermissionSubject_MaterialBalance" xml:space="preserve">
+    <value>Material quantities</value>
+  </data>
+  <data name="PermissionSubject_AccountBalance" xml:space="preserve">
+    <value>Account balances</value>
+  </data>
+  <data name="PermissionSubject_MaterialLastPrice" xml:space="preserve">
+    <value>Last material price</value>
+  </data>
+  <data name="PermissionSubject_AveragePrice" xml:space="preserve">
+    <value>Average price</value>
+  </data>
+  <data name="PermissionSubject_ChangeReconciled" xml:space="preserve">
+    <value>Post to a reconciled account</value>
+  </data>
+  <data name="PermissionSubject_ChangeReviewed" xml:space="preserve">
+    <value>Change reviewed records</value>
+  </data>
+  <data name="PermissionSubject_Bill" xml:space="preserve">
+    <value>Bills</value>
+  </data>
+  <data name="PermissionSubject_JournalEntry" xml:space="preserve">
+    <value>Journal entries</value>
+  </data>
+  <data name="PermissionSubject_Cheque" xml:space="preserve">
+    <value>Cheques and notes</value>
+  </data>
+  <data name="PermissionSubject_Voucher" xml:space="preserve">
+    <value>Vouchers</value>
+  </data>
+  <data name="PermissionSubject_Account" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="PermissionSubject_Customer" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="PermissionSubject_Material" xml:space="preserve">
+    <value>Materials</value>
+  </data>
+  <data name="PermissionSubject_MaterialGroup" xml:space="preserve">
+    <value>Material groups</value>
+  </data>
+  <data name="PermissionSubject_CostCenter" xml:space="preserve">
+    <value>Cost centers</value>
+  </data>
+  <data name="PermissionSubject_Store" xml:space="preserve">
+    <value>Stores</value>
+  </data>
+  <data name="PermissionSubject_Branch" xml:space="preserve">
+    <value>Branches</value>
+  </data>
+  <data name="PermissionSubject_AssemblyBill" xml:space="preserve">
+    <value>Assembly bills</value>
+  </data>
+  <data name="PermissionSubject_Manufacturing" xml:space="preserve">
+    <value>Manufacturing</value>
+  </data>
+  <data name="PermissionSubject_MaterialCostCard" xml:space="preserve">
+    <value>Material costing card</value>
+  </data>
+  <data name="PermissionSubject_ModifyApprovedOrder" xml:space="preserve">
+    <value>Modify a partly approved order</value>
+  </data>
+  <data name="PermissionSubject_DeleteApprovedOrder" xml:space="preserve">
+    <value>Delete a partly approved order</value>
+  </data>
+  <data name="PermissionOperation_Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="PermissionOperation_Browse" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="PermissionOperation_Modify" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="PermissionOperation_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="PermissionOperation_Post" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="PermissionOperation_GenerateEntry" xml:space="preserve">
+    <value>Generate the entry</value>
+  </data>
+  <data name="PermissionOperation_PostEntry" xml:space="preserve">
+    <value>Post the entry</value>
+  </data>
+  <data name="PermissionOperation_ChangePrice" xml:space="preserve">
+    <value>Change prices</value>
+  </data>
+  <data name="PermissionOperation_ReadPrice" xml:space="preserve">
+    <value>See prices</value>
+  </data>
+  <data name="PermissionOperation_BrowsePosted" xml:space="preserve">
+    <value>Browse posted</value>
+  </data>
+  <data name="PermissionOperation_ModifyUnposted" xml:space="preserve">
+    <value>Modify unposted</value>
+  </data>
+  <data name="PermissionOperation_DeleteUnposted" xml:space="preserve">
+    <value>Delete unposted</value>
+  </data>
+  <data name="PermissionUnknown" xml:space="preserve">
+    <value>There is no permission {0} - {1} for this type.</value>
+  </data>
+  <data name="PermissionLevelInvalid" xml:space="preserve">
+    <value>The level of {0} - {1} must be between -2 and {2}.</value>
+  </data>
+  <data name="BillPermissionBrowse" xml:space="preserve">
+    <value>Browse unposted</value>
+  </data>
+  <data name="BillPermissionModify" xml:space="preserve">
+    <value>Modify posted</value>
+  </data>
+  <data name="BillPermissionDelete" xml:space="preserve">
+    <value>Delete posted</value>
+  </data>
 </root>

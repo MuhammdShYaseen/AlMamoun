@@ -42,6 +42,9 @@ internal static class OptionNames
     /// <summary>تفعيل الفروع. قاعدة البرنامج الأصلي تتبعه عند النسخ: BranchViews.</summary>
     public const string BranchesAreEnabled = "EnableBranches";
 
+    /// <summary>أدنى درجة بين المستخدم وأدواره بدل أعلاها. المصدر: prcUser_RebuildSecurityTable.</summary>
+    public const string LowestPermissionWins = "AmnCfg_PessimisticSecurity";
+
     /// <summary>موافقته على طلبية بيع تغني عن بقية الموافقات. المصدر: fnOrderApprovalState.</summary>
     public const string SalesManager = "SalesManager";
     public const string PurchaseManager = "PurchaseManager";

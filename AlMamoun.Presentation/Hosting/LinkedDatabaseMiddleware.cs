@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.Common;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Resources;
 
@@ -9,7 +10,7 @@ public sealed class LinkedDatabaseMiddleware(RequestDelegate next)
 {
     public const string Header = "X-Database";
 
-    public async Task InvokeAsync(HttpContext context, ILinkedFileService files)
+    public async Task InvokeAsync(HttpContext context, ILinkedFileService files, UserAccess access)
     {
         var name = Uri.UnescapeDataString(context.Request.Headers[Header].ToString());
         if (name.Length > 0)
@@ -19,6 +20,8 @@ public sealed class LinkedDatabaseMiddleware(RequestDelegate next)
                 await context.WriteErrorAsync(StatusCodes.Status400BadRequest, new ApiError("LinkedReadOnly", Messages.LinkedFileReadOnly));
                 return;
             }
+            // صلاحيات المستخدم من ملفه هو، لا من الملف الذي يقرأ منه
+            await access.LoadAsync(context.RequestAborted);
             await files.OpenAsync(name, context.RequestAborted);
         }
         await next(context);

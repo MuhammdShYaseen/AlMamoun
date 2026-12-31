@@ -2524,4 +2524,121 @@
   <data name="UserInUse" xml:space="preserve">
     <value>لا يمكن حذف المستخدم {0} لأن له عمليات مسجّلة باسمه. أوقفه بدلاً من حذفه.</value>
   </data>
+  <data name="PermissionSubject_MaterialBalance" xml:space="preserve">
+    <value>أرصدة المواد</value>
+  </data>
+  <data name="PermissionSubject_AccountBalance" xml:space="preserve">
+    <value>أرصدة الحسابات</value>
+  </data>
+  <data name="PermissionSubject_MaterialLastPrice" xml:space="preserve">
+    <value>آخر سعر للمادة</value>
+  </data>
+  <data name="PermissionSubject_AveragePrice" xml:space="preserve">
+    <value>السعر الوسطي</value>
+  </data>
+  <data name="PermissionSubject_ChangeReconciled" xml:space="preserve">
+    <value>الترحيل إلى حساب مطابق</value>
+  </data>
+  <data name="PermissionSubject_ChangeReviewed" xml:space="preserve">
+    <value>تعديل ما عليه علامة مراجعة</value>
+  </data>
+  <data name="PermissionSubject_Bill" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="PermissionSubject_JournalEntry" xml:space="preserve">
+    <value>سندات القيد</value>
+  </data>
+  <data name="PermissionSubject_Cheque" xml:space="preserve">
+    <value>الأوراق المالية</value>
+  </data>
+  <data name="PermissionSubject_Voucher" xml:space="preserve">
+    <value>السندات</value>
+  </data>
+  <data name="PermissionSubject_Account" xml:space="preserve">
+    <value>الحسابات</value>
+  </data>
+  <data name="PermissionSubject_Customer" xml:space="preserve">
+    <value>الزبائن</value>
+  </data>
+  <data name="PermissionSubject_Material" xml:space="preserve">
+    <value>المواد</value>
+  </data>
+  <data name="PermissionSubject_MaterialGroup" xml:space="preserve">
+    <value>مجموعات المواد</value>
+  </data>
+  <data name="PermissionSubject_CostCenter" xml:space="preserve">
+    <value>مراكز الكلفة</value>
+  </data>
+  <data name="PermissionSubject_Store" xml:space="preserve">
+    <value>المستودعات</value>
+  </data>
+  <data name="PermissionSubject_Branch" xml:space="preserve">
+    <value>الفروع</value>
+  </data>
+  <data name="PermissionSubject_AssemblyBill" xml:space="preserve">
+    <value>فواتير التجميع</value>
+  </data>
+  <data name="PermissionSubject_Manufacturing" xml:space="preserve">
+    <value>التصنيع</value>
+  </data>
+  <data name="PermissionSubject_MaterialCostCard" xml:space="preserve">
+    <value>بطاقة تكليف المواد</value>
+  </data>
+  <data name="PermissionSubject_ModifyApprovedOrder" xml:space="preserve">
+    <value>تعديل طلبية موافق عليها جزئياً</value>
+  </data>
+  <data name="PermissionSubject_DeleteApprovedOrder" xml:space="preserve">
+    <value>حذف طلبية موافق عليها جزئياً</value>
+  </data>
+  <data name="PermissionOperation_Enter" xml:space="preserve">
+    <value>إدخال</value>
+  </data>
+  <data name="PermissionOperation_Browse" xml:space="preserve">
+    <value>استعراض</value>
+  </data>
+  <data name="PermissionOperation_Modify" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="PermissionOperation_Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="PermissionOperation_Post" xml:space="preserve">
+    <value>ترحيل</value>
+  </data>
+  <data name="PermissionOperation_GenerateEntry" xml:space="preserve">
+    <value>توليد القيد</value>
+  </data>
+  <data name="PermissionOperation_PostEntry" xml:space="preserve">
+    <value>ترحيل القيد</value>
+  </data>
+  <data name="PermissionOperation_ChangePrice" xml:space="preserve">
+    <value>تغيير السعر</value>
+  </data>
+  <data name="PermissionOperation_ReadPrice" xml:space="preserve">
+    <value>رؤية السعر</value>
+  </data>
+  <data name="PermissionOperation_BrowsePosted" xml:space="preserve">
+    <value>استعراض المرحّل</value>
+  </data>
+  <data name="PermissionOperation_ModifyUnposted" xml:space="preserve">
+    <value>تعديل غير المرحّل</value>
+  </data>
+  <data name="PermissionOperation_DeleteUnposted" xml:space="preserve">
+    <value>حذف غير المرحّل</value>
+  </data>
+  <data name="PermissionUnknown" xml:space="preserve">
+    <value>لا توجد صلاحية {0} - {1} لهذا النوع.</value>
+  </data>
+  <data name="PermissionLevelInvalid" xml:space="preserve">
+    <value>درجة {0} - {1} يجب أن تكون بين ‎-2 و{2}.</value>
+  </data>
+  <data name="BillPermissionBrowse" xml:space="preserve">
+    <value>استعراض غير المرحّل</value>
+  </data>
+  <data name="BillPermissionModify" xml:space="preserve">
+    <value>تعديل المرحّل</value>
+  </data>
+  <data name="BillPermissionDelete" xml:space="preserve">
+    <value>حذف المرحّل</value>
+  </data>
 </root>
