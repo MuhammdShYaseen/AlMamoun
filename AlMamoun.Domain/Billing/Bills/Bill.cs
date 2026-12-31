@@ -357,6 +357,9 @@ public class Bill : AggregateRoot, IBranchDocument
     /// <summary>إعادة الترقيم تشمل الفواتير المرحّلة.</summary>
     public void ChangeNumber(int number) => Number = number;
 
+    /// <summary>السرية تتغير ولو كانت الفاتورة مرحّلة. المصدر: prcBillsSetSecurity.</summary>
+    public void ChangeSecurity(int security) => Security = security;
+
     /// <summary>يعدّل البيان وملاحظات الأقلام، ولو كانت الفاتورة مرحّلة. القيد لا يتغير. المصدر: prcupdatebuNote و prcupdatebiNote.</summary>
     /// <param name="notes">null يُبقي البيان كما هو.</param>
     /// <param name="itemNotes">الملاحظة لكل رقم قلم.</param>

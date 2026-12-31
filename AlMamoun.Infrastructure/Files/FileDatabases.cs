@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿using AlMamoun.Application.Security;
+using System.Data;
 using System.Data.Common;
 using AlMamoun.Application.Files;
 using AlMamoun.Application.Maintenance;
@@ -170,6 +171,7 @@ public sealed class FileDatabases(AlMamounContext context, SqlServerBackupServic
     {
         await using var scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<AlMamounContext>().Database.SetConnectionString(databases.ConnectionStringOf(database));
+        scope.ServiceProvider.GetRequiredService<UserAccess>().Trust();
         return await scope.ServiceProvider.GetRequiredService<CardUsage>().FindUsedAsync(kind, ids, ct);
     }
 
@@ -177,6 +179,7 @@ public sealed class FileDatabases(AlMamounContext context, SqlServerBackupServic
     {
         await using var scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<AlMamounContext>().Database.SetConnectionString(connectionString);
+        scope.ServiceProvider.GetRequiredService<UserAccess>().Trust();
         await scope.ServiceProvider.GetRequiredService<IMaintenanceService>().RebuildBalancesAsync(ct);
         if (settings is not null)
             await scope.ServiceProvider.GetRequiredService<IOptionService>().UpdateSettingsAsync(settings, ct);

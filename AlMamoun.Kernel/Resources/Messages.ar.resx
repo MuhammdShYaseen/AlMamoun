@@ -2644,4 +2644,13 @@
   <data name="PermissionDenied" xml:space="preserve">
     <value>لا تملك صلاحية «{1}» في: {0}.</value>
   </data>
+  <data name="EntryLinesReviewed" xml:space="preserve">
+    <value>في القيد أسطر عليها علامة مراجعة، ولا صلاحية لك على تعديلها.</value>
+  </data>
+  <data name="ChequeReviewed" xml:space="preserve">
+    <value>على الورقة المالية علامة مراجعة، ولا صلاحية لك على تعديلها.</value>
+  </data>
+  <data name="EntryReconciledDenied" xml:space="preserve">
+    <value>لا صلاحية لك على تغيير حركات الحساب {0} المرحّلة قبل تاريخ مطابقته {1}.</value>
+  </data>
 </root>

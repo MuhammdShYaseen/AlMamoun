@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Closing;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Payments;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.JournalEntries;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.Allotments;
@@ -28,6 +29,7 @@ public sealed class JournalEntryService(
     BranchAccess branches,
     MainCards mainCards,
     DocumentLock documentLock,
+    DocumentAccess access,
     IUnitOfWork unitOfWork) : IJournalEntryService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -36,16 +38,22 @@ public sealed class JournalEntryService(
     {
         var entry = await entries.Query().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id, ct)
             ?? throw RepositoryExtensions.NotFound<JournalEntry>();
+        await access.EnsureAsync(entry, PermissionOperation.Browse, ct);
         return (await ToResponsesAsync([entry], ct))[0];
     }
 
-    public async Task<IReadOnlyList<JournalEntryResponse>> GetByDocumentAsync(Guid documentId, CancellationToken ct = default) =>
-        await ToResponsesAsync(await ledger.GetByDocumentAsync(documentId, ct), ct);
+    public async Task<IReadOnlyList<JournalEntryResponse>> GetByDocumentAsync(Guid documentId, CancellationToken ct = default)
+    {
+        var generated = await ledger.GetByDocumentAsync(documentId, ct);
+        var ids = generated.ConvertAll(e => e.Id);
+        var visible = await (await access.VisibleAsync(entries.Query().IgnoreAutoIncludes().Where(e => ids.Contains(e.Id)), ct)).Select(e => e.Id).ToListAsync(ct);
+        return await ToResponsesAsync(generated.FindAll(e => visible.Contains(e.Id)), ct);
+    }
 
     public async Task<PagedResult<JournalEntrySummary>> GetListAsync(
         JournalEntryFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
         await (
-            from e in await selector.SelectAsync(filter, ct)
+            from e in await access.VisibleAsync(await selector.SelectAsync(filter, ct), ct)
             join s in sources.Query() on e.Id equals s.JournalEntryId into links
             from s in links.DefaultIfEmpty()
             orderby e.Date descending, e.Number descending
@@ -57,7 +65,20 @@ public sealed class JournalEntryService(
     // ── التعديل ──────────────────────────────────────────────────────────────
 
     public Task<SaveResult> CreateAsync(JournalEntryRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            await EnsureAsync(PermissionOperation.Enter, request, 1, ct);
+            return await AddAsync(request, ct);
+        }, ct);
+
+    /// <summary>قيد يُحفظ مباشرة: صلاحية العملية، ومعها الترحيل إذا طُلب.</summary>
+    private async Task EnsureAsync(PermissionOperation operation, JournalEntryRequest request, int security, CancellationToken ct)
+    {
+        security = Math.Max(security, request.Security ?? 0);
+        await access.EnsureAsync(PermissionSubject.JournalEntry, operation, security, ct);
+        if (request.Post)
+            await access.EnsureAsync(PermissionSubject.JournalEntry, PermissionOperation.Post, security, ct);
+    }
 
     /// <summary>يضيف القيد ضمن عملية قائمة.</summary>
     internal async Task<SaveResult> AddAsync(JournalEntryRequest request, CancellationToken ct)
@@ -70,6 +91,7 @@ public sealed class JournalEntryService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var old = await GetManualAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Modify, request, old.Security, ct);
             var branchId = await branches.ResolveAsync(request.BranchId, old.BranchId, ct);
             var number = branchId == old.BranchId && (request.Number is null || request.Number == old.Number)
                 ? old.Number
@@ -83,6 +105,8 @@ public sealed class JournalEntryService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var entry = await entries.GetRequiredAsync(id, ct);
+            await access.EnsureAsync(entry, PermissionOperation.Modify, ct);
+            await access.EnsureNotReviewedAsync(entry, ct);
             foreach (var line in request.Lines ?? [])
                 entry.ChangeLineNotes(line.LineId, line.Notes);
             if (request.Notes is { } notes)
@@ -94,12 +118,20 @@ public sealed class JournalEntryService(
         }, ct);
 
     public Task<int> AssignContraAccountsAsync(Guid id, bool overwrite = false, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () => (await entries.GetRequiredAsync(id, ct)).AssignContraAccounts(overwrite), ct);
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var entry = await entries.GetRequiredAsync(id, ct);
+            await access.EnsureAsync(entry, PermissionOperation.Modify, ct);
+            await access.EnsureNotReviewedAsync(entry, ct);
+            return entry.AssignContraAccounts(overwrite);
+        }, ct);
 
     public Task MarkPrintedAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            (await entries.GetRequiredAsync(id, ct)).MarkPrinted();
+            var entry = await entries.GetRequiredAsync(id, ct);
+            await access.EnsureAsync(entry, PermissionOperation.Browse, ct);
+            entry.MarkPrinted();
             return true;
         }, ct);
 
@@ -107,6 +139,7 @@ public sealed class JournalEntryService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var entry = await entries.GetRequiredAsync(id, ct);
+            await access.EnsureAsync(entry, PermissionOperation.Post, ct);
             return new SaveResult(entry.Id, entry.Number, await PostAsync(entry, ct));
         }, ct);
 
@@ -121,14 +154,18 @@ public sealed class JournalEntryService(
     public Task UnpostAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await ledger.UnpostAsync(await entries.GetRequiredAsync(id, ct), ct);
+            var entry = await entries.GetRequiredAsync(id, ct);
+            await access.EnsureAsync(entry, PermissionOperation.Post, ct);
+            await ledger.UnpostAsync(entry, ct);
             return true;
         }, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await ledger.DeleteAsync(await GetManualAsync(id, ct), ct);
+            var entry = await GetManualAsync(id, ct);
+            await access.EnsureAsync(PermissionSubject.JournalEntry, PermissionOperation.Delete, entry.Security, ct);
+            await ledger.DeleteAsync(entry, ct);
             return true;
         }, ct);
 

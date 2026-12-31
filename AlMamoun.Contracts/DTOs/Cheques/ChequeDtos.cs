@@ -4,6 +4,8 @@ namespace AlMamoun.Contracts.DTOs.Cheques;
 
 public sealed record ChequeRequest
 {
+    /// <summary>درجة السرية من 1 إلى 3. في الإضافة: 1 إذا لم تُرسل، وفي التعديل تبقى كما هي.</summary>
+    [Range(1, 3)] public int? Security { get; init; }
     public required Guid TypeId { get; init; }
     public required ChequeDirection Direction { get; init; }
     public required DateTime Date { get; init; }
@@ -50,6 +52,8 @@ public sealed record ChequeFile
 /// </summary>
 public sealed record ChequeUpdateRequest
 {
+    /// <summary>درجة السرية من 1 إلى 3. في الإضافة: 1 إذا لم تُرسل، وفي التعديل تبقى كما هي.</summary>
+    [Range(1, 3)] public int? Security { get; init; }
     public DateTime? Date { get; init; }
     public DateTime? DueDate { get; init; }
     /// <summary>بعملة الورقة.</summary>
@@ -131,7 +135,7 @@ public sealed record ChequeResponse(
     Guid AccountId, Guid EndorseAccountId, Guid CurrencyId, decimal CurrencyRate, string IssuerName, string Notes,
     IReadOnlyList<ChequeHistoryResponse> History, IReadOnlyList<ChequeOperationOption> AvailableOperations,
     IReadOnlyList<DocumentDistribution> Distributions, Guid BankId, Guid CostCenterId, Guid PortfolioCostCenterId, Guid BranchId,
-    Guid PortfolioAccountId, Guid BillId, ChequeFile File);
+    Guid PortfolioAccountId, Guid BillId, ChequeFile File, int Security);
 
 /// <param name="CollectedValue">ما قُبض أو دُفع حتى الآن بالعملة الأساسية: كامل القيمة إذا انتهت الورقة، ومجموع الدفعات إذا كانت جزئية.</param>
 public sealed record ChequeSummary(

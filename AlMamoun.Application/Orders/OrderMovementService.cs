@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Bills;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Bills;
 using AlMamoun.Application.Offers;
 using AlMamoun.Application.Settings;
 using AlMamoun.Application.Stores;
@@ -38,7 +39,7 @@ public sealed class OrderMovementService(
 {
     public async Task<IReadOnlyList<OrderMovementResponse>> GetListAsync(Guid orderId, CancellationToken ct = default)
     {
-        var t = await tracker.GetAsync(orderId, ct);
+        var t = await tracker.GetAsync(orderId, ct, DocumentAccess.BrowseOf);
         var cards = await stock.LoadMaterialsAsync(t.Order, ct);
         var itemOf = t.Order.Items.ToDictionary(i => i.Id);
         var pairs = PairsOf(t.Movements).Where(p => itemOf.ContainsKey(p.From.OrderItemId)).ToList();
@@ -65,7 +66,7 @@ public sealed class OrderMovementService(
     public Task<OrderMoveResult> MoveAsync(Guid orderId, OrderMoveRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var t = await tracker.GetAsync(orderId, ct);
+            var t = await tracker.GetAsync(orderId, ct, _ => PermissionOperation.Post);
             var (order, type) = (t.Order, t.Type);
             t.Info.EnsureActive();
             var to = t.Flow.Require(request.ToStateId, type.Name);

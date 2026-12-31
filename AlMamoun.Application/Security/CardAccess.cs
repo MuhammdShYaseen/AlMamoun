@@ -32,8 +32,9 @@ public sealed class CardAccess(
             throw Denied(subject, operation);
     }
 
-    internal static DomainException Denied(PermissionSubject subject, PermissionOperation operation) =>
-        new("Forbidden", Messages.PermissionDenied, subject.ToText(), operation.ToText());
+    /// <param name="typeName">نمط المستند، إذا كان للصلاحية نمط.</param>
+    internal static DomainException Denied(PermissionSubject subject, PermissionOperation operation, string typeName = "") =>
+        new("Forbidden", Messages.PermissionDenied, typeName.Length > 0 ? $"{subject.ToText()} - {typeName}" : subject.ToText(), PermissionNames.Of(subject, operation));
 
     /// <summary>هل يصل إلى بطاقة في شجرة ترث السرية؟</summary>
     internal async Task<Func<Guid, bool>> TreeAsync(PermissionSubject subject, PermissionOperation operation, CancellationToken ct)

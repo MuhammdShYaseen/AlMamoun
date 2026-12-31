@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Bills;
 using AlMamoun.Application.Budgets;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.DTOs.Orders;
@@ -40,6 +41,7 @@ public sealed class OrderService(
     ConditionFilter conditions,
     BranchAccess branches,
     BudgetGuard budgets,
+    DocumentAccess access,
     IUnitOfWork unitOfWork) : IOrderService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -72,20 +74,21 @@ public sealed class OrderService(
                 .OrderByDescending(d => d.OperationTime).ThenByDescending(d => d.Number).Select(d => d.IsApproved).FirstOrDefault()).Select(a => a.OrderId);
             query = query.Where(b => open.Contains(b.Id) && waiting.Contains(b.Id));
         }
-        query = await conditions.ApplyAsync(query, f.ConditionId, ct, SavedConditionKind.Order);
+        query = await access.VisibleAsync(await conditions.ApplyAsync(query, f.ConditionId, ct, SavedConditionKind.Order), ct);
 
         var found = await query.OrderByDescending(b => b.Date).ThenByDescending(b => b.Number).Select(b => new
         {
             b.Id, b.Number, b.Date, b.BillTypeId, b.CustomerId, b.CustomerName, Net = b.Total - b.TotalDiscount + b.TotalExtra + b.Vat, b.BranchId, b.Notes
         }).ToPagedAsync(page, pageSize, ct);
         var ids = found.Items.Select(b => b.Id).ToList();
+        var hidden = await access.WithoutPricesAsync(ids, ct);
         var infoOf = (await infos.Query().AsNoTracking().Where(i => ids.Contains(i.OrderId)).ToListAsync(ct)).ToLookup(i => i.OrderId);
         var typeOf = await types.LoadRequiredAsync(found.Items.Select(b => b.BillTypeId), ct);
         var stateOf = await approvals.StatesOfAsync(found.Items.ToDictionary(b => b.Id, b => typeOf[b.BillTypeId].OrderDirection), ct);
         return new PagedResult<OrderSummary>([.. found.Items.Select(b =>
         {
             var info = infoOf[b.Id].FirstOrDefault();
-            return new OrderSummary(b.Id, b.Number, b.Date, b.BillTypeId, typeOf[b.BillTypeId].OrderDirection, b.CustomerId, b.CustomerName, b.Net,
+            return new OrderSummary(b.Id, b.Number, b.Date, b.BillTypeId, typeOf[b.BillTypeId].OrderDirection, b.CustomerId, b.CustomerName, hidden.Contains(b.Id) ? 0 : b.Net,
                 info?.Status ?? OrderStatus.Active, stateOf[b.Id], info?.AgreedDeliveryDate, b.BranchId, b.Notes);
         })], found.TotalCount, found.Page, found.PageSize);
     }
@@ -93,7 +96,7 @@ public sealed class OrderService(
     // المصدر: GetOrderItemsDetailes و GetRemainedQtyOfOrder و vwOrderInformation
     public async Task<OrderDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
-        var t = await tracker.GetAsync(id, ct);
+        var t = await tracker.GetAsync(id, ct, DocumentAccess.BrowseOf);
         var materials = await stock.LoadMaterialsAsync(t.Order, ct);
         var parentId = await relations.Query().Where(r => r.OrderId == id).Select(r => (Guid?)r.ParentOrderId).FirstOrDefaultAsync(ct);
         var used = t.Progress.Lines.SelectMany(l => l.ByState.Keys).ToHashSet();
@@ -130,7 +133,7 @@ public sealed class OrderService(
     // المصدر: fnGetOrderOrigin و prcOrdersTree
     public async Task<OrderNode> GetTreeAsync(Guid id, CancellationToken ct = default)
     {
-        await tracker.GetAsync(id, ct);
+        await tracker.GetAsync(id, ct, DocumentAccess.BrowseOf);
         var seen = new HashSet<Guid> { id };
         var root = id;
         while (await relations.Query().Where(r => r.OrderId == root).Select(r => r.ParentOrderId).FirstOrDefaultAsync(ct) is var parentId
@@ -168,18 +171,20 @@ public sealed class OrderService(
     public Task<SaveResult> CreateAsync(OrderRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var (order, warnings) = await AddAsync(request, ct);
+            var type = await types.GetRequiredAsync(request.Order.BillTypeId, ct);
+            var (order, warnings) = await AddAsync(request, ct, prices: (await billService.RulesForNewAsync(type, request.Order.Security, ct)).Prices);
             return new SaveResult(order.Id, order.Number, warnings);
         }, ct);
 
     /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync، ويستعمله أيضاً توليد طلبيات الشراء من الخطط.</summary>
     /// <param name="priceSource">سعر القلم الذي لم يُرسل سعره، بدل السعر الافتراضي في النمط.</param>
-    internal async Task<(Bill Order, IReadOnlyList<DomainWarning> Warnings)> AddAsync(OrderRequest request, CancellationToken ct, EntryPriceSource? priceSource = null)
+    internal async Task<(Bill Order, IReadOnlyList<DomainWarning> Warnings)> AddAsync(
+        OrderRequest request, CancellationToken ct, EntryPriceSource? priceSource = null, BillService.PriceGuard? prices = null)
     {
         var type = await types.GetRequiredAsync(request.Order.BillTypeId, ct);
         type.EnsureIsOrder();
         EnsureItemsSuit(request.Order);
-        var order = await billService.AddAsync(type, request.Order, null, ct, priceSource, isOrder: true);
+        var order = await billService.AddAsync(type, request.Order, null, ct, priceSource, isOrder: true, prices);
         var info = new OrderInfo(order, type);
         Apply(info, order, request.Info);
         await infos.AddAsync(info, ct);
@@ -195,6 +200,8 @@ public sealed class OrderService(
             var (order, type) = (t.Order, t.Type);
             t.Info.EnsureActive();
             EnsureItemsSuit(request.Order);
+            var rules = await billService.RulesForChangeAsync(order, type, request.Order.Security, ct);
+            await EnsureApprovalAllowsChangeAsync(t, ct);
             if (t.Progress.IsMoved || await relations.Query().AnyAsync(r => r.ParentOrderId == id, ct))
                 throw new DomainException("OrderMoved", Messages.OrderAlreadyMoved, order.Number);
             if (await plans.Query().FirstOrDefaultAsync(p => p.Items.Any(i => i.SalesOrderId == id), ct) is { } plan)
@@ -204,7 +211,7 @@ public sealed class OrderService(
             int? newNumber = branchId == order.BranchId ? null : await billService.NextNumberAsync(type.Id, branchId, ct);
             movements.RemoveRange(t.Movements);
             await billService.ClearAsync(order, type, ct);
-            await billService.RefillAsync(order, type, request.Order, branchId, newNumber, ct);
+            await billService.RefillAsync(order, type, rules.Keep(request.Order), branchId, newNumber, ct, rules.Prices);
             Apply(t.Info, order, request.Info);
             await StartAsync(order, ct);
             await dues.FollowAsync(order, t.Info, ct);
@@ -214,12 +221,17 @@ public sealed class OrderService(
         }, ct);
 
     public Task UpdateInfoAsync(Guid id, OrderInfoRequest request, CancellationToken ct = default) =>
-        ChangeAsync(id, t =>
+        ChangeAsync(id, async t =>
         {
             t.Info.EnsureActive();
+            await EnsureApprovalAllowsChangeAsync(t, ct);
             Apply(t.Info, t.Order, request);
-            return Task.CompletedTask;
         }, ct);
+
+    /// <summary>المصدر: trg_bu000_CheckConstraints_orders.</summary>
+    private async Task EnsureApprovalAllowsChangeAsync(OrderTracker.Tracked t, CancellationToken ct) =>
+        OrderApprovalPolicy.EnsureCanModify(await approvals.StateOfAsync(t.Order.Id, t.Type.OrderDirection, ct),
+            await access.IsAllowedAsync(PermissionSubject.ModifyApprovedOrder, ct));
 
     public Task UpdateDocumentsAsync(Guid id, IReadOnlyList<OrderDocumentUpdate> updates, CancellationToken ct = default) =>
         ChangeAsync(id, async t =>
@@ -244,7 +256,7 @@ public sealed class OrderService(
     public Task<SaveResult> DivideAsync(Guid id, OrderDivideRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var t = await tracker.GetAsync(id, ct);
+            var t = await tracker.GetAsync(id, ct, DocumentAccess.ModifyOf);
             t.Info.EnsureActive();
             if (t.Type.NoDivideOrder)
                 throw new DomainException("OrderCommand", Messages.OrderCommandNotAllowed, t.Type.Name);
@@ -304,16 +316,19 @@ public sealed class OrderService(
                 throw new DomainException("OrderHasChildren", Messages.OrderHasChildren, t.Order.Number);
             if (t.Movements.Any(m => m.BillId != Guid.Empty))
                 throw new DomainException("OrderHasBills", Messages.OrderHasBills, t.Order.Number);
+            OrderApprovalPolicy.EnsureCanDelete(await approvals.StateOfAsync(id, t.Type.OrderDirection, ct),
+                await access.IsAllowedAsync(PermissionSubject.DeleteApprovedOrder, ct));
             await billService.RemoveAsync(t.Order, t.Type, isGeneratedFromAssembly: false, ct);
             await records.RemoveAsync(id, ct);
-        }, ct);
+        }, ct, DocumentAccess.DeleteOf);
 
     // ── أدوات ────────────────────────────────────────────────────────────────
 
-    private Task ChangeAsync(Guid id, Func<OrderTracker.Tracked, Task> change, CancellationToken ct) =>
+    /// <param name="operation">تعديل الطلبية إذا لم تُمرَّر غيرها.</param>
+    private Task ChangeAsync(Guid id, Func<OrderTracker.Tracked, Task> change, CancellationToken ct, Func<Bill, PermissionOperation>? operation = null) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await change(await tracker.GetAsync(id, ct));
+            await change(await tracker.GetAsync(id, ct, operation ?? DocumentAccess.ModifyOf));
             return true;
         }, ct);
 

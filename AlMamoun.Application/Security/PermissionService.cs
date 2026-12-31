@@ -52,7 +52,7 @@ public sealed class PermissionService(
         var own = (await OwnAsync(id).AsNoTracking().ToListAsync(ct)).GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.First().Permission);
         var levels = await access.LoadAsync(id, tree, ct);
         return new UserPermissions(id, card.Name, tree.IsAdmin(id), [.. (await LoadItemsAsync(ct)).Select(i =>
-            new PermissionRow(i.Subject, i.Subject.ToText(), i.SubId, i.SubName, [.. i.Operations.Select(o => new PermissionCell(o, NameOf(i.Subject, o),
+            new PermissionRow(i.Subject, i.Subject.ToText(), i.SubId, i.SubName, [.. i.Operations.Select(o => new PermissionCell(o, PermissionNames.Of(i.Subject, o),
                 own.TryGetValue((i.Subject, i.SubId, o), out var level) ? level : null, levels.Of(i.Subject, o, i.SubId), i.MaxLevel))]))]);
     }
 
@@ -69,7 +69,7 @@ public sealed class PermissionService(
                 if (!known.TryGetValue((item.Subject, item.SubId), out var target) || !target.Operations.Contains(item.Operation))
                     throw new DomainException("PermissionUnknown", Messages.PermissionUnknown, name, item.Operation.ToText());
                 if (item.Level < UserPermission.Denied || item.Level > target.MaxLevel)
-                    throw new DomainException("PermissionLevel", Messages.PermissionLevelInvalid, name, NameOf(item.Subject, item.Operation), target.MaxLevel);
+                    throw new DomainException("PermissionLevel", Messages.PermissionLevelInvalid, name, PermissionNames.Of(item.Subject, item.Operation), target.MaxLevel);
 
                 var rows = own[(item.Subject, item.SubId, item.Operation)].ToList();
                 var row = rows.FirstOrDefault();
@@ -87,15 +87,6 @@ public sealed class PermissionService(
     private static (PermissionSubject, Guid, PermissionOperation) KeyOf(UserPermission p) =>
         // أرقام القطاعات الأخرى أكبر من int، ولا تقابل شيئاً هنا
         (p.ReportId <= int.MaxValue ? (PermissionSubject)(int)p.ReportId : default, p.SubId, (PermissionOperation)p.PermType);
-
-    private static string NameOf(PermissionSubject subject, PermissionOperation operation) =>
-        (subject is PermissionSubject.Bill or PermissionSubject.AssemblyBill, operation) switch
-        {
-            (true, Browse) => Messages.BillPermissionBrowse,
-            (true, Modify) => Messages.BillPermissionModify,
-            (true, PermissionOperation.Delete) => Messages.BillPermissionDelete,
-            _ => operation.ToText()
-        };
 
     /// <summary>كل ما يمكن تعيينه في هذا الملف: البطاقات، ثم المستندات بأنماطها، ثم الأرصدة والأسعار، ثم الصلاحيات المفردة والفروع.</summary>
     private async Task<List<Item>> LoadItemsAsync(CancellationToken ct)

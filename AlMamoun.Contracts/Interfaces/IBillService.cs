@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Bills;
+﻿using AlMamoun.Contracts.DTOs.Security;
+using AlMamoun.Contracts.DTOs.Bills;
 
 namespace AlMamoun.Contracts.Interfaces;
 
@@ -54,4 +55,7 @@ public interface IBillService
 
     /// <summary>إلغاء الربط، من أي جهة كان.</summary>
     Task UnrelateAsync(Guid id, Guid relatedId, CancellationToken ct = default);
+
+    /// <summary>يغيّر سرية فواتير نمط في مدة، ومعها قيودها إذا طُلب. يعيد عدد ما تغيّر.</summary>
+    Task<int> SetSecurityAsync(DocumentSecurityRequest request, CancellationToken ct = default);
 }

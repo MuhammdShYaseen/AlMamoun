@@ -139,6 +139,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<UserAccess>();
         services.AddScoped<CardAccess>();
+        services.AddScoped<DocumentAccess>();
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IFavoriteAccountService, FavoriteAccountService>();
         services.AddScoped<IMaintenanceLogService, MaintenanceLogService>();

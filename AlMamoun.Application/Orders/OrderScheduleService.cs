@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Orders;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Inventory.Materials;
@@ -24,7 +25,7 @@ public sealed class OrderScheduleService(
 {
     public async Task<IReadOnlyList<OrderStageResponse>> GetAsync(Guid orderId, CancellationToken ct = default)
     {
-        var schedule = (await tracker.GetAsync(orderId, ct)).Schedule;
+        var schedule = (await tracker.GetAsync(orderId, ct, DocumentAccess.BrowseOf)).Schedule;
         var nameOf = await states.Query().Select(s => new { s.Id, s.Name, s.LatinName }).ToDictionaryAsync(s => s.Id, s => LocalName.Of(s.Name, s.LatinName), ct);
         return [.. (schedule?.Items ?? []).OrderBy(i => i.Order).Select(i => new OrderStageResponse(
             i.Order, i.StateId, nameOf.GetValueOrDefault(i.StateId, ""), i.StartDate, i.EndDate, i.VacationDays, i.WorkDays))];
@@ -33,7 +34,7 @@ public sealed class OrderScheduleService(
     public Task SetAsync(Guid orderId, IReadOnlyList<OrderStageRequest> stages, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var t = await tracker.GetAsync(orderId, ct);
+            var t = await tracker.GetAsync(orderId, ct, DocumentAccess.ModifyOf);
             t.Info.EnsureActive();
             if (!t.Type.IsTimeScheduleEnabled)
                 throw new DomainException("OrderCommand", Messages.OrderCommandNotAllowed, t.Type.Name);

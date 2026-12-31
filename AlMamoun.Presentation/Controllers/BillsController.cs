@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.Common;
+﻿using AlMamoun.Contracts.DTOs.Security;
+using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -80,4 +81,8 @@ public sealed class BillsController(IBillService service) : ControllerBase
     [HttpDelete("{id:guid}/related/{relatedId:guid}")]
     public Task Unrelate(Guid id, Guid relatedId, CancellationToken ct) =>
         service.UnrelateAsync(id, relatedId, ct);
+
+    /// <summary>تغيير سرية فواتير نمط في مدة، ومعها قيودها إذا طُلب. تعيد عدد ما تغيّر.</summary>
+    [HttpPut("security")]
+    public Task<int> SetSecurity(DocumentSecurityRequest request, CancellationToken ct) => service.SetSecurityAsync(request, ct);
 }

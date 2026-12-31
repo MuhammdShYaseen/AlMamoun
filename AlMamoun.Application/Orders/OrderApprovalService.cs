@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Orders;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Orders;
@@ -28,7 +29,7 @@ public sealed class OrderApprovalService(
     // المصدر: repOrderApprovals و prcOrderGetAlternativeUsers
     public async Task<OrderApprovalsResponse> GetAsync(Guid orderId, CancellationToken ct = default)
     {
-        var t = await tracker.GetAsync(orderId, ct);
+        var t = await tracker.GetAsync(orderId, ct, DocumentAccess.BrowseOf);
         var loaded = await approvals.LoadAsync(orderId, ct);
         var managerId = await approvals.ManagerOfAsync(t.Type.OrderDirection, ct);
         var allCards = await cards.Query().AsNoTracking().OrderBy(c => c.Number).ToListAsync(ct);
@@ -124,7 +125,7 @@ public sealed class OrderApprovalService(
     public Task ResetAsync(Guid orderId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var t = await tracker.GetAsync(orderId, ct);
+            var t = await tracker.GetAsync(orderId, ct, DocumentAccess.ModifyOf);
             t.Info.EnsureActive();
             await RestartAsync(t.Order, t.Type, await approvals.LoadAsync(orderId, ct), ct);
             return true;

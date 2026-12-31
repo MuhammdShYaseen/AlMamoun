@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.Common;
+﻿using AlMamoun.Contracts.DTOs.Security;
+using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -35,4 +36,8 @@ public sealed class VouchersController(IVoucherService service) : ControllerBase
     [HttpDelete("{id:guid}")]
     public Task Delete(Guid id, CancellationToken ct) =>
         service.DeleteAsync(id, ct);
+
+    /// <summary>تغيير سرية سندات نمط في مدة، ومعها قيودها إذا طُلب. تعيد عدد ما تغيّر.</summary>
+    [HttpPut("security")]
+    public Task<int> SetSecurity(DocumentSecurityRequest request, CancellationToken ct) => service.SetSecurityAsync(request, ct);
 }

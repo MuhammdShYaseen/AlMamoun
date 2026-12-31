@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Bills;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Domain.Billing.Bills;
@@ -18,6 +19,7 @@ public sealed class StoreTransferService(
     IRepository<BillType> types,
     BillService billService,
     BranchAccess branches,
+    DocumentAccess access,
     IUnitOfWork unitOfWork) : IStoreTransferService
 {
     /// <summary>إحدى فاتورتي المناقلة مع نمطها.</summary>
@@ -33,13 +35,14 @@ public sealed class StoreTransferService(
         return new StoreTransferResponse(id, type?.Id ?? Guid.Empty, output, input);
     }
 
-    public Task<PagedResult<StoreTransferSummary>> GetListAsync(
+    public async Task<PagedResult<StoreTransferSummary>> GetListAsync(
         Guid? typeId = null, Guid? storeId = null, Guid? materialId = null, DateTime? from = null, DateTime? to = null, bool? isPosted = null,
         Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
     {
+        var visible = await access.VisibleAsync(bills.Query(), ct);
         var sides =
             from t in transfers.Query()
-            join output in bills.Query() on t.OutBillId equals output.Id
+            join output in visible on t.OutBillId equals output.Id
             join input in bills.Query() on t.InBillId equals input.Id
             select new { t.Id, Out = output, In = input };
         if (typeId is not null)
@@ -49,7 +52,7 @@ public sealed class StoreTransferService(
                 || s.Out.Items.Any(i => i.StoreId == storeId) || s.In.Items.Any(i => i.StoreId == storeId));
         if (materialId is not null)
             sides = sides.Where(s => s.Out.Items.Any(i => i.MaterialId == materialId));
-        return sides
+        var found = await sides
             .Where(s => (from == null || s.Out.Date >= from) && (to == null || s.Out.Date <= to))
             .Where(s => isPosted == null || s.Out.IsPosted == isPosted)
             .Where(s => branchId == null || s.Out.BranchId == branchId || s.In.BranchId == branchId)
@@ -57,6 +60,8 @@ public sealed class StoreTransferService(
             .Select(s => new StoreTransferSummary(s.Id, s.Out.Number, s.Out.Date, s.Out.Id, s.In.Id, s.Out.BillTypeId, s.In.BillTypeId,
                 s.Out.StoreId, s.In.StoreId, s.Out.Total, s.Out.IsPosted, s.Out.BranchId, s.In.BranchId, s.Out.Notes))
             .ToPagedAsync(page, pageSize, ct);
+        var hidden = await access.WithoutPricesAsync(found.Items.Select(i => i.OutBillId), ct);
+        return found with { Items = [.. found.Items.Select(i => hidden.Contains(i.OutBillId) ? i with { Total = 0 } : i)] };
     }
 
     // ── الحفظ والحذف ─────────────────────────────────────────────────────────
@@ -73,7 +78,8 @@ public sealed class StoreTransferService(
         var toBranch = await branches.ResolveAsync(request.ToBranchId ?? request.BranchId, inType.DefaultBranchId, ct);
         var number = await NextNumberAsync(outType, fromBranch, inType, toBranch, ct);
 
-        var output = await billService.AddAsync(outType, ToOutBill(type, outType, request, fromBranch), number, ct);
+        var output = await billService.AddAsync(outType, ToOutBill(type, outType, request, fromBranch), number, ct,
+            prices: (await billService.RulesForNewAsync(outType, null, ct)).Prices);
         var input = await billService.AddAsync(inType, ToInBill(type, inType, request, toBranch, new Side(output, outType)), number, ct);
         StoreTransfer.EnsureStoresDiffer(output, input);
         var transfer = new StoreTransfer(output.Id, input.Id);
@@ -96,12 +102,15 @@ public sealed class StoreTransferService(
                 ? await NextNumberAsync(output.Type, fromBranch, input.Type, toBranch, ct)
                 : null;
 
+            var outRules = await billService.RulesForChangeAsync(output.Bill, output.Type, null, ct);
+            var inRules = await billService.RulesForChangeAsync(input.Bill, input.Type, null, ct);
             var inState = await billService.ClearAsync(input.Bill, input.Type, ct);
             var outState = await billService.ClearAsync(output.Bill, output.Type, ct);
             if (isMoved)
                 (outState, inState) = (outState with { EntryNumber = null }, inState with { EntryNumber = null });
-            await billService.RefillAsync(output.Bill, output.Type, ToOutBill(type, output.Type, request, fromBranch), fromBranch, number, ct);
-            await billService.RefillAsync(input.Bill, input.Type, ToInBill(type, input.Type, request, toBranch, output), toBranch, number, ct);
+            await billService.RefillAsync(output.Bill, output.Type, outRules.Keep(ToOutBill(type, output.Type, request, fromBranch)), fromBranch, number, ct,
+                outRules.Prices);
+            await billService.RefillAsync(input.Bill, input.Type, inRules.Keep(ToInBill(type, input.Type, request, toBranch, output)), toBranch, number, ct);
             StoreTransfer.EnsureStoresDiffer(output.Bill, input.Bill);
             return await billService.InOrderAsync(
                 () => billService.RestoreAsync(output.Bill, output.Type, outState, ct),

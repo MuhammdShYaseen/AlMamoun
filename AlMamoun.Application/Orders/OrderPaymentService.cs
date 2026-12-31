@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Payments;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Payments;
 using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Domain.Accounting.Payments;
@@ -23,7 +24,7 @@ public sealed class OrderPaymentService(
 {
     public async Task<OrderPaymentPlan> GetAsync(Guid orderId, CancellationToken ct = default)
     {
-        var t = await tracker.GetAsync(orderId, ct);
+        var t = await tracker.GetAsync(orderId, ct, DocumentAccess.BrowseOf, _ => PermissionOperation.ReadPrice);
         var (order, info) = (t.Order, t.Info);
         return new OrderPaymentPlan(info.PaymentRule, info.PaymentDateField, info.PaymentDays, info.PaymentDate == Entity.NoDate ? null : info.PaymentDate,
             order.PaymentMethod == PaymentMethod.Credit, order.NetTotal, order.CurrencyRate,
@@ -33,7 +34,7 @@ public sealed class OrderPaymentService(
     public Task SetAsync(Guid orderId, OrderPaymentPlanRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var t = await tracker.GetAsync(orderId, ct);
+            var t = await tracker.GetAsync(orderId, ct, DocumentAccess.ModifyOf);
             EnsureCredit(t.Order);
             if ((await dues.GetSettlementsAsync(orderId, t.Info.Id, ct)).Count > 0)
                 throw new DomainException("OrderPaymentsLinked", Messages.OrderPaymentsLinked, t.Order.Number);
@@ -56,7 +57,7 @@ public sealed class OrderPaymentService(
     /// <summary>دفعات الطلبية كديون على حساب زبونها، وجهة السطر الذي يسددها.</summary>
     private async Task<(List<(int Number, DebtLine Line)> Debts, bool PaidByDebit, Guid AccountId)> LoadDebtsAsync(Guid orderId, CancellationToken ct)
     {
-        var t = await tracker.GetAsync(orderId, ct);
+        var t = await tracker.GetAsync(orderId, ct, DocumentAccess.ModifyOf);
         EnsureCredit(t.Order);
         if (t.Info.IsCancelled)
             t.Info.EnsureActive();
@@ -95,7 +96,7 @@ public sealed class OrderPaymentService(
     public Task<int> DeleteSettlementsAsync(Guid orderId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var t = await tracker.GetAsync(orderId, ct);
+            var t = await tracker.GetAsync(orderId, ct, DocumentAccess.ModifyOf);
             var linked = await dues.GetSettlementsAsync(orderId, t.Info.Id, ct);
             settlements.RemoveRange(linked);
             return linked.Count;

@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Closing;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Closing;
 using AlMamoun.Application.Cheques;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Payments;
@@ -43,6 +44,7 @@ public sealed class BillCopyService(
     CardScope scope,
     BranchAccess branches,
     DocumentLock documentLock,
+    DocumentAccess access,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillCopyService
 {
@@ -66,7 +68,8 @@ public sealed class BillCopyService(
         var collected = await ReferencesAsync(collections.Query().Where(c => ids.Contains(c.SourceBillId))
             .Select(c => new Link { SourceId = c.SourceBillId, NewId = c.NewBillId }), ct);
         var toSummary = BillService.ToSummary.Compile();
-        return sources.ConvertAll(s => new SelectedBill(toSummary(s.Bill), [.. copied[s.Bill.Id]], [.. collected[s.Bill.Id]], s.IsPartial));
+        var rows = (await billService.HidePricesAsync(sources.ConvertAll(s => toSummary(s.Bill)), ct)).ToDictionary(r => r.Id);
+        return sources.ConvertAll(s => new SelectedBill(rows[s.Bill.Id], [.. copied[s.Bill.Id]], [.. collected[s.Bill.Id]], s.IsPartial));
     }
 
     private sealed class Link
@@ -87,7 +90,7 @@ public sealed class BillCopyService(
     private async Task<List<Source>> SelectAsync(BillSelection s, CancellationToken ct)
     {
         BillService.EnsureOrdinary(await types.GetRequiredAsync(s.BillTypeId, ct));
-        var query = bills.Query().Where(b => b.BillTypeId == s.BillTypeId)
+        var query = (await access.VisibleAsync(bills.Query(), ct)).Where(b => b.BillTypeId == s.BillTypeId)
             .Where(b => (s.From == null || b.Date >= s.From) && (s.To == null || b.Date <= s.To))
             .Where(b => (s.NumberFrom == null || b.Number >= s.NumberFrom) && (s.NumberTo == null || b.Number <= s.NumberTo))
             .Where(b => s.CustomerId == null || b.CustomerId == s.CustomerId)
@@ -194,9 +197,12 @@ public sealed class BillCopyService(
         {
             var type = await types.GetRequiredAsync(request.ToTypeId, ct);
             BillService.EnsureOrdinary(type);
+            var sourceType = await types.GetRequiredAsync(request.Selection.BillTypeId, ct);
             var sources = new List<Source>();
             foreach (var source in await SelectAsync(request.Selection, ct))
-                if (request.Again || !await wasTaken(source.Bill.Id))
+                if ((request.Again || !await wasTaken(source.Bill.Id))
+                    // ما لا يحق له حذفه لا يُنقل. المصدر: prcCopyBills
+                    && (!request.DeleteSource || await access.CanAsync(sourceType, DocumentAccess.DeleteOf(source.Bill), source.Bill.Security, ct)))
                     sources.Add(source);
             if (sources.Count == 0)
                 throw new DomainException("NoBills", Messages.BillsNothingSelected);
@@ -232,6 +238,7 @@ public sealed class BillCopyService(
             var source = await bills.GetRequiredAsync(billId, ct);
             var sourceType = await types.GetRequiredAsync(source.BillTypeId, ct);
             BillService.EnsureOrdinary(sourceType);
+            await access.EnsureAsync(sourceType, DocumentAccess.BrowseOf(source), source.Security, ct);
             var toTypeId = request.ToTypeId
                 ?? await returnLinks.Query().Where(l => l.SalesTypeId == sourceType.Id).OrderBy(l => l.Number).Select(l => l.ReturnTypeId).FirstOrDefaultAsync(ct);
             if (toTypeId == Guid.Empty)
@@ -325,6 +332,7 @@ public sealed class BillCopyService(
     private async Task SaveAsync(Draft draft, BillType type, CancellationToken ct)
     {
         var bill = draft.Bill;
+        await access.EnsureAsync(type, PermissionOperation.Enter, 1, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         await branches.EnsureCardsAllowedAsync(bill.BranchId, [type], ct);
         bill.Update(security: 1, userId: currentUser.UserId, number: await billService.NextNumberAsync(type.Id, bill.BranchId, ct));

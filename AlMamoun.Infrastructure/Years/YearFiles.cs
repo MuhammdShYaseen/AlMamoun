@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Years;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Years;
 using AlMamoun.Contracts.DTOs.Files;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
@@ -26,6 +27,7 @@ public sealed class YearFiles(SqlServerBackupService databases, IServiceScopeFac
             {
                 // قبل أول استعمال للـ context، فتعمل كل خدمات هذا النطاق على القاعدة الجديدة
                 scope.ServiceProvider.GetRequiredService<AlMamounContext>().Database.SetConnectionString(connectionString);
+                scope.ServiceProvider.GetRequiredService<UserAccess>().Trust();
                 documents = await fill(scope.ServiceProvider.GetRequiredService<YearOpening>());
             }
             await YearCleaner.RegisterAsync(connection, documents, ct);
@@ -49,6 +51,7 @@ public sealed class YearFiles(SqlServerBackupService databases, IServiceScopeFac
             {
                 await using var scope = scopes.CreateAsyncScope();
                 scope.ServiceProvider.GetRequiredService<AlMamounContext>().Database.SetConnectionString(connectionString);
+                scope.ServiceProvider.GetRequiredService<UserAccess>().Trust();
                 return await replace(scope.ServiceProvider.GetRequiredService<YearReplacement>(), new YearTarget(bills, entries, dues, map, cheques));
             }, ct);
             await updater.ForgetOpeningsAsync(ct);
@@ -63,6 +66,7 @@ public sealed class YearFiles(SqlServerBackupService databases, IServiceScopeFac
     {
         await using var scope = scopes.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<AlMamounContext>().Database.SetConnectionString(connectionString);
+        scope.ServiceProvider.GetRequiredService<UserAccess>().Trust();
         var links = scope.ServiceProvider.GetRequiredService<ILinkedFileService>();
         if (!(await links.GetListAsync(ct)).Any(f => f.DatabaseName.Equals(databases.Database, StringComparison.OrdinalIgnoreCase)))
             await links.LinkAsync(new LinkedFileRequest { DatabaseName = databases.Database }, ct);

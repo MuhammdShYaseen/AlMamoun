@@ -6015,5 +6015,23 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("PermissionDenied", resourceCulture);
             }
         }
+
+        public static string EntryLinesReviewed {
+            get {
+                return ResourceManager.GetString("EntryLinesReviewed", resourceCulture);
+            }
+        }
+
+        public static string ChequeReviewed {
+            get {
+                return ResourceManager.GetString("ChequeReviewed", resourceCulture);
+            }
+        }
+
+        public static string EntryReconciledDenied {
+            get {
+                return ResourceManager.GetString("EntryReconciledDenied", resourceCulture);
+            }
+        }
     }
 }

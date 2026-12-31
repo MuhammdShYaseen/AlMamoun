@@ -1,4 +1,5 @@
-﻿namespace AlMamoun.Contracts.DTOs.Bills;
+﻿using System.ComponentModel.DataAnnotations;
+namespace AlMamoun.Contracts.DTOs.Bills;
 
 /// <summary>قلم في الفاتورة. الكميات بوحدة القلم، والأسعار بعملة الفاتورة.</summary>
 public sealed record BillItemRequest
@@ -72,6 +73,8 @@ public sealed record BillRequest
     public Guid? CurrencyId { get; init; }
     public decimal? CurrencyRate { get; init; }
     public string? Notes { get; init; }
+    /// <summary>درجة السرية من 1 إلى 3. في الإضافة: 1 إذا لم تُرسل، وفي التعديل تبقى كما هي.</summary>
+    [Range(1, 3)] public int? Security { get; init; }
     /// <summary>رقم المندوب. في التعديل: null يبقيه كما هو.</summary>
     public long? VendorNumber { get; init; }
     /// <summary>رقم البائع. في التعديل: null يبقيه كما هو.</summary>
@@ -112,7 +115,7 @@ public sealed record BillResponse(
     decimal Profits, bool IsPosted, bool HasEntry, string Notes,
     IReadOnlyList<BillItemResponse> Items, IReadOnlyList<BillAdjustmentResponse> Adjustments,
     IReadOnlyList<DocumentDistribution> Distributions, Guid BranchId, IReadOnlyList<CustomFieldValueResponse> CustomFields, DateTime? DueDate,
-    long VendorNumber, long SalesmanNumber);
+    long VendorNumber, long SalesmanNumber, int Security);
 
 public sealed record BillSummary(
     Guid Id, int Number, DateTime Date, Guid BillTypeId, Guid CustomerId, string CustomerName, PaymentMethod PaymentMethod,

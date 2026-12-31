@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
@@ -22,6 +23,7 @@ public sealed class AssemblyBillService(
     MaterialParts parts,
     BillService billService,
     BranchAccess branches,
+    DocumentAccess access,
     IUnitOfWork unitOfWork) : IAssemblyBillService
 {
     /// <summary>إحدى فواتير التجميع مع نمطها.</summary>
@@ -57,13 +59,14 @@ public sealed class AssemblyBillService(
             ]);
     }
 
-    public Task<PagedResult<AssemblyBillSummary>> GetListAsync(
+    public async Task<PagedResult<AssemblyBillSummary>> GetListAsync(
         Guid? typeId = null, Guid? materialId = null, Guid? customerId = null, DateTime? from = null, DateTime? to = null, bool? isPosted = null,
         Guid? branchId = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
     {
+        var visible = await access.VisibleAsync(bills.Query(), ct);
         var sides =
             from a in assemblies.Query()
-            join output in bills.Query() on a.OutBillId equals output.Id
+            join output in visible on a.OutBillId equals output.Id
             join input in bills.Query() on a.InBillId equals input.Id
             join f in bills.Query() on a.FinalBillId equals f.Id into finals
             from final in finals.DefaultIfEmpty()
@@ -74,7 +77,7 @@ public sealed class AssemblyBillService(
             sides = sides.Where(s => s.Out.Items.Any(i => i.MaterialId == materialId) || s.In.Items.Any(i => i.MaterialId == materialId));
         if (customerId is not null)
             sides = sides.Where(s => s.Final != null && s.Final.CustomerId == customerId);
-        return sides
+        var found = await sides
             .Where(s => (from == null || s.Out.Date >= from) && (to == null || s.Out.Date <= to))
             .Where(s => isPosted == null || s.Out.IsPosted == isPosted)
             .Where(s => branchId == null || s.Out.BranchId == branchId)
@@ -83,6 +86,8 @@ public sealed class AssemblyBillService(
                 s.Final == null ? null : s.Final.Id, s.Final == null ? null : s.Final.Number, s.Final == null ? null : s.Final.CustomerName,
                 s.Out.StoreId, s.In.StoreId, s.In.Total, s.Out.IsPosted, s.Out.BranchId, s.Out.Notes))
             .ToPagedAsync(page, pageSize, ct);
+        var hidden = await access.WithoutPricesAsync(found.Items.Select(i => i.InBillId), ct);
+        return found with { Items = [.. found.Items.Select(i => hidden.Contains(i.InBillId) ? i with { Cost = 0 } : i)] };
     }
 
     // ── الحفظ والحذف ─────────────────────────────────────────────────────────
@@ -123,19 +128,21 @@ public sealed class AssemblyBillService(
             int? number = isMoved || output.Bill.Number != input.Bill.Number ? await NextNumberAsync(output.Type, input.Type, branchId, ct) : null;
 
             var states = new Dictionary<Side, BillService.BillState>();
+            var rules = new Dictionary<Side, BillService.ChangeRules>();
             foreach (var side in Enumerable.Reverse(sides))
             {
+                rules[side] = await billService.RulesForChangeAsync(side.Bill, side.Type, null, ct);
                 var state = await billService.ClearAsync(side.Bill, side.Type, ct);
                 states[side] = isMoved ? state with { EntryNumber = null } : state;
             }
             components.RemoveRange(await components.Query().Where(c => c.AssemblyInBillId == input.Bill.Id).ToListAsync(ct));
 
-            await billService.RefillAsync(output.Bill, output.Type, ToOutBill(output.Type, request, branchId, lines), branchId, number, ct);
-            await billService.RefillAsync(input.Bill, input.Type, ToInBill(input.Type, request, branchId, lines, output.Bill), branchId, number, ct);
+            await billService.RefillAsync(output.Bill, output.Type, rules[output].Keep(ToOutBill(output.Type, request, branchId, lines)), branchId, number, ct);
+            await billService.RefillAsync(input.Bill, input.Type, rules[input].Keep(ToInBill(input.Type, request, branchId, lines, output.Bill)), branchId, number, ct);
             await AddComponentsAsync(output.Bill, input.Bill, lines, ct);
             if (final is not null)
-                await billService.RefillAsync(final.Bill, final.Type, ToFinalBill(final.Type, request, branchId, input.Bill), branchId,
-                    isMoved ? await billService.NextNumberAsync(final.Type.Id, branchId, ct) : null, ct);
+                await billService.RefillAsync(final.Bill, final.Type, rules[final].Keep(ToFinalBill(final.Type, request, branchId, input.Bill)), branchId,
+                    isMoved ? await billService.NextNumberAsync(final.Type.Id, branchId, ct) : null, ct, rules[final].Prices);
 
             var steps = sides.Select(s => (Func<Task<IReadOnlyList<DomainWarning>>>)(() => billService.RestoreAsync(s.Bill, s.Type, states[s], ct)));
             if (final is null && finalType is not null)
@@ -249,7 +256,8 @@ public sealed class AssemblyBillService(
     private async Task<Side> AddFinalAsync(
         AssemblyBill assembly, BillType type, AssemblyBillRequest request, Guid branchId, Bill input, CancellationToken ct)
     {
-        var bill = await billService.AddAsync(type, ToFinalBill(type, request, branchId, input), null, ct);
+        var bill = await billService.AddAsync(type, ToFinalBill(type, request, branchId, input), null, ct,
+            prices: (await billService.RulesForNewAsync(type, null, ct)).Prices);
         assembly.SetFinalBill(bill.Id);
         return new Side(bill, type);
     }

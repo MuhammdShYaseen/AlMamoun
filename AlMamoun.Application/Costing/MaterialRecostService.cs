@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using AlMamoun.Application.Security;
+using System.Linq.Expressions;
 using AlMamoun.Application.Bills;
 using AlMamoun.Application.Stores;
 using AlMamoun.Contracts.DTOs.Bills;
@@ -26,20 +27,27 @@ public sealed class MaterialRecostService(
     StockMovements stockMovements,
     BillService billService,
     BranchAccess branches,
+    DocumentAccess access,
     IUnitOfWork unitOfWork) : IMaterialRecostService
 {
     /// <summary>نمطا البطاقة: مجموعة الإدخال نفسها للاثنين، ورقمهما صفر. أنماط المناقلات أرقامها تبدأ من 1.</summary>
     internal static readonly Expression<Func<BillType, bool>> IsRecostType = t => t.Group == BillTypeGroup.TransferInput && t.SortNumber == 0;
 
-    public Task<PagedResult<MaterialRecostSummary>> GetListAsync(
-        DateTime? from = null, DateTime? to = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        Summaries().Where(c => (from == null || c.Date >= from) && (to == null || c.Date <= to))
+    public async Task<PagedResult<MaterialRecostSummary>> GetListAsync(
+        DateTime? from = null, DateTime? to = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
+    {
+        await EnsureAsync(PermissionOperation.Browse, ct);
+        return await Summaries().Where(c => (from == null || c.Date >= from) && (to == null || c.Date <= to))
             .OrderByDescending(c => c.Date).ThenByDescending(c => c.Number)
             .Select(c => new MaterialRecostSummary(c.Id, c.Number, c.Date, c.StoreId, c.BranchId, c.OutBillId, c.InBillId, c.OldValue, c.NewValue))
             .ToPagedAsync(page, pageSize, ct);
+    }
+
+    private Task EnsureAsync(PermissionOperation operation, CancellationToken ct) => access.EnsureAsync(PermissionSubject.MaterialCostCard, operation, 1, ct);
 
     public async Task<MaterialRecostDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
+        await EnsureAsync(PermissionOperation.Browse, ct);
         var c = await Summaries().FirstOrDefaultAsync(c => c.Id == id, ct) ?? throw RepositoryExtensions.NotFound<MaterialRecost>();
         var (output, input) = (await bills.GetRequiredAsync(c.OutBillId, ct), await bills.GetRequiredAsync(c.InBillId, ct));
         var cards = await materials.LoadRequiredAsync(output.Items.Select(i => i.MaterialId), ct);
@@ -57,6 +65,7 @@ public sealed class MaterialRecostService(
     public Task<SaveResult> CreateAsync(MaterialRecostRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
+            await EnsureAsync(PermissionOperation.Enter, ct);
             var (date, storeId) = (request.Date ?? DateTime.Today, request.StoreId ?? Guid.Empty);
             var cards = await materials.LoadRequiredAsync(request.Items.Select(i => i.MaterialId), ct);
             if (request.Items.FirstOrDefault(i => i.Cost <= 0) is not null)
@@ -86,6 +95,7 @@ public sealed class MaterialRecostService(
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
+            await EnsureAsync(PermissionOperation.Delete, ct);
             var card = await recosts.GetRequiredAsync(id, ct);
             var materialIds = new HashSet<Guid>();
             foreach (var billId in new[] { card.InBillId, card.OutBillId })

@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Vouchers;
+﻿using AlMamoun.Contracts.DTOs.Security;
+using AlMamoun.Contracts.DTOs.Vouchers;
 
 namespace AlMamoun.Contracts.Interfaces;
 
@@ -20,4 +21,7 @@ public interface IVoucherService
 
     /// <summary>حذف السند مع قيده.</summary>
     Task DeleteAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>يغيّر سرية سندات نمط في مدة، ومعها قيودها إذا طُلب. يعيد عدد ما تغيّر.</summary>
+    Task<int> SetSecurityAsync(DocumentSecurityRequest request, CancellationToken ct = default);
 }

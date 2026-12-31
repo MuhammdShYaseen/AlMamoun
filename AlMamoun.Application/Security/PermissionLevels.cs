@@ -15,6 +15,9 @@ public sealed class PermissionLevels
 {
     private readonly Dictionary<(long Subject, Guid SubId, int Operation), int> _levels = [];
 
+    /// <summary>نمط إخراج المناقلة لكل نمط إدخال.</summary>
+    private Dictionary<Guid, Guid> _outOf = [];
+
     private PermissionLevels(bool hasAll) => HasAll = hasAll;
 
     /// <summary>مدير، أو عملية بلا مستخدم.</summary>
@@ -28,6 +31,7 @@ public sealed class PermissionLevels
     {
         var result = new PermissionLevels(hasAll: false);
         var outOf = transfers.GroupBy(t => t.In).ToDictionary(g => g.Key, g => g.First().Out);
+        result._outOf = outOf;
         var inOf = outOf.ToLookup(p => p.Value, p => p.Key);
         var all = entries.Where(e => !e.IsOwn || !outOf.ContainsKey(e.SubId)).ToList();
         all.AddRange(all.Where(e => e.IsOwn).SelectMany(e => inOf[e.SubId], (e, inId) => e with { SubId = inId }).ToList());
@@ -51,4 +55,11 @@ public sealed class PermissionLevels
         PermissionSubject.Manufacturing => Of(PermissionSubject.Manufacturing, operation),
         var subject => Of(subject, operation, type.Id)
     };
+
+    /// <summary>
+    /// أعلى سرية يصل إليها في مستندات نمط. فاتورتا المناقلة مستند واحد، فتتبعان معاً نمط الإخراج، ومنه ما يأتي من الأدوار.
+    /// </summary>
+    public int LimitOf(BillType type, PermissionOperation operation) => HasAll
+        ? int.MaxValue
+        : (_outOf.TryGetValue(type.Id, out var outId) ? Of(PermissionSubject.Bill, operation, outId) : Of(type, operation)) is > 0 and var level ? level : int.MinValue;
 }

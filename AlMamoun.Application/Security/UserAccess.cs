@@ -17,6 +17,9 @@ public sealed class UserAccess(
 {
     private PermissionLevels? _current;
 
+    /// <summary>لعملية فُحصت صلاحيتها من قبل وتعمل على ملف آخر، مثل السنة الجديدة: المستخدم قد لا يكون معروفاً فيه.</summary>
+    public void Trust() => _current = PermissionLevels.All;
+
     public async Task<PermissionLevels> LoadAsync(CancellationToken ct) =>
         _current ??= currentUser.UserId == Guid.Empty ? PermissionLevels.All : await LoadAsync(currentUser.UserId, await cards.LoadAsync(ct), ct);
 

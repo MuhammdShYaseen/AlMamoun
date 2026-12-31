@@ -2644,4 +2644,13 @@
   <data name="PermissionDenied" xml:space="preserve">
     <value>You do not have the permission "{1}" for: {0}.</value>
   </data>
+  <data name="EntryLinesReviewed" xml:space="preserve">
+    <value>The entry has lines that were marked as reviewed, and you are not allowed to change them.</value>
+  </data>
+  <data name="ChequeReviewed" xml:space="preserve">
+    <value>The cheque was marked as reviewed, and you are not allowed to change it.</value>
+  </data>
+  <data name="EntryReconciledDenied" xml:space="preserve">
+    <value>You are not allowed to change posted movements of the account {0} before its reconciliation date {1}.</value>
+  </data>
 </root>

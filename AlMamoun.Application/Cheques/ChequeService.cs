@@ -2,6 +2,7 @@
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Payments;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Cheques;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -29,6 +30,7 @@ public sealed class ChequeService(
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
+    DocumentAccess access,
     IRepository<Option> options,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IChequeService
@@ -45,6 +47,7 @@ public sealed class ChequeService(
     {
         var c = await cheques.GetRequiredAsync(id, ct);
         var type = await types.GetRequiredAsync(c.ChequeTypeId, ct);
+        await access.EnsureAsync(type, PermissionOperation.Browse, c.Security, ct);
         return new ChequeResponse(c.Id, c.Number, c.ChequeNumber, type.Id, LocalName.Of(type.Name, type.LatinName), c.Direction,
             c.State, c.State.ToText(), c.IsClosed, c.Date, c.DueDate, c.Value, c.Remaining, c.AccountId, c.EndorseAccountId,
             c.CurrencyId, c.CurrencyRate, c.IssuerName, c.Notes,
@@ -58,14 +61,14 @@ public sealed class ChequeService(
             {
                 InternalNumber = c.InternalNumber, InternalFile = c.InternalFile, ExternalFile = c.ExternalFile,
                 Date = c.FileDate == Entity.NoDate ? null : c.FileDate
-            });
+            }, c.Security);
     }
 
-    public Task<PagedResult<ChequeSummary>> GetListAsync(
+    public async Task<PagedResult<ChequeSummary>> GetListAsync(
         ChequeDirection? direction = null, ChequeState? state = null, Guid? accountId = null, DateTime? dueFrom = null,
         DateTime? dueTo = null, Guid? branchId = null, Guid? typeId = null, Guid? billId = null, string? search = null, int page = 1, int pageSize = 100,
         CancellationToken ct = default) =>
-        cheques.Query().AsNoTracking().IgnoreAutoIncludes()
+        await (await access.VisibleAsync(cheques.Query().AsNoTracking().IgnoreAutoIncludes(), ct))
             .Where(c => direction == null || c.Direction == direction)
             .Where(c => state == null || c.State == state)
             .Where(c => accountId == null || c.AccountId == accountId)
@@ -87,10 +90,11 @@ public sealed class ChequeService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var type = await types.GetRequiredAsync(request.TypeId, ct);
+            await access.EnsureAsync(type, PermissionOperation.Enter, request.Security ?? 1, ct);
             var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
 
             var cheque = new Cheque(type, request.Direction, request.Value * rate, request.Date, rate);
-            cheque.Update(security: 1, dueDate: request.DueDate, chequeNumber: request.ChequeNumber, issuerName: request.IssuerName,
+            cheque.Update(security: request.Security ?? 1, dueDate: request.DueDate, chequeNumber: request.ChequeNumber, issuerName: request.IssuerName,
                 notes: request.Notes, notes2: request.Notes, accountId: request.AccountId, currencyId: currencyId,
                 costCenter1Id: request.CostCenterId ?? type.CostCenterId, costCenter2Id: request.PortfolioCostCenterId ?? type.DefaultCostCenterId,
                 branchId: await branches.ResolveAsync(request.BranchId, Guid.Empty, ct), bankId: request.BankId ?? type.BankId,
@@ -115,8 +119,8 @@ public sealed class ChequeService(
     public Task<SaveResult> UpdateAsync(Guid id, ChequeUpdateRequest r, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
-            var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
+            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
+            await access.EnsureAsync(type, PermissionOperation.Modify, r.Security ?? 0, ct);
             var changesEntry = r is not { Date: null, Value: null, CurrencyId: null, CurrencyRate: null, AccountId: null, PortfolioId: null, PortfolioAccountId: null,
                 CostCenterId: null, PortfolioCostCenterId: null, Distributions: null };
             if (changesEntry)
@@ -134,7 +138,7 @@ public sealed class ChequeService(
                 cheque.ChangeValue((r.Value ?? own) * rate, rate);
                 cheque.Update(currencyId: currencyId);
             }
-            cheque.Update(date: r.Date, dueDate: r.DueDate, chequeNumber: r.ChequeNumber, issuerName: r.IssuerName, notes: r.Notes, notes2: r.Notes,
+            cheque.Update(security: r.Security, date: r.Date, dueDate: r.DueDate, chequeNumber: r.ChequeNumber, issuerName: r.IssuerName, notes: r.Notes, notes2: r.Notes,
                 accountId: r.AccountId, costCenter1Id: r.CostCenterId, costCenter2Id: r.PortfolioCostCenterId, bankId: r.BankId);
             SetFile(cheque, r.File);
             await LinkBillAsync(cheque, r.BillId, ct);
@@ -154,6 +158,16 @@ public sealed class ChequeService(
             return result with { Warnings = [.. repeated, .. result.Warnings] };
         }, ct);
 
+    /// <summary>الورقة للتغيير: بصلاحيتها، وبلا علامة مراجعة لمن لا يحق له تعديل ما روجع.</summary>
+    private async Task<(Cheque Cheque, ChequeType Type)> OpenAsync(Guid id, PermissionOperation operation, CancellationToken ct)
+    {
+        var cheque = await cheques.GetRequiredAsync(id, ct);
+        var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
+        await access.EnsureAsync(type, operation, cheque.Security, ct);
+        await access.EnsureNotReviewedAsync(cheque, ct);
+        return (cheque, type);
+    }
+
     /// <summary>تنبيه لا منع: الرقم نفسه قد يصدر عن مصرفين.</summary>
     private async Task<IReadOnlyList<DomainWarning>> FindRepeatedNumberAsync(Cheque cheque, CancellationToken ct)
     {
@@ -168,8 +182,7 @@ public sealed class ChequeService(
     public Task<SaveResult> ExecuteAsync(Guid id, ChequeOperationRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
-            var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
+            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
             var amount = request.Amount * cheque.CurrencyRate;
             var endorseAccountId = request.EndorseAccountId ?? Guid.Empty;
             var commissionAccountId = request.CommissionAccountId ?? Guid.Empty;
@@ -219,7 +232,7 @@ public sealed class ChequeService(
     public Task CancelLastOperationAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
+            var (cheque, _) = await OpenAsync(id, PermissionOperation.Modify, ct);
             var entryId = cheque.State == ChequeState.PartiallySettled
                 ? cheque.CancelPartial(cheque.Collections.MaxBy(c => c.Number)!.Id)
                 : cheque.CancelLastOperation();
@@ -231,8 +244,7 @@ public sealed class ChequeService(
     public Task<SaveResult> GenerateOperationEntryAsync(Guid id, int number, ChequeOperationEntryRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
-            var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
+            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
             var operation = cheque.FindOperation(number);
             if (operation.EntryId != Guid.Empty)
                 throw new DomainException("ChequeEntryExists", Messages.ChequeEntryExists, number);
@@ -255,7 +267,7 @@ public sealed class ChequeService(
     public Task DeleteOperationEntryAsync(Guid id, int number, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
+            var (cheque, _) = await OpenAsync(id, PermissionOperation.Modify, ct);
             var operation = cheque.FindOperation(number);
             await ledger.DeleteAsync(operation.EntryId, ct);
             cheque.LinkEntry(operation, Guid.Empty, 0, null, 0);
@@ -266,9 +278,10 @@ public sealed class ChequeService(
     public Task<int> SetSecurityAsync(ChequeSecurityRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await types.GetRequiredAsync(request.TypeId, ct);
+            await access.EnsureAsync(await types.GetRequiredAsync(request.TypeId, ct), PermissionOperation.Modify, request.Security, ct);
             var (first, next, typeId, security) = (request.From.Date, request.To.Date.AddDays(1), request.TypeId, request.Security);
-            var selected = cheques.Query().Where(c => c.ChequeTypeId == typeId && c.Date >= first && c.Date < next);
+            // ما سريته أعلى من درجته لا يراه، فلا يغيّره
+            var selected = await access.VisibleAsync(cheques.Query().Where(c => c.ChequeTypeId == typeId && c.Date >= first && c.Date < next), ct);
             var changed = await selected.Where(c => c.Security != security).ToListAsync(ct);
             changed.ForEach(c => c.Update(security: security));
             if (request.IncludesEntries)
@@ -281,8 +294,7 @@ public sealed class ChequeService(
     public Task<SaveResult> GenerateEntryAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
-            var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
+            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
             if (type.NoEntry)
                 throw new DomainException("NoEntry", Messages.BillTypeNoEntry, type.Name);
             return await ReissueAsync(cheque, type, ct);
@@ -291,16 +303,16 @@ public sealed class ChequeService(
     public Task DeleteEntryAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
+            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
             var number = await DeleteIssueEntryAsync(cheque, ct);
-            cheque.SetIssueMovement(ChequeEntryGenerator.MovementOf(cheque, await types.GetRequiredAsync(cheque.ChequeTypeId, ct), ChequeEvent.Issue));
+            cheque.SetIssueMovement(ChequeEntryGenerator.MovementOf(cheque, type, ChequeEvent.Issue));
             return number is not null;
         }, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var cheque = await cheques.GetRequiredAsync(id, ct);
+            var (cheque, _) = await OpenAsync(id, PermissionOperation.Delete, ct);
             cheque.EnsureNotCarriedOver();
             await RemoveAsync(cheque, ct);
             return true;

@@ -7,8 +7,10 @@ using AlMamoun.Application.Materials;
 using AlMamoun.Application.Payments;
 using AlMamoun.Application.Offers;
 using AlMamoun.Application.Orders;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
+using AlMamoun.Contracts.DTOs.Security;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Billing.Bills;
@@ -59,6 +61,7 @@ public sealed class BillService(
     MainCards mainCards,
     BranchAccess branches,
     DocumentLock documentLock,
+    DocumentAccess access,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillService
 {
@@ -71,13 +74,14 @@ public sealed class BillService(
     {
         var b = await bills.GetRequiredAsync(id, ct);
         var type = await types.GetRequiredAsync(b.BillTypeId, ct);
+        await access.EnsureAsync(type, DocumentAccess.BrowseOf(b), b.Security, ct);
         var materials = await stock.LoadMaterialsAsync(b, ct);
         var serials = await stock.GetSerialsAsync(id, ct);
         var contracts = await offers.GetContractsAsync(b.Items.Select(i => i.Id), ct);
         var costs = BillLetterCosts.SharesOf(await letterCosts.LoadAsync(id, ct), b, m => materials[m], strict: false);
         var hasEntry = await sources.Query().AnyAsync(s => s.SourceId == id, ct);
 
-        return new BillResponse(b.Id, b.Number, b.Date, type.Id, LocalName.Of(type.Name, type.LatinName), b.CustomerId, b.CustomerName,
+        var response = new BillResponse(b.Id, b.Number, b.Date, type.Id, LocalName.Of(type.Name, type.LatinName), b.CustomerId, b.CustomerName,
             b.CustomerAccountId, b.PaymentMethod, b.StoreId, b.CurrencyId, b.CurrencyRate, b.Total, b.TotalDiscount, b.TotalExtra,
             b.Vat, b.NetTotal, b.FirstPayment, b.Profits, b.IsPosted, hasEntry, b.Notes,
             [.. b.Items.OrderBy(i => i.Number).Select(i =>
@@ -95,7 +99,26 @@ public sealed class BillService(
                 new BillAdjustmentResponse(a.AccountId, a.Discount, a.Extra, a.ContraAccountId, a.Notes))],
             await distributions.GetAsync(id, DistributionFields, ct), b.BranchId,
             await customFields.GetAsync(CustomFieldTarget.Bill, id, ct, type.Id),
-            (await billTerms.FindAsync(PaymentTermOwner.Bill, id, ct))?.DueDate, b.VendorNumber, b.SalesmanNumber);
+            (await billTerms.FindAsync(PaymentTermOwner.Bill, id, ct))?.DueDate, b.VendorNumber, b.SalesmanNumber, b.Security);
+        return await access.CanAsync(type, PermissionOperation.ReadPrice, b.Security, ct) ? response : WithoutPrices(response);
+    }
+
+    /// <summary>كما تظهر لمن لا يرى أسعار هذا النمط. المصدر: prcCheckSecurity_readPriceSec.</summary>
+    private static BillResponse WithoutPrices(BillResponse b) => b with
+    {
+        Total = 0, TotalDiscount = 0, TotalExtra = 0, Vat = 0, NetTotal = 0, FirstPayment = 0, Profits = 0,
+        Items = [.. b.Items.Select(i => i with
+        {
+            Price = 0, Discount = 0, Extra = 0, Vat = 0, Profits = 0, ContractDiscount = 0, LetterOfCreditCosts = 0
+        })],
+        Adjustments = [.. b.Adjustments.Select(a => a with { Discount = 0, Extra = 0 })]
+    };
+
+    /// <summary>يصفّر مبالغ ما لا يرى المستخدم أسعاره.</summary>
+    internal async Task<List<BillSummary>> HidePricesAsync(IReadOnlyList<BillSummary> rows, CancellationToken ct)
+    {
+        var hidden = await access.WithoutPricesAsync(rows.Select(r => r.Id), ct);
+        return [.. rows.Select(r => hidden.Contains(r.Id) ? r with { Total = 0, TotalDiscount = 0, TotalExtra = 0, Vat = 0 } : r)];
     }
 
     // المصدر: GetBillList و prcFindBills و repRelatedBills
@@ -115,8 +138,9 @@ public sealed class BillService(
             .Where(b => number == null || b.Number == number)
             .Where(b => notes == null || b.Notes.Contains(notes))
             .Where(b => isRelated == null || links.Any(l => l.BillId == b.Id || l.RelatedBillId == b.Id) == isRelated);
-        query = await conditions.ApplyAsync(query, conditionId, ct);
-        return await query.OrderByDescending(b => b.Date).ThenByDescending(b => b.Number).Select(ToSummary).ToPagedAsync(page, pageSize, ct);
+        query = await access.VisibleAsync(await conditions.ApplyAsync(query, conditionId, ct), ct);
+        var found = await query.OrderByDescending(b => b.Date).ThenByDescending(b => b.Number).Select(ToSummary).ToPagedAsync(page, pageSize, ct);
+        return found with { Items = await HidePricesAsync(found.Items, ct) };
     }
 
     internal static readonly Expression<Func<Bill, BillSummary>> ToSummary = b => new BillSummary(b.Id, b.Number, b.Date, b.BillTypeId,
@@ -127,16 +151,16 @@ public sealed class BillService(
     // المصدر: prcGetRelatedBills و fnGetRelatedBills
     public async Task<IReadOnlyList<BillSummary>> GetRelatedAsync(Guid id, CancellationToken ct = default)
     {
-        await bills.GetRequiredAsync(id, ct);
+        await EnsureAsync(await bills.GetRequiredAsync(id, ct), DocumentAccess.BrowseOf, ct);
         var ids = LinksOf(id).Select(r => r.BillId == id ? r.RelatedBillId : r.BillId);
-        return await bills.Query().AsNoTracking().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id))
-            .OrderBy(b => b.Date).ThenBy(b => b.Number).Select(ToSummary).ToListAsync(ct);
+        var related = await access.VisibleAsync(bills.Query().AsNoTracking().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id)), ct);
+        return await HidePricesAsync(await related.OrderBy(b => b.Date).ThenBy(b => b.Number).Select(ToSummary).ToListAsync(ct), ct);
     }
 
     public Task RelateAsync(Guid id, Guid relatedId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await bills.LoadRequiredAsync([id, relatedId], ct);
+            await EnsureAsync((await bills.LoadRequiredAsync([id, relatedId], ct))[id], DocumentAccess.ModifyOf, ct);
             var exists = await LinksOf(id).AnyAsync(r => r.BillId == relatedId || r.RelatedBillId == relatedId, ct);
             await relations.AddAsync(new BillRelation(id, relatedId, (_, _) => exists), ct);
             return true;
@@ -145,6 +169,7 @@ public sealed class BillService(
     public Task UnrelateAsync(Guid id, Guid relatedId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
+            await EnsureAsync(await bills.GetRequiredAsync(id, ct), DocumentAccess.ModifyOf, ct);
             var link = await LinksOf(id).FirstOrDefaultAsync(r => r.BillId == relatedId || r.RelatedBillId == relatedId, ct);
             relations.Remove(link ?? throw RepositoryExtensions.NotFound<BillRelation>());
             return true;
@@ -159,7 +184,7 @@ public sealed class BillService(
         {
             var type = await types.GetRequiredAsync(request.BillTypeId, ct);
             EnsureOrdinary(type);
-            var bill = await AddAsync(type, request, null, ct);
+            var bill = await AddAsync(type, request, null, ct, prices: (await RulesForNewAsync(type, request.Security, ct)).Prices);
             return new SaveResult(bill.Id, bill.Number, await CompleteAsync(bill, type, ct));
         }, ct);
 
@@ -167,11 +192,12 @@ public sealed class BillService(
         ChangeAsync(id, async (bill, type) =>
         {
             EnsureOrdinary(type);
+            var rules = await RulesForChangeAsync(bill, type, request.Security, ct);
             var branchId = await branches.ResolveAsync(request.BranchId, bill.BranchId, ct);
             // لكل فرع أرقامه
             int? newNumber = branchId == bill.BranchId ? null : await NextNumberAsync(type.Id, branchId, ct);
             var state = await ClearAsync(bill, type, ct);
-            await RefillAsync(bill, type, request, branchId, newNumber, ct);
+            await RefillAsync(bill, type, rules.Keep(request), branchId, newNumber, ct, rules.Prices);
             return await RestoreAsync(bill, type, newNumber is null ? state : state with { EntryNumber = null }, ct);
         }, ct);
 
@@ -199,6 +225,7 @@ public sealed class BillService(
         {
             await EnsureStandaloneAsync(id, ct);
             var bill = await bills.GetRequiredAsync(id, ct);
+            await EnsureAsync(bill, _ => PermissionOperation.GenerateEntry, ct);
             await documentLock.EnsureOpenAsync(bill.Date, await types.GetRequiredAsync(bill.BillTypeId, ct), ct);
             return await ledger.DeleteByDocumentAsync(id, ct) is not null;
         }, ct);
@@ -208,9 +235,30 @@ public sealed class BillService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var bill = await bills.GetRequiredAsync(id, ct);
+            await EnsureAsync(bill, DocumentAccess.ModifyOf, ct);
             bill.ChangeNotes(request.Notes, request.Items.DistinctBy(i => i.Number).ToDictionary(i => i.Number, i => i.Notes));
             return true;
         }, ct);
+
+    // المصدر: prcBillsSetSecurity
+    public Task<int> SetSecurityAsync(DocumentSecurityRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var type = await types.GetRequiredAsync(request.TypeId, ct);
+            var (first, next, typeId, security) = (request.From.Date, request.To.Date.AddDays(1), request.TypeId, request.Security);
+            await access.EnsureAsync(type, PermissionOperation.Modify, security, ct);
+            // ما سريته أعلى من درجته لا يراه، فلا يغيّره
+            var visible = await access.VisibleAsync(bills.Query().Where(b => b.BillTypeId == typeId && b.Date >= first && b.Date < next), ct);
+            var changed = await visible.Where(b => b.Security != security).ToListAsync(ct);
+            changed.ForEach(b => b.ChangeSecurity(security));
+            await unitOfWork.SaveChangesAsync(ct);
+            if (request.IncludesEntries)
+                await ledger.SetSecurityAsync(visible.Where(b => b.Security == security).Select(b => b.Id), security, ct);
+            return changed.Count;
+        }, ct);
+
+    private async Task EnsureAsync(Bill bill, Func<Bill, PermissionOperation> operation, CancellationToken ct) =>
+        await access.EnsureAsync(await types.GetRequiredAsync(bill.BillTypeId, ct), operation(bill), bill.Security, ct);
 
     private Task<SaveResult> ChangeAsync(
         Guid id, Func<Bill, BillType, Task<IReadOnlyList<DomainWarning>>> change, CancellationToken ct) =>
@@ -262,16 +310,19 @@ public sealed class BillService(
     /// <param name="number">null يعطيها الرقم التالي.</param>
     /// <param name="priceSource">مصدر سعر القلم الذي لم يُرسل سعره. إذا مُرّر فالقلم الذي لا سعر له يأخذ الكلفة.</param>
     /// <param name="isOrder">الطلبيات تُضاف من OrderService وحدها.</param>
+    /// <param name="prices">لمن لا يحق له تغيير السعر.</param>
     internal async Task<Bill> AddAsync(
-        BillType type, BillRequest request, int? number, CancellationToken ct, EntryPriceSource? priceSource = null, bool isOrder = false)
+        BillType type, BillRequest request, int? number, CancellationToken ct, EntryPriceSource? priceSource = null, bool isOrder = false,
+        PriceGuard? prices = null)
     {
         if (type.IsOrder != isOrder)
             throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
+        await access.EnsureAsync(type, PermissionOperation.Enter, request.Security ?? 1, ct);
         await documentLock.EnsureOpenAsync(request.Date, type, ct);
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         var bill = new Bill(type.Id, request.Date);
         bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: number ?? await NextNumberAsync(type.Id, branchId, ct));
-        await FillAsync(bill, type, request, ct, priceSource);
+        await FillAsync(bill, type, request, ct, priceSource, prices);
         await bills.AddAsync(bill, ct);
         await billTerms.FollowAsync(bill, type, request.DueDate, ct);
         await customFields.SaveAsync(CustomFieldTarget.Bill, bill.Id, request.CustomFields, isNew: true, ct, type.Id);
@@ -295,6 +346,7 @@ public sealed class BillService(
     /// <summary>يفك الترحيل ويحذف القيد والأقلام، تمهيداً لكتابتها من جديد.</summary>
     internal async Task<BillState> ClearAsync(Bill bill, BillType type, CancellationToken ct)
     {
+        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill.Security, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var wasPosted = bill.IsPosted;
         if (wasPosted)
@@ -310,7 +362,8 @@ public sealed class BillService(
         return new BillState(wasPosted, entryNumber is not null, entryNumber);
     }
 
-    internal async Task RefillAsync(Bill bill, BillType type, BillRequest request, Guid branchId, int? newNumber, CancellationToken ct)
+    internal async Task RefillAsync(
+        Bill bill, BillType type, BillRequest request, Guid branchId, int? newNumber, CancellationToken ct, PriceGuard? prices = null)
     {
         await documentLock.EnsureOpenAsync(request.Date, type, ct);
         await customFields.SaveAsync(CustomFieldTarget.Bill, bill.Id, request.CustomFields, isNew: false, ct, type.Id);
@@ -318,7 +371,7 @@ public sealed class BillService(
         bill.Update(branchId: branchId, number: newNumber);
         // الحفظان ضمن الـ transaction نفسها: يجب أن تختفي النسخة القديمة من القاعدة قبل أن يقرأ الترحيل الأرصدة منها
         await unitOfWork.SaveChangesAsync(ct);
-        await FillAsync(bill, type, request, ct);
+        await FillAsync(bill, type, request, ct, prices: prices);
         await orderBills.EnsureQuantitiesAsync(bill, ct);
         await loyalty.FollowAsync(bill, type, ct);
         await billTerms.FollowAsync(bill, type, request.DueDate, ct);
@@ -338,6 +391,7 @@ public sealed class BillService(
 
     internal async Task RemoveAsync(Bill bill, BillType type, bool isGeneratedFromAssembly, CancellationToken ct)
     {
+        await access.EnsureAsync(type, DocumentAccess.DeleteOf(bill), bill.Security, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         if (bill.IsPosted)
             await stock.UnpostAsync(bill, type, ct);
@@ -399,6 +453,7 @@ public sealed class BillService(
     internal async Task<IReadOnlyList<DomainWarning>> ReworkAsync(
         Bill bill, BillType type, Func<Func<Guid, Material>, Task> change, CancellationToken ct)
     {
+        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill.Security, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var materials = await stock.LoadMaterialsAsync(bill, ct);
         var wasPosted = bill.IsPosted;
@@ -439,11 +494,15 @@ public sealed class BillService(
     {
         if (type.NoPost)
             throw new DomainException("NoPost", Messages.BillTypeNoPost, type.Name);
+        await access.EnsureAsync(type, PermissionOperation.Post, bill.Security, ct);
         return [.. await stock.PostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
     }
 
-    internal async Task<IReadOnlyList<DomainWarning>> UnpostAsync(Bill bill, BillType type, CancellationToken ct) =>
-        [.. await stock.UnpostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
+    internal async Task<IReadOnlyList<DomainWarning>> UnpostAsync(Bill bill, BillType type, CancellationToken ct)
+    {
+        await access.EnsureAsync(type, PermissionOperation.Post, bill.Security, ct);
+        return [.. await stock.UnpostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
+    }
 
     /// <summary>يعيد توليد القيد بالرقم نفسه إذا كان للفاتورة قيد.</summary>
     internal async Task<IReadOnlyList<DomainWarning>> RefreshEntryAsync(Bill bill, BillType type, CancellationToken ct)
@@ -456,15 +515,74 @@ public sealed class BillService(
     {
         if (type.NoEntry)
             throw new DomainException("NoEntry", Messages.BillTypeNoEntry, type.Name);
+        await access.EnsureAsync(type, PermissionOperation.GenerateEntry, bill.Security, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         return await GenerateEntryAsync(bill, type, await ledger.DeleteByDocumentAsync(bill.Id, ct), ct);
+    }
+
+    // ── ما لا يحق للمستخدم تغييره من الأسعار ─────────────────────────────────
+
+    /// <summary>من لا يحق له تغيير السعر يُقبل منه السعر المقترح، وسعر القلم قبل التعديل.</summary>
+    /// <param name="Known">أسعار الأقلام قبل التعديل.</param>
+    internal sealed record PriceGuard(IReadOnlyList<(Guid MaterialId, MaterialUnit Unit, decimal Price)> Known);
+
+    /// <param name="Keep">يعيد إلى الطلب المبالغ التي لا يراها المستخدم، وإلا حُفظت أصفاراً كما ظهرت له.</param>
+    internal sealed record ChangeRules(Func<BillRequest, BillRequest> Keep, PriceGuard? Prices);
+
+    internal async Task<ChangeRules> RulesForNewAsync(BillType type, int? security, CancellationToken ct) =>
+        new(r => r, await access.CanAsync(type, PermissionOperation.ChangePrice, security ?? 1, ct) ? null : new PriceGuard([]));
+
+    /// <summary>يفحص صلاحية التعديل، ويقرأ من الفاتورة ما يلزم قبل تفريغها.</summary>
+    /// <param name="newSecurity">السرية المطلوبة: لا يرفعها فوق درجته.</param>
+    internal async Task<ChangeRules> RulesForChangeAsync(Bill bill, BillType type, int? newSecurity, CancellationToken ct)
+    {
+        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), Math.Max(bill.Security, newSecurity ?? 0), ct);
+        var prices = await access.CanAsync(type, PermissionOperation.ChangePrice, bill.Security, ct)
+            ? null
+            : new PriceGuard([.. bill.Items.Select(i => (i.MaterialId, i.Unit, i.Price))]);
+        if (await access.CanAsync(type, PermissionOperation.ReadPrice, bill.Security, ct))
+            return new ChangeRules(r => r, prices);
+
+        var materials = await stock.LoadMaterialsAsync(bill, ct);
+        var costs = BillLetterCosts.SharesOf(await letterCosts.LoadAsync(bill.Id, ct), bill, m => materials[m], strict: false);
+        var contracts = await offers.GetContractsAsync(bill.Items.Select(i => i.Id), ct);
+        var (rate, currencyId, firstPayment) = (bill.CurrencyRate, bill.CurrencyId, bill.FirstPayment);
+        var old = bill.Items.OrderBy(i => i.Number).Select(i => (i.MaterialId, i.Unit, i.VatRatio,
+            Price: i.Price * (type.VatSystem == VatSystem.Included ? 1 + i.VatRatio / 100 : 1) / rate, Discount: i.Discount / rate,
+            Extra: Bill.ExtraWithoutCosts(i, costs.GetValueOrDefault(i.Id)) / rate, Contract: contracts.GetValueOrDefault(i.Id))).ToList();
+        var adjustments = bill.Adjustments.OrderBy(a => a.Number).Select(a => new BillAdjustmentRequest
+        {
+            AccountId = a.AccountId, Discount = a.Discount / rate, Extra = a.Extra / rate, ContraAccountId = a.ContraAccountId, Notes = a.Notes
+        }).ToList();
+        return new ChangeRules(request =>
+        {
+            var left = old.ToList();
+            return request with
+            {
+                CurrencyId = currencyId, CurrencyRate = rate, FirstPayment = firstPayment / rate, Adjustments = adjustments,
+                Items = [.. request.Items.Select(line =>
+                {
+                    var index = left.FindIndex(i => i.MaterialId == line.MaterialId && i.Unit == line.Unit);
+                    // قلم جديد: السعر المقترح
+                    if (index < 0)
+                        return line with { Price = null, Discount = 0, Extra = 0, ContractItemId = null, ContractDiscount = 0 };
+                    var same = left[index];
+                    left.RemoveAt(index);
+                    return line with
+                    {
+                        Price = same.Price, VatRatio = same.VatRatio, Discount = same.Discount, Extra = same.Extra,
+                        ContractItemId = same.Contract?.ContractItemId, ContractDiscount = (same.Contract?.Discount ?? 0) / rate
+                    };
+                })]
+            };
+        }, prices);
     }
 
     // ── أدوات ────────────────────────────────────────────────────────────────
 
     /// <summary>ينقل بيانات الطلب إلى الفاتورة. المبالغ تُخزّن بالعملة الأساسية، والسعر دون ضريبة.</summary>
     private async Task FillAsync(
-        Bill bill, BillType type, BillRequest request, CancellationToken ct, EntryPriceSource? priceSource = null)
+        Bill bill, BillType type, BillRequest request, CancellationToken ct, EntryPriceSource? priceSource = null, PriceGuard? prices = null)
     {
         if (request.Items.Count == 0)
             throw new DomainException("NoItems", Messages.BillHasNoItems);
@@ -490,7 +608,7 @@ public sealed class BillService(
             paymentMethod: request.PaymentMethod, firstPayment: request.FirstPayment * rate,
             firstPaymentAccountId: request.FirstPaymentAccountId ?? Guid.Empty, storeId: storeId,
             costCenterId: request.CostCenterId ?? type.DefaultCostCenterId, currencyId: currencyId, currencyRate: rate,
-            notes: request.Notes ?? "", vendorNumber: request.VendorNumber, salesmanNumber: request.SalesmanNumber);
+            notes: request.Notes ?? "", security: request.Security, vendorNumber: request.VendorNumber, salesmanNumber: request.SalesmanNumber);
         await mainCards.EnsureCostCentersAllowedAsync(request.Items.Select(i => i.CostCenterId ?? Guid.Empty).Append(bill.CostCenterId), ct);
 
         var items = new List<(BillItem Item, BillItemRequest Request)>();
@@ -507,7 +625,12 @@ public sealed class BillService(
             var factor = line.UnitFactor ?? material.UnitFactor(line.Unit);
             material.EnsureFactorAllowed(line.Unit, line.UnitFactor);
             var vatRatio = type.VatSystem == VatSystem.None ? 0 : line.VatRatio ?? material.Vat;
-            var price = await PriceOfAsync(type, customer, material, line, factor, rate, priceSource, ct) / (type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1);
+            var withVat = type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1;
+            var price = await PriceOfAsync(type, customer, material, line, factor, rate, priceSource, ct) / withVat;
+            if (prices is not null && line.Price is not null
+                && !prices.Known.Any(k => k.MaterialId == material.Id && k.Unit == line.Unit && Math.Abs(k.Price - price) < PriceTolerance)
+                && !(await SuggestPriceAsync(type, customer, material, line, factor, priceSource, ct) / withVat is { } suggested && Math.Abs(suggested - price) < PriceTolerance))
+                throw CardAccess.Denied(type.PermissionSubject, PermissionOperation.ChangePrice, LocalName.Of(type.Name, type.LatinName));
             var item = bill.AddItem(new BillItem(material.Id, quantity: line.Quantity * factor, bonusQuantity: line.BonusQuantity * factor,
                 unit: line.Unit, quantity2: QuantityIn(MaterialUnit.Second, line.Quantity2), quantity3: QuantityIn(MaterialUnit.Third, line.Quantity3),
                 price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
@@ -540,9 +663,19 @@ public sealed class BillService(
     {
         if (line.Price is { } price)
             return price * rate;
+        return await SuggestPriceAsync(type, customer, material, line, factor, source, ct)
+            ?? throw new DomainException("PriceRequired", Messages.BillPriceRequired, material);
+    }
+
+    /// <summary>فرق التقريب بين السعر المعروض والمحفوظ.</summary>
+    private const decimal PriceTolerance = 0.01m;
+
+    private async Task<decimal?> SuggestPriceAsync(
+        BillType type, Customer? customer, Material material, BillItemRequest line, decimal factor, EntryPriceSource? source, CancellationToken ct)
+    {
         var components = material.CalculatePriceFromComponents ? await parts.GetComponentsAsync(material.Id, ct) : [];
         return type.SuggestPrice(customer, t => MaterialParts.SellingPrice(material, components, t, line.Unit), source ?? EntryPriceSource.None)
-            ?? (type.IsPaired || source is not null ? material.AveragePrice * factor : throw new DomainException("PriceRequired", Messages.BillPriceRequired, material));
+            ?? (type.IsPaired || source is not null ? material.AveragePrice * factor : null);
     }
 
     private async Task<IReadOnlyList<DomainWarning>> RegenerateEntryAsync(Bill bill, BillType type, CancellationToken ct)

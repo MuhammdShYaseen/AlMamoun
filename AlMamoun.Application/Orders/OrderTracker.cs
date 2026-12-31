@@ -1,4 +1,5 @@
-﻿using AlMamoun.Domain.Billing.Bills;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Orders;
 
@@ -13,7 +14,8 @@ public sealed class OrderTracker(
     IRepository<OrderTypeState> typeStates,
     IRepository<OrderItemMovement> movements,
     IRepository<OrderRelation> relations,
-    IRepository<OrderSchedule> schedules)
+    IRepository<OrderSchedule> schedules,
+    DocumentAccess access)
 {
     /// <param name="Flow">الحالات التي تمر بها الطلبية: حالات جدولها الزمني، أو كل حالات النمط. المصدر: GetOrderStates.</param>
     /// <param name="TypeFlow">كل حالات النمط.</param>
@@ -22,10 +24,14 @@ public sealed class OrderTracker(
         Bill Order, BillType Type, OrderInfo Info, OrderStateFlow Flow, OrderProgress Progress, IReadOnlyList<OrderItemMovement> Movements,
         IReadOnlyList<BillItem> ChildItems, OrderStateFlow TypeFlow, OrderSchedule? Schedule);
 
-    internal async Task<Tracked> GetAsync(Guid id, CancellationToken ct)
+    /// <param name="operations">الصلاحيات المطلوبة على الطلبية، مثل DocumentAccess.BrowseOf. إذا لم تُمرَّر فمن يستدعيها يفحصها.</param>
+    internal async Task<Tracked> GetAsync(Guid id, CancellationToken ct, params Func<Bill, PermissionOperation>[] operations)
     {
         var order = await bills.GetRequiredAsync(id, ct);
-        (await types.GetRequiredAsync(order.BillTypeId, ct)).EnsureIsOrder();
+        var orderType = await types.GetRequiredAsync(order.BillTypeId, ct);
+        orderType.EnsureIsOrder();
+        foreach (var operation in operations)
+            await access.EnsureAsync(orderType, operation(order), order.Security, ct);
         return (await LoadAsync([order], ct))[0];
     }
 

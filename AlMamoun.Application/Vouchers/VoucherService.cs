@@ -1,8 +1,10 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Payments;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.JournalEntries;
+using AlMamoun.Contracts.DTOs.Security;
 using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Domain.Accounting.Allotments;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -25,18 +27,20 @@ public sealed class VoucherService(
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
+    DocumentAccess access,
     IUnitOfWork unitOfWork) : IVoucherService
 {
     public async Task<VoucherResponse> GetAsync(Guid id, CancellationToken ct = default)
     {
         var voucher = await Responses(vouchers.Query().Where(v => v.Id == id)).FirstOrDefaultAsync(ct)
             ?? throw RepositoryExtensions.NotFound<PaymentVoucher>();
+        await access.EnsureAsync(await types.GetRequiredAsync(voucher.TypeId, ct), PermissionOperation.Browse, voucher.Security, ct);
         return voucher with { CustomFields = await customFields.GetAsync(CustomFieldTarget.Voucher, id, ct, voucher.TypeId) };
     }
 
     public async Task<PagedResult<VoucherResponse>> GetListAsync(
         VoucherFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        await Responses((await SelectAsync(filter ?? new VoucherFilter(), ct)).OrderByDescending(v => v.Date).ThenByDescending(v => v.Number))
+        await Responses((await access.VisibleAsync(await SelectAsync(filter ?? new VoucherFilter(), ct), ct)).OrderByDescending(v => v.Date).ThenByDescending(v => v.Number))
             .ToPagedAsync(page, pageSize, ct);
 
     public Task<SaveResult> CreateAsync(VoucherRequest request, CancellationToken ct = default) =>
@@ -46,6 +50,7 @@ public sealed class VoucherService(
     internal async Task<SaveResult> AddAsync(VoucherRequest request, CancellationToken ct)
     {
         var type = await types.GetRequiredAsync(request.TypeId, ct);
+        await access.EnsureAsync(type, PermissionOperation.Enter, request.Security ?? 1, ct);
         var voucher = new PaymentVoucher(type.Id);
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
@@ -59,6 +64,7 @@ public sealed class VoucherService(
         {
             var voucher = await GetEditableAsync(id, ct);
             var type = await types.GetRequiredAsync(voucher.TypeId, ct);
+            await access.EnsureAsync(type, PermissionOperation.Modify, Math.Max(voucher.Security, request.Security ?? 0), ct);
             var branchId = await branches.ResolveAsync(request.BranchId, voucher.BranchId, ct);
             // لكل فرع أرقامه
             var isMoved = branchId != voucher.BranchId;
@@ -74,10 +80,28 @@ public sealed class VoucherService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var voucher = await GetEditableAsync(id, ct);
+            await access.EnsureAsync(await types.GetRequiredAsync(voucher.TypeId, ct), PermissionOperation.Delete, voucher.Security, ct);
             await ledger.DeleteByDocumentAsync(id, ct);
             await customFields.DeleteAsync(CustomFieldTarget.Voucher, id, ct);
             vouchers.Remove(voucher);
             return true;
+        }, ct);
+
+    // المصدر: prcPaysSetSecurity
+    public Task<int> SetSecurityAsync(DocumentSecurityRequest request, CancellationToken ct = default) =>
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            var type = await types.GetRequiredAsync(request.TypeId, ct);
+            var (first, next, typeId, security) = (request.From.Date, request.To.Date.AddDays(1), request.TypeId, request.Security);
+            await access.EnsureAsync(type, PermissionOperation.Modify, security, ct);
+            // ما سريته أعلى من درجته لا يراه، فلا يغيّره
+            var visible = await access.VisibleAsync(vouchers.Query().Where(v => v.TypeId == typeId && v.Date >= first && v.Date < next), ct);
+            var changed = await visible.Where(v => v.Security != security).ToListAsync(ct);
+            changed.ForEach(v => v.Update(security: security));
+            await unitOfWork.SaveChangesAsync(ct);
+            if (request.IncludesEntries)
+                await ledger.SetSecurityAsync(visible.Where(v => v.Security == security).Select(v => v.Id), security, ct);
+            return changed.Count;
         }, ct);
 
     /// <summary>

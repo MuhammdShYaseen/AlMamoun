@@ -2644,4 +2644,13 @@
   <data name="PermissionDenied" xml:space="preserve">
     <value>{0} için "{1}" yetkiniz yok.</value>
   </data>
+  <data name="EntryLinesReviewed" xml:space="preserve">
+    <value>Kayıtta incelendi olarak işaretlenmiş satırlar var ve bunları değiştirme yetkiniz yok.</value>
+  </data>
+  <data name="ChequeReviewed" xml:space="preserve">
+    <value>Çek incelendi olarak işaretlenmiş ve değiştirme yetkiniz yok.</value>
+  </data>
+  <data name="EntryReconciledDenied" xml:space="preserve">
+    <value>{0} hesabının {1} mutabakat tarihinden önceki kayıtlarını değiştirme yetkiniz yok.</value>
+  </data>
 </root>

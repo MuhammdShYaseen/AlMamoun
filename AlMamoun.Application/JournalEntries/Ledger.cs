@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Budgets;
 using AlMamoun.Application.Closing;
+using AlMamoun.Application.Security;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -23,7 +24,8 @@ public sealed class Ledger(
     IRepository<AccountReconciliation> reconciliations,
     BranchAccess branches,
     BudgetGuard budgets,
-    DocumentLock documentLock)
+    DocumentLock documentLock,
+    DocumentAccess access)
 {
     /// <summary>
     /// يحمّل الحسابات المطلوبة ومعها كل ما يتصل بها: الآباء (لتحديث أرصدتهم)، وفروع الحساب التوزيعي، وحساب الضريبة.
@@ -97,9 +99,8 @@ public sealed class Ledger(
         await branches.EnsureCardsAllowedAsync(entry.BranchId, entry.Lines.Select(l => l.AccountId).Distinct().Select(data.FindAccount).OfType<IBranchCard>(), ct);
         var warnings = data.Posting.Post(entry, DateTime.Now, type, voucherAccountId);
         budgets.Track(entry);
-        var accountIds = entry.Lines.Select(l => l.AccountId).Distinct().ToList();
-        var checkedTo = await reconciliations.Query().Where(r => accountIds.Contains(r.AccountId)).GroupBy(r => r.AccountId)
-            .Select(g => new { g.Key, Date = g.Max(r => r.CheckedToDate) }).ToDictionaryAsync(g => g.Key, g => g.Date, ct);
+        var checkedTo = await LoadCheckedToAsync(entry, ct);
+        await EnsureCanChangeReconciledAsync(entry, checkedTo, data, ct);
         return [.. warnings, .. AccountReconciliation.CheckPosting(entry, checkedTo, data.FindAccount),
             .. await budgets.CheckPostedAsync(entry, ct)];
     }
@@ -107,8 +108,35 @@ public sealed class Ledger(
     internal async Task UnpostAsync(JournalEntry entry, CancellationToken ct)
     {
         await documentLock.EnsureOpenAsync(entry, ct);
-        (await LoadForAsync(entry, ct)).Posting.Unpost(entry);
+        var data = await LoadForAsync(entry, ct);
+        if (!await access.IsAllowedAsync(PermissionSubject.ChangeReconciled, ct))
+            await EnsureCanChangeReconciledAsync(entry, await LoadCheckedToAsync(entry, ct), data, ct);
+        data.Posting.Unpost(entry);
         budgets.Track(entry);
+    }
+
+    private Task<Dictionary<Guid, DateTime>> LoadCheckedToAsync(JournalEntry entry, CancellationToken ct)
+    {
+        var accountIds = entry.Lines.Select(l => l.AccountId).Distinct().ToList();
+        return reconciliations.Query().Where(r => accountIds.Contains(r.AccountId)).GroupBy(r => r.AccountId)
+            .Select(g => new { g.Key, Date = g.Max(r => r.CheckedToDate) }).ToDictionaryAsync(g => g.Key, g => g.Date, ct);
+    }
+
+    /// <summary>الترحيل وفكه قبل تاريخ مطابقة الحساب يحتاج صلاحية، ومن يملكها يصله تنبيه فقط. المصدر: trg_ce000_CheckConstraints.</summary>
+    private async Task EnsureCanChangeReconciledAsync(
+        JournalEntry entry, IReadOnlyDictionary<Guid, DateTime> checkedTo, LedgerData data, CancellationToken ct)
+    {
+        foreach (var line in entry.Lines)
+            if (checkedTo.TryGetValue(line.AccountId, out var date) && line.Date < date && !await access.IsAllowedAsync(PermissionSubject.ChangeReconciled, ct))
+                throw new DomainException("MamE0151", Messages.EntryReconciledDenied, data.FindAccount(line.AccountId)?.ToString() ?? "", date.ToString("yyyy-MM-dd"));
+    }
+
+    /// <summary>سرية قيود مستندات تغيّرت سريتها.</summary>
+    internal async Task SetSecurityAsync(IQueryable<Guid> documentIds, int security, CancellationToken ct)
+    {
+        foreach (var entry in await entries.Query().Where(e => e.Security != security
+            && sources.Query().Any(s => s.JournalEntryId == e.Id && documentIds.Contains(s.SourceId))).ToListAsync(ct))
+            entry.ChangeSecurity(security);
     }
 
     /// <summary>القيود المولّدة من مستند.</summary>
@@ -134,6 +162,7 @@ public sealed class Ledger(
     /// <summary>يفك ترحيل القيد، ثم يحذفه مع ربطه بالمستند وبالديون. المصدر: prcEntry_delete و trg_ce000_delete و trg_en000_delete.</summary>
     internal async Task DeleteAsync(JournalEntry entry, CancellationToken ct)
     {
+        await access.EnsureNotReviewedAsync(entry, ct);
         if (entry.IsPosted)
             await UnpostAsync(entry, ct);
         else

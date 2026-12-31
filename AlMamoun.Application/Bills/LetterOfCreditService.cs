@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Currencies;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Currencies;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
@@ -16,6 +17,7 @@ public sealed class LetterOfCreditService(
     BillLetterCosts letterCosts,
     BillService billService,
     BillStock stock,
+    DocumentAccess access,
     CurrencyService currencies,
     IUnitOfWork unitOfWork) : ILetterOfCreditService
 {
@@ -108,6 +110,9 @@ public sealed class LetterOfCreditService(
     public async Task<LetterOfCreditBillDetails> GetBillAsync(Guid billId, CancellationToken ct = default)
     {
         var bill = await bills.GetRequiredAsync(billId, ct);
+        var billType = await billTypes.GetRequiredAsync(bill.BillTypeId, ct);
+        await access.EnsureAsync(billType, DocumentAccess.BrowseOf(bill), bill.Security, ct);
+        await access.EnsureAsync(billType, PermissionOperation.ReadPrice, bill.Security, ct);
         var type = await FindTypeAsync(await billTypes.GetRequiredAsync(bill.BillTypeId, ct), ct);
         var materials = await stock.LoadMaterialsAsync(bill, ct);
         var costs = await letterCosts.LoadAsync(billId, ct);
