@@ -1,4 +1,5 @@
-﻿using System.Data.Common;
+﻿using System.Data;
+using System.Data.Common;
 using AlMamoun.Application.Files;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Contracts.DTOs.Files;
@@ -40,8 +41,16 @@ public sealed class FileDatabases(AlMamounContext context, SqlServerBackupServic
             ct, parameters);
         var result = new List<FileDatabase>();
         foreach (var row in all)
+        {
+            // قاعدة توقفت أو حُذفت أثناء قراءتها تغلق الاتصال معها
+            if (connection.State != ConnectionState.Open)
+            {
+                await connection.CloseAsync();
+                await connection.OpenAsync(ct);
+            }
             if (await ReadAsync(connection, (int)row["id"]!, (string)row["name"]!, ct) is { } database)
                 result.Add(database);
+        }
         return result;
     }
 

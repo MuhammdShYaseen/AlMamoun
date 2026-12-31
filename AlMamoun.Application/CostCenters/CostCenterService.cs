@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Settings;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.CostCenters;
 using AlMamoun.Domain.Accounting.Budgets;
 using AlMamoun.Domain.Accounting.CostCenters;
@@ -13,17 +14,22 @@ public sealed class CostCenterService(
     IRepository<JournalEntry> entries,
     IRepository<CostCenterBudgetOrder> budgetOrder,
     CustomFieldEditor customFields,
+    CardAccess access,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICostCenterService
 {
-    public async Task<IReadOnlyList<CostCenterResponse>> GetAllAsync(CancellationToken ct = default) =>
-        await costCenters.Query().AsNoTracking().OrderBy(c => c.Code)
+    public async Task<IReadOnlyList<CostCenterResponse>> GetAllAsync(CancellationToken ct = default)
+    {
+        var canSee = await access.TreeAsync(PermissionSubject.CostCenter, PermissionOperation.Browse, ct);
+        return (await costCenters.Query().AsNoTracking().OrderBy(c => c.Code)
             .Select(c => new CostCenterResponse(c.Id, c.Code, c.Name, c.LatinName, c.ParentId, c.Type, c.Debit, c.Credit))
-            .ToListAsync(ct);
+            .ToListAsync(ct)).FindAll(c => canSee(c.Id));
+    }
 
     public async Task<CostCenterDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var c = await costCenters.GetRequiredAsync(id, ct);
+        await EnsureAsync(PermissionOperation.Browse, c.Security, c.ParentId, ct);
         var items = await (
             from i in costCenterItems.Query().AsNoTracking()
             join x in costCenters.Query() on i.ItemCostCenterId equals x.Id
@@ -38,6 +44,7 @@ public sealed class CostCenterService(
     public Task<Guid> CreateAsync(CostCenterRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
+            await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
             await costCenters.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
             var center = new CostCenter(request.Code ?? "", request.Name ?? "");
             center.Update(number: await costCenters.Query().NextNumberAsync(c => c.Number, ct), security: 1);
@@ -55,6 +62,7 @@ public sealed class CostCenterService(
         {
             await costCenters.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var center = await costCenters.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Modify, Math.Max(center.Security, request.Security ?? 0), center.ParentId, ct);
             if (request.Type is { } type && type != center.Type)
                 center.EnsureCanChangeType(type, await costCenters.Query().AnyAsync(c => c.ParentId == id, ct)
                     || await entries.Query().AnyAsync(e => e.Lines.Any(l => l.CostCenterId == id), ct));
@@ -67,7 +75,9 @@ public sealed class CostCenterService(
     public Task MoveAsync(Guid id, Guid newParentId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await MoveAsync(await costCenters.GetRequiredAsync(id, ct), newParentId, ct);
+            var center = await costCenters.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Modify, center.Security, center.ParentId, ct);
+            await MoveAsync(center, newParentId, ct);
             return true;
         }, ct);
 
@@ -75,6 +85,7 @@ public sealed class CostCenterService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var center = await costCenters.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Delete, center.Security, center.ParentId, ct);
             center.EnsureCanDelete(await costCenters.Query().AnyAsync(c => c.ParentId == id, ct),
                 await usage.IsUsedAsync<CostCenter>(id, ct, typeof(CostCenterBudgetOrder)));
             costCenterItems.RemoveRange(await costCenterItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
@@ -83,6 +94,9 @@ public sealed class CostCenterService(
             costCenters.Remove(center);
             return true;
         }, ct);
+
+    private Task EnsureAsync(PermissionOperation operation, int security, Guid parentId, CancellationToken ct) =>
+        access.EnsureAsync(PermissionSubject.CostCenter, operation, security, ct, parentId);
 
     private async Task MoveAsync(CostCenter center, Guid newParentId, CancellationToken ct)
     {

@@ -2641,4 +2641,7 @@
   <data name="BillPermissionDelete" xml:space="preserve">
     <value>حذف المرحّل</value>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>لا تملك صلاحية «{1}» في: {0}.</value>
+  </data>
 </root>

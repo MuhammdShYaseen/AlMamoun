@@ -2641,4 +2641,7 @@
   <data name="BillPermissionDelete" xml:space="preserve">
     <value>Delete posted</value>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>You do not have the permission "{1}" for: {0}.</value>
+  </data>
 </root>

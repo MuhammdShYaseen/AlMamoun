@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Inventory.Materials;
 
@@ -9,6 +10,7 @@ public sealed class MaterialPriceService(
     IRepository<Material> materials,
     IRepository<MaterialPriceHistory> history,
     MaterialSelector selector,
+    CardAccess access,
     CurrencyService currencies,
     IUnitOfWork unitOfWork) : IMaterialPriceService
 {
@@ -23,7 +25,8 @@ public sealed class MaterialPriceService(
             var formula = new MaterialPriceFormula(request.Target, request.TargetUnit, request.Source ?? request.Target,
                 request.SourceUnit ?? request.TargetUnit, request.ConvertUnits, request.Operation, request.Value * rate, request.NewValue * rate);
 
-            var query = await selector.SelectAsync(request.Filter, ct);
+            // ما لا يحق له تعديله يُتجاوز. المصدر: rep_UpdateMatPrice
+            var query = await access.MaterialsAsync(await selector.SelectAsync(request.Filter, ct), PermissionOperation.Modify, ct);
             if (request.Preview)
                 query = query.AsNoTracking();
             var changes = new List<MaterialPriceChange>();
@@ -42,7 +45,7 @@ public sealed class MaterialPriceService(
 
     public async Task<IReadOnlyList<MaterialPriceHistoryRow>> GetHistoryAsync(Guid materialId, CancellationToken ct = default)
     {
-        await materials.GetRequiredAsync(materialId, ct);
+        await access.EnsureMaterialAsync(await materials.GetRequiredAsync(materialId, ct), PermissionOperation.Browse, ct);
         return await history.Query().AsNoTracking().Where(h => h.MaterialId == materialId).OrderByDescending(h => h.Date)
             .Select(h => new MaterialPriceHistoryRow(h.Date,
                 new MaterialPrices(h.Whole, h.Half, h.Export, h.Vendor, h.Retail, h.EndUser),

@@ -2641,4 +2641,7 @@
   <data name="BillPermissionDelete" xml:space="preserve">
     <value>Kaydedilmişi silme</value>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>{0} için "{1}" yetkiniz yok.</value>
+  </data>
 </root>

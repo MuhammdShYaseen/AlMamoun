@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Accounts;
 using AlMamoun.Application.Payments;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.DTOs.Customers;
@@ -22,6 +23,7 @@ public sealed class CustomerService(
     IRepository<Picture> pictures,
     AccountService accountService,
     CardScope scope,
+    CardAccess access,
     ConditionFilter conditions,
     CustomFieldEditor customFields,
     BillTerms billTerms,
@@ -33,11 +35,13 @@ public sealed class CustomerService(
     public async Task<CustomerDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var c = await customers.GetRequiredAsync(id, ct);
+        await EnsureAsync(PermissionOperation.Browse, c.Security, ct);
         var account = await accounts.GetByIdAsync(c.AccountId, ct);
+        var balance = account?.Security <= await BalanceLimitAsync(ct) ? account : null;
         return new CustomerDetails
         {
             Id = c.Id, Number = c.Number, Name = c.CustomerName, LatinName = c.LatinName, Notes = c.Notes, Security = c.Security,
-            AccountId = c.AccountId, AccountCode = account?.Code ?? "", Debit = account?.Debit ?? 0, Credit = account?.Credit ?? 0,
+            AccountId = c.AccountId, AccountCode = account?.Code ?? "", Debit = balance?.Debit ?? 0, Credit = balance?.Credit ?? 0,
             DefaultPrice = c.DefaultPrice, DiscountRatio = c.DiscountRatio, ContraDiscountAccountId = c.ContraDiscountAccountId,
             ConditionalContraDiscountAccountId = c.ConditionalContraDiscountAccountId, AddedValueAccountId = c.AddedValueAccountId,
             CostCenterId = c.CostCenterId, Barcode = c.Barcode, Head = c.Head, PictureId = c.PictureId, IsHidden = c.Hide,
@@ -57,7 +61,9 @@ public sealed class CustomerService(
         CancellationToken ct = default)
     {
         var accountIds = accountId is { } id ? (await scope.OfAccountAsync(id, ct)).ConvertAll(a => a.Id) : null;
+        var (limit, balanceLimit) = (await access.LimitAsync(PermissionSubject.Customer, PermissionOperation.Browse, ct), await BalanceLimitAsync(ct));
         var query = customers.Query().AsNoTracking()
+            .Where(c => c.Security <= limit)
             .Where(c => search == null || c.CustomerName.Contains(search) || c.LatinName.Contains(search)
                 || c.Phone1.Contains(search) || c.Phone2.Contains(search) || c.Mobile.Contains(search) || c.Barcode == search)
             .Where(c => includeHidden || !c.Hide);
@@ -68,24 +74,30 @@ public sealed class CustomerService(
             from c in query
             join a in accounts.Query() on c.AccountId equals a.Id
             orderby c.CustomerName
-            select new CustomerResponse(c.Id, c.Number, c.CustomerName, c.LatinName, c.AccountId, a.Code, a.Debit, a.Credit,
+            select new CustomerResponse(c.Id, c.Number, c.CustomerName, c.LatinName, c.AccountId, a.Code,
+                a.Security <= balanceLimit ? a.Debit : 0, a.Security <= balanceLimit ? a.Credit : 0,
                 c.Phone1, c.Mobile, c.Email, c.Address, c.City, c.Country, c.Hide, c.Notes)).ToPagedAsync(page, pageSize, ct);
     }
 
-    public async Task<IReadOnlyList<CustomerPriceResponse>> GetPricesAsync(Guid id, CancellationToken ct = default) =>
-        await (
+    public async Task<IReadOnlyList<CustomerPriceResponse>> GetPricesAsync(Guid id, CancellationToken ct = default)
+    {
+        await EnsureAsync(PermissionOperation.Browse, (await customers.GetRequiredAsync(id, ct)).Security, ct);
+        var visible = await access.MaterialsAsync(materials.Query(), PermissionOperation.Browse, ct);
+        return await (
             from p in prices.Query().AsNoTracking()
-            join m in materials.Query() on p.MaterialId equals m.Id
+            join m in visible on p.MaterialId equals m.Id
             where p.CustomerId == id
             orderby m.Code, p.Unit
             select new CustomerPriceResponse(m.Id, m.Code, m.Name, p.Unit, p.Price, p.DiscountValue, p.ExtraValue,
                 p.CurrencyId, p.CurrencyRate, p.Date)).ToListAsync(ct);
+    }
 
     // ── التعديل ──────────────────────────────────────────────────────────────
 
     public Task<Guid> CreateAsync(CustomerRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
+            await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, ct);
             await EnsureBarcodeIsFreeAsync(request.Barcode, Guid.Empty, ct);
             if (request.AccountId is { } existing)
                 (await accounts.GetRequiredAsync(existing, ct)).EnsureAcceptsEntries();
@@ -108,6 +120,7 @@ public sealed class CustomerService(
         {
             await EnsureBarcodeIsFreeAsync(request.Barcode, id, ct);
             var customer = await customers.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Modify, Math.Max(customer.Security, request.Security ?? 0), ct);
             if (request.AccountId is { } accountId && accountId != customer.AccountId)
             {
                 (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
@@ -123,6 +136,9 @@ public sealed class CustomerService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var customer = await customers.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Delete, customer.Security, ct);
+            if (withAccount)
+                await accountService.EnsureCanDeleteAsync(customer.AccountId, ct);
             if (await usage.IsUsedAsync<Customer>(id, ct, typeof(CustomerMaterialPrice), typeof(DistributionRoute)))
                 throw new DomainException("InUse", Messages.CardInUse, customer.CustomerName);
 
@@ -139,6 +155,11 @@ public sealed class CustomerService(
             }
             return true;
         }, ct);
+
+    private Task EnsureAsync(PermissionOperation operation, int security, CancellationToken ct) =>
+        access.EnsureAsync(PermissionSubject.Customer, operation, security, ct);
+
+    private Task<int> BalanceLimitAsync(CancellationToken ct) => access.LimitAsync(PermissionSubject.AccountBalance, PermissionOperation.Enter, ct);
 
     private async Task<Guid?> GetDefaultParentAsync(CancellationToken ct) =>
         await options.IsOnAsync(OptionNames.CustomerAccountIsAutomatic, ct)

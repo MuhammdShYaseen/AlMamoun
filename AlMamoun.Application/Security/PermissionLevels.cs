@@ -39,6 +39,10 @@ public sealed class PermissionLevels
     public int Of(PermissionSubject subject, PermissionOperation operation, Guid subId = default) =>
         HasAll ? UserPermission.MaxLevel : _levels.GetValueOrDefault(((int)subject, subId, (int)operation));
 
+    /// <summary>أعلى سرية يصل إليها، لتُقارن بسرية السجل مباشرة ولو داخل استعلام: ‏record.Security &lt;= limit. من درجته 0 لا يصل إلى شيء.</summary>
+    public int LimitOf(PermissionSubject subject, PermissionOperation operation, Guid subId = default) =>
+        HasAll ? int.MaxValue : Of(subject, operation, subId) is > 0 and var level ? level : int.MinValue;
+
     /// <summary>درجته في فواتير نمط. المصدر: fnGetUserBillSec.</summary>
     public int Of(BillType type, PermissionOperation operation) => type.PermissionSubject switch
     {

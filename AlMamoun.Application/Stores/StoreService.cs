@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Settings;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Inventory.Stores;
@@ -11,18 +12,23 @@ public sealed class StoreService(
     IRepository<StoreItem> storeItems,
     IRepository<Account> accounts,
     CardScope scope,
+    CardAccess access,
     CustomFieldEditor customFields,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IStoreService
 {
-    public async Task<IReadOnlyList<StoreResponse>> GetAllAsync(CancellationToken ct = default) =>
-        await stores.Query().AsNoTracking().OrderBy(s => s.Code)
+    public async Task<IReadOnlyList<StoreResponse>> GetAllAsync(CancellationToken ct = default)
+    {
+        var canSee = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
+        return (await stores.Query().AsNoTracking().OrderBy(s => s.Code)
             .Select(s => new StoreResponse(s.Id, s.Code, s.Name, s.LatinName, s.ParentId, s.Kind, s.IsActive, s.Keeper, s.Address, s.Notes))
-            .ToListAsync(ct);
+            .ToListAsync(ct)).FindAll(s => canSee(s.Id));
+    }
 
     public async Task<StoreDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var s = await stores.GetRequiredAsync(id, ct);
+        await EnsureAsync(PermissionOperation.Browse, s.Security, s.ParentId, ct);
         var items = await (
             from i in storeItems.Query().AsNoTracking()
             join x in stores.Query() on i.StoreId equals x.Id
@@ -38,6 +44,7 @@ public sealed class StoreService(
     public Task<Guid> CreateAsync(StoreRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
+            await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
             await stores.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
             var store = new Store(request.Code ?? "", request.Name ?? "");
             store.Update(number: await stores.Query().NextNumberAsync(s => s.Number, ct), security: 1, isActive: true);
@@ -55,6 +62,7 @@ public sealed class StoreService(
         {
             await stores.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var store = await stores.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Modify, Math.Max(store.Security, request.Security ?? 0), store.ParentId, ct);
             if (request.Kind is { } kind && kind != store.Kind)
                 store.EnsureCanChangeKind(kind, await stores.Query().AnyAsync(s => s.ParentId == id, ct) || await IsUsedAsync(id, ct));
             await ApplyAsync(store, request, ct);
@@ -66,7 +74,9 @@ public sealed class StoreService(
     public Task MoveAsync(Guid id, Guid newParentId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await MoveAsync(await stores.GetRequiredAsync(id, ct), newParentId, ct);
+            var store = await stores.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Modify, store.Security, store.ParentId, ct);
+            await MoveAsync(store, newParentId, ct);
             return true;
         }, ct);
 
@@ -74,12 +84,16 @@ public sealed class StoreService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var store = await stores.GetRequiredAsync(id, ct);
+            await EnsureAsync(PermissionOperation.Delete, store.Security, store.ParentId, ct);
             store.EnsureCanDelete(await stores.Query().AnyAsync(s => s.ParentId == id, ct), await IsUsedAsync(id, ct));
             storeItems.RemoveRange(await storeItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
             await customFields.DeleteAsync(CustomFieldTarget.Store, id, ct);
             stores.Remove(store);
             return true;
         }, ct);
+
+    private Task EnsureAsync(PermissionOperation operation, int security, Guid parentId, CancellationToken ct) =>
+        access.EnsureAsync(PermissionSubject.Store, operation, security, ct, parentId);
 
     private Task<bool> IsUsedAsync(Guid id, CancellationToken ct) => usage.IsUsedAsync<Store>(id, ct);
 

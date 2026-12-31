@@ -6009,5 +6009,11 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("BillPermissionDelete", resourceCulture);
             }
         }
+
+        public static string PermissionDenied {
+            get {
+                return ResourceManager.GetString("PermissionDenied", resourceCulture);
+            }
+        }
     }
 }

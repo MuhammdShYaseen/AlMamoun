@@ -1,8 +1,10 @@
 ﻿using System.Linq.Expressions;
 using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Inventory.Materials;
+using AlMamoun.Domain.Security;
 using AlMamoun.Domain.Settings;
 
 namespace AlMamoun.Application.Materials;
@@ -17,6 +19,7 @@ public sealed class MaterialService(
     IRepository<Option> options,
     IRepository<Picture> pictures,
     MaterialSelector selector,
+    CardAccess access,
     MaterialParts parts,
     MaterialAccountsEditor accounts,
     CustomFieldEditor customFields,
@@ -30,6 +33,8 @@ public sealed class MaterialService(
     public async Task<MaterialDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var m = await materials.GetRequiredAsync(id, ct);
+        await access.EnsureMaterialAsync(m, PermissionOperation.Browse, ct);
+        var sees = await SecretsAsync(ct);
         var components = await parts.GetComponentsAsync(id, ct);
         return new MaterialDetails
         {
@@ -44,10 +49,11 @@ public sealed class MaterialService(
             PriceBasis = m.PriceBasis, Prices = Stored(MaterialUnit.First), Unit2Prices = Stored(MaterialUnit.Second),
             Unit3Prices = Stored(MaterialUnit.Third), SellingPrices = Selling(MaterialUnit.First),
             Unit2SellingPrices = Selling(MaterialUnit.Second), Unit3SellingPrices = Selling(MaterialUnit.Third),
-            AveragePrice = m.AveragePrice, MaxPrice = m.MaxPrice, LastPrice = m.LastPrice, LastPriceDate = m.LastPriceDate,
+            AveragePrice = m.Security <= sees.Average ? m.AveragePrice : 0, MaxPrice = m.Security <= sees.LastPrice ? m.MaxPrice : 0,
+            LastPrice = m.Security <= sees.LastPrice ? m.LastPrice : 0, LastPriceDate = m.LastPriceDate,
             IsLastPriceFromBill = m.DisableLastPrice, CalculatePriceFromComponents = m.CalculatePriceFromComponents,
             CurrencyId = m.CurrencyId, CurrencyRate = m.CurrencyRate, VatRatio = m.Vat, Bonus = m.Bonus, BonusOne = m.BonusOne,
-            Quantity = m.Quantity, LowLimit = m.LowLimit, HighLimit = m.HighLimit, OrderLimit = m.OrderLimit,
+            Quantity = m.Security <= sees.Quantity ? m.Quantity : 0, LowLimit = m.LowLimit, HighLimit = m.HighLimit, OrderLimit = m.OrderLimit,
             HasSerialNumbers = m.HasSerialNumbers, ForceSerialOnInput = m.ForceSerialOnInput, ForceSerialOnOutput = m.ForceSerialOnOutput,
             HasExpireDate = m.HasExpireDate, ForceExpireOnInput = m.ForceExpireOnInput, ForceExpireOnOutput = m.ForceExpireOnOutput,
             HasProductionDate = m.HasProductionDate,
@@ -66,14 +72,15 @@ public sealed class MaterialService(
 
     public async Task<PagedResult<MaterialResponse>> GetListAsync(
         MaterialFilter? filter = null, int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        await (await selector.SelectAsync(filter, ct)).AsNoTracking().OrderBy(m => m.Code).Select(ToResponse).ToPagedAsync(page, pageSize, ct);
+        await (await access.MaterialsAsync(await selector.SelectAsync(filter, ct), PermissionOperation.Browse, ct)).AsNoTracking().OrderBy(m => m.Code)
+            .Select(ToResponse(await SecretsAsync(ct))).ToPagedAsync(page, pageSize, ct);
 
     // المصدر: prcGetMatIDByRef
     public async Task<IReadOnlyList<MaterialMatch>> FindAsync(string value, CancellationToken ct = default)
     {
         var extra = await barcodes.Query().AsNoTracking().Where(b => b.Barcode == value).ToListAsync(ct);
         var extraIds = extra.Select(b => b.MaterialId).ToList();
-        var found = await materials.Query().AsNoTracking()
+        var found = await (await access.MaterialsAsync(materials.Query(), PermissionOperation.Browse, ct)).AsNoTracking()
             .Where(m => m.Barcode == value || m.Barcode2 == value || m.Barcode3 == value || extraIds.Contains(m.Id)
                 || m.Code == value || m.Name == value || m.LatinName == value)
             .OrderBy(m => m.Code).ToListAsync(ct);
@@ -86,6 +93,7 @@ public sealed class MaterialService(
     public Task<Guid> CreateAsync(MaterialRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
+            await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Enter, request.Security ?? 1, ct);
             await materials.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
             var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, DateTime.Today, ct);
 
@@ -104,6 +112,8 @@ public sealed class MaterialService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var material = await materials.GetRequiredAsync(id, ct);
+            await access.EnsureMaterialAsync(material, PermissionOperation.Modify, ct);
+            await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Modify, request.Security ?? 0, ct);
             await materials.EnsureCodeIsFreeAsync(request.Code, id, ct);
             if (request.Name is { } name && name != material.Name)
                 await EnsureNameIsFreeAsync(name, id, ct);
@@ -119,7 +129,9 @@ public sealed class MaterialService(
             if (changes is not { Code: null, Name: null, LatinName: null, Barcode: null, Barcode2: null, Barcode3: null, ExtraBarcodes: null })
                 throw new DomainException("MaterialBulk", Messages.FieldNotForManyMaterials);
 
-            var selected = await (await selector.SelectAsync(request.Filter, ct)).OrderBy(m => m.Number).ToListAsync(ct);
+            await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Modify, changes.Security ?? 0, ct);
+            // ما لا يحق له تعديله يُتجاوز. المصدر: prcModifyBonus
+            var selected = await (await access.MaterialsAsync(await selector.SelectAsync(request.Filter, ct), PermissionOperation.Modify, ct)).OrderBy(m => m.Number).ToListAsync(ct);
             // الاسم الأساسي يُستخرج قبل تغيير الخصائص، لأن الاسم الحالي يحتوي قيمها القديمة
             var baseNames = selected.ToDictionary(m => m.Id, MaterialNaming.BaseName);
             foreach (var material in selected)
@@ -131,19 +143,25 @@ public sealed class MaterialService(
     public Task CopyAccountsAsync(Guid id, Guid sourceId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await materials.LoadRequiredAsync([id, sourceId], ct);
+            await access.EnsureMaterialAsync((await materials.LoadRequiredAsync([id, sourceId], ct))[id], PermissionOperation.Modify, ct);
             if (id != sourceId)
                 await accounts.CopyAsync(sourceId, MaterialAccountsOwner.Material, [id], ct);
             return true;
         }, ct);
 
     public Task<int> ReplaceAccountAsync(Guid accountId, Guid newAccountId, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(() => accounts.ReplaceAccountAsync(accountId, newAccountId, ct), ct);
+        unitOfWork.ExecuteAsync(async () =>
+        {
+            // يشمل كل المواد، فتلزم أعلى درجة
+            await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Modify, UserPermission.MaxLevel, ct);
+            return await accounts.ReplaceAccountAsync(accountId, newAccountId, ct);
+        }, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
             var material = await materials.GetRequiredAsync(id, ct);
+            await access.EnsureMaterialAsync(material, PermissionOperation.Delete, ct);
             material.EnsureCanDelete(await usage.IsUsedAsync<Material>(id, ct, MaterialParts.OwnedTypes));
             await accounts.DeleteAsync([id], ct);
             await parts.DeleteAsync(material, ct);
@@ -207,7 +225,8 @@ public sealed class MaterialService(
         SetPrices(MaterialUnit.First, request.Prices, recalculate: false);
         SetPrices(MaterialUnit.Second, request.Unit2Prices, material.Unit2Factor != factor2 || material.PriceBasis != basis);
         SetPrices(MaterialUnit.Third, request.Unit3Prices, material.Unit3Factor != factor3 || material.PriceBasis != basis);
-        if (request.LastPrice is { } lastPrice)
+        // من لا يرى آخر سعر تعيده شاشته صفراً، فلا يُكتب
+        if (request.LastPrice is { } lastPrice && material.Security <= await access.LimitAsync(PermissionSubject.MaterialLastPrice, PermissionOperation.Enter, ct))
             material.SetPrice(MaterialPriceType.LastPrice, MaterialUnit.First, lastPrice);
 
         // السعر المرسل يبقى، وما لم يُرسل يُحسب من الوحدة الأولى إذا تغيّر سعرها أو المعامل
@@ -289,8 +308,20 @@ public sealed class MaterialService(
         static string Join(string separator, IEnumerable<string> values) => string.Join(separator, values.Where(v => v.Length > 0));
     }
 
-    private static readonly Expression<Func<Material, MaterialResponse>> ToResponse = m => new MaterialResponse(
+    /// <summary>سرية المواد التي يرى كمياتها وآخر أسعارها ووسطيها. لغيرها تظهر صفراً. المصدر: fnGetUserMaterialSec_Balance و fnGetReadMatLastPrice و prcGetAvgPrice.</summary>
+    private sealed record Secrets(int Quantity, int LastPrice, int Average);
+
+    private async Task<Secrets> SecretsAsync(CancellationToken ct) => new(
+        await access.LimitAsync(PermissionSubject.MaterialBalance, PermissionOperation.Enter, ct),
+        await access.LimitAsync(PermissionSubject.MaterialLastPrice, PermissionOperation.Enter, ct),
+        await access.LimitAsync(PermissionSubject.AveragePrice, PermissionOperation.Enter, ct));
+
+    private static Expression<Func<Material, MaterialResponse>> ToResponse(Secrets sees)
+    {
+        var (quantity, lastPrice, average) = (sees.Quantity, sees.LastPrice, sees.Average);
+        return m => new MaterialResponse(
         m.Id, m.Code, m.Name, m.LatinName, m.GroupId, m.Type, m.Hide, m.Assemble, m.Barcode, m.Unit1, m.Unit2, m.Unit2Factor, m.Unit3,
         m.Unit3Factor, m.DefaultUnit, m.PriceBasis, new MaterialPrices(m.Whole, m.Half, m.Export, m.Vendor, m.Retail, m.EndUser),
-        m.Vat, m.Quantity, m.AveragePrice, m.LastPrice);
+        m.Vat, m.Security <= quantity ? m.Quantity : 0, m.Security <= average ? m.AveragePrice : 0, m.Security <= lastPrice ? m.LastPrice : 0);
+    }
 }
