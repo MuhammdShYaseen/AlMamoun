@@ -74,6 +74,12 @@ internal static class CardTransfer
             UPDATE [mt000] SET [Qty] = 0 WHERE [GUID] IN (SELECT id FROM #new);
             """, ct);
         await ClearDanglingAsync(connection, copier, ct);
+        // عدد فروع كل حساب، ومنها الحسابات التي كانت هنا وصار تحتها حساب منقول
+        await connection.ExecuteAsync("""
+            WITH counted AS (SELECT a.[NSons], (SELECT COUNT(*) FROM [ac000] c WHERE c.[ParentGUID] = a.[GUID]) + (SELECT COUNT(*) FROM [ac000] c WHERE c.[FinalGUID] = a.[GUID])
+                + (SELECT COUNT(*) FROM [ci000] c WHERE c.[ParentGUID] = a.[GUID]) AS children FROM [ac000] a)
+            UPDATE counted SET [NSons] = children WHERE [NSons] <> children;
+            """, ct);
         await SetBranchesAsync(connection, ct);
         await EnsureParentsAreFreeAsync(connection, ct);
         return new TransferCardsResult(counts["ac000"], counts["co000"], counts["cu000"], counts["gr000"], counts["mt000"], counts["st000"], counts["my000"]);

@@ -167,6 +167,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentLock>();
         services.AddScoped<YearCarryover>();
         services.AddScoped<YearOpening>();
+        services.AddScoped<YearReplacement>();
         services.AddScoped<JournalEntryService>();
         services.AddScoped<VoucherService>();
         services.AddScoped<DebtSettlementService>();

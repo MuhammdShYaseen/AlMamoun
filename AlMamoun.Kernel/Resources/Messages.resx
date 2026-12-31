@@ -1886,7 +1886,7 @@
     <value>The stock of material {0} in {1} is negative. Correct it first, or skip negative stock.</value>
   </data>
   <data name="YearMismatch" xml:space="preserve">
-    <value>The balance of account {0} in the new year does not match the current file, so the new year was not created.</value>
+    <value>The balance of account {0} in the new year does not match this file, so the whole operation was cancelled.</value>
   </data>
   <data name="DatabaseNameInvalid" xml:space="preserve">
     <value>The database name may contain only letters, digits and _, and cannot start with a digit.</value>
@@ -2463,5 +2463,17 @@
   </data>
   <data name="BackupSchedulesUnreadable" xml:space="preserve">
     <value>The file of backup schedules cannot be read: {0}.</value>
+  </data>
+  <data name="YearNotNext" xml:space="preserve">
+    <value>{0} is not the file of the year that follows this file, or it was not created from it.</value>
+  </data>
+  <data name="YearStockEntries" xml:space="preserve">
+    <value>The opening stock changed. Rebuild the bill entries of the new year, so that the cost entries follow it.</value>
+  </data>
+  <data name="YearChequesChanged" xml:space="preserve">
+    <value>{0} cheques changed in this year after operations in the new year. They were left as they are: check them.</value>
+  </data>
+  <data name="YearOrdersMissing" xml:space="preserve">
+    <value>{0} open orders of this year are not in the new year. Orders are carried only when the new year is created.</value>
   </data>
 </root>

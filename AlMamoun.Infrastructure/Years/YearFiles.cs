@@ -33,6 +33,31 @@ public sealed class YearFiles(SqlServerBackupService databases, IServiceScopeFac
             return documents;
         }, ct);
 
+    public async Task<YearUpdated> UpdateAsync(
+        string database, YearKeep keep, Func<YearReplacement, YearTarget, Task<YearDocuments>> replace, CancellationToken ct)
+    {
+        await using (var target = await databases.OpenAsync(database, ct))
+            await YearUpdater.EnsureCreatedFromAsync(target, databases.Database, database, ct);
+
+        var (updated, backup) = await databases.ReplaceAsync(database, async (connectionString, connection) =>
+        {
+            var updater = new YearUpdater(connection, databases.Database);
+            var cards = await updater.CopyCardsAsync(ct);
+            var (map, cheques, changed) = await updater.CopyDocumentsAsync(keep.Cheques, ct);
+            var (bills, entries, dues) = await updater.ReadOpeningsAsync(ct);
+            var documents = await updater.WithoutStopDatesAsync(async () =>
+            {
+                await using var scope = scopes.CreateAsyncScope();
+                scope.ServiceProvider.GetRequiredService<AlMamounContext>().Database.SetConnectionString(connectionString);
+                return await replace(scope.ServiceProvider.GetRequiredService<YearReplacement>(), new YearTarget(bills, entries, dues, map, cheques));
+            }, ct);
+            await updater.ForgetOpeningsAsync(ct);
+            await YearCleaner.RegisterAsync(connection, documents, ct);
+            return new YearUpdated(documents, cards, changed, await updater.CountMissingOrdersAsync(keep.Orders, ct), cheques.Count, "");
+        }, ct);
+        return updated with { BackupFile = backup };
+    }
+
     /// <summary>السنة الجديدة تعرف سابقتها، فتُفتح منها وتُدمج معها.</summary>
     private async Task LinkPreviousAsync(string connectionString, CancellationToken ct)
     {

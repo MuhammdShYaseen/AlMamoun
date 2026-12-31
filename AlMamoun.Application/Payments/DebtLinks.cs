@@ -61,6 +61,15 @@ public sealed class DebtLinks(IRepository<DebtSettlement> settlements, IReposito
         })];
     }
 
+    /// <summary>روابط طرفاها في قيدين مختلفين من هذه القيود. لا يأخذها TakeAsync.</summary>
+    internal async Task<int> CountBetweenAsync(IReadOnlyList<JournalEntry> old, CancellationToken ct)
+    {
+        var entryOf = old.SelectMany(e => e.Lines.Select(l => (l.Id, Entry: e.Id))).ToDictionary(l => l.Id, l => l.Entry);
+        var ids = entryOf.Keys.ToList();
+        return (await settlements.Query().AsNoTracking().Where(s => ids.Contains(s.DebtLineId) && ids.Contains(s.PaymentLineId)).ToListAsync(ct))
+            .Count(s => entryOf[s.DebtLineId] != entryOf[s.PaymentLineId]);
+    }
+
     /// <summary>يعيد ما أخذه TakeAsync إلى القيد البديل.</summary>
     internal async Task<IReadOnlyList<DomainWarning>> RestoreAsync(
         IReadOnlyList<Loose> taken, JournalEntry entry, Guid documentId, CancellationToken ct)

@@ -1886,7 +1886,7 @@
     <value>رصيد المادة {0} في {1} سالب. صحّحه أولاً، أو تجاوز الأرصدة السالبة.</value>
   </data>
   <data name="YearMismatch" xml:space="preserve">
-    <value>رصيد الحساب {0} في السنة الجديدة لا يطابق الملف الحالي، فلم تُنشأ السنة الجديدة.</value>
+    <value>رصيد الحساب {0} في السنة الجديدة لا يطابق الملف الحالي، فأُلغيت العملية كلها.</value>
   </data>
   <data name="DatabaseNameInvalid" xml:space="preserve">
     <value>اسم القاعدة حروف وأرقام و _ فقط، ولا يبدأ برقم.</value>
@@ -2463,5 +2463,17 @@
   </data>
   <data name="BackupSchedulesUnreadable" xml:space="preserve">
     <value>تعذرت قراءة ملف مواعيد النسخ: {0}.</value>
+  </data>
+  <data name="YearNotNext" xml:space="preserve">
+    <value>{0} ليس ملف السنة التالية لهذا الملف، أو لم يُنشأ منه.</value>
+  </data>
+  <data name="YearStockEntries" xml:space="preserve">
+    <value>تغيّرت بضاعة أول المدة. أعد توليد قيود الفواتير في ملف السنة الجديدة لتتبعها قيود الكلفة.</value>
+  </data>
+  <data name="YearChequesChanged" xml:space="preserve">
+    <value>تغيّرت {0} من الأوراق المالية في هذه السنة بعد عمليات عليها في السنة الجديدة، فتُركت كما هي. راجعها.</value>
+  </data>
+  <data name="YearOrdersMissing" xml:space="preserve">
+    <value>{0} من الطلبيات المفتوحة في هذه السنة ليست في السنة الجديدة. الطلبيات تُنقل عند إنشاء السنة فقط.</value>
   </data>
 </root>

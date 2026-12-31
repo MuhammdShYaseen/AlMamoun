@@ -135,10 +135,9 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
         Directory.CreateDirectory(_folder);
         await using var connection = await OpenAsync(_database, ct);
         var server = await ServerNameAsync(connection, ct);
-        var version = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(1, 0, 0, 0);
+        var version = AppVersion;
         var now = DateTime.Now;
-        var fileName = string.Create(CultureInfo.InvariantCulture,
-            $"{server.Replace('\\', '_')}_{_database}_{now:yyyy_MM_dd_HH_mm_ss}_____{version.ToString().Replace('.', '_')}.dat");
+        var fileName = FileNameOf(server, _database, now);
         var path = Path.Combine(_folder, fileName);
 
         // القفل نفسه الذي تأخذه عمليات الحفظ: لا يُكتب شيء بينما الـ triggers فعّالة
@@ -171,6 +170,11 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
         await using var master = await OpenAsync("master", ct);
         return await ReadInfoAsync(master, path, ct);
     }
+
+    private static Version AppVersion => Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(1, 0, 0, 0);
+
+    private static string FileNameOf(string server, string database, DateTime now) => string.Create(CultureInfo.InvariantCulture,
+        $"{server.Replace('\\', '_')}_{database}_{now:yyyy_MM_dd_HH_mm_ss}_____{AppVersion.ToString().Replace('.', '_')}.dat");
 
     private string Notes(string? notes, string fileName, string server, Version version, DateTime date)
     {
@@ -244,7 +248,7 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
 
         // من هنا لا يُلغى: إما أن يتم التبديل كاملاً أو يعود كل شيء كما كان
         SqlConnection.ClearAllPools();
-        await SwapAsync(master, incoming, exists ? $"{_database}_old_{stamp}" : null);
+        await SwapAsync(master, _database, incoming, exists ? $"{_database}_old_{stamp}" : null);
         SqlConnection.ClearAllPools();
         _logger.LogWarning("Database {Database} was restored from {File}", _database, path);
         return new RestoreResult(info.FileName, previous, filledNulls);
@@ -265,20 +269,32 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
             ct, ("@path", path));
     }
 
-    private async Task SwapAsync(DbConnection master, string incoming, string? old)
+    /// <summary>يضع قاعدة مكان أخرى بتغيير الاسم.</summary>
+    /// <param name="holder">اتصال مفتوح على القاعدة القديمة ويحمل قفل الحفظ: يبقى وحده عليها، فلا يُحفظ شيء بين أخذ البيانات منها واستبدالها.</param>
+    private async Task SwapAsync(DbConnection master, string target, string incoming, string? old, DbConnection? holder = null)
     {
         var none = CancellationToken.None;
         try
         {
-            if (old is not null)
-                await RenameAsync(_database, old);
-            await RenameAsync(incoming, _database);
+            if (old is not null && holder is not null)
+                await holder.ExecuteAsync($"""
+                    ALTER DATABASE {Quote(target)} SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+                    EXEC sp_releaseapplock @Resource = 'AlMamoun', @LockOwner = 'Session';
+                    USE master;
+                    ALTER DATABASE {Quote(target)} MODIFY NAME = {Quote(old)};
+                    ALTER DATABASE {Quote(old)} SET MULTI_USER WITH ROLLBACK IMMEDIATE;
+                    """, none);
+            else if (old is not null)
+                await RenameAsync(target, old);
+            await RenameAsync(incoming, target);
         }
         catch
         {
             // نعيد القاعدة القديمة إلى اسمها، سواء فشل التغيير الأول أو الثاني
-            if (old is not null && !await ExistsAsync(master, _database, none))
-                await RenameAsync(old, _database);
+            if (old is not null && !await ExistsAsync(master, target, none))
+                await RenameAsync(old, target);
+            else if (holder is not null)
+                await holder.ExecuteAsync($"ALTER DATABASE {Quote(target)} SET MULTI_USER WITH ROLLBACK IMMEDIATE;", none);
             await DropAsync(master, incoming);
             throw;
         }
@@ -384,6 +400,57 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
             {
                 File.Delete(path);
             }
+        }, ct);
+
+    /// <summary>
+    /// يغيّر قاعدة أخرى على السيرفر: ينفّذ change على نسخة منها، ثم يضع النسخة مكانها. إذا فشل شيء تبقى كما كانت.
+    /// الحفظ فيها متوقف من أول النسخ حتى الاستبدال.
+    /// </summary>
+    /// <returns>نتيجة change، واسم النسخة الاحتياطية التي أُخذت قبله في مجلد نسخها.</returns>
+    internal Task<(T Result, string BackupFile)> ReplaceAsync<T>(string target, Func<string, DbConnection, Task<T>> change, CancellationToken ct) =>
+        RunAsync(async () =>
+        {
+            await using var master = await OpenAsync("master", ct);
+            var server = await ServerNameAsync(master, ct);
+            var now = DateTime.Now;
+            var stamp = now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+            var folder = Path.Combine(Path.GetDirectoryName(_folder)!, target);
+            Directory.CreateDirectory(folder);
+            var fileName = FileNameOf(server, target, now);
+            var path = Path.Combine(folder, fileName);
+            var work = $"{target}_update_{stamp}";
+
+            await using var holder = await OpenAsync(target, ct);
+            await holder.LockAsync(ct);
+            try
+            {
+                await holder.ExecuteAsync($"BACKUP DATABASE {Quote(target)} TO DISK = @path WITH INIT, CHECKSUM, NAME = @name, DESCRIPTION = @notes", ct,
+                    ("@path", path), ("@name", target), ("@notes", Notes(null, fileName, server, AppVersion, now)));
+            }
+            catch
+            {
+                File.Delete(path);
+                throw;
+            }
+
+            T result;
+            try
+            {
+                await RestoreFilesAsync(master, path, work, stamp, ct);
+                await using var connection = await OpenAsync(work, ct);
+                result = await change(ConnectionStringOf(work), connection);
+            }
+            catch
+            {
+                await DropAsync(master, work);
+                throw;
+            }
+            // من هنا لا يُلغى
+            SqlConnection.ClearAllPools();
+            await SwapAsync(master, target, work, $"{target}_old_{stamp}", holder);
+            SqlConnection.ClearAllPools();
+            _logger.LogWarning("Database {Target} was updated from {Database}. Backup: {File}", target, _database, path);
+            return (result, fileName);
         }, ct);
 
     // ── نقل البيانات إلى سيرفر أقدم ──────────────────────────────────────────

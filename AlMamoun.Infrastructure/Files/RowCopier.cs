@@ -79,7 +79,9 @@ internal sealed class RowCopier(DbConnection connection, string source)
     /// <param name="where">شرط على الصف s في القاعدة الأخرى.</param>
     /// <param name="key">ما يميز الصف، إذا لم يكن المفتاح الأساسي.</param>
     /// <param name="skip">أعمدة تأخذ قيمتها الافتراضية.</param>
-    public Task<int> CopyAsync(string table, CancellationToken ct, string? where = null, string[]? key = null, string[]? skip = null)
+    /// <param name="replaced">أعمدة تأخذ هذه القيمة بدل قيمتها هناك.</param>
+    public Task<int> CopyAsync(string table, CancellationToken ct, string? where = null, string[]? key = null, string[]? skip = null,
+        IReadOnlyDictionary<string, string>? replaced = null)
     {
         var there = _there[table].Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var columns = _here[table].Where(c => c.IsWritable && there.Contains(c.Name) && skip?.Contains(c.Name, StringComparer.OrdinalIgnoreCase) != true).ToList();
@@ -91,6 +93,9 @@ internal sealed class RowCopier(DbConnection connection, string source)
             joins.Add($"LEFT JOIN #map m{joins.Count} ON m{joins.Count}.old = s.{Quote(c.Name)}");
             return $"ISNULL(m{joins.Count - 1}.new, s.{Quote(c.Name)})";
         }, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (column, value) in replaced ?? new Dictionary<string, string>())
+            values[column] = value;
 
         // بعض الجداول مفتاحها رقم متتالٍ لا معنى له، فيتكرر بين الملفات
         var isNumbered = _here[table].Where(c => c.IsKey).ToList() is [{ IsGuid: false } only] && key is null;

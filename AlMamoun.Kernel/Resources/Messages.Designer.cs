@@ -5654,5 +5654,29 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("BackupSchedulesUnreadable", resourceCulture);
             }
         }
+
+        public static string YearNotNext {
+            get {
+                return ResourceManager.GetString("YearNotNext", resourceCulture);
+            }
+        }
+
+        public static string YearStockEntries {
+            get {
+                return ResourceManager.GetString("YearStockEntries", resourceCulture);
+            }
+        }
+
+        public static string YearChequesChanged {
+            get {
+                return ResourceManager.GetString("YearChequesChanged", resourceCulture);
+            }
+        }
+
+        public static string YearOrdersMissing {
+            get {
+                return ResourceManager.GetString("YearOrdersMissing", resourceCulture);
+            }
+        }
     }
 }

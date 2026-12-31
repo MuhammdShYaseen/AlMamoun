@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using AlMamoun.Contracts.DTOs.Closing;
+using AlMamoun.Contracts.DTOs.Files;
 
 namespace AlMamoun.Contracts.DTOs.Years;
 
@@ -64,6 +65,13 @@ public sealed record NewYearPreview(
     DateTime PeriodEnd, DateTime NewPeriodStart, DateTime NewPeriodEnd, ClosingCheck Unfinished, int LaterDocuments,
     IReadOnlyList<OpeningBalanceRow> Balances, decimal Result, int GoodsItems, decimal GoodsValue, bool GoodsEntry,
     IReadOnlyList<NegativeStockRow> NegativeStock, int Dues, decimal DuesValue, int Cheques, int ChequesLeft, int Orders);
+
+/// <param name="Entries">القيود الافتتاحية الجديدة.</param>
+/// <param name="Cards">بطاقات أُضيفت إلى هذه السنة بعد إنشاء السنة الجديدة، فنُقلت إليها.</param>
+/// <param name="Cheques">أوراق مالية أُضيفت أو استُبدلت.</param>
+/// <param name="BackupFile">نسخة من ملف السنة الجديدة قبل التحديث، في مجلد نسخه. يمكن استعادتها منه.</param>
+public sealed record YearUpdateResult(
+    string DatabaseName, DateTime PeriodStart, int Entries, int GoodsBills, int Dues, TransferCardsResult Cards, int Cheques, string BackupFile, IReadOnlyList<DomainWarning> Warnings);
 
 /// <param name="Entries">القيود الافتتاحية: واحد لكل فرع.</param>
 public sealed record NewYearResult(

@@ -21,7 +21,6 @@ public sealed class YearOpening(
     IRepository<JournalEntrySource> sources,
     IRepository<DebtAge> ages,
     IRepository<BillType> types,
-    IRepository<Bill> bills,
     IRepository<Cheque> cheques,
     IRepository<Account> accounts,
     JournalEntryService journalEntries,
@@ -46,11 +45,17 @@ public sealed class YearOpening(
             return true;
         }, ct);
 
+        return await WriteAsync(year, ct);
+    }
+
+    /// <summary>بضاعة أول المدة والقيد الافتتاحي والاستحقاقات، ثم مطابقتها مع الملف القديم.</summary>
+    internal async Task<YearDocuments> WriteAsync(YearSnapshot year, CancellationToken ct)
+    {
         var warnings = new List<DomainWarning>();
         var goods = await AddGoodsAsync(year, warnings, ct);
         var opening = await AddEntriesAsync(year, warnings, ct);
         var dues = await AddDuesAsync(year, warnings, ct);
-        await EnsureMatchesAsync(year, ct);
+        await EnsureMatchesAsync(year, goods, [.. opening, .. dues.Select(d => d.Id)], ct);
         return new YearDocuments(goods, opening, dues, warnings);
     }
 
@@ -194,16 +199,16 @@ public sealed class YearOpening(
 
     // ── المطابقة ─────────────────────────────────────────────────────────────
 
-    /// <summary>كل حساب منقول يحمل رصيده القديم نفسه، والكميات كما كانت. وإلا يُلغى الملف الجديد كله.</summary>
-    private async Task EnsureMatchesAsync(YearSnapshot year, CancellationToken ct)
+    /// <summary>كل حساب منقول يحمل رصيده القديم نفسه، والكميات كما كانت. وإلا تُلغى العملية كلها.</summary>
+    private async Task EnsureMatchesAsync(YearSnapshot year, List<Guid> goodsBills, List<Guid> openings, CancellationToken ct)
     {
         var goods = year.Goods.Select(g => g.AccountId).ToHashSet();
-        var written = (await entries.Query().Where(e => e.IsPosted).SumByAccountAsync(ct)).ToDictionary(s => s.AccountId, s => s.Debit - s.Credit);
+        var written = (await entries.Query().Where(e => e.IsPosted && openings.Contains(e.Id)).SumByAccountAsync(ct)).ToDictionary(s => s.AccountId, s => s.Debit - s.Credit);
         var wrong = year.Totals.Where(t => t.Key != year.ResultAccountId && !goods.Contains(t.Key)
             && Math.Abs(t.Value - written.GetValueOrDefault(t.Key)) > Tolerance.Price * 10).Select(t => t.Key).FirstOrDefault();
         if (wrong != Guid.Empty)
             throw new DomainException("YearMismatch", Messages.YearMismatch, await accounts.GetRequiredAsync(wrong, ct));
-        if (Math.Abs(written.Values.Sum()) > Tolerance.Price * 10 || await sources.Query().AnyAsync(s => bills.Query().Any(b => b.Id == s.SourceId), ct))
+        if (Math.Abs(written.Values.Sum()) > Tolerance.Price * 10 || await sources.Query().AnyAsync(s => goodsBills.Contains(s.SourceId), ct))
             throw new DomainException("YearMismatch", Messages.YearMismatch, await accounts.GetRequiredAsync(year.ResultAccountId, ct));
     }
 }

@@ -20,4 +20,11 @@ public sealed class NewYearController(INewYearService service) : ControllerBase
     [HttpPost]
     public Task<NewYearResult> Create(NewYearRequest request, CancellationToken ct) =>
         service.CreateAsync(request, ct);
+
+    /// <summary>
+    /// يحدّث ملف سنة جديدة أُنشئ من قبل، بعد تصحيح السنة الحالية. يأخذ نسخة احتياطية منه أولاً. لا يعمل أحد على ملف السنة الجديدة أثناء ذلك.
+    /// </summary>
+    [HttpPost("update")]
+    public Task<YearUpdateResult> Update(NewYearRequest request, CancellationToken ct) =>
+        service.UpdateAsync(request, ct);
 }

@@ -1886,7 +1886,7 @@
     <value>{0} malzemesinin {1} deposundaki stoğu negatif. Önce düzeltin veya negatif stokları atlayın.</value>
   </data>
   <data name="YearMismatch" xml:space="preserve">
-    <value>Yeni yıldaki {0} hesabının bakiyesi mevcut dosyayla uyuşmuyor, bu nedenle yeni yıl oluşturulmadı.</value>
+    <value>{0} hesabının yeni yıldaki bakiyesi bu dosyayla uyuşmuyor, bu yüzden işlemin tamamı iptal edildi.</value>
   </data>
   <data name="DatabaseNameInvalid" xml:space="preserve">
     <value>Veritabanı adı yalnızca harf, rakam ve _ içerebilir ve rakamla başlayamaz.</value>
@@ -2463,5 +2463,17 @@
   </data>
   <data name="BackupSchedulesUnreadable" xml:space="preserve">
     <value>Yedekleme zamanları dosyası okunamıyor: {0}.</value>
+  </data>
+  <data name="YearNotNext" xml:space="preserve">
+    <value>{0} bu dosyayı izleyen yılın dosyası değil veya bu dosyadan oluşturulmadı.</value>
+  </data>
+  <data name="YearStockEntries" xml:space="preserve">
+    <value>Açılış stoğu değişti. Maliyet kayıtlarının buna uyması için yeni yılda fatura kayıtlarını yeniden oluşturun.</value>
+  </data>
+  <data name="YearChequesChanged" xml:space="preserve">
+    <value>{0} çek, yeni yılda işlem gördükten sonra bu yılda değişti. Olduğu gibi bırakıldı: kontrol edin.</value>
+  </data>
+  <data name="YearOrdersMissing" xml:space="preserve">
+    <value>Bu yılın {0} açık siparişi yeni yılda yok. Siparişler yalnızca yeni yıl oluşturulurken aktarılır.</value>
   </data>
 </root>

@@ -10,4 +10,11 @@ public interface INewYearService
 
     /// <summary>ينشئ قاعدة السنة الجديدة على السيرفر نفسه. إذا فشلت أي خطوة تُحذف القاعدة الجديدة، والحالية لا تتغير في كل الأحوال.</summary>
     Task<NewYearResult> CreateAsync(NewYearRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// بعد تصحيح السنة المنتهية: يستبدل المستندات الافتتاحية في ملف سنة جديدة أُنشئ من قبل، وينقل إليه البطاقات والأوراق الناقصة.
+    /// حركات السنة الجديدة تبقى، ومعها دفعاتها على الأرصدة الافتتاحية. الطلبيات لا تتغير. أرسل خيارات التدوير نفسها.
+    /// إذا فشلت أي خطوة يبقى ملف السنة الجديدة كما كان.
+    /// </summary>
+    Task<YearUpdateResult> UpdateAsync(NewYearRequest request, CancellationToken ct = default);
 }
