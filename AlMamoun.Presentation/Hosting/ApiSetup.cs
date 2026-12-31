@@ -15,7 +15,8 @@ public static class ApiSetup
 {
     private static readonly string[] Languages = ["ar", "en", "tr"];
 
-    public static IServiceCollection AddApi(this IServiceCollection services)
+    /// <param name="loginRequired">false يترك الـ API مفتوحاً: للتطوير فقط، حتى تكتمل الصلاحيات.</param>
+    public static IServiceCollection AddApi(this IServiceCollection services, bool loginRequired = true)
     {
         // كل الردود JSON، حتى النص المفرد، ليقرأها الـ client بالطريقة نفسها
         services.AddControllers(options => options.OutputFormatters.RemoveType<StringOutputFormatter>())
@@ -25,6 +26,7 @@ public static class ApiSetup
                 [.. context.ModelState.SelectMany(field => field.Value!.Errors.Select(e => $"{field.Key}: {e.ErrorMessage}"))])));
 
         services.AddScoped<ICurrentUser, CurrentUser>();
+        LoginCookie.Register(services, loginRequired);
 
         // ── لغة الرسائل من الترويسة Accept-Language، والعربية إذا لم تُرسل ────────
         services.AddRequestLocalization(options =>
@@ -52,7 +54,10 @@ public static class ApiSetup
         app.UseMiddleware<ErrorHandlerMiddleware>();
         app.UseSwagger();
         app.UseSwaggerUI();
+        // قبل فحص المستخدم، لأنه يقرأ من القاعدة التي تُستبدل
         app.UseMiddleware<RestoreGuardMiddleware>();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.UseMiddleware<LinkedDatabaseMiddleware>();
         app.MapControllers();
     }

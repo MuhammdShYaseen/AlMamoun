@@ -2476,4 +2476,52 @@
   <data name="YearOrdersMissing" xml:space="preserve">
     <value>Bu yılın {0} açık siparişi yeni yılda yok. Siparişler yalnızca yeni yıl oluşturulurken aktarılır.</value>
   </data>
+  <data name="LoginFailed" xml:space="preserve">
+    <value>Kullanıcı adı veya parola yanlış.</value>
+  </data>
+  <data name="LoginLocked" xml:space="preserve">
+    <value>Çok fazla yanlış deneme. {0} dakika sonra tekrar deneyin.</value>
+  </data>
+  <data name="LoginRequired" xml:space="preserve">
+    <value>Önce oturum açın.</value>
+  </data>
+  <data name="LoginForbidden" xml:space="preserve">
+    <value>Bu işlem için yetkiniz yok.</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>Parola en az {0} karakter olmalı.</value>
+  </data>
+  <data name="PasswordIsUserName" xml:space="preserve">
+    <value>Parola kullanıcı adından farklı olmalı.</value>
+  </data>
+  <data name="PasswordWrong" xml:space="preserve">
+    <value>Geçerli parola yanlış.</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>İlk yönetici zaten var.</value>
+  </data>
+  <data name="SetupLocalOnly" xml:space="preserve">
+    <value>İlk yöneticiyi sunucu bilgisayarından oluşturun.</value>
+  </data>
+  <data name="SetupNotAdmin" xml:space="preserve">
+    <value>{0} kullanıcısı bu veritabanında yönetici değil. Yöneticiler: {1}</value>
+  </data>
+  <data name="UserNameTaken" xml:space="preserve">
+    <value>{0} adı başka bir kullanıcıya veya role ait.</value>
+  </data>
+  <data name="RoleCycle" xml:space="preserve">
+    <value>{0} rolü doğrudan veya başka roller üzerinden kendisine bağlı olamaz.</value>
+  </data>
+  <data name="LastAdmin" xml:space="preserve">
+    <value>Oturum açabilen en az bir yönetici kalmalı.</value>
+  </data>
+  <data name="UserIsYou" xml:space="preserve">
+    <value>Oturum açtığınız kullanıcıyı durduramaz veya silemezsiniz.</value>
+  </data>
+  <data name="UserHasNoPassword" xml:space="preserve">
+    <value>{0} kullanıcısının henüz parolası yok. Önce bir parola belirleyin.</value>
+  </data>
+  <data name="UserInUse" xml:space="preserve">
+    <value>{0} kullanıcısı silinemez çünkü adına kayıtlı işlemler var. Bunun yerine kullanıcıyı durdurun.</value>
+  </data>
 </root>

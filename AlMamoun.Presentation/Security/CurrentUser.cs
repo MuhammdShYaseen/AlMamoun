@@ -1,9 +1,12 @@
-﻿using AlMamoun.Application.Common;
+﻿using System.Security.Claims;
+using AlMamoun.Application.Common;
 
 namespace AlMamoun.Presentation.Security;
 
-/// <summary>لا يوجد تسجيل دخول بعد، فتُسجّل العمليات دون مستخدم.</summary>
-public sealed class CurrentUser : ICurrentUser
+/// <summary>المستخدم من الـ cookie. ما يعمل في الخلفية، ومن لم يسجّل الدخول، بلا مستخدم.</summary>
+public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
-    public Guid UserId => Guid.Empty;
+    public Guid UserId =>
+        accessor.HttpContext?.User is { Identity.IsAuthenticated: true } user
+        && Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
 }

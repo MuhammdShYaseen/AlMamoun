@@ -2476,4 +2476,52 @@
   <data name="YearOrdersMissing" xml:space="preserve">
     <value>{0} من الطلبيات المفتوحة في هذه السنة ليست في السنة الجديدة. الطلبيات تُنقل عند إنشاء السنة فقط.</value>
   </data>
+  <data name="LoginFailed" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="LoginLocked" xml:space="preserve">
+    <value>محاولات خاطئة كثيرة. حاول بعد {0} دقيقة.</value>
+  </data>
+  <data name="LoginRequired" xml:space="preserve">
+    <value>سجّل الدخول أولاً.</value>
+  </data>
+  <data name="LoginForbidden" xml:space="preserve">
+    <value>لا صلاحية لك على هذه العملية.</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>يجب ألا تقل كلمة المرور عن {0} أحرف.</value>
+  </data>
+  <data name="PasswordIsUserName" xml:space="preserve">
+    <value>يجب أن تختلف كلمة المرور عن اسم المستخدم.</value>
+  </data>
+  <data name="PasswordWrong" xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>المدير الأول موجود من قبل.</value>
+  </data>
+  <data name="SetupLocalOnly" xml:space="preserve">
+    <value>أنشئ المدير الأول من جهاز السيرفر نفسه.</value>
+  </data>
+  <data name="SetupNotAdmin" xml:space="preserve">
+    <value>المستخدم {0} ليس مديراً في هذه القاعدة. المدراء: {1}</value>
+  </data>
+  <data name="UserNameTaken" xml:space="preserve">
+    <value>الاسم {0} مستعمل لمستخدم أو دور آخر.</value>
+  </data>
+  <data name="RoleCycle" xml:space="preserve">
+    <value>لا يمكن أن يتبع الدور {0} نفسه، مباشرة أو عبر أدوار أخرى.</value>
+  </data>
+  <data name="LastAdmin" xml:space="preserve">
+    <value>يجب أن يبقى مدير واحد على الأقل يستطيع الدخول.</value>
+  </data>
+  <data name="UserIsYou" xml:space="preserve">
+    <value>لا يمكنك إيقاف المستخدم الذي دخلت به أو حذفه.</value>
+  </data>
+  <data name="UserHasNoPassword" xml:space="preserve">
+    <value>لا كلمة مرور للمستخدم {0} بعد. عيّن له كلمة مرور أولاً.</value>
+  </data>
+  <data name="UserInUse" xml:space="preserve">
+    <value>لا يمكن حذف المستخدم {0} لأن له عمليات مسجّلة باسمه. أوقفه بدلاً من حذفه.</value>
+  </data>
 </root>

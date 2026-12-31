@@ -5678,5 +5678,101 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("YearOrdersMissing", resourceCulture);
             }
         }
+
+        public static string LoginFailed {
+            get {
+                return ResourceManager.GetString("LoginFailed", resourceCulture);
+            }
+        }
+
+        public static string LoginLocked {
+            get {
+                return ResourceManager.GetString("LoginLocked", resourceCulture);
+            }
+        }
+
+        public static string LoginRequired {
+            get {
+                return ResourceManager.GetString("LoginRequired", resourceCulture);
+            }
+        }
+
+        public static string LoginForbidden {
+            get {
+                return ResourceManager.GetString("LoginForbidden", resourceCulture);
+            }
+        }
+
+        public static string PasswordTooShort {
+            get {
+                return ResourceManager.GetString("PasswordTooShort", resourceCulture);
+            }
+        }
+
+        public static string PasswordIsUserName {
+            get {
+                return ResourceManager.GetString("PasswordIsUserName", resourceCulture);
+            }
+        }
+
+        public static string PasswordWrong {
+            get {
+                return ResourceManager.GetString("PasswordWrong", resourceCulture);
+            }
+        }
+
+        public static string SetupDone {
+            get {
+                return ResourceManager.GetString("SetupDone", resourceCulture);
+            }
+        }
+
+        public static string SetupLocalOnly {
+            get {
+                return ResourceManager.GetString("SetupLocalOnly", resourceCulture);
+            }
+        }
+
+        public static string SetupNotAdmin {
+            get {
+                return ResourceManager.GetString("SetupNotAdmin", resourceCulture);
+            }
+        }
+
+        public static string UserNameTaken {
+            get {
+                return ResourceManager.GetString("UserNameTaken", resourceCulture);
+            }
+        }
+
+        public static string RoleCycle {
+            get {
+                return ResourceManager.GetString("RoleCycle", resourceCulture);
+            }
+        }
+
+        public static string LastAdmin {
+            get {
+                return ResourceManager.GetString("LastAdmin", resourceCulture);
+            }
+        }
+
+        public static string UserIsYou {
+            get {
+                return ResourceManager.GetString("UserIsYou", resourceCulture);
+            }
+        }
+
+        public static string UserHasNoPassword {
+            get {
+                return ResourceManager.GetString("UserHasNoPassword", resourceCulture);
+            }
+        }
+
+        public static string UserInUse {
+            get {
+                return ResourceManager.GetString("UserInUse", resourceCulture);
+            }
+        }
     }
 }

@@ -13,7 +13,7 @@ builder.Services
         builder.Configuration.GetSection("Backup").Get<BackupOptions>() ?? new BackupOptions(),
         builder.Configuration.GetSection("Pictures").Get<PictureOptions>() ?? new PictureOptions())
     .AddApplication()
-    .AddApi();
+    .AddApi(builder.Configuration.GetValue("Auth:Required", true));
 
 var app = builder.Build();
 app.UseApi();

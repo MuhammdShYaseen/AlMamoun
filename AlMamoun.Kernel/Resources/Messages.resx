@@ -2476,4 +2476,52 @@
   <data name="YearOrdersMissing" xml:space="preserve">
     <value>{0} open orders of this year are not in the new year. Orders are carried only when the new year is created.</value>
   </data>
+  <data name="LoginFailed" xml:space="preserve">
+    <value>The user name or the password is wrong.</value>
+  </data>
+  <data name="LoginLocked" xml:space="preserve">
+    <value>Too many wrong attempts. Try again after {0} minutes.</value>
+  </data>
+  <data name="LoginRequired" xml:space="preserve">
+    <value>Sign in first.</value>
+  </data>
+  <data name="LoginForbidden" xml:space="preserve">
+    <value>You are not allowed to do this.</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>The password must have at least {0} characters.</value>
+  </data>
+  <data name="PasswordIsUserName" xml:space="preserve">
+    <value>The password must differ from the user name.</value>
+  </data>
+  <data name="PasswordWrong" xml:space="preserve">
+    <value>The current password is wrong.</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>The first administrator already exists.</value>
+  </data>
+  <data name="SetupLocalOnly" xml:space="preserve">
+    <value>Create the first administrator from the server computer itself.</value>
+  </data>
+  <data name="SetupNotAdmin" xml:space="preserve">
+    <value>The user {0} is not an administrator in this database. Administrators: {1}</value>
+  </data>
+  <data name="UserNameTaken" xml:space="preserve">
+    <value>The name {0} belongs to another user or role.</value>
+  </data>
+  <data name="RoleCycle" xml:space="preserve">
+    <value>The role {0} cannot follow itself, directly or through other roles.</value>
+  </data>
+  <data name="LastAdmin" xml:space="preserve">
+    <value>At least one administrator who can sign in must remain.</value>
+  </data>
+  <data name="UserIsYou" xml:space="preserve">
+    <value>You cannot stop or delete your own user.</value>
+  </data>
+  <data name="UserHasNoPassword" xml:space="preserve">
+    <value>The user {0} has no password yet. Set one first.</value>
+  </data>
+  <data name="UserInUse" xml:space="preserve">
+    <value>The user {0} cannot be deleted because operations are recorded under this name. Stop the user instead.</value>
+  </data>
 </root>

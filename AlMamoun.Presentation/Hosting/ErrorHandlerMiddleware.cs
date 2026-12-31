@@ -25,6 +25,8 @@ public sealed class ErrorHandlerMiddleware(RequestDelegate next, ILogger<ErrorHa
                 {
                     "NotFound" => StatusCodes.Status404NotFound,
                     "Busy" => StatusCodes.Status409Conflict,
+                    "LoginFailed" or "LoginLocked" or "LoginRequired" => StatusCodes.Status401Unauthorized,
+                    "SetupLocal" => StatusCodes.Status403Forbidden,
                     _ => StatusCodes.Status400BadRequest
                 };
                 await context.WriteErrorAsync(status, new ApiError(domain.Code, domain.Message));

@@ -7,6 +7,7 @@ using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Common;
 using AlMamoun.Kernel.Resources;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
+using AlMamoun.Infrastructure.Logins;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -238,6 +239,7 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
                 // قبل تعبئة الفراغات، حتى لا تعمل الـ triggers على هذا التعديل
                 await PrepareAsync(connection, $"{await ServerNameAsync(connection, ct)}.{_database}", ct);
                 filledNulls = await FillNullsAsync(connection, context, ct);
+                await LoginTable.CreateAsync(connection, ct);
             }
         }
         catch
@@ -504,6 +506,7 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
         await using var connection = await OpenAsync(_database, ct);
         if (await IsPreparedAsync(connection, $"{await ServerNameAsync(connection, ct)}.{_database}", ct))
             await SetTriggersAsync(connection, enabled: false, ct);
+        await LoginTable.CreateAsync(connection, ct);
     }
 
     private async Task<T> RunAsync<T>(Func<Task<T>> operation, CancellationToken ct)

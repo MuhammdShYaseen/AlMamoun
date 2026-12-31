@@ -2,6 +2,7 @@
 using AlMamoun.Application.DatabaseBackup;
 using AlMamoun.Application.Files;
 using AlMamoun.Application.Pictures;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Years;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Interfaces.Repositories;
@@ -10,6 +11,7 @@ using AlMamoun.Infrastructure.DatabaseBackup;
 using AlMamoun.Infrastructure.DataAccess.ContextDb;
 using AlMamoun.Infrastructure.DataChecks;
 using AlMamoun.Infrastructure.Files;
+using AlMamoun.Infrastructure.Logins;
 using AlMamoun.Infrastructure.Pictures;
 using AlMamoun.Infrastructure.Repositories;
 using AlMamoun.Infrastructure.Years;
@@ -31,6 +33,9 @@ public static class ServiceCollectionExtensions
             .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)
             // القاعدة المستعادة من البرنامج الأصلي تبقى على مستوى توافقها القديم، فلا يستخدم EF أوامر أحدث منه
             .UseCompatibilityLevel(100)));
+        services.AddDbContext<LoginContext>(options => options.UseSqlServer(connectionString, sql => sql.UseCompatibilityLevel(100)));
+        services.AddScoped<ILoginStore>(provider => provider.GetRequiredService<LoginContext>());
+        services.AddSingleton<IPasswordHash, PasswordHash>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsageChecker, UsageChecker>();

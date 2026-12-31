@@ -10,10 +10,13 @@ public class FavoriteAccount : AggregateRoot
 
     private FavoriteAccount() { }
 
-    public FavoriteAccount(Guid accountId, Guid userId)
+    /// <summary>حساب، أو مركز كلفة وحده، أو حساب ضمن مركز.</summary>
+    public FavoriteAccount(Guid accountId, Guid userId, Guid costCenterId = default)
     {
-        AccountId = NotEmpty(accountId);
-        UserId = NotEmpty(userId);
+        NotEmpty(accountId != Guid.Empty ? accountId : costCenterId, nameof(accountId));
+        AccountId = accountId;
+        CostCenterId = costCenterId;
+        UserId = userId;
     }
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>

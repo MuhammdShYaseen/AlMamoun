@@ -3,6 +3,10 @@
 /// <summary>مستخدم أو دور. الجدول: us000</summary>
 public class User : AggregateRoot
 {
+    /// <summary>قيمتا Type: المستخدم والدور في الجدول نفسه.</summary>
+    public const int UserType = 0;
+    public const int RoleType = 1;
+
     public int Number { get; private set; }
     public string LoginName { get; private set; } = string.Empty;
     public string Password { get; private set; } = string.Empty;
@@ -10,7 +14,7 @@ public class User : AggregateRoot
     public bool Admin { get; private set; }  // bAdmin
     public decimal MaxDiscount { get; private set; }
     public int MinPrice { get; private set; }
-    public bool Active { get; private set; }  // bActive
+    public bool Active { get; private set; }  // bActive: صفر حتى للمدير الذي يعمل في القاعدة الأصلية، ومعناه غير مؤكد فلا نكتبه
     public string FirstName { get; private set; } = string.Empty;
     public string LastName { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;  // EMail
@@ -31,6 +35,9 @@ public class User : AggregateRoot
     {
         LoginName = NotBlank(loginName, LoginName, 250);
     }
+
+    /// <summary>الاسم الكامل، أو اسم الدخول إذا لم يُكتب.</summary>
+    public string DisplayName => $"{FirstName} {LastName}".Trim() is { Length: > 0 } name ? name : LoginName;
 
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(
