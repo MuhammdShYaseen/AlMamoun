@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Costing;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Orders;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Stores;
 using AlMamoun.Contracts.DTOs.Costing;
 using AlMamoun.Contracts.DTOs.Payments;
@@ -46,7 +47,8 @@ public sealed class YearCarryover(
     StockOnHand stockOnHand,
     OrderTracker orderTracker,
     CurrencyService currencies,
-    CardScope scope)
+    CardScope scope,
+    UserAccess access)
 {
     private const int OpeningGoods = 1;
     private const int ClosingGoods = 2;
@@ -62,6 +64,8 @@ public sealed class YearCarryover(
 
     internal async Task<YearSnapshot> LoadAsync(NewYearRequest request, CancellationToken ct)
     {
+        // الأرصدة المنقولة كاملة مهما كانت درجات من ينقلها، وصلاحيته على العملية نفسها تُفحص قبلها
+        access.Trust();
         var end = (request.PeriodEnd ?? await options.GetDateAsync(OptionNames.PeriodEnd, ct))?.Date
             ?? throw new DomainException("Required", Messages.ValueRequired, nameof(request.PeriodEnd));
         var start = end.AddDays(1);

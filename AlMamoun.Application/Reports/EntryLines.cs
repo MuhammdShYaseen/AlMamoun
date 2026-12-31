@@ -1,7 +1,10 @@
 ﻿using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.DTOs.Reports;
+using AlMamoun.Domain.Accounting.Accounts;
+using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Accounting.Payments;
 using AlMamoun.Domain.Billing.Bills;
@@ -20,6 +23,18 @@ internal sealed class EntryRow
     public required DateTime PostedDate { get; init; }
     public required Guid BranchId { get; init; }
     public required Guid TypeId { get; init; }
+    public required int Security { get; init; }
+}
+
+/// <summary>ما يدخل في التقرير من القيود.</summary>
+internal enum EntryReading
+{
+    /// <summary>القيود التي يستعرضها المستخدم.</summary>
+    Visible,
+    /// <summary>ومعها القيود السرية على حساب يرى رصيده. المصدر: fnGetUserAccountSec_readBalance في repTrialBal.</summary>
+    Balances,
+    /// <summary>كل القيود، لما يولّد قيداً أو يطابق حسابات.</summary>
+    Everything
 }
 
 /// <summary>مجموع أسطر متشابهة في كل ما يلزم لتحويل عملتها. المبالغ بالعملة الأساسية.</summary>
@@ -36,13 +51,20 @@ public sealed class EntryLines(
     IRepository<JournalEntrySource> sources,
     IRepository<PaymentVoucher> vouchers,
     IRepository<Bill> bills,
+    IRepository<Account> accounts,
+    IRepository<CostCenter> costCenters,
+    UserAccess access,
+    CardAccess cards,
+    DocumentAccess documents,
     CardScope scope,
     ConditionFilter conditions,
     MaterialSelector materials)
 {
     /// <summary>كل الشروط ما عدا المدة، لأن الرصيد السابق يلزمه ما قبلها.</summary>
     /// <param name="matchNotes">هل يُطبَّق شرطا البيان؟</param>
-    internal async Task<IQueryable<EntryRow>> SelectAsync(EntryReportFilter f, CancellationToken ct, bool matchNotes = true)
+    /// <param name="byCenter">مراكز الكلفة بُعد في التقرير، فتسقط أسطر المركز المحجوب.</param>
+    internal async Task<IQueryable<EntryRow>> SelectAsync(
+        EntryReportFilter f, CancellationToken ct, bool matchNotes = true, EntryReading reading = EntryReading.Visible, bool byCenter = false)
     {
         var selected = entries.Query().AsNoTracking().IgnoreAutoIncludes();
         if (f.Posting != EntryPosting.All)
@@ -64,8 +86,10 @@ public sealed class EntryLines(
         var rows = selected.SelectMany(e => e.Lines, (e, l) => new EntryRow
         {
             Line = l, EntryId = e.Id, EntryNumber = e.Number, EntryDate = e.Date, EntryNotes = e.Notes, IsPosted = e.IsPosted, PostedDate = e.PostedDate,
-            BranchId = e.BranchId, TypeId = e.JournalEntryTypeId
+            BranchId = e.BranchId, TypeId = e.JournalEntryTypeId, Security = e.Security
         });
+        if (reading != EntryReading.Everything)
+            rows = await ByPermissionsAsync(rows, reading, byCenter, ct);
         if (f.CostCenterId is { } centerId && centerId != Guid.Empty)
         {
             var centerIds = await scope.OfCostCenterAsync(centerId, ct);
@@ -89,6 +113,33 @@ public sealed class EntryLines(
             rows = rows.Where(r => items.Contains(r.Line.BillItemId));
         }
         return rows;
+    }
+
+    /// <summary>المصدر: prcCheckSecurity.</summary>
+    private async Task<IQueryable<EntryRow>> ByPermissionsAsync(IQueryable<EntryRow> rows, EntryReading reading, bool byCenter, CancellationToken ct)
+    {
+        var levels = await access.LoadAsync(ct);
+        if (levels.HasAll)
+            return rows;
+        var browse = levels.LimitOf(PermissionSubject.Account, PermissionOperation.Browse);
+        var shown = accounts.Query().Where(a => a.Security <= browse).Select(a => a.Id);
+        rows = rows.Where(r => shown.Contains(r.Line.AccountId));
+
+        var visible = (await documents.VisibleAsync(entries.Query().IgnoreAutoIncludes(), ct)).Select(e => e.Id);
+        var balance = levels.LimitOf(PermissionSubject.AccountBalance, PermissionOperation.Enter);
+        if (reading == EntryReading.Balances && balance != int.MinValue)
+        {
+            var open = accounts.Query().Where(a => a.Security <= balance).Select(a => a.Id);
+            rows = rows.Where(r => visible.Contains(r.EntryId) || (r.Security <= balance && open.Contains(r.Line.AccountId)));
+        }
+        else
+            rows = rows.Where(r => visible.Contains(r.EntryId));
+
+        if (!byCenter)
+            return rows;
+        var isShown = await cards.TreeAsync(PermissionSubject.CostCenter, PermissionOperation.Browse, ct);
+        var hidden = (await costCenters.Query().Select(c => c.Id).ToListAsync(ct)).FindAll(id => !isShown(id));
+        return hidden.Count == 0 ? rows : rows.Where(r => !hidden.Contains(r.Line.CostCenterId));
     }
 
     /// <summary>الشرط المحفوظ يقيّد مستندات نوعه وحدها، وتبقى بقية القيود.</summary>

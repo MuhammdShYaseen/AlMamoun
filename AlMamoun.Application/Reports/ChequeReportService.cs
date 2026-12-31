@@ -1,6 +1,8 @@
 ﻿using System.Globalization;
 using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Reports;
+using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Cheques;
@@ -22,6 +24,9 @@ public sealed class ChequeReportService(
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
     IRepository<Option> options,
+    IRepository<Account> accounts,
+    CardAccess access,
+    DocumentAccess documents,
     ReportCustomers cards,
     ReportLines reportLines,
     StockNames names,
@@ -231,7 +236,7 @@ public sealed class ChequeReportService(
         {
             var (card, balance) = (tree.Cards.GetValueOrDefault(id), balances.GetValueOrDefault(id));
             return new PortfolioAccountRow(id, card?.Code ?? "", card?.Name ?? "", Parts(byAccount[id]), byAccount[id].Sum(p => p.Amount), balance.All, balance.Manual);
-        }).Where(r => r.Parts.Count > 0 || Math.Abs(r.Balance) > Tolerance.Price).OrderBy(r => r.Code, StringComparer.Ordinal).ToList();
+        }).Where(r => tree.Cards.GetValueOrDefault(r.AccountId)?.IsHidden != true).Where(r => r.Parts.Count > 0 || Math.Abs(r.Balance) > Tolerance.Price).OrderBy(r => r.Code, StringComparer.Ordinal).ToList();
         return new PortfolioCheckReport(until, rows, Parts(positions), rows.Sum(r => r.Difference));
 
         static List<PortfolioPart> Parts(IEnumerable<ChequePosition> own) =>
@@ -244,7 +249,7 @@ public sealed class ChequeReportService(
     {
         var end = EntryLines.NextDay(DateTime.Today.AddDays(f.Days));
         var states = f.States is { Count: > 0 } wanted ? OpenStates.FindAll(wanted.Contains) : OpenStates;
-        var found = (await cheques.Query().AsNoTracking().IgnoreAutoIncludes()
+        var found = (await (await VisibleAsync(ct)).AsNoTracking().IgnoreAutoIncludes()
             .Where(c => c.DueDate < end && states.Contains(c.State) && (f.Direction == null || c.Direction == f.Direction)).ToListAsync(ct)).Where(c => c.Remaining > Tolerance.Price);
         var typeNames = f.PerType ? (await reportLines.TypeNamesAsync(ct)).Cheques : [];
         return [.. found.GroupBy(c => (c.Direction, c.State, TypeId: f.PerType ? c.ChequeTypeId : (Guid?)null))
@@ -255,10 +260,18 @@ public sealed class ChequeReportService(
 
     // ── المشترك ──────────────────────────────────────────────────────────────
 
+    /// <summary>الأوراق التي يستعرضها المستخدم على حساب يستعرضه. المصدر: repCheckDueDate.</summary>
+    private async Task<IQueryable<Cheque>> VisibleAsync(CancellationToken ct)
+    {
+        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        var visible = await documents.VisibleAsync(cheques.Query(), ct);
+        return limit == int.MaxValue ? visible : visible.Where(c => !accounts.Query().Any(a => a.Id == c.AccountId && a.Security > limit));
+    }
+
     /// <summary>الشروط العامة، دون المدة.</summary>
     private async Task<IQueryable<Cheque>> SelectAsync(ChequeReportFilter f, CancellationToken ct)
     {
-        var selected = cheques.Query().AsNoTracking().Where(c => (f.Direction == null || c.Direction == f.Direction) && (f.BranchId == null || c.BranchId == f.BranchId)
+        var selected = (await VisibleAsync(ct)).AsNoTracking().Where(c => (f.Direction == null || c.Direction == f.Direction) && (f.BranchId == null || c.BranchId == f.BranchId)
             && (f.BankId == null || c.BankId == f.BankId) && (f.ChequeCurrencyId == null || c.CurrencyId == f.ChequeCurrencyId));
         if (f.States is { Count: > 0 } states)
             selected = selected.Where(c => states.Contains(c.State));

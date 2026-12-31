@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Domain.Accounting.Accounts;
@@ -18,6 +19,8 @@ public sealed class DebtAgeService(
     IRepository<Customer> customers,
     CurrencyService currencies,
     ConditionFilter conditions,
+    CardAccess access,
+    DocumentAccess documents,
     CardScope scope) : IDebtAgeService
 {
     /// <summary>سطر قيد، أو جزء من سطر افتتاحي له أعمار من الملف السابق.</summary>
@@ -31,11 +34,14 @@ public sealed class DebtAgeService(
     {
         var until = (filter.Until ?? DateTime.Today).Date;
         var next = until.AddDays(1);
-        var selectedEntries = entries.Query().AsNoTracking().Where(e => e.IsPosted && (filter.BranchId == null || e.BranchId == filter.BranchId));
+        var selectedEntries = (await documents.VisibleAsync(entries.Query(), ct)).AsNoTracking().Where(e => e.IsPosted && (filter.BranchId == null || e.BranchId == filter.BranchId));
         if (filter.TypeIds is { Count: > 0 } typeIds)
             selectedEntries = selectedEntries.Where(e => typeIds.Contains(e.JournalEntryTypeId));
         var lines = selectedEntries.SelectMany(e => e.Lines, (e, l) => new { EntryId = e.Id, EntryNumber = e.Number, Line = l })
             .Where(x => x.Line.Date < next && (x.Line.Debit > 0 || x.Line.Credit > 0));
+        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        if (limit != int.MaxValue)
+            lines = lines.Where(x => accounts.Query().Any(a => a.Id == x.Line.AccountId && a.Security <= limit));
         if (filter.AccountId is { } accountId)
         {
             var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);

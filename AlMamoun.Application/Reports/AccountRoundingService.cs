@@ -24,8 +24,8 @@ public sealed class AccountRoundingService(
     public async Task<IReadOnlyList<AccountRoundingRow>> PreviewAsync(AccountRoundingFilter f, CancellationToken ct = default)
     {
         BalanceRounding.EnsureAmount(f.Amount);
-        var tree = await trees.LoadAsync(ct);
-        var customerOf = (await cards.LoadAsync(await cards.SelectAsync(null, null, f.CustomerConditionId, ct), ct)).DistinctBy(c => c.AccountId).ToDictionary(c => c.AccountId);
+        var tree = await trees.LoadAsync(ct, everything: true);
+        var customerOf = (await cards.LoadAsync(await cards.SelectAsync(null, null, f.CustomerConditionId, ct, everything: true), ct)).DistinctBy(c => c.AccountId).ToDictionary(c => c.AccountId);
         var customersOnly = !f.AllAccounts || f.CustomerConditionId is not null;
         var wanted = tree.Walk(f.AccountId).Where(p => p.IsLeaf && (!customersOnly || customerOf.ContainsKey(p.Card.Id))).Select(p => p.Card).ToList();
         if (f.OwnCurrencyOnly)
@@ -36,7 +36,7 @@ public sealed class AccountRoundingService(
 
         var branchId = await branches.ResolveAsync(f.BranchId, Guid.Empty, ct);
         var until = EntryLines.NextDay(f.Until ?? DateTime.Today);
-        var rows = await lines.SelectAsync(new EntryReportFilter { CostCenterId = f.CostCenterId, BranchId = branchId == Guid.Empty ? null : branchId }, ct);
+        var rows = await lines.SelectAsync(new EntryReportFilter { CostCenterId = f.CostCenterId, BranchId = branchId == Guid.Empty ? null : branchId }, ct, reading: EntryReading.Everything);
         var sums = (await EntryLines.SumAsync(rows.Where(r => r.Line.Date < until), ct)).ToLookup(s => s.AccountId);
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var centers = await names.LoadAsync(StockDimension.CostCenter, ct);

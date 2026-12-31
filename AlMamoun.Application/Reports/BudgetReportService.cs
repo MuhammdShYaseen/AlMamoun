@@ -34,7 +34,7 @@ public sealed class BudgetReportService(
             throw new DomainException("Period", Messages.PeriodEndBeforeStart);
 
         var tree = await trees.LoadAsync(ct);
-        var centers = await names.LoadAsync(StockDimension.CostCenter, ct);
+        var centers = await names.LoadVisibleAsync(StockDimension.CostCenter, ct);
         var branches = await names.LoadAsync(StockDimension.Branch, ct);
         var accountsAbove = Above(id => tree.Cards.TryGetValue(id, out var c) ? c.ParentId : null);
         var centersAbove = Above(id => centers.TryGetValue(id, out var c) ? c.ParentId : null);
@@ -43,12 +43,13 @@ public sealed class BudgetReportService(
 
         var wanted = (await budgets.Query().AsNoTracking().ToListAsync(ct)).Where(b => accountIds.Contains(b.AccountId))
             .SelectMany(b => b.Lines.Select(l => new Wanted(b, l, allPeriods.GetValueOrDefault(l.PeriodId))))
-            .Where(w => centerIds?.Contains(w.Line.CostCenterId) != false && (f.BranchId is null || w.Line.BranchId == Guid.Empty || w.Line.BranchId == f.BranchId)
+            .Where(w => (w.Line.CostCenterId == Guid.Empty || centers.ContainsKey(w.Line.CostCenterId)) && centerIds?.Contains(w.Line.CostCenterId) != false
+                && (f.BranchId is null || w.Line.BranchId == Guid.Empty || w.Line.BranchId == f.BranchId)
                 && (w.Period is null || ((from is null || w.Period.StartDate >= from) && (to is null || w.Period.EndDate <= to)))).ToList();
 
         var filter = new EntryReportFilter { To = to, CostCenterId = f.CostCenterId, BranchId = f.BranchId, Posting = f.IncludeUnposted ? EntryPosting.All : EntryPosting.Posted };
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
-        var moves = (await EntryLines.SumAsync(EntryLines.Within(await lines.SelectAsync(filter, ct), filter with { From = from }), ct)).FindAll(s => accountIds.Contains(s.AccountId));
+        var moves = (await EntryLines.SumAsync(EntryLines.Within(await lines.SelectAsync(filter, ct, byCenter: true), filter with { From = from }), ct)).FindAll(s => accountIds.Contains(s.AccountId));
         var baseId = (await currencies.ResolveAsync(null, null, to ?? DateTime.Today, ct)).Id;
 
         var rows = new List<BudgetReportRow>();
@@ -113,7 +114,7 @@ public sealed class BudgetReportService(
         var ids = cards.ConvertAll(c => c.Id);
         var filter = new EntryReportFilter { To = to, Posting = f.IncludeUnposted ? EntryPosting.All : EntryPosting.Posted };
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
-        var sums = (await EntryLines.SumAsync(EntryLines.Within(await lines.SelectAsync(filter, ct), filter).Where(r => ids.Contains(r.Line.AccountId)), ct)).ToLookup(s => s.AccountId);
+        var sums = (await EntryLines.SumAsync(EntryLines.Within(await lines.SelectAsync(filter, ct, reading: EntryReading.Balances), filter).Where(r => ids.Contains(r.Line.AccountId)), ct)).ToLookup(s => s.AccountId);
         return new AccountLimitsReport([.. split.Select((p, i) => new MovementPeriod(i + 1, p.Start, p.End))], [.. cards.Select(c =>
         {
             var limit = convert(c.Limit, c.CurrencyId, c.CurrencyRate, to);

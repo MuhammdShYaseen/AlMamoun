@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Orders;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.DTOs.Reports;
@@ -36,6 +37,8 @@ public sealed class OrderLines(
     IRepository<OrderInfo> infos,
     IRepository<OrderState> states,
     OrderTracker tracker,
+    CardAccess access,
+    DocumentAccess documents,
     MaterialSelector materials,
     ReportCustomers customers,
     ConditionFilter conditions,
@@ -46,10 +49,11 @@ public sealed class OrderLines(
     internal async Task<List<OrderLine>> LoadAsync(OrderReportFilter f, CancellationToken ct)
     {
         var selected = await SelectAsync(f, ct);
-        var chosen = await materials.SelectAsync(new MaterialFilter
+        var limits = await documents.BillLimitsAsync(ct);
+        var chosen = await access.MaterialsAsync(await materials.SelectAsync(new MaterialFilter
         {
             MaterialIds = f.MaterialId is { } materialId && materialId != Guid.Empty ? [materialId] : null, GroupId = f.GroupId, ConditionId = f.ConditionId
-        }, ct);
+        }, ct), PermissionOperation.Browse, ct);
         var ids = chosen.Select(m => m.Id);
         var orders = await selected.Where(b => b.Items.Any(i => ids.Contains(i.MaterialId))).OrderBy(b => b.Date).ThenBy(b => b.Number).ToListAsync(ct);
         var used = orders.SelectMany(o => o.Items).Select(i => i.MaterialId).Distinct().ToList();
@@ -60,7 +64,7 @@ public sealed class OrderLines(
 
         return [.. (await tracker.LoadAsync(orders, ct)).SelectMany(t => t.Progress.Lines
             .Where(l => cards.ContainsKey(l.Item.MaterialId) && storeIds?.Contains(t.Order.StoreOf(l.Item)) != false && centerIds?.Contains(t.Order.CostCenterOf(l.Item)) != false)
-            .Select(l => ToLine(t, l, cards[l.Item.MaterialId], f.Unit, convert)))];
+            .Select(l => ToLine(t, l, cards[l.Item.MaterialId], f.Unit, PricesOf(t.Order, limits, convert))))];
     }
 
     /// <summary>الطلبيات نفسها، دون شروط الأقلام.</summary>
@@ -70,7 +74,7 @@ public sealed class OrderLines(
             throw new DomainException("Period", Messages.PeriodEndBeforeStart);
         var orderTypes = types.Query().Where(t => (t.Group == BillTypeGroup.SalesOrder && f.Direction != OrderDirection.Purchase)
             || (t.Group == BillTypeGroup.PurchaseOrder && f.Direction != OrderDirection.Sales)).Select(t => t.Id);
-        var selected = bills.Query().Where(b => orderTypes.Contains(b.BillTypeId) && (f.Number == null || b.Number == f.Number) && (f.BranchId == null || b.BranchId == f.BranchId)
+        var selected = (await documents.VisibleAsync(bills.Query(), ct)).Where(b => orderTypes.Contains(b.BillTypeId) && (f.Number == null || b.Number == f.Number) && (f.BranchId == null || b.BranchId == f.BranchId)
             && (f.PaymentMethod == null || b.PaymentMethod == f.PaymentMethod));
         if (f.OrderTypeIds is { Count: > 0 } typeIds)
             selected = selected.Where(b => typeIds.Contains(b.BillTypeId));
@@ -94,6 +98,10 @@ public sealed class OrderLines(
         var wanted = infos.Query().Where(i => i.CancelledFlag != "" && i.CancelledFlag != "0" ? cancelled : finished.Contains(i.Finished)).Select(i => i.OrderId);
         return await conditions.ApplyAsync(selected.Where(b => wanted.Contains(b.Id)), f.OrderConditionId, ct, SavedConditionKind.Order);
     }
+
+    /// <summary>من لا يرى أسعار الفاتورة تظهر له مبالغها صفراً.</summary>
+    internal static Func<decimal, Guid, decimal, DateTime, decimal> PricesOf(Bill bill, BillLimits limits, Func<decimal, Guid, decimal, DateTime, decimal> convert) =>
+        limits.SeesPrices(bill.BillTypeId, bill.Security) ? convert : (_, _, _, _) => 0;
 
     internal static OrderLine ToLine(OrderTracker.Tracked t, OrderProgress.Line line, Material card, ReportUnit unit, Func<decimal, Guid, decimal, DateTime, decimal> convert)
     {

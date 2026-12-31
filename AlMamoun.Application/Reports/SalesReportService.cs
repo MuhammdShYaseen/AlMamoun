@@ -41,7 +41,7 @@ public sealed class SalesReportService(
     {
         var (from, to) = StockLines.PeriodOf(f);
         var marks = await checks.LoadAsync(CheckedReport.Bills, f.IsChecked, f.AllUsersChecks, ct);
-        var lines = (await stockLines.LoadAsync(f, from, to, ct)).Lines
+        var lines = (await stockLines.LoadAsync(f, from, to, ct, by: [StockDimension.Customer])).Lines
             .Where(l => marks.IsWanted(l.BillId) && (f.NumberFrom is null || l.BillNumber >= f.NumberFrom) && (f.NumberTo is null || l.BillNumber <= f.NumberTo));
         var rows = (await BuildAsync(lines, f, f.WithItems, ct)).Where(r => (f.NetFrom is null || r.Net >= f.NetFrom) && (f.NetTo is null || r.Net <= f.NetTo)
             && (f.HasEntry is null || r.HasEntry == f.HasEntry) && (f.ChequeTypeId is null || r.ChequeTypeId == f.ChequeTypeId)).Select(r => r with { Check = marks.Of(r.BillId) }).ToList();
@@ -86,7 +86,7 @@ public sealed class SalesReportService(
         return groups.ConvertAll(g =>
         {
             var (first, head) = (g.First(), heads[g.Key]);
-            decimal In(decimal amount) => convert(amount, head.CurrencyId, head.CurrencyRate, first.Date);
+            decimal In(decimal amount) => first.SeesPrices ? convert(amount, head.CurrencyId, head.CurrencyRate, first.Date) : 0;
             // الفاتورة كلها من رأسها، لأن حسمها لا يظهر في أقلامها إذا كانت بلا قيمة
             var (value, discount, extra, vat) = isWhole
                 ? (In(head.Total), In(head.Discount), In(head.Extra), In(head.Vat))
@@ -125,7 +125,7 @@ public sealed class SalesReportService(
     public async Task<ProfitReport> GetProfitsAsync(ProfitFilter f, CancellationToken ct = default)
     {
         var (from, to) = StockLines.PeriodOf(f);
-        var lines = Selling((await stockLines.LoadAsync(f with { Posting = EntryPosting.Posted }, from, to, ct)).Lines, f);
+        var lines = Selling((await stockLines.LoadAsync(f with { Posting = EntryPosting.Posted }, from, to, ct, by: f.By)).Lines, f);
         var keys = await names.KeysAsync(f.By, f.RollUp, ct);
         var rows = new Dictionary<StockKey[], (StockLine First, ProfitSum Sum)>(StockKeys.Comparer.Instance);
         var (total, byMaterial) = (new ProfitSum(), new Dictionary<Guid, decimal>());
@@ -159,7 +159,7 @@ public sealed class SalesReportService(
     {
         var f = filter with { BillTypeIds = null };
         var (from, to) = StockLines.PeriodOf(f);
-        var lines = (await stockLines.LoadAsync(f, null, to, ct)).Lines;
+        var lines = (await stockLines.LoadAsync(f, null, to, ct, reading: StockReading.Balance)).Lines;
         var typeNames = await names.LoadAsync(StockDimension.BillType, ct);
         var closingPrice = await stockPrices.LoadAsync(f, f.Method, to, ct);
         var openingPrice = from is { } start ? await stockPrices.LoadAsync(f, f.Method, start.AddDays(-1), ct) : closingPrice;
@@ -209,7 +209,7 @@ public sealed class SalesReportService(
             var data = await stockLines.LoadAsync(new StockReportFilter
             {
                 To = to, MaterialId = f.MaterialId, GroupId = f.GroupId, ConditionId = f.ConditionId, MaterialType = f.MaterialType, StoreId = storeId
-            }, null, to, ct, withServices: false);
+            }, null, to, ct, withServices: false, reading: StockReading.Balance);
             return (data.Cards, data.Lines.ToLookup(l => l.Card.Id, l => l.Signed));
         }
     }
@@ -274,6 +274,7 @@ public sealed class SalesReportService(
         }).ToList();
 
         var rows = await BuildAsync(lines, f, false, ct);
+        var priced = lines.Where(l => l.SeesPrices).Select(l => l.BillId).ToHashSet();
         var accountCards = await names.LoadAsync(StockDimension.CustomerAccount, ct);
         var customers = await names.LoadAsync(StockDimension.Customer, ct);
         var receipts = await ReceiptsAsync(f, from, to, customers, ct);
@@ -281,7 +282,7 @@ public sealed class SalesReportService(
         var byAccount = sales.Select(g => g.Key).Union(receipts.Keys).Select(id => new SalesmanCustomerRow(id, accountCards.GetValueOrDefault(id)?.Code ?? "",
                 StockReportService.NameOf(accountCards, id), sales[id].Sum(r => r.IsInput ? -r.Net : r.Net), sales[id].Sum(r => r.IsInput ? -r.Cash : r.Cash), receipts.GetValueOrDefault(id)))
             .OrderBy(r => r.Code, StringComparer.Ordinal).ToList();
-        return new SalesmanReport(goods, await AdjustmentsAsync(rows, f, accountCards, ct), byAccount, byAccount.Sum(r => r.Sales), byAccount.Sum(r => r.CashInBills + r.Receipts));
+        return new SalesmanReport(goods, await AdjustmentsAsync(rows.FindAll(r => priced.Contains(r.BillId)), f, accountCards, ct), byAccount, byAccount.Sum(r => r.Sales), byAccount.Sum(r => r.CashInBills + r.Receipts));
     }
 
     /// <summary>المقبوض من الزبائن بسندات، حسب الحساب.</summary>

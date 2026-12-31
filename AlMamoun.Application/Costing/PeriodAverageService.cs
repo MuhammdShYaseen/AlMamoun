@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Costing;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Billing.Bills;
@@ -19,18 +20,23 @@ public sealed class PeriodAverageService(
     IRepository<Option> options,
     StockMovements stockMovements,
     MaterialSelector selector,
+    CardAccess access,
+    StockAccess stock,
     IUnitOfWork unitOfWork) : IPeriodAverageService
 {
     public async Task<IReadOnlyList<PeriodAverageRow>> GetListAsync(
         DateTime? from = null, DateTime? to = null, Guid? materialId = null, Guid? groupId = null, Guid? conditionId = null, CancellationToken ct = default)
     {
-        var selected = await SelectAsync(materialId, groupId, conditionId, ct);
+        var selected = await access.MaterialsAsync(await SelectAsync(materialId, groupId, conditionId, ct), PermissionOperation.Browse, ct);
+        var rights = await stock.LoadAsync(ct);
+        var (quantityLimit, averageLimit) = (rights.Quantity, rights.Average);
         var inPeriod = prices.Query().Where(p => (from == null || p.EndDate >= from) && (to == null || p.StartDate <= to));
         var rows = await (
             from p in inPeriod
             join m in selected on p.MaterialId equals m.Id
             orderby m.Code, p.StartDate
-            select new { m.Id, m.Code, m.Name, m.LatinName, m.Unit1, m.Quantity, p.StartDate, p.EndDate, p.Price }).ToListAsync(ct);
+            select new { m.Id, m.Code, m.Name, m.LatinName, m.Unit1, Quantity = m.Security <= quantityLimit ? m.Quantity : 0, p.StartDate, p.EndDate,
+                Price = m.Security <= averageLimit ? p.Price : 0 }).ToListAsync(ct);
         return
         [
             .. rows.GroupBy(r => r.Id).Select(g => (First: g.First(), All: g)).Select(g => new PeriodAverageRow(g.First.Id, g.First.Code,

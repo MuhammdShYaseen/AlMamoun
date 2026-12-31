@@ -47,16 +47,23 @@ public sealed class DocumentAccess(
             Predicates.And(b => !b.IsPosted, Within<Bill>(b => b.BillTypeId, b => b.Security, types.ToDictionary(t => t.Id, t => levels.LimitOf(t, PermissionOperation.Browse))))));
     }
 
+    /// <summary>درجاته في كل أنماط الفواتير، لما يُفحص سطراً سطراً بعد التحميل.</summary>
+    internal async Task<BillLimits> BillLimitsAsync(CancellationToken ct)
+    {
+        var levels = await access.LoadAsync(ct);
+        return levels.HasAll ? BillLimits.All : new BillLimits((await billTypes.Query().AsNoTracking().ToListAsync(ct)).ToDictionary(t => t.Id, t => (
+            levels.LimitOf(t, PermissionOperation.BrowsePosted), levels.LimitOf(t, PermissionOperation.Browse), levels.LimitOf(t, PermissionOperation.ReadPrice))));
+    }
+
     /// <summary>الفواتير التي لا يرى أسعارها، فتظهر مبالغها صفراً. المصدر: prcCheckSecurity_readPriceSec.</summary>
     internal async Task<HashSet<Guid>> WithoutPricesAsync(IEnumerable<Guid> billIds, CancellationToken ct)
     {
-        var levels = await access.LoadAsync(ct);
-        if (levels.HasAll)
+        var limits = await BillLimitsAsync(ct);
+        if (limits.HasAll)
             return [];
         var ids = billIds.Distinct().ToList();
-        var limitOf = (await billTypes.Query().AsNoTracking().ToListAsync(ct)).ToDictionary(t => t.Id, t => levels.LimitOf(t, PermissionOperation.ReadPrice));
         return [.. (await bills.Query().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id)).Select(b => new { b.Id, b.BillTypeId, b.Security }).ToListAsync(ct))
-            .Where(b => b.Security > limitOf.GetValueOrDefault(b.BillTypeId, int.MinValue)).Select(b => b.Id)];
+            .Where(b => !limits.SeesPrices(b.BillTypeId, b.Security)).Select(b => b.Id)];
     }
 
     // ── السندات والأوراق المالية ─────────────────────────────────────────────
@@ -166,4 +173,18 @@ public sealed class DocumentAccess(
             Predicates.And(securityOf.Then(s => s == 2), typeOf.Then(id => second.Contains(id))),
             Predicates.And(securityOf.Then(s => s >= 3), typeOf.Then(id => third.Contains(id)))));
     }
+}
+
+/// <summary>أعلى سرية يصل إليها المستخدم في كل نمط فواتير.</summary>
+/// <param name="limits">null لمن له كل الصلاحيات.</param>
+internal sealed class BillLimits(IReadOnlyDictionary<Guid, (int Posted, int Unposted, int Prices)>? limits)
+{
+    public static BillLimits All { get; } = new(null);
+
+    public bool HasAll => limits is null;
+
+    public bool CanBrowse(Guid typeId, bool isPosted, int security) =>
+        limits is null || (limits.TryGetValue(typeId, out var limit) && security <= (isPosted ? limit.Posted : limit.Unposted));
+
+    public bool SeesPrices(Guid typeId, int security) => limits is null || (limits.TryGetValue(typeId, out var limit) && security <= limit.Prices);
 }

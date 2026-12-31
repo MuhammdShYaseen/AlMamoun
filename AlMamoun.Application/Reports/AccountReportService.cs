@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
@@ -26,6 +27,7 @@ public sealed class AccountReportService(
     AccountTrees trees,
     CardScope scope,
     CurrencyService currencies,
+    CardAccess access,
     ICurrentUser currentUser) : IAccountReportService
 {
     // ── الأرصدة ──────────────────────────────────────────────────────────────
@@ -159,7 +161,7 @@ public sealed class AccountReportService(
 
     private async Task<IQueryable<EntryRow>> SelectAsync(AccountBalancesFilter f, CancellationToken ct)
     {
-        var rows = await lines.SelectAsync(f, ct);
+        var rows = await lines.SelectAsync(f, ct, reading: EntryReading.Balances);
         if (f.To is { } to)
         {
             var end = EntryLines.NextDay(to);
@@ -221,7 +223,7 @@ public sealed class AccountReportService(
         var places = tree.Walk(f.AccountId);
         var ids = places.Select(p => p.Card.Id).ToHashSet();
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
-        var rows = await lines.SelectAsync(f, ct);
+        var rows = await lines.SelectAsync(f, ct, byCenter: f.PerCostCenter);
         var end = EntryLines.NextDay(periods[^1].End);
         rows = rows.Where(r => r.Line.Date < end);
         if (f.PostedFrom is { } postedFrom)
@@ -300,8 +302,8 @@ public sealed class AccountReportService(
         var places = tree.Walk(accountId);
         // الختامية والتجميعية والتوزيعية ليست تحت شجرة الحسابات العادية، فتأتي بعدها
         if (accountId is null)
-            places.AddRange(tree.Cards.Values.Where(c => c.Type != AccountType.Normal).OrderBy(c => c.Code, StringComparer.Ordinal)
-                .Select(c => new AccountPlace(c, tree.Cards.ContainsKey(c.ParentId) ? c.ParentId : Guid.Empty, 0, c.ChildrenCount == 0)));
+            places.AddRange(tree.Cards.Values.Where(c => c.Type != AccountType.Normal && !c.IsHidden).OrderBy(c => c.Code, StringComparer.Ordinal)
+                .Select(c => new AccountPlace(c, tree.Cards.ContainsKey(tree.ParentOf(c)) ? tree.ParentOf(c) : Guid.Empty, 0, c.ChildrenCount == 0)));
         if (finalAccountId is { } finalId)
             places = places.FindAll(p => p.Card.FinalAccountId == finalId);
         if (usedOnly)
@@ -317,7 +319,7 @@ public sealed class AccountReportService(
         return places.ConvertAll(p =>
         {
             var customer = customerOf.GetValueOrDefault(p.Card.Id);
-            return new AccountTreeRow(p.Card.Id, p.Card.Code, p.Card.Name, p.Card.ParentId, tree.NameOf(p.Card.ParentId), p.Level, p.Card.Type, p.Card.ChildrenCount,
+            return new AccountTreeRow(p.Card.Id, p.Card.Code, p.Card.Name, tree.ParentOf(p.Card), tree.NameOf(tree.ParentOf(p.Card)), p.Level, p.Card.Type, p.Card.ChildrenCount,
                 p.Card.FinalAccountId, tree.NameOf(p.Card.FinalAccountId), customer?.Id ?? Guid.Empty,
                 customer is null ? "" : LocalName.Of(customer.CustomerName, customer.LatinName), p.Card.IsSync);
         });
@@ -331,7 +333,7 @@ public sealed class AccountReportService(
         var tree = await trees.LoadAsync(ct);
         var places = tree.Walk(accountId);
         var ids = places.ConvertAll(p => p.Card.Id);
-        var rows = (await lines.SelectAsync(new EntryReportFilter { Posting = includeUnposted ? EntryPosting.All : EntryPosting.Posted }, ct))
+        var rows = (await lines.SelectAsync(new EntryReportFilter { Posting = includeUnposted ? EntryPosting.All : EntryPosting.Posted }, ct, reading: EntryReading.Balances))
             .Where(r => ids.Contains(r.Line.AccountId) && (salesmanNumber == null || r.Line.SalesmanNumber == salesmanNumber));
         if (to is { } last)
         {
@@ -343,7 +345,7 @@ public sealed class AccountReportService(
         return [.. places.SelectMany(p => sums[p.Card.Id].GroupBy(s => s.CurrencyId).OrderBy(g => cards.GetValueOrDefault(g.Key)?.Number).Select(g =>
         {
             var currency = cards.GetValueOrDefault(g.Key);
-            return new CurrencyBalanceRow(p.Card.Id, p.Card.Code, p.Card.Name, tree.NameOf(p.Card.ParentId), g.Key, currency?.Code ?? "",
+            return new CurrencyBalanceRow(p.Card.Id, p.Card.Code, p.Card.Name, tree.NameOf(tree.ParentOf(p.Card)), g.Key, currency?.Code ?? "",
                 currency is null ? "" : LocalName.Of(currency.Name, currency.LatinName), g.Sum(s => s.Debit), g.Sum(s => s.Credit),
                 g.Sum(s => (s.Debit - s.Credit) / (s.Rate == 0 ? 1 : s.Rate)));
         }))];
@@ -425,20 +427,24 @@ public sealed class AccountReportService(
         var all = await allCurrencies.Query().AsNoTracking().OrderBy(c => c.Number).ToListAsync(ct);
         var baseCurrency = all.Find(c => c.Rate == 1) ?? throw new DomainException("NotFound", Messages.DefaultCurrencyMissing);
         var isCustomer = !f.CustomersOnly ? null : (await customers.Query().Select(c => c.AccountId).ToListAsync(ct)).ToHashSet();
-        var rows = await lines.SelectAsync(new EntryReportFilter { Posting = f.IncludeUnposted ? EntryPosting.All : EntryPosting.Posted }, ct);
+        var rows = await lines.SelectAsync(new EntryReportFilter { Posting = f.IncludeUnposted ? EntryPosting.All : EntryPosting.Posted }, ct, reading: EntryReading.Balances);
         if (f.UntilToday)
         {
             var end = EntryLines.NextDay(DateTime.Today);
             rows = rows.Where(r => r.EntryDate < end);
         }
         var sums = await EntryLines.SumAsync(rows, ct);
+        var balanceLimit = await access.LimitAsync(PermissionSubject.AccountBalance, PermissionOperation.Enter, ct);
+        var seesCenter = await access.TreeAsync(PermissionSubject.CostCenter, PermissionOperation.Browse, ct);
 
         var result = new List<FavoriteAccountRow>();
         foreach (var favorite in chosen)
         {
             var card = tree.Cards.GetValueOrDefault(favorite.AccountId);
             var center = centers.GetValueOrDefault(favorite.CostCenterId);
-            // حساب أو مركز حُذف
+            // حساب أو مركز حُذف، أو لم يعد المستخدم يصل إليه
+            if (card?.IsHidden == true || card?.Security > balanceLimit || (center is not null && !seesCenter(center.Id)))
+                continue;
             if ((card is null && favorite.AccountId != Guid.Empty) || (center is null && (card is null || favorite.CostCenterId != Guid.Empty))
                 || isCustomer?.Contains(favorite.AccountId) == false)
                 continue;

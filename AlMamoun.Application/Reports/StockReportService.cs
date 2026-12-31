@@ -26,7 +26,7 @@ public sealed class StockReportService(
     public async Task<StockInventory> GetInventoryAsync(StockInventoryFilter f, CancellationToken ct = default)
     {
         var (from, to) = StockLines.PeriodOf(f);
-        var data = await stockLines.LoadAsync(f, null, to, ct, withServices: false);
+        var data = await stockLines.LoadAsync(f, null, to, ct, withServices: false, reading: StockReading.Balance, by: f.By);
         IEnumerable<StockLine> lines = data.Lines;
         if (f.ExpireFrom is not null || f.ExpireTo is not null)
             lines = lines.Where(l => l.ExpireDate != Entity.NoDate && (f.ExpireFrom is null || l.ExpireDate >= f.ExpireFrom) && (f.ExpireTo is null || l.ExpireDate <= f.ExpireTo));
@@ -62,7 +62,7 @@ public sealed class StockReportService(
         var periods = await PeriodsAsync(f, from, to, ct);
         // الفترات التي يحددها المستخدم قد تبدأ بعد أول المدة
         var start = periods.Count > 0 ? periods[0].Start : from;
-        var data = await stockLines.LoadAsync(f, f.WithOpening ? null : start, to, ct);
+        var data = await stockLines.LoadAsync(f, f.WithOpening ? null : start, to, ct, by: f.By);
         var lines = f.IncludeUnmoved ? [.. WithUnmoved(data.Lines, data.Cards)] : data.Lines;
         var keys = await names.KeysAsync(f.By, f.RollUp, ct);
         var price = f.Method is { } method ? await stockPrices.LoadAsync(f, method, to, ct) : NoPrice;
@@ -120,7 +120,7 @@ public sealed class StockReportService(
         var (from, to) = StockLines.PeriodOf(f);
         if (f.AveragePer is not null && from is null)
             throw new DomainException("Period", Messages.ReportPeriodRequired);
-        var data = await stockLines.LoadAsync(f, null, to, ct, withServices: false);
+        var data = await stockLines.LoadAsync(f, null, to, ct, withServices: false, reading: StockReading.Balance, by: f.By);
         var keys = await names.KeysAsync(f.By, false, ct);
         var lines = f.IncludeUnmoved ? [.. WithUnmoved(data.Lines, data.Cards)] : data.Lines;
         var result = new List<StockLimitsRow>();
@@ -150,7 +150,7 @@ public sealed class StockReportService(
         var stock = await stockLines.LoadAsync(new StockReportFilter
         {
             To = to, MaterialId = f.MaterialId, GroupId = f.GroupId, ConditionId = f.ConditionId, MaterialType = f.MaterialType, StoreId = f.StoreId
-        }, null, to, ct, withServices: false);
+        }, null, to, ct, withServices: false, reading: StockReading.Balance);
         var owned = stock.Lines.ToLookup(l => l.Card.Id);
         var price = await stockPrices.LoadAsync(f, f.Method, to, ct);
 
@@ -181,7 +181,7 @@ public sealed class StockReportService(
         {
             To = to, MaterialId = f.MaterialId, GroupId = f.GroupId, ConditionId = f.ConditionId, MaterialType = f.MaterialType, StoreId = f.StoreId, CostCenterId = f.CostCenterId,
             BranchId = f.BranchId
-        }, null, to, ct, withRecost: true, withServices: false);
+        }, null, to, ct, withRecost: true, withServices: false, reading: StockReading.Everything, by: [StockDimension.Store]);
         var storeNames = await names.LoadAsync(StockDimension.Store, ct);
         var centerNames = await names.LoadAsync(StockDimension.CostCenter, ct);
         var typeNames = await names.LoadAsync(StockDimension.BillType, ct);
@@ -194,7 +194,7 @@ public sealed class StockReportService(
             foreach (var l in group.OrderBy(l => l.Date.Date).ThenByDescending(l => l.IsInput).ThenBy(l => l.SortFlag).ThenBy(l => l.BillNumber).ThenBy(l => l.Item!.Number))
             {
                 balance += l.Signed;
-                if (balance >= -Tolerance.Quantity || l.IsInput || l.Date < from
+                if (balance >= -Tolerance.Quantity || l.IsInput || l.Date < from || !l.IsVisible
                     || (f.BillTypeIds is { Count: > 0 } typeIds && !typeIds.Contains(l.TypeId)) || (f.CustomerId is { } customerId && l.CustomerId != customerId))
                     continue;
                 var factor = StockLines.FactorOf(f.Unit, l);
@@ -214,7 +214,7 @@ public sealed class StockReportService(
         var date = (f.Date ?? DateTime.Today).Date;
         var end = EntryLines.NextDay(date);
         var data = await stockLines.LoadAsync(
-            new StockReportFilter { MaterialId = f.MaterialId, GroupId = f.GroupId, ConditionId = f.ConditionId, StoreId = f.StoreId }, null, date, ct, withServices: false);
+            new StockReportFilter { MaterialId = f.MaterialId, GroupId = f.GroupId, ConditionId = f.ConditionId, StoreId = f.StoreId }, null, date, ct, withServices: false, reading: StockReading.Balance);
         var priceDate = await history.Query().Where(h => h.Date < end).MaxAsync(h => (DateTime?)h.Date, ct);
         var recorded = priceDate is null ? [] : (await history.Query().AsNoTracking().Where(h => h.Date == priceDate).ToListAsync(ct))
             .DistinctBy(h => h.MaterialId).ToDictionary(h => h.MaterialId, h => h.PriceOf(f.PriceType));

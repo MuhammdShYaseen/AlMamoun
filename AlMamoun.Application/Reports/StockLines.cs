@@ -1,8 +1,10 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.DTOs.Reports;
+using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Customers;
@@ -57,6 +59,10 @@ internal sealed record StockLine
     public decimal Profits { get; init; }
     /// <summary>كلفة الكمية مع الهدايا بالوسطي عند الترحيل.</summary>
     public decimal Cost { get; init; }
+    /// <summary>هل يستعرض المستخدم فاتورته؟ لا يكون false إلا حين تُقرأ كل الفواتير.</summary>
+    public bool IsVisible { get; init; } = true;
+    /// <summary>مبالغ الفاتورة التي لا يرى أسعارها صفر.</summary>
+    public bool SeesPrices { get; init; } = true;
 
     public decimal Moved => Quantity + Bonus;
     public decimal Signed => IsInput ? Moved : -Moved;
@@ -69,6 +75,17 @@ internal sealed record StockLine
     public bool IsPurchase => Kind == BillKind.Purchase && Group == BillTypeGroup.Standard;
 }
 
+/// <summary>ما يدخل في التقرير من الفواتير.</summary>
+internal enum StockReading
+{
+    /// <summary>الفواتير التي يستعرضها المستخدم.</summary>
+    Visible,
+    /// <summary>كل الفواتير، لأن الرصيد لا يصح دونها. يلزمه أن يرى رصيد المواد. المصدر: prcCallPricesProcs2.</summary>
+    Balance,
+    /// <summary>كل الفواتير، ويُسقط التقرير نفسه ما ليس IsVisible.</summary>
+    Everything
+}
+
 /// <param name="Cards">كل المواد المختارة، ومنها ما لم يتحرك.</param>
 internal sealed record StockData(IReadOnlyDictionary<Guid, Material> Cards, List<StockLine> Lines);
 
@@ -79,18 +96,30 @@ public sealed class StockLines(
     IRepository<Customer> customers,
     MaterialSelector selector,
     ConditionFilter conditions,
+    CardAccess access,
+    DocumentAccess documents,
+    StockAccess stock,
+    IRepository<Account> accounts,
     CardScope scope,
     CurrencyService currencies)
 {
     /// <param name="from">أول يوم يُقرأ. null من أول الملف.</param>
     /// <param name="withRecost">فواتير بطاقات التكليف: كمية تخرج وتدخل نفسها لتغيير كلفتها، فلا تُعد حركة.</param>
-    internal async Task<StockData> LoadAsync(StockReportFilter f, DateTime? from, DateTime to, CancellationToken ct, bool withRecost = false, bool withServices = true)
+    /// <param name="by">أبعاد التقرير: ما هو في بطاقة محجوبة منها لا يدخل.</param>
+    internal async Task<StockData> LoadAsync(
+        StockReportFilter f, DateTime? from, DateTime to, CancellationToken ct, bool withRecost = false, bool withServices = true,
+        StockReading reading = StockReading.Visible, IReadOnlyList<StockDimension>? by = null)
     {
+        if (reading == StockReading.Balance)
+            await stock.EnsureBalanceAsync(ct);
         var materials = await selector.SelectAsync(new MaterialFilter
         {
             MaterialIds = f.MaterialId is { } materialId && materialId != Guid.Empty ? [materialId] : null, GroupId = f.GroupId, ConditionId = f.ConditionId,
             Type = f.MaterialType
         }, ct);
+        materials = await access.MaterialsAsync(materials, PermissionOperation.Browse, ct);
+        if (reading == StockReading.Balance && (await stock.LoadAsync(ct)).Quantity is var limit and not int.MaxValue)
+            materials = materials.Where(m => m.Security <= limit);
         if (!withServices && f.MaterialType is null)
             materials = materials.Where(m => m.Type != MaterialType.Service);
         var cards = await materials.AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
@@ -124,19 +153,27 @@ public sealed class StockLines(
 
         var found = await rows.Select(r => new
         {
-            r.Item, r.Bill.Id, r.Bill.Number, r.Bill.Date, r.Bill.Notes, r.Bill.IsPosted, r.Bill.StoreId, r.Bill.CostCenterId, r.Bill.BranchId, r.Bill.CustomerId,
+            r.Item, r.Bill.Id, r.Bill.Number, r.Bill.Date, r.Bill.Notes, r.Bill.IsPosted, r.Bill.Security, r.Bill.StoreId, r.Bill.CostCenterId, r.Bill.BranchId, r.Bill.CustomerId,
             r.Bill.CustomerName, r.Bill.CustomerAccountId, r.Bill.PaymentMethod, r.Bill.SalesmanNumber, r.Bill.VendorNumber, r.Bill.Total, r.Bill.CurrencyId, r.Bill.CurrencyRate,
             Discount = r.Bill.Adjustments.Sum(a => a.Discount), Extra = r.Bill.Adjustments.Sum(a => a.Extra), TypeId = r.Type.Id, r.Type.Group, r.Type.Kind, r.Type.SortFlag, r.Type.SortNumber,
             r.Type.IsInput, r.Type.AffectsProfit, r.Type.VatSystem, r.Type.DiscountAffectsProfit, r.Type.ExtraAffectsProfit
         }).AsNoTracking().ToListAsync(ct);
+        var limits = await documents.BillLimitsAsync(ct);
+        if (reading == StockReading.Visible && !limits.HasAll)
+            found = found.FindAll(r => limits.CanBrowse(r.TypeId, r.IsPosted, r.Security));
 
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var factors = new Dictionary<(Guid, decimal, DateTime), decimal>();
+        var isShown = await ByCardsAsync(reading, by, ct);
         return new StockData(cards, found.ConvertAll(r =>
         {
             var (i, card) = (r.Item, cards[r.Item.MaterialId]);
             if (!factors.TryGetValue((r.CurrencyId, r.CurrencyRate, r.Date), out var inReport))
                 factors[(r.CurrencyId, r.CurrencyRate, r.Date)] = inReport = convert(1, r.CurrencyId, r.CurrencyRate, r.Date);
+            var isVisible = limits.CanBrowse(r.TypeId, r.IsPosted, r.Security);
+            var seesPrices = isVisible && limits.SeesPrices(r.TypeId, r.Security);
+            if (!seesPrices)
+                inReport = 0;
             var billed = i.UnitFactor(card) is var own && own != 0 ? own : card.UnitFactor(i.Unit);
             var value = i.Quantity * i.UnitPrice(card);
             var discount = i.Quantity * i.UnitDiscount(r.Total, r.Discount, card);
@@ -154,9 +191,32 @@ public sealed class StockLines(
                 Quantity2 = InUnit(card, MaterialUnit.Second, i.Quantity, i.Quantity2), Quantity3 = InUnit(card, MaterialUnit.Third, i.Quantity, i.Quantity3),
                 BilledFactor = billed, BasePrice = i.UnitPrice(card) * inReport, UnitPrice = i.UnitPrice(card) * (r.VatSystem == VatSystem.Included ? 1 + i.VatRatio / 100 : 1) * inReport,
                 Value = value * inReport, Discount = discount * inReport, Extra = extra * inReport, Vat = i.Vat * inReport, Profits = i.Profits * inReport,
-                Cost = cost * inReport
+                Cost = cost * inReport, IsVisible = isVisible, SeesPrices = seesPrices
             };
-        }));
+        }).FindAll(isShown));
+    }
+
+    /// <summary>المستودع يُفحص في الأرصدة دائماً، وغيره إذا كان بُعداً في التقرير. المصدر: prcCheckSecurity.</summary>
+    private async Task<Predicate<StockLine>> ByCardsAsync(StockReading reading, IReadOnlyList<StockDimension>? by, CancellationToken ct)
+    {
+        if ((await documents.BillLimitsAsync(ct)).HasAll)
+            return _ => true;
+        bool Has(StockDimension d) => by?.Contains(d) == true;
+        var store = reading == StockReading.Balance || Has(StockDimension.Store) ? await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct) : null;
+        var center = Has(StockDimension.CostCenter) ? await access.TreeAsync(PermissionSubject.CostCenter, PermissionOperation.Browse, ct) : null;
+        HashSet<Guid> hidden = [], hiddenAccounts = [];
+        if (by?.Any(d => d is StockDimension.Customer or StockDimension.CustomerAccount || StockNames.CustomerFields.ContainsKey(d)) == true)
+        {
+            var limit = await access.LimitAsync(PermissionSubject.Customer, PermissionOperation.Browse, ct);
+            hidden = [.. await customers.Query().Where(c => c.Security > limit).Select(c => c.Id).ToListAsync(ct)];
+        }
+        if (Has(StockDimension.CustomerAccount))
+        {
+            var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+            var closed = accounts.Query().Where(a => a.Security > limit).Select(a => a.Id);
+            hiddenAccounts = [.. await customers.Query().Where(c => closed.Contains(c.AccountId)).Select(c => c.Id).ToListAsync(ct)];
+        }
+        return l => store?.Invoke(l.StoreId) != false && center?.Invoke(l.CostCenterId) != false && !hidden.Contains(l.CustomerId) && !hiddenAccounts.Contains(l.CustomerId);
     }
 
     /// <summary>المتغير يُدخل في القلم، والثابت يُحسب. ما لا وحدة له صفر.</summary>

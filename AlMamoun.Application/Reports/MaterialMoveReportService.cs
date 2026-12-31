@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Costing;
 using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Billing.Bills;
@@ -23,6 +24,8 @@ public sealed class MaterialMoveReportService(
     StockNames names,
     StockPrices stockPrices,
     StockMovements stockMovements,
+    CardAccess access,
+    StockAccess stock,
     CardScope scope,
     ReportChecks checks,
     CurrencyService currencies) : IMaterialMoveReportService
@@ -37,6 +40,7 @@ public sealed class MaterialMoveReportService(
     public async Task<MaterialLedger> GetLedgerAsync(Guid materialId, MaterialLedgerFilter filter, CancellationToken ct = default)
     {
         var card = await materials.GetRequiredAsync(materialId, ct);
+        await access.EnsureMaterialAsync(card, PermissionOperation.Browse, ct);
         var f = filter with { MaterialId = materialId, GroupId = null, ConditionId = null, MaterialType = null };
         var (from, to) = StockLines.PeriodOf(f);
         var data = await stockLines.LoadAsync(f, null, to, ct, withRecost: true);
@@ -148,7 +152,8 @@ public sealed class MaterialMoveReportService(
     {
         var (from, to) = StockLines.PeriodOf(f);
         var isAny = f.BillTypeIds is { Count: > 0 };
-        var lines = (await stockLines.LoadAsync(f, from, to, ct)).Lines.Where(l => l.IsInput && l.Quantity != 0 && (isAny || l.IsPurchase));
+        var lines = (await stockLines.LoadAsync(f, from, to, ct, by: [StockDimension.Customer, StockDimension.Store, StockDimension.CostCenter])).Lines
+            .Where(l => l.SeesPrices && l.IsInput && l.Quantity != 0 && (isAny || l.IsPurchase));
         var loaded = await NamesAsync(ct);
         var customers = await names.LoadAsync(StockDimension.Customer, ct);
         return [.. lines.GroupBy(l => (l.Card, l.CustomerId, l.StoreId, l.CostCenterId)).Select(g =>
@@ -167,6 +172,8 @@ public sealed class MaterialMoveReportService(
         // المواد وحدها تلزم هنا: الأسعار من كل حركاتها حتى آخر المدة
         var data = await stockLines.LoadAsync(f, to.AddDays(1), to, ct, withServices: false);
         var movements = await stockMovements.LoadAsync(data.Cards, null, to, ct);
+        var rights = await stock.LoadAsync(ct);
+        var seesStore = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
         var (_, rate) = await currencies.ResolveAsync(f.CurrencyId, null, to, ct);
         var loaded = await NamesAsync(ct);
         var result = new List<BranchPriceRow>();
@@ -174,15 +181,16 @@ public sealed class MaterialMoveReportService(
         {
             var unit = StockLines.UnitOf(f.Unit, card);
             var factor = card.UnitFactor(unit);
-            var groups = movements[card.Id].Where(m => f.BranchId is null || m.BranchId == f.BranchId).GroupBy(m => (m.BranchId, StoreId: byStore ? m.StoreId : (Guid?)null));
+            var groups = movements[card.Id].Where(m => (f.BranchId is null || m.BranchId == f.BranchId) && seesStore(m.StoreId)).GroupBy(m => (m.BranchId, StoreId: byStore ? m.StoreId : (Guid?)null));
             foreach (var g in groups.OrderBy(g => StockReportService.NameOf(loaded.Branches, g.Key.BranchId), StringComparer.Ordinal))
             {
                 List<StockMovement> own = [.. g.Select(m => m.AsReceived())];
-                var priced = own.Where(m => m.AffectsLastPrice && m.UnitPrice != 0).ToList();
+                var seen = rights.Priced(own);
+                var priced = seen.Where(m => m.AffectsLastPrice && m.UnitPrice != 0).ToList();
                 var last = priced.OrderBy(m => m.Date).ThenBy(m => m.SortFlag).ThenBy(m => m.BillNumber).ThenBy(m => m.ItemNumber).LastOrDefault();
                 result.Add(new BranchPriceRow(card.Id, card.Code, StockKeys.NameOf(card), card.UnitName(unit), g.Key.BranchId, StockReportService.NameOf(loaded.Branches, g.Key.BranchId),
-                    g.Key.StoreId, g.Key.StoreId is { } storeId ? StockReportService.NameOf(loaded.Stores, storeId) : null, own.Sum(m => m.Direction * m.Moved) / factor,
-                    AverageCost.Of(own) * factor / rate, (last?.UnitPrice ?? 0) * factor / rate, last?.Date,
+                    g.Key.StoreId, g.Key.StoreId is { } storeId ? StockReportService.NameOf(loaded.Stores, storeId) : null, rights.QuantityOf(card, own.Sum(m => m.Direction * m.Moved)) / factor,
+                    rights.AverageOf(card, AverageCost.Of(seen)) * factor / rate, rights.LastPriceOf(card, last?.UnitPrice ?? 0) * factor / rate, last?.Date,
                     priced.Where(m => m.IsInput).Select(m => m.UnitPrice).DefaultIfEmpty().Max() * factor / rate));
             }
         }

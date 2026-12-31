@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Costing;
+﻿using AlMamoun.Application.Costing;
+using AlMamoun.Contracts.DTOs.Costing;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Inventory.Materials;
@@ -6,7 +7,7 @@ using AlMamoun.Domain.Inventory.Materials;
 namespace AlMamoun.Application.Reports;
 
 /// <summary>قيمة البضاعة الموجودة في يوم، للقوائم المالية والحسابات الختامية. المصدر: prc_EPGoods و prcGetFinalAcc.</summary>
-public sealed class GoodsValue(IInventoryCostService inventory, IRepository<BillType> types, IRepository<MaterialAccounts> materialAccounts)
+public sealed class GoodsValue(InventoryCostService inventory, IRepository<BillType> types, IRepository<MaterialAccounts> materialAccounts)
 {
     /// <summary>رقما نمطي النظام: بضاعة أول المدة وآخرها.</summary>
     internal const int Opening = 1;
@@ -15,7 +16,7 @@ public sealed class GoodsValue(IInventoryCostService inventory, IRepository<Bill
     /// <summary>كل مادة وقيمتها بالعملة الأساسية، أو بعملة أخرى بسعرها في ذلك اليوم.</summary>
     internal async Task<IReadOnlyList<(Guid MaterialId, decimal Value)>> LoadAsync(
         DateTime date, InventoryPriceMethod method, Guid? storeId, Guid? costCenterId, Guid? currencyId, CancellationToken ct) =>
-        [.. (await inventory.GetValuationAsync(new InventoryValuationFilter
+        [.. (await inventory.ValueAsync(new InventoryValuationFilter
             {
                 To = date, Method = method, StoreId = NullIfEmpty(storeId), CostCenterId = NullIfEmpty(costCenterId), CurrencyId = NullIfEmpty(currencyId)
             }, ct)).Rows.Select(r => (r.MaterialId, r.Value))];

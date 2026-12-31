@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Domain.Accounting.Accounts;
@@ -31,6 +32,7 @@ public sealed class DueBillService(
     Ledger ledger,
     CurrencyService currencies,
     ConditionFilter conditions,
+    DocumentAccess access,
     CardScope scope,
     BranchAccess branches,
     MainCards mainCards,
@@ -72,7 +74,7 @@ public sealed class DueBillService(
     {
         var ordinary = types.Query().Where(t => t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder);
         var ofBills = terms.Query().Where(t => t.OwnerType == PaymentTermOwner.Bill && !t.IsTransferred);
-        var query = (await conditions.ApplyAsync(bills.Query(), f.BillConditionId, ct)).AsNoTracking().IgnoreAutoIncludes()
+        var query = (await access.VisibleAsync(await conditions.ApplyAsync(bills.Query(), f.BillConditionId, ct), ct)).AsNoTracking().IgnoreAutoIncludes()
             .Where(b => b.PaymentMethod == PaymentMethod.Credit && ordinary.Any(t => t.Id == b.BillTypeId))
             .Where(b => (f.CustomerId == null || b.CustomerId == f.CustomerId) && (f.BranchId == null || b.BranchId == f.BranchId));
         if (f.BillTypeIds is { Count: > 0 } typeIds)
@@ -104,6 +106,9 @@ public sealed class DueBillService(
             from b in query
             join t in types.Query() on b.BillTypeId equals t.Id
             select new { Bill = b, TypeName = t.Name, TypeLatinName = t.LatinName, t.IsInput }).ToListAsync(ct);
+        var limits = await access.BillLimitsAsync(ct);
+        var hidden = await HiddenCustomersAsync(ct);
+        found = found.FindAll(x => limits.SeesPrices(x.Bill.BillTypeId, x.Bill.Security) && !hidden.Contains(x.Bill.CustomerId));
         var dueOf = (await ofBills.Where(t => query.Any(b => b.Id == t.OwnerId)).Select(t => new { t.OwnerId, t.DueDate }).ToListAsync(ct))
             .DistinctBy(t => t.OwnerId).ToDictionary(t => t.OwnerId, t => t.DueDate);
         var debtOf = await debts.LoadAsync(query.Select(b => b.Id), found.ToDictionary(x => x.Bill.Id, x => x.Bill.CustomerAccountId), ct);
@@ -122,7 +127,8 @@ public sealed class DueBillService(
 
     private async Task<List<DueBillRow>> LoadOpeningAsync(DueBillFilter f, CancellationToken ct)
     {
-        var query = terms.Query().AsNoTracking().Where(t => t.OwnerType == PaymentTermOwner.Bill && t.IsTransferred);
+        var visible = await access.VisibleAsync(entries.Query(), ct);
+        var query = terms.Query().AsNoTracking().Where(t => t.OwnerType == PaymentTermOwner.Bill && t.IsTransferred && visible.Any(e => e.Id == t.OwnerId));
         if (f.AccountId is { } accountId)
         {
             var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
@@ -143,6 +149,7 @@ public sealed class DueBillService(
         var debtOf = await debts.LoadAsync(query.Select(t => t.OwnerId), found.ToDictionary(x => x.Entry.Id, x => x.Term.CustomerAccountId), ct);
         var owners = (await customers.Query().Where(c => query.Any(t => t.CustomerAccountId == c.AccountId))
             .Select(c => new { c.Id, c.AccountId, c.CustomerName, c.Number }).OrderBy(c => c.Number).ToListAsync(ct)).ToLookup(c => c.AccountId);
+        var hidden = await HiddenCustomersAsync(ct);
         var names = await types.Query().Select(t => new { t.Id, t.Name, t.LatinName }).ToDictionaryAsync(t => t.Id, t => LocalName.Of(t.Name, t.LatinName), ct);
         var centers = f.CostCenterId is { } costCenterId ? await scope.OfCostCenterAsync(costCenterId, ct) : null;
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
@@ -158,8 +165,14 @@ public sealed class DueBillService(
                 customer?.CustomerName ?? "", t.CustomerAccountId, t.DueDate, (t.DueDate.Date - DateTime.Today).Days, debt.Net >= 0,
                 convert(debt.Amount, t.CurrencyId, t.CurrencyRate, e.Date), convert(debt.Settled, t.CurrencyId, t.CurrencyRate, e.Date), StateOf(debt), center,
                 e.BranchId, 0, 0, e.Notes);
-        }).Where(r => (centers is null || centers.Contains(r.CostCenterId)) && (f.BranchId is null || r.BranchId == f.BranchId)
+        }).Where(r => !hidden.Contains(r.CustomerId) && (centers is null || centers.Contains(r.CostCenterId)) && (f.BranchId is null || r.BranchId == f.BranchId)
             && (f.ByBillDate ? r.Date : r.DueDate) is var day && day >= first && day < next)];
+    }
+
+    private async Task<HashSet<Guid>> HiddenCustomersAsync(CancellationToken ct)
+    {
+        var limit = await access.LimitAsync(PermissionSubject.Customer, PermissionOperation.Browse, ct);
+        return limit == int.MaxValue ? [] : [.. await customers.Query().Where(c => c.Security > limit).Select(c => c.Id).ToListAsync(ct)];
     }
 
     private static (DateTime First, DateTime Next) PeriodOf(DueBillFilter f) =>

@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
@@ -23,6 +24,8 @@ public sealed class CustomerReportService(
     IRepository<Cheque> cheques,
     IRepository<JournalEntrySource> sources,
     IRepository<Option> options,
+    CardAccess access,
+    DocumentAccess documents,
     ReportCustomers cards,
     EntryLines lines,
     StockLines stockLines,
@@ -48,7 +51,7 @@ public sealed class CustomerReportService(
         var tree = await trees.LoadAsync(ct);
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var accountIds = selected.Select(c => c.AccountId);
-        var rows = EntryLines.Within((await lines.SelectAsync(f, ct)).Where(r => accountIds.Contains(r.Line.AccountId)), f, withPrevious: true);
+        var rows = EntryLines.Within((await lines.SelectAsync(f, ct, byCenter: f.PerCostCenter)).Where(r => accountIds.Contains(r.Line.AccountId)), f, withPrevious: true);
         var sums = (await EntryLines.SumAsync(rows, ct)).ToLookup(s => s.AccountId);
         var last = f.WithLastMovements ? await lines.LastAsync(rows, convert, ct, f.PerCostCenter) : [];
         var centers = f.PerCostCenter ? await names.LoadAsync(StockDimension.CostCenter, ct) : null;
@@ -246,11 +249,13 @@ public sealed class CustomerReportService(
         var billed = (await BilledAsync(f, selected.Select(c => c.Id), end, ct)).ToLookup(m => m.OwnerId);
         var accountIds = selected.Select(c => c.AccountId);
         var entryFilter = new EntryReportFilter { Posting = f.Posting, TypeIds = f.TypeIds, CostCenterId = f.CostCenterId, BranchId = f.BranchId };
-        var entered = (await (await lines.SelectAsync(entryFilter, ct)).Where(r => r.Line.Date < end && accountIds.Contains(r.Line.AccountId))
+        var entered = (await (await lines.SelectAsync(entryFilter, ct, byCenter: f.PerCostCenter)).Where(r => r.Line.Date < end && accountIds.Contains(r.Line.AccountId))
                 .GroupBy(r => new { r.Line.AccountId, r.Line.CostCenterId }).Select(g => new { g.Key.AccountId, g.Key.CostCenterId, Date = g.Min(r => r.Line.Date) }).ToListAsync(ct))
             .Select(m => new FirstMove(m.AccountId, m.CostCenterId, m.Date)).ToLookup(m => m.OwnerId);
         var centers = f.PerCostCenter ? await names.LoadAsync(StockDimension.CostCenter, ct) : null;
+        var seesCenter = await access.TreeAsync(PermissionSubject.CostCenter, PermissionOperation.Browse, ct);
         return [.. (await cards.LoadAsync(selected, ct)).SelectMany(c => billed[c.Id].Concat(entered[c.AccountId])
+                .Where(m => !f.PerCostCenter || seesCenter(m.CostCenterId))
                 .GroupBy(m => f.PerCostCenter ? m.CostCenterId : (Guid?)null)
                 .Select(g => new NewCustomerRow(c, g.Key, centers is null ? null : StockReportService.NameOf(centers, g.Key ?? Guid.Empty), g.Min(m => m.Date))))
             .Where(r => r.FirstMove >= from).OrderBy(r => r.FirstMove)];
@@ -261,7 +266,7 @@ public sealed class CustomerReportService(
 
     private async Task<List<FirstMove>> BilledAsync(NewCustomersFilter f, IQueryable<Guid> customerIds, DateTime end, CancellationToken ct)
     {
-        var selected = bills.Query().IgnoreAutoIncludes().Where(b => b.Date < end && customerIds.Contains(b.CustomerId) && (f.BranchId == null || b.BranchId == f.BranchId))
+        var selected = (await documents.VisibleAsync(bills.Query(), ct)).IgnoreAutoIncludes().Where(b => b.Date < end && customerIds.Contains(b.CustomerId) && (f.BranchId == null || b.BranchId == f.BranchId))
             .Where(b => billTypes.Query().Any(t => t.Id == b.BillTypeId && t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder));
         if (f.Posting != EntryPosting.All)
         {
@@ -365,7 +370,9 @@ public sealed class CustomerReportService(
     private async Task<List<Cheque>> PendingAsync(CustomerDuesFilter f, DateTime start, DateTime end, CancellationToken ct)
     {
         var states = Cheque.PendingStates(f.EndorsedAreReceived, f.DiscountedAreReceived, !f.HideUndelivered);
-        var selected = cheques.Query().AsNoTracking().IgnoreAutoIncludes()
+        var accountLimit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        var selected = (await documents.VisibleAsync(cheques.Query(), ct)).AsNoTracking().IgnoreAutoIncludes()
+            .Where(c => accounts.Query().Any(a => a.Id == c.AccountId && a.Security <= accountLimit))
             .Where(c => c.DueDate >= start && c.DueDate < end && states.Contains(c.State) && (f.BranchId == null || c.BranchId == f.BranchId));
         if (f.ChequeTypeIds is { Count: > 0 } typeIds)
             selected = selected.Where(c => typeIds.Contains(c.ChequeTypeId));

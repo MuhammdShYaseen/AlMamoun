@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Domain.Accounting.Accounts;
@@ -20,6 +21,7 @@ public sealed class AccountReconciliationService(
     IRepository<User> users,
     CurrencyService currencies,
     ConditionFilter conditions,
+    CardAccess access,
     CardScope scope,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IAccountReconciliationService
@@ -31,7 +33,8 @@ public sealed class AccountReconciliationService(
 
     public async Task<IReadOnlyList<ReconciliationResponse>> GetListAsync(ReconciliationFilter filter, CancellationToken ct = default)
     {
-        var query = InPeriod(filter.From, filter.To).Where(r => filter.CostCenterId == null || r.CostCenterId == filter.CostCenterId);
+        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        var query = InPeriod(filter.From, filter.To).Where(r => accounts.Query().Any(a => a.Id == r.AccountId && a.Security <= limit)).Where(r => filter.CostCenterId == null || r.CostCenterId == filter.CostCenterId);
         if (filter.AccountId is { } accountId)
         {
             var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
@@ -46,7 +49,9 @@ public sealed class AccountReconciliationService(
     // المصدر: repMatchAcc
     public async Task<IReadOnlyList<ReconciliationStatusRow>> GetStatusAsync(ReconciliationStatusFilter filter, CancellationToken ct = default)
     {
-        var query = accounts.Query().AsNoTracking().Where(a => a.Type == AccountType.Normal && !accounts.Query().Any(c => c.ParentId == a.Id));
+        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        var balanceLimit = await access.LimitAsync(PermissionSubject.AccountBalance, PermissionOperation.Enter, ct);
+        var query = accounts.Query().AsNoTracking().Where(a => a.Security <= limit && a.Type == AccountType.Normal && !accounts.Query().Any(c => c.ParentId == a.Id));
         if (filter.AccountId is { } accountId)
         {
             var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
@@ -64,7 +69,7 @@ public sealed class AccountReconciliationService(
         var owners = (await selected.Where(c => query.Any(a => a.Id == c.AccountId)).OrderBy(c => c.Number)
             .Select(c => new { c.Id, c.AccountId, c.CustomerName }).ToListAsync(ct)).ToLookup(c => c.AccountId);
         var convert = await currencies.ConverterAsync(filter.CurrencyId, ct);
-        var balances = (await MovementsAsync(l => query.Any(a => a.Id == l.AccountId), ct)).GroupBy(m => m.AccountId)
+        var balances = (await MovementsAsync(l => query.Any(a => a.Id == l.AccountId && a.Security <= balanceLimit), ct)).GroupBy(m => m.AccountId)
             .ToDictionary(g => g.Key, g => g.Sum(m => convert(m.Net, m.CurrencyId, m.CurrencyRate, m.Date)));
 
         return [.. (await query.OrderBy(a => a.Code).Select(a => new { a.Id, a.Code, a.Name, a.LatinName }).ToListAsync(ct))

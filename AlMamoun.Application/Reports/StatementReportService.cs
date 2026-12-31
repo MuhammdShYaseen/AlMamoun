@@ -167,7 +167,7 @@ public sealed class StatementReportService(
             throw new DomainException("Period", Messages.PeriodEndBeforeStart);
         var end = EntryLines.NextDay(to);
         var (currencyId, rate) = await currencies.ResolveAsync(f.CurrencyId, f.Rate, to, ct);
-        var rows = (await lines.SelectAsync(f, ct)).Where(r => r.Line.Date < end);
+        var rows = (await lines.SelectAsync(f, ct, reading: EntryReading.Balances)).Where(r => r.Line.Date < end);
         if (f.PostedFrom is { } postedFrom)
             rows = rows.Where(r => !r.IsPosted || r.PostedDate >= postedFrom);
         var names = await sections.Query().Select(s => new { s.Id, s.Name, s.LatinName }).ToDictionaryAsync(s => s.Id, s => LocalName.Of(s.Name, s.LatinName), ct);

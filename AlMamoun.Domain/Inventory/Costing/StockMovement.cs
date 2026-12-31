@@ -51,6 +51,9 @@ public sealed record StockMovement
 
     public Guid BranchId { get; init; }
 
+    /// <summary>سرية الفاتورة.</summary>
+    public int Security { get; init; }
+
     /// <summary>الكمية بالوحدتين الثانية والثالثة إذا كان معاملهما متغيراً.</summary>
     public decimal Quantity2 { get; init; }
     public decimal Quantity3 { get; init; }
@@ -70,6 +73,9 @@ public sealed record StockMovement
     /// <summary>المصدر: fnGetProfit.</summary>
     public decimal ProfitAt(decimal averagePrice) =>
         Quantity * (UnitPrice - averagePrice + (ExtraAffectsProfit ? UnitExtra : 0) - (DiscountAffectsProfit ? UnitDiscount : 0)) - averagePrice * Bonus;
+
+    /// <summary>لمن لا يرى أسعار الفاتورة.</summary>
+    public StockMovement WithoutPrices() => this with { UnitPrice = 0, UnitDiscount = 0, UnitExtra = 0, ItemDiscount = 0, ItemExtra = 0 };
 
     /// <summary>في حساب مستودع أو فرع وحده، ما يصله بمناقلة هو مصدر كلفته.</summary>
     public StockMovement AsReceived() => IsTransfer ? this with { IsTransfer = false, AffectsCost = AffectsCost || IsInput } : this;

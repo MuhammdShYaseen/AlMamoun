@@ -28,7 +28,8 @@ public sealed class EntryReportService(
         var places = (await trees.LoadAsync(ct)).Walk(f.AccountId);
         var keys = await keyCards.LoadAsync(f.By, f.RollUp, places, f.CostCenterId, ct);
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
-        var sums = await EntryLines.SumAsync(EntryLines.Within(await SelectAsync(f, f.AccountId, f.LineCurrencyId, places, ct), f, withPrevious: true), ct);
+        var sums = await EntryLines.SumAsync(EntryLines.Within(await SelectAsync(f, f.AccountId, f.LineCurrencyId, places,
+            f.By is not { Count: > 0 } wanted || wanted.Contains(EntryDimension.CostCenter), ct), f, withPrevious: true), ct);
 
         var all = new Totals(0);
         var groups = new Dictionary<EntryKey[], Totals>(EntryKeys.Comparer.Instance);
@@ -93,9 +94,9 @@ public sealed class EntryReportService(
             : ReportPeriods.Split(f.Period!.Value, f.From!.Value, to, await options.GetFirstDayOfWeekAsync(ct));
     }
 
-    private async Task<IQueryable<EntryRow>> SelectAsync(EntryReportFilter f, Guid? accountId, Guid? lineCurrencyId, List<AccountPlace> places, CancellationToken ct)
+    private async Task<IQueryable<EntryRow>> SelectAsync(EntryReportFilter f, Guid? accountId, Guid? lineCurrencyId, List<AccountPlace> places, bool byCenter, CancellationToken ct)
     {
-        var rows = await lines.SelectAsync(f, ct);
+        var rows = await lines.SelectAsync(f, ct, byCenter: byCenter);
         if (accountId is not null && accountId != Guid.Empty)
         {
             var ids = places.ConvertAll(p => p.Card.Id);
@@ -114,7 +115,7 @@ public sealed class EntryReportService(
         var places = tree.Walk(f.AccountId);
         var keys = await keyCards.LoadAsync([f.By], false, places, f.CostCenterId, ct);
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
-        var all = EntryLines.Within(await SelectAsync(f, f.AccountId, f.LineCurrencyId, places, ct), new EntryReportFilter { To = f.To });
+        var all = EntryLines.Within(await SelectAsync(f, f.AccountId, f.LineCurrencyId, places, f.By == EntryDimension.CostCenter, ct), new EntryReportFilter { To = f.To });
 
         var (from, postedFrom) = (f.From?.Date, f.PostedFrom);
         var previous = from is null && postedFrom is null ? [] : (await EntryLines.SumAsync(all.Where(r =>

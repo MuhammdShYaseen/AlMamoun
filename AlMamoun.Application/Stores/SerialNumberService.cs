@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Costing;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Domain.Billing.Bills;
@@ -26,11 +27,15 @@ public sealed class SerialNumberService(
     IRepository<AssetItem> assetItems,
     StockMovements stockMovements,
     MaterialSelector selector,
+    CardAccess cardAccess,
+    DocumentAccess access,
+    StockAccess stock,
     CardScope scope,
     IUnitOfWork unitOfWork) : ISerialNumberService
 {
     /// <summary>حركة رقم مع قلم فاتورتها.</summary>
-    private sealed record Move(Guid SerialId, string Value, StockMovement Item, Guid CustomerId, SerialMovementRow Row);
+    /// <param name="IsVisible">هل يستعرض المستخدم فاتورتها؟ الحركة المحجوبة تبقى في التسلسل ولا تُعرض.</param>
+    private sealed record Move(Guid SerialId, string Value, StockMovement Item, Guid CustomerId, SerialMovementRow Row, bool IsVisible);
 
     // ── القراءة ──────────────────────────────────────────────────────────────
 
@@ -39,7 +44,9 @@ public sealed class SerialNumberService(
         .. from g in (await LoadAsync(filter with { From = null }, ct)).GroupBy(m => (m.SerialId, m.Item.StoreId))
            let count = g.Sum(m => m.Item.Direction)
            where count > 0
-           let last = g.Last(m => m.Item.IsInput).Row
+           let source = g.Last(m => m.Item.IsInput)
+           where source.IsVisible
+           let last = source.Row
            orderby last.Code, last.Value.Length, last.Value
            select new SerialNumberRow(last.SerialNumberId, last.Value, last.MaterialId, last.Code, last.Name, last.StoreId, last.StoreName, count,
                last.Date, last.BillId, last.BillTypeName, last.BillNumber, last.CustomerName, last.Price)
@@ -52,7 +59,9 @@ public sealed class SerialNumberService(
 
     public async Task<IReadOnlyList<SerialCounterpart>> GetCounterpartsAsync(Guid billId, CancellationToken ct = default)
     {
-        var ids = (await bills.GetRequiredAsync(billId, ct)).Items.Select(i => i.MaterialId).Distinct().ToList();
+        var bill = await bills.GetRequiredAsync(billId, ct);
+        await access.EnsureAsync(await types.GetRequiredAsync(bill.BillTypeId, ct), DocumentAccess.BrowseOf(bill), bill.Security, ct);
+        var ids = bill.Items.Select(i => i.MaterialId).Distinct().ToList();
         var moves = await LoadAsync(await CardsAsync(new SerialNumberFilter(), ids, ct), new SerialNumberFilter { To = DateTime.MaxValue.Date.AddDays(-1) }, true, ct);
         return
         [
@@ -62,7 +71,7 @@ public sealed class SerialNumberService(
                    ? others.FirstOrDefault(m => m.Item.Date >= own.Item.Date)
                    : others.LastOrDefault(m => m.Item.Date <= own.Item.Date)
                orderby own.Item.ItemNumber
-               select new SerialCounterpart(own.Row, found?.Row)
+               select new SerialCounterpart(own.Row, found is { IsVisible: true } ? found.Row : null)
         ];
     }
 
@@ -88,6 +97,7 @@ public sealed class SerialNumberService(
         var cards = await CardsAsync(filter, null, ct);
         var items = (await stockMovements.LoadAsync(cards, filter.From, filter.To ?? DateTime.Today, ct, !includeUnposted)).SelectMany(g => g)
             .Where(m => m.IsInput ? cards[m.MaterialId].ForceSerialOnInput : cards[m.MaterialId].ForceSerialOnOutput).ToList();
+        var rights = await stock.LoadAsync(ct);
         var storeIds = await StoreIdsAsync(filter, ct);
         var itemIds = items.ConvertAll(m => m.ItemId);
         var entered = (await (
@@ -101,7 +111,7 @@ public sealed class SerialNumberService(
             .. from m in items
                let bill = info[m.BillId]
                let own = entered[m.ItemId].OrderBy(e => e.Item).Select(e => e.Value).ToList()
-               where own.Count != m.Moved && (storeIds is null || storeIds.Contains(m.StoreId))
+               where rights.CanBrowse(m) && own.Count != m.Moved && (storeIds is null || storeIds.Contains(m.StoreId))
                    && (filter.CustomerId is null || bill.CustomerId == filter.CustomerId)
                    && (filter.BillTypeIds is not { Count: > 0 } || filter.BillTypeIds.Contains(m.BillTypeId))
                orderby m.Date, m.BillNumber, m.ItemNumber
@@ -137,7 +147,7 @@ public sealed class SerialNumberService(
             Move? previous = null;
             foreach (var move in g)
             {
-                var source = previous is { Item.IsInput: true } ? previous.Row : null;
+                var source = previous is { Item.IsInput: true, IsVisible: true } ? previous.Row : null;
                 if (move.Item is { IsInput: false, IsTransfer: false } && Matches(move, filter))
                     rows.Add(new SerialProfitRow(move.Value, move.Row.MaterialId, move.Row.Code, move.Row.Name, move.Row.StoreId, source?.BillId,
                         source?.Date, source?.Price ?? 0, move.Row.BillId, move.Row.BillTypeName, move.Row.BillNumber, move.Row.Date, move.Row.Price,
@@ -212,6 +222,7 @@ public sealed class SerialNumberService(
         var items = StockMovement.InOrder((await stockMovements.LoadAsync(usedCards, null, filter.To ?? DateTime.Today, ct, onlyPosted)).SelectMany(g => g)
             .Where(m => byItem.Contains(m.ItemId) && (storeIds is null || storeIds.Contains(m.StoreId)))).ToList();
         var info = await BillsAsync(items, ct);
+        var rights = await stock.LoadAsync(ct);
         var names = await stores.Query().Select(s => new { s.Id, s.Name, s.LatinName }).ToDictionaryAsync(s => s.Id, s => LocalName.Of(s.Name, s.LatinName), ct);
         return
         [
@@ -221,7 +232,7 @@ public sealed class SerialNumberService(
                let card = cards[m.MaterialId]
                select new Move(link.Id, link.Value, m, bill.CustomerId, new SerialMovementRow(link.Id, link.Value, card.Id, card.Code,
                    LocalName.Of(card.Name, card.LatinName), m.StoreId, names.GetValueOrDefault(m.StoreId, ""), m.Date, m.IsInput, m.IsPosted, m.BillId,
-                   m.BillTypeId, bill.TypeName, m.BillNumber, bill.CustomerId, bill.CustomerName, m.NetPrice, link.Notes))
+                   m.BillTypeId, bill.TypeName, m.BillNumber, bill.CustomerId, bill.CustomerName, rights.Bills.SeesPrices(m.BillTypeId, m.Security) ? m.NetPrice : 0, link.Notes), rights.CanBrowse(m))
         ];
 
         async Task<Dictionary<Guid, Material>> OnlyWithAsync(string serial)
@@ -232,7 +243,7 @@ public sealed class SerialNumberService(
     }
 
     private static bool Matches(Move m, SerialNumberFilter f) =>
-        (f.From is null || m.Item.Date >= f.From) && (f.CustomerId is null || m.CustomerId == f.CustomerId)
+        m.IsVisible && (f.From is null || m.Item.Date >= f.From) && (f.CustomerId is null || m.CustomerId == f.CustomerId)
         && (f.BillTypeIds is not { Count: > 0 } || f.BillTypeIds.Contains(m.Item.BillTypeId));
 
     private async Task<Dictionary<Guid, (Guid CustomerId, string CustomerName, string TypeName)>> BillsAsync(List<StockMovement> items, CancellationToken ct)
@@ -250,8 +261,8 @@ public sealed class SerialNumberService(
         filter.StoreId is { } storeId ? await scope.OfStoreAsync(storeId, ct) : null;
 
     private async Task<Dictionary<Guid, Material>> CardsAsync(SerialNumberFilter filter, IReadOnlyList<Guid>? materialIds, CancellationToken ct) =>
-        await (await selector.SelectAsync(new MaterialFilter
+        await (await cardAccess.MaterialsAsync(await selector.SelectAsync(new MaterialFilter
         {
             GroupId = filter.GroupId, ConditionId = filter.ConditionId, MaterialIds = materialIds ?? (filter.MaterialId is { } id ? [id] : null)
-        }, ct)).Where(m => m.HasSerialNumbers).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
+        }, ct), PermissionOperation.Browse, ct)).Where(m => m.HasSerialNumbers).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
 }

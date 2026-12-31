@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -16,6 +17,7 @@ public sealed class CustomerStatementService(
     IRepository<Cheque> cheques,
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
+    DocumentAccess documents,
     ReportCustomers cards,
     AccountTrees trees,
     LedgerReportService ledgers,
@@ -106,7 +108,7 @@ public sealed class CustomerStatementService(
     private async Task<ILookup<Guid, PendingChequeRow>> PendingAsync(CustomerStatementFilter f, List<Guid> accountIds, CancellationToken ct)
     {
         var states = Cheque.PendingStates(f.EndorsedAreReceived, f.DiscountedAreReceived, !f.HideUndelivered);
-        var selected = cheques.Query().AsNoTracking().IgnoreAutoIncludes()
+        var selected = (await documents.VisibleAsync(cheques.Query(), ct)).AsNoTracking().IgnoreAutoIncludes()
             .Where(c => accountIds.Contains(c.AccountId) && states.Contains(c.State) && (f.BranchId == null || c.BranchId == f.BranchId));
         if (f.To is { } to)
         {
@@ -121,7 +123,7 @@ public sealed class CustomerStatementService(
             selected = selected.Where(c => centerIds.Contains(c.CostCenter1Id));
         }
         // القيود التي يعرضها الكشف نفسه
-        var shown = entries.Query().Where(e => f.Posting == EntryPosting.All || e.IsPosted == (f.Posting == EntryPosting.Posted)).Select(e => e.Id);
+        var shown = (await documents.VisibleAsync(entries.Query(), ct)).Where(e => f.Posting == EntryPosting.All || e.IsPosted == (f.Posting == EntryPosting.Posted)).Select(e => e.Id);
         var issued = sources.Query().Where(s => s.SourceType == JournalEntrySourceType.Cheque && shown.Contains(s.JournalEntryId)).Select(s => s.SourceId);
         var found = await selected.Select(c => new { Cheque = c, IsRecorded = issued.Contains(c.Id) }).ToListAsync(ct);
         var typeNames = found.Count == 0 ? [] : (await reportLines.TypeNamesAsync(ct)).Cheques;

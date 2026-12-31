@@ -1,8 +1,10 @@
 ﻿using AlMamoun.Application.Currencies;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.Bills;
+using AlMamoun.Domain.Billing.BillTypes;
 using AlMamoun.Domain.Cheques;
 using AlMamoun.Domain.Customers;
 
@@ -17,12 +19,14 @@ public sealed class LedgerReportService(
     IRepository<JournalEntrySource> sources,
     IRepository<AccountReconciliation> reconciliations,
     IRepository<Bill> bills,
+    IRepository<BillType> billTypes,
     IRepository<Customer> customers,
     IRepository<Cheque> cheques,
     EntryLines lines,
     ReportLines reportLines,
     AccountTrees trees,
     ReportChecks checks,
+    DocumentAccess access,
     CurrencyService currencies) : ILedgerReportService
 {
     // ── دفتر الأستاذ ─────────────────────────────────────────────────────────
@@ -154,7 +158,7 @@ public sealed class LedgerReportService(
         var (_, built) = await SelectJournalAsync(filter, tree, ct);
         var marks = await checks.LoadAsync(CheckedReport.Journal, filter.IsChecked, filter.AllUsersChecks, ct);
         return [.. built.Where(l => marks.IsWanted(l.EntryId)).GroupBy(l => (l.AccountId, l.CurrencyId, IsDebit: l.Debit > 0))
-            .Select(g => new JournalAccountRow(g.Key.AccountId, g.First().AccountCode, g.First().AccountName, tree.Cards.GetValueOrDefault(g.Key.AccountId)?.ParentId ?? Guid.Empty,
+            .Select(g => new JournalAccountRow(g.Key.AccountId, g.First().AccountCode, g.First().AccountName, tree.Cards.GetValueOrDefault(g.Key.AccountId) is { } card ? tree.ParentOf(card) : Guid.Empty,
                 g.Key.CurrencyId, g.First().CurrencyCode, g.Sum(l => l.Debit), g.Sum(l => l.Credit), g.Sum(l => l.OwnDebit), g.Sum(l => l.OwnCredit)))
             .OrderBy(r => r.Code, StringComparer.Ordinal).ThenBy(r => r.CurrencyCode, StringComparer.Ordinal).ThenByDescending(r => r.Debit)];
     }
@@ -235,12 +239,13 @@ public sealed class LedgerReportService(
     public async Task<BillAccountBalance> GetBillBalanceAsync(Guid billId, Guid? currencyId = null, CancellationToken ct = default)
     {
         var bill = await bills.GetRequiredAsync(billId, ct);
+        await access.EnsureAsync(await billTypes.GetRequiredAsync(bill.BillTypeId, ct), DocumentAccess.BrowseOf(bill), bill.Security, ct);
         var customer = await customers.GetRequiredAsync(bill.CustomerId, ct);
         var wanted = currencyId is { } id && id != Guid.Empty ? id : bill.CurrencyId;
         var convert = await currencies.ConverterAsync(wanted, ct);
         var end = EntryLines.NextDay(bill.Date);
         var accountId = customer.AccountId;
-        var rows = (await lines.SelectAsync(new EntryReportFilter(), ct)).Where(r => r.Line.AccountId == accountId && r.Line.Date < end);
+        var rows = (await lines.SelectAsync(new EntryReportFilter(), ct, reading: EntryReading.Balances)).Where(r => r.Line.AccountId == accountId && r.Line.Date < end);
         var pending = sources.Query().Where(s => cheques.Query().Any(c => c.Id == s.SourceId && c.State == ChequeState.Pending)).Select(s => s.JournalEntryId);
 
         var total = await SumAsync(rows);

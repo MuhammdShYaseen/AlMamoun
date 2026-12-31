@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Reports;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Billing.BillTypes;
@@ -17,7 +18,8 @@ public sealed class StockNames(
     IRepository<BillType> billTypes,
     IRepository<Customer> customers,
     IRepository<Account> accounts,
-    IRepository<MaterialGroup> groups)
+    IRepository<MaterialGroup> groups,
+    CardAccess access)
 {
     internal sealed record Card(Guid Id, string Code, string Name, Guid ParentId);
 
@@ -56,6 +58,23 @@ public sealed class StockNames(
         _ => new Dictionary<Guid, Card>()
     };
 
+    /// <summary>دون المراكز والمستودعات والمجموعات التي لا يستعرضها المستخدم، وما تحتها محجوب معها.</summary>
+    internal async Task<IReadOnlyDictionary<Guid, Card>> LoadVisibleAsync(StockDimension dimension, CancellationToken ct)
+    {
+        var cards = await LoadAsync(dimension, ct);
+        PermissionSubject? subject = dimension switch
+        {
+            StockDimension.Store => PermissionSubject.Store,
+            StockDimension.CostCenter => PermissionSubject.CostCenter,
+            StockDimension.MaterialGroup => PermissionSubject.MaterialGroup,
+            _ => null
+        };
+        if (subject is null)
+            return cards;
+        var isShown = await access.TreeAsync(subject.Value, PermissionOperation.Browse, ct);
+        return cards.Where(c => isShown(c.Key)).ToDictionary();
+    }
+
     private static Dictionary<Guid, Card> ById<T>(List<T> rows, Func<T, Card> card) => rows.Select(card).ToDictionary(c => c.Id);
 
     /// <summary>دالة تعطي مفاتيح كل قلم. القيمة الواحدة لها كائن واحد دائماً، فتُقارن المفاتيح بمرجعها.</summary>
@@ -64,7 +83,7 @@ public sealed class StockNames(
         List<StockDimension> dimensions = by is { Count: > 0 } ? [.. by.Distinct()] : [StockDimension.Material];
         var cards = new Dictionary<StockDimension, IReadOnlyDictionary<Guid, Card>>();
         foreach (var d in dimensions)
-            cards[d] = await LoadAsync(d, ct);
+            cards[d] = await LoadVisibleAsync(d, ct);
         // اسم الفاتورة من نمطها
         if (cards.ContainsKey(StockDimension.Bill) && !cards.ContainsKey(StockDimension.BillType))
             cards[StockDimension.BillType] = await LoadAsync(StockDimension.BillType, ct);

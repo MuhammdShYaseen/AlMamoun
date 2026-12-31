@@ -105,7 +105,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPackingListService, PackingListService>();
         services.AddScoped<ISerialNumberService, SerialNumberService>();
         services.AddScoped<IExpiryDateService, ExpiryDateService>();
-        services.AddScoped<IInventoryCostService, InventoryCostService>();
+        services.AddScoped<IInventoryCostService>(p => p.GetRequiredService<InventoryCostService>());
         services.AddScoped<IPeriodAverageService, PeriodAverageService>();
         services.AddScoped<IMaterialRecostService, MaterialRecostService>();
         services.AddScoped<IChequeService>(p => p.GetRequiredService<ChequeService>());
@@ -140,6 +140,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<UserAccess>();
         services.AddScoped<CardAccess>();
         services.AddScoped<DocumentAccess>();
+        services.AddScoped<StockAccess>();
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IFavoriteAccountService, FavoriteAccountService>();
         services.AddScoped<IMaintenanceLogService, MaintenanceLogService>();
@@ -164,6 +165,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BillService>();
         services.AddScoped<ChequeService>();
         services.AddScoped<LedgerReportService>();
+        services.AddScoped<InventoryCostService>();
         services.AddScoped<ReportCustomers>();
         services.AddScoped<OrderLines>();
         services.AddScoped<EntryKeyCards>();

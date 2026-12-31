@@ -2,6 +2,7 @@
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Offers;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -28,6 +29,7 @@ public sealed class BillReportService(
     IRepository<Asset> assets,
     IRepository<JournalEntry> entries,
     IRepository<JournalEntrySource> sources,
+    DocumentAccess documents,
     StockLines stockLines,
     StockNames names,
     StockPrices stockPrices,
@@ -51,7 +53,7 @@ public sealed class BillReportService(
         var (from, to) = StockLines.PeriodOf(f);
         var types = await billTypes.Query().AsNoTracking().ToDictionaryAsync(t => t.Id, ct);
         var hasTypes = f.BillTypeIds is { Count: > 0 };
-        var lines = (await stockLines.LoadAsync(f, from, to, ct)).Lines
+        var lines = (await stockLines.LoadAsync(f, from, to, ct, by: f.By)).Lines
             .FindAll(l => (hasTypes || l.Group == BillTypeGroup.Standard) && (l.Vat != 0 ? f.IncludeTaxed : f.IncludeUntaxed));
         var typeNames = await names.LoadAsync(StockDimension.BillType, ct);
         var centers = await names.LoadAsync(StockDimension.CostCenter, ct);
@@ -107,7 +109,7 @@ public sealed class BillReportService(
     public async Task<BonusReport> GetBonusesAsync(BonusFilter f, CancellationToken ct = default)
     {
         var (from, to) = StockLines.PeriodOf(f);
-        var lines = MaterialMoveReportService.InOrder((await stockLines.LoadAsync(f, from, to, ct)).Lines.Where(l => l.Bonus != 0)).ToList();
+        var lines = MaterialMoveReportService.InOrder((await stockLines.LoadAsync(f, from, to, ct, by: f.By)).Lines.Where(l => l.Bonus != 0)).ToList();
         var price = await PriceAsync(f.Pricing, f, f.Method, to, ct);
         var loaded = await MaterialMoveReportService.NamesAsync(names, ct);
         var rows = lines.ConvertAll(l => new BonusRow(MaterialMoveReportService.ToRow(l, f.Unit, loaded), price(l) * StockLines.FactorOf(f.Unit, l)));
@@ -145,7 +147,7 @@ public sealed class BillReportService(
     {
         var (from, to) = StockLines.PeriodOf(f);
         var linked = (await letterBills.Query().Select(l => l.BillId).ToListAsync(ct)).ToHashSet();
-        var lines = linked.Count == 0 ? [] : MaterialMoveReportService.InOrder((await stockLines.LoadAsync(f, from, to, ct)).Lines.Where(l => linked.Contains(l.BillId)));
+        var lines = linked.Count == 0 ? [] : MaterialMoveReportService.InOrder((await stockLines.LoadAsync(f, from, to, ct)).Lines.Where(l => l.SeesPrices && linked.Contains(l.BillId)));
         var typeNames = await names.LoadAsync(StockDimension.BillType, ct);
         var rows = new List<LetterCostRow>();
         foreach (var l in lines.DistinctBy(l => l.BillId))
@@ -155,7 +157,7 @@ public sealed class BillReportService(
 
     public async Task<IReadOnlyList<RelatedBillsRow>> GetRelatedAsync(RelatedBillsFilter f, CancellationToken ct = default)
     {
-        var query = bills.Query().AsNoTracking().IgnoreAutoIncludes().Where(b => relations.Query().Any(r => r.BillId == b.Id || r.RelatedBillId == b.Id));
+        var query = (await documents.VisibleAsync(bills.Query(), ct)).AsNoTracking().IgnoreAutoIncludes().Where(b => relations.Query().Any(r => r.BillId == b.Id || r.RelatedBillId == b.Id));
         if (f.BillTypeId is { } typeId)
             query = query.Where(b => b.BillTypeId == typeId);
         if (f.Number is { } number)
@@ -176,10 +178,12 @@ public sealed class BillReportService(
             .SelectMany(r => new[] { (From: r.BillId, To: r.RelatedBillId), (From: r.RelatedBillId, To: r.BillId) }).Distinct().ToLookup(r => r.From, r => r.To);
         var all = found.ToDictionary(b => b.Id);
         foreach (var ids in found.SelectMany(b => links[b.Id]).Where(id => !all.ContainsKey(id)).Distinct().ToList().Chunk(Chunk))
-            foreach (var bill in await bills.Query().AsNoTracking().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id)).Select(BillService.ToSummary).ToListAsync(ct))
+            foreach (var bill in await (await documents.VisibleAsync(bills.Query(), ct)).AsNoTracking().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id)).Select(BillService.ToSummary).ToListAsync(ct))
                 all[bill.Id] = bill;
+        foreach (var id in await documents.WithoutPricesAsync(all.Keys, ct))
+            all[id] = all[id] with { Total = 0, TotalDiscount = 0, TotalExtra = 0, Vat = 0 };
         var typeNames = await names.LoadAsync(StockDimension.BillType, ct);
-        return found.ConvertAll(b => new RelatedBillsRow(b, StockReportService.NameOf(typeNames, b.BillTypeId),
+        return found.ConvertAll(b => new RelatedBillsRow(all[b.Id], StockReportService.NameOf(typeNames, b.BillTypeId),
             [.. links[b.Id].Where(all.ContainsKey).Select(id => all[id]).OrderBy(r => r.Date).ThenBy(r => r.Number)
                 .Select(r => new RelatedBillRow(r, StockReportService.NameOf(typeNames, r.BillTypeId)))]));
     }
@@ -192,7 +196,7 @@ public sealed class BillReportService(
         var (from, to) = StockLines.PeriodOf(f);
         var types = await billTypes.Query().AsNoTracking().ToDictionaryAsync(t => t.Id, ct);
         var data = await stockLines.LoadAsync(f, from, to, ct);
-        var groups = MaterialMoveReportService.InOrder(data.Lines.Where(l => types[l.TypeId].Records(f.Account))).GroupBy(l => l.BillId).ToList();
+        var groups = MaterialMoveReportService.InOrder(data.Lines.Where(l => l.SeesPrices && types[l.TypeId].Records(f.Account))).GroupBy(l => l.BillId).ToList();
         var pricing = f.Pricing ?? (f.Account == CheckedAccount.Material ? LinePricing.BillPrice : LinePricing.CostAtBill);
         var price = await PriceAsync(pricing, f, f.Method, to, ct);
         var accountOf = await AccountsAsync(f.Account, groups, data.Cards, types, ct);

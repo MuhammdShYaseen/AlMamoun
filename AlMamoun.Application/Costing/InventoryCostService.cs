@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Application.Bills;
 using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Costing;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Domain.Billing.Bills;
@@ -25,6 +26,8 @@ public sealed class InventoryCostService(
     IRepository<BillType> types,
     IRepository<StoreTransfer> transfers,
     StockMovements stockMovements,
+    CardAccess access,
+    StockAccess stock,
     MaterialSelector selector,
     CardScope scope,
     CurrencyService currencies,
@@ -35,8 +38,17 @@ public sealed class InventoryCostService(
 
     public async Task<InventoryValuation> GetValuationAsync(InventoryValuationFilter filter, CancellationToken ct = default)
     {
+        await stock.EnsureBalanceAsync(ct);
+        return await ValueAsync(filter, ct);
+    }
+
+    /// <summary>للتقارير التي تأخذ الأسعار وحدها: لا يلزمها أن يرى المستخدم الأرصدة، وتبقى الأسعار حسب صلاحياته.</summary>
+    internal async Task<InventoryValuation> ValueAsync(InventoryValuationFilter filter, CancellationToken ct)
+    {
         var to = filter.To ?? DateTime.Today;
-        var cards = await SelectAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct);
+        var cards = await SelectAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct, visibleOnly: true);
+        var rights = await stock.LoadAsync(ct);
+        var seesStore = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
         var movements = await stockMovements.LoadAsync(cards, filter.From, to, ct);
         var storeIds = filter.StoreId is { } storeId ? await scope.OfStoreAsync(storeId, ct) : null;
         var costCenterIds = filter.CostCenterId is { } costCenterId ? await scope.OfCostCenterAsync(costCenterId, ct) : null;
@@ -56,7 +68,7 @@ public sealed class InventoryCostService(
             var all = movements[card.Id]
                 .Where(m => costCenterIds is null || costCenterIds.Contains(m.CostCenterId))
                 .Where(m => filter.BillTypeIds is not { Count: > 0 } typeIds || typeIds.Contains(m.BillTypeId)).ToList();
-            var inStores = all.FindAll(m => storeIds is null || storeIds.Contains(m.StoreId));
+            var inStores = all.FindAll(m => (storeIds is null || storeIds.Contains(m.StoreId)) && seesStore(m.StoreId));
             if (!filter.ByStore)
                 await AddRowAsync(card, null, all, inStores);
             else
@@ -71,13 +83,14 @@ public sealed class InventoryCostService(
         async Task AddRowAsync(Material card, Guid? store, List<StockMovement> costed, List<StockMovement> counted)
         {
             var quantity = counted.Sum(m => m.Direction * m.Moved);
+            costed = rights.Priced(costed);
             if (Math.Abs(quantity) <= Tolerance.Quantity && !filter.IncludeEmpty)
                 return;
             var priced = costed.Where(m => m.AffectsLastPrice && m.UnitPrice != 0).OrderBy(m => m.Date).ThenBy(m => m.SortFlag)
                 .ThenBy(m => m.BillNumber).ThenBy(m => m.ItemNumber).ToList();
             var last = priced.LastOrDefault();
-            var (average, fifo) = (AverageCost.Of(costed), FifoCost.OfRemaining(costed));
-            var (lastPrice, lastNet) = (last?.UnitPrice ?? 0, last is null ? 0 : last.UnitPrice - last.UnitDiscount + last.UnitExtra);
+            var (average, fifo) = (rights.AverageOf(card, AverageCost.Of(costed)), FifoCost.OfRemaining(costed));
+            var (lastPrice, lastNet) = (rights.LastPriceOf(card, last?.UnitPrice ?? 0), last is null ? 0 : rights.LastPriceOf(card, last.UnitPrice - last.UnitDiscount + last.UnitExtra));
             var lastRate = last is null || filter.CurrencyId is null ? rate : await RateAsync(currencyId, last.Date);
             var max = priced.Where(m => m.IsInput).Select(m => m.UnitPrice).DefaultIfEmpty().Max();
             var price = filter.Method switch
@@ -87,8 +100,8 @@ public sealed class InventoryCostService(
                 InventoryPriceMethod.LastPrice => lastPrice / lastRate,
                 InventoryPriceMethod.LastPriceNet => lastNet / lastRate,
                 InventoryPriceMethod.MaxPrice => max / rate,
-                InventoryPriceMethod.PeriodAverage => periods.GetValueOrDefault(card.Id) / rate,
-                InventoryPriceMethod.PurchaseAverage => AverageCost.OfPurchases(costed) / rate,
+                InventoryPriceMethod.PeriodAverage => rights.AverageOf(card, periods.GetValueOrDefault(card.Id)) / rate,
+                InventoryPriceMethod.PurchaseAverage => rights.AverageOf(card, AverageCost.OfPurchases(costed)) / rate,
                 InventoryPriceMethod.LastPriceAtCurrentRate => last is null
                     ? 0
                     : lastPrice / await RateAsync(card.CurrencyId, last.Date) * await RateAsync(card.CurrencyId, to) / rate,
@@ -103,28 +116,32 @@ public sealed class InventoryCostService(
     public async Task<HistoricalCost> GetHistoricalCostAsync(Guid materialId, int days = 30, CancellationToken ct = default)
     {
         var card = await materials.GetRequiredAsync(materialId, ct);
+        await access.EnsureMaterialAsync(card, PermissionOperation.Browse, ct);
+        var rights = await stock.LoadAsync(ct);
         var movements = await stockMovements.LoadAsync(new Dictionary<Guid, Material> { [materialId] = card }, null, DateTime.Today, ct);
-        var (price, isOutOfRange) = AverageCost.Historical([.. movements[materialId]], DateTime.Today.AddDays(-Math.Max(days, 0)));
-        return new HistoricalCost(price, isOutOfRange);
+        var (price, isOutOfRange) = AverageCost.Historical(rights.Priced(movements[materialId]), DateTime.Today.AddDays(-Math.Max(days, 0)));
+        return new HistoricalCost(rights.AverageOf(card, price), isOutOfRange);
     }
 
     // ── كلفة الإخراج ─────────────────────────────────────────────────────────
 
     public async Task<IReadOnlyList<StockIssueRow>> GetIssuesAsync(StockIssueFilter filter, CancellationToken ct = default)
     {
-        var cards = await SelectAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct);
+        var cards = await SelectAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct, visibleOnly: true);
         var typeIds = filter.BillTypeIds is { Count: > 0 } given ? given : null;
         var storeIds = filter.StoreId is { } storeId ? await scope.OfStoreAsync(storeId, ct) : null;
+        var rights = await stock.LoadAsync(ct);
         var names = await types.Query().Select(t => new { t.Id, t.Name, t.LatinName }).ToDictionaryAsync(t => t.Id, t => LocalName.Of(t.Name, t.LatinName), ct);
         return
         [
             .. from issue in await IssuesAsync(cards, filter.From ?? DateTime.MinValue, filter.To ?? DateTime.Today, ct)
                let m = issue.Movement
-               where (typeIds is null || typeIds.Contains(m.BillTypeId)) && (storeIds is null || storeIds.Contains(m.StoreId))
+               where rights.CanBrowse(m) && (typeIds is null || typeIds.Contains(m.BillTypeId)) && (storeIds is null || storeIds.Contains(m.StoreId))
                orderby m.Date, m.SortFlag, m.BillNumber, m.ItemNumber
                let card = cards[m.MaterialId]
+               let seesCost = rights.Bills.SeesPrices(m.BillTypeId, m.Security)
                select new StockIssueRow(m.BillId, m.BillNumber, m.BillTypeId, names[m.BillTypeId], m.Date, card.Id, card.Code,
-                   LocalName.Of(card.Name, card.LatinName), m.StoreId, m.Moved, issue.UnitCost, issue.TotalCost, issue.Shortage)
+                   LocalName.Of(card.Name, card.LatinName), m.StoreId, m.Moved, seesCost ? issue.UnitCost : 0, seesCost ? issue.TotalCost : 0, issue.Shortage)
         ];
     }
 
@@ -171,9 +188,14 @@ public sealed class InventoryCostService(
     private async Task<List<StockIssue>> IssuesAsync(Dictionary<Guid, Material> cards, DateTime from, DateTime to, CancellationToken ct) =>
         [.. (await stockMovements.LoadAsync(cards, null, to, ct)).SelectMany(g => FifoCost.Issues(g)).Where(i => i.Movement.Date >= from.Date)];
 
-    private async Task<Dictionary<Guid, Material>> SelectAsync(Guid? materialId, Guid? groupId, Guid? conditionId, CancellationToken ct) =>
-        await (await selector.SelectAsync(new MaterialFilter
+    private async Task<Dictionary<Guid, Material>> SelectAsync(Guid? materialId, Guid? groupId, Guid? conditionId, CancellationToken ct, bool visibleOnly = false)
+    {
+        var selected = await selector.SelectAsync(new MaterialFilter
         {
             GroupId = groupId, ConditionId = conditionId, MaterialIds = materialId is { } id ? [id] : null
-        }, ct)).Where(m => m.Type != MaterialType.Service).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
+        }, ct);
+        if (visibleOnly)
+            selected = await access.MaterialsAsync(selected, PermissionOperation.Browse, ct);
+        return await selected.Where(m => m.Type != MaterialType.Service).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Billing.Bills;
@@ -24,6 +25,9 @@ public sealed class OrderMaterialReportService(
     IRepository<Option> options,
     MaterialSelector materials,
     OrderLines orderLines,
+    CardAccess access,
+    DocumentAccess documents,
+    StockAccess stock,
     StockNames names,
     CardScope scope) : IOrderMaterialReportService
 {
@@ -54,13 +58,16 @@ public sealed class OrderMaterialReportService(
 
     public async Task<IReadOnlyList<OrderStockRow>> GetStockAsync(OrderStockFilter f, CancellationToken ct = default)
     {
-        var lines = (await orderLines.LoadAsync(f with { Statuses = [OrderStatus.Active] }, ct)).ToLookup(l => (l.Stock.Card.Id, f.PerStore ? l.Stock.StoreId : Guid.Empty));
-        var cards = await (await materials.SelectAsync(new MaterialFilter
+        await stock.EnsureBalanceAsync(ct);
+        var limit = (await stock.LoadAsync(ct)).Quantity;
+        var seesStore = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
+        var lines = (await orderLines.LoadAsync(f with { Statuses = [OrderStatus.Active] }, ct)).Where(l => seesStore(l.Stock.StoreId)).ToLookup(l => (l.Stock.Card.Id, f.PerStore ? l.Stock.StoreId : Guid.Empty));
+        var cards = await (await access.MaterialsAsync(await materials.SelectAsync(new MaterialFilter
         {
             MaterialIds = f.MaterialId is { } id && id != Guid.Empty ? [id] : null, GroupId = f.GroupId, ConditionId = f.ConditionId
-        }, ct)).AsNoTracking().Where(m => m.Type != MaterialType.Service).ToDictionaryAsync(m => m.Id, ct);
+        }, ct), PermissionOperation.Browse, ct)).AsNoTracking().Where(m => m.Security <= limit && m.Type != MaterialType.Service).ToDictionaryAsync(m => m.Id, ct);
         var storeIds = f.StoreId is { } storeId && storeId != Guid.Empty ? await scope.OfStoreAsync(storeId, ct) : null;
-        var stockOf = (await balances.Query().AsNoTracking().ToListAsync(ct)).Where(b => cards.ContainsKey(b.MaterialId) && storeIds?.Contains(b.StoreId) != false)
+        var stockOf = (await balances.Query().AsNoTracking().ToListAsync(ct)).Where(b => cards.ContainsKey(b.MaterialId) && seesStore(b.StoreId) && storeIds?.Contains(b.StoreId) != false)
             .GroupBy(b => (b.MaterialId, f.PerStore ? b.StoreId : Guid.Empty)).ToDictionary(g => g.Key, g => g.Sum(b => b.Quantity));
         var stores = f.PerStore ? await names.LoadAsync(StockDimension.Store, ct) : null;
 
@@ -124,9 +131,10 @@ public sealed class OrderMaterialReportService(
             selected = selected.Where(p => p.Date < end);
         }
         var found = await selected.OrderBy(p => p.Date).ThenBy(p => p.Number).ToListAsync(ct);
-        var cards = await (await materials.SelectAsync(new MaterialFilter { MaterialIds = f.MaterialId is { } id ? [id] : null, GroupId = f.GroupId }, ct)).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
+        var cards = await (await access.MaterialsAsync(
+            await materials.SelectAsync(new MaterialFilter { MaterialIds = f.MaterialId is { } id ? [id] : null, GroupId = f.GroupId }, ct), PermissionOperation.Browse, ct)).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
         var orderIds = found.SelectMany(p => p.Items.Select(i => i.SalesOrderId).Append(p.PurchaseOrderId)).Distinct().ToList();
-        var orderOf = await bills.Query().AsNoTracking().Where(b => orderIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id, ct);
+        var orderOf = await (await documents.VisibleAsync(bills.Query(), ct)).AsNoTracking().Where(b => orderIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id, ct);
         var supplierIds = found.Select(p => p.SupplierCustomerId).Distinct().ToList();
         var supplierOf = await customers.Query().Where(c => supplierIds.Contains(c.Id)).Select(c => new { c.Id, c.CustomerName, c.LatinName })
             .ToDictionaryAsync(c => c.Id, c => LocalName.Of(c.CustomerName, c.LatinName), ct);

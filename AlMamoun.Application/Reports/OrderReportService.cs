@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Currencies;
 using AlMamoun.Application.Orders;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Billing.Bills;
@@ -29,6 +30,8 @@ public sealed class OrderReportService(
     IRepository<User> users,
     IRepository<Option> options,
     OrderLines orderLines,
+    DocumentAccess access,
+    StockAccess stock,
     OrderTracker tracker,
     OrderApprovals approvals,
     OrderDues dues,
@@ -44,8 +47,10 @@ public sealed class OrderReportService(
     public async Task<OrdersReport> GetOrdersAsync(OrdersReportFilter f, CancellationToken ct = default)
     {
         var lines = await orderLines.LoadAsync(f.Readiness == OrderReadiness.Any ? f : f with { Direction = OrderDirection.Sales }, ct);
-        var materialIds = lines.Select(l => l.Stock.Card.Id).Distinct().ToList();
-        var stockOf = (await balances.Query().AsNoTracking().Where(b => materialIds.Contains(b.MaterialId)).ToListAsync(ct))
+        var rights = await stock.LoadAsync(ct);
+        var cardOf = lines.Select(l => l.Stock.Card).DistinctBy(m => m.Id).ToDictionary(m => m.Id);
+        var materialIds = cardOf.Keys.ToList();
+        var stockOf = (await balances.Query().AsNoTracking().Where(b => materialIds.Contains(b.MaterialId)).ToListAsync(ct)).Where(b => rights.QuantityOf(cardOf[b.MaterialId], 1) != 0)
             .GroupBy(b => (b.MaterialId, b.StoreId)).ToDictionary(g => g.Key, g => g.Sum(b => b.Quantity));
         var approvalOf = await approvals.StatesOfAsync(lines.Select(l => l.Tracked).Distinct().ToDictionary(t => t.Order.Id, t => t.Type.OrderDirection), ct);
         var stores = await names.LoadAsync(StockDimension.Store, ct);
@@ -206,12 +211,13 @@ public sealed class OrderReportService(
         var loaded = await approvals.LoadAsync(orders.ConvertAll(t => t.Order.Id), ct);
         var stateOf = await approvals.StatesOfAsync(orders.ToDictionary(t => t.Order.Id, t => t.Type.OrderDirection), ct);
         var nameOf = await UserNamesAsync(ct);
+        var limits = await access.BillLimitsAsync(ct);
         return [.. orders.Where(t => stateOf[t.Order.Id] is OrderApprovalState.NotApproved or OrderApprovalState.PartiallyApproved).Select(t =>
         {
             var own = loaded[t.Order.Id];
             var waiting = own.Approvers.Where(a => !own.IsApproved(a.Id)).ToList();
             var first = waiting.Min(a => a.Number);
-            return new WaitingOrderRow(t.Order.Id, t.Order.Number, OrderLines.TypeName(t), t.Order.Date, t.Order.CustomerName, t.Info.AgreedDeliveryDate, t.Order.NetTotal,
+            return new WaitingOrderRow(t.Order.Id, t.Order.Number, OrderLines.TypeName(t), t.Order.Date, t.Order.CustomerName, t.Info.AgreedDeliveryDate, limits.SeesPrices(t.Type.Id, t.Order.Security) ? t.Order.NetTotal : 0,
                 own.Approvers.Count, own.Approvers.Count - waiting.Count, [.. waiting.Where(a => f.UserId is null || a.UserId == f.UserId)
                     .Select(a => new WaitingApproval(a.UserId, nameOf.GetValueOrDefault(a.UserId, ""), a.Number, a.Number == first))]);
         }).Where(r => r.Waiting.Count > 0)];
@@ -247,12 +253,14 @@ public sealed class OrderReportService(
 
     public async Task<IReadOnlyList<OrderPaymentsRow>> GetPaymentsAsync(OrderPaymentsFilter f, CancellationToken ct = default)
     {
-        var orders = (await orderLines.LoadAsync(f with { PaymentMethod = PaymentMethod.Credit }, ct)).GroupBy(l => l.Tracked).ToList();
+        var limits = await access.BillLimitsAsync(ct);
+        var orders = (await orderLines.LoadAsync(f with { PaymentMethod = PaymentMethod.Credit }, ct)).GroupBy(l => l.Tracked)
+            .Where(g => limits.SeesPrices(g.Key.Type.Id, g.Key.Order.Security)).ToList();
         var dueOf = await dues.LoadAsync(orders.ConvertAll(g => (g.Key.Order, g.Key.Info)), ct);
         var billsOf = orders.ToDictionary(g => g.Key.Order.Id, g => BillIdsOf(g.Key));
         var billIds = billsOf.Values.SelectMany(ids => ids).Distinct().ToList();
-        var netOf = await bills.Query().IgnoreAutoIncludes().Where(b => billIds.Contains(b.Id)).Select(b => new { b.Id, Net = b.Total - b.TotalDiscount + b.TotalExtra + b.Vat })
-            .ToDictionaryAsync(b => b.Id, b => b.Net, ct);
+        var netOf = await bills.Query().IgnoreAutoIncludes().Where(b => billIds.Contains(b.Id)).Select(b => new { b.Id, b.BillTypeId, b.Security, Net = b.Total - b.TotalDiscount + b.TotalExtra + b.Vat })
+            .ToDictionaryAsync(b => b.Id, b => limits.SeesPrices(b.BillTypeId, b.Security) ? b.Net : 0, ct);
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         return [.. orders.Select(g =>
         {
@@ -296,9 +304,10 @@ public sealed class OrderReportService(
 
     public async Task<IReadOnlyList<OrderBillRow>> GetBillsAsync(Guid orderId, ReportUnit unit = ReportUnit.Default, Guid? currencyId = null, CancellationToken ct = default)
     {
-        var t = await tracker.GetAsync(orderId, ct);
+        var t = await tracker.GetAsync(orderId, ct, DocumentAccess.BrowseOf);
+        var limits = await access.BillLimitsAsync(ct);
         var billIds = BillIdsOf(t);
-        var found = await bills.Query().AsNoTracking().Where(b => billIds.Contains(b.Id)).OrderBy(b => b.Date).ThenBy(b => b.Number).ToListAsync(ct);
+        var found = await (await access.VisibleAsync(bills.Query(), ct)).AsNoTracking().Where(b => billIds.Contains(b.Id)).OrderBy(b => b.Date).ThenBy(b => b.Number).ToListAsync(ct);
         var typeOf = await types.LoadRequiredAsync(found.Select(b => b.BillTypeId).Append(t.Type.Id), ct);
         var cards = await materials.LoadRequiredAsync(found.Append(t.Order).SelectMany(b => b.Items).Select(i => i.MaterialId), ct);
         var convert = await currencies.ConverterAsync(currencyId, ct);
@@ -309,7 +318,7 @@ public sealed class OrderReportService(
             var type = typeOf[bill.BillTypeId];
             var items = bill.Items.OrderBy(i => i.Number).Select(i =>
             {
-                var line = OrderLines.ToStock(bill, type, i, cards[i.MaterialId], convert);
+                var line = OrderLines.ToStock(bill, type, i, cards[i.MaterialId], OrderLines.PricesOf(bill, limits, convert));
                 var factor = StockLines.FactorOf(unit, line);
                 return new OrderBillItemRow(line.Card.Id, line.Card.Code, StockKeys.NameOf(line.Card), StockReportService.LineUnit(unit, line), line.Quantity / factor, line.Bonus / factor,
                     line.UnitPrice * factor, line.Value - line.Discount + line.Extra + line.Vat);

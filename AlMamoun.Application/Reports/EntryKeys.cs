@@ -120,7 +120,7 @@ public sealed class EntryKeyCards(StockNames names, IRepository<Currency> curren
 
     private async Task<IReadOnlyDictionary<Guid, StockNames.Card>> CentersAsync(Guid? rootId, CancellationToken ct)
     {
-        var all = await names.LoadAsync(StockDimension.CostCenter, ct);
+        var all = await names.LoadVisibleAsync(StockDimension.CostCenter, ct);
         if (rootId is not { } id || id == Guid.Empty)
             return all;
         var ids = await scope.OfCostCenterAsync(id, ct);

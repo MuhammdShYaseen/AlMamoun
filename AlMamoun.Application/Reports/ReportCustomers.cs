@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Settings;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Customers;
@@ -6,12 +7,19 @@ using AlMamoun.Domain.Customers;
 namespace AlMamoun.Application.Reports;
 
 /// <summary>زبائن التقرير. المصدر: prcGetCustsList.</summary>
-public sealed class ReportCustomers(IRepository<Customer> customers, IRepository<Account> accounts, CardScope scope, ConditionFilter conditions)
+public sealed class ReportCustomers(IRepository<Customer> customers, IRepository<Account> accounts, CardAccess access, CardScope scope, ConditionFilter conditions)
 {
     /// <summary>الشرط الفارغ لا يقيّد الاختيار.</summary>
-    internal async Task<IQueryable<Customer>> SelectAsync(Guid? customerId, Guid? accountId, Guid? conditionId, CancellationToken ct)
+    /// <param name="everything">كل الزبائن مهما كانت صلاحية المستخدم، لما يولّد قيداً.</param>
+    internal async Task<IQueryable<Customer>> SelectAsync(Guid? customerId, Guid? accountId, Guid? conditionId, CancellationToken ct, bool everything = false)
     {
         var selected = customers.Query().AsNoTracking().Where(c => c.AccountId != Guid.Empty);
+        var limit = everything ? int.MaxValue : await access.LimitAsync(PermissionSubject.Customer, PermissionOperation.Browse, ct);
+        var accountLimit = everything ? int.MaxValue : await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        if (limit != int.MaxValue)
+            selected = selected.Where(c => c.Security <= limit);
+        if (accountLimit != int.MaxValue)
+            selected = selected.Where(c => accounts.Query().Any(a => a.Id == c.AccountId && a.Security <= accountLimit));
         if (conditionId is { } condition && condition != Guid.Empty)
             selected = await conditions.ApplyAsync(selected, condition, ct);
         if (customerId is { } id && id != Guid.Empty)

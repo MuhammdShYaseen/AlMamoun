@@ -26,7 +26,7 @@ public sealed class ExchangeDifferenceService(
         var until = (f.Until ?? DateTime.Today).Date;
         var baseId = (await currencies.ResolveAsync(null, null, until, ct)).Id;
         var codeOf = await allCurrencies.Query().ToDictionaryAsync(c => c.Id, c => c.Code, ct);
-        var wanted = (await trees.LoadAsync(ct)).Walk(f.AccountId).Select(p => p.Card)
+        var wanted = (await trees.LoadAsync(ct, everything: true)).Walk(f.AccountId).Select(p => p.Card)
             .Where(c => c.CurrencyId != baseId && codeOf.ContainsKey(c.CurrencyId) && (f.CurrencyId is null || c.CurrencyId == f.CurrencyId)).ToList();
         var toOwn = new Dictionary<Guid, (Func<decimal, Guid, decimal, DateTime, decimal> Convert, decimal Rate)>();
         foreach (var id in wanted.Select(c => c.CurrencyId).Distinct())
@@ -34,7 +34,7 @@ public sealed class ExchangeDifferenceService(
 
         var ids = wanted.ConvertAll(c => c.Id);
         var filter = new EntryReportFilter { To = until, CostCenterId = f.CostCenterId, BranchId = f.BranchId, Posting = f.Posting };
-        var rows = (await EntryLines.Within(await lines.SelectAsync(filter, ct), filter).Where(r => ids.Contains(r.Line.AccountId))
+        var rows = (await EntryLines.Within(await lines.SelectAsync(filter, ct, reading: EntryReading.Everything), filter).Where(r => ids.Contains(r.Line.AccountId))
                 .Select(r => new { r.Line, r.EntryId, r.EntryNumber }).ToListAsync(ct)).ToLookup(r => r.Line.AccountId);
         var centers = await names.LoadAsync(StockDimension.CostCenter, ct);
         return [.. wanted.SelectMany(card => rows[card.Id].GroupBy(r => f.PerCostCenter ? r.Line.CostCenterId : Guid.Empty).Select(g =>

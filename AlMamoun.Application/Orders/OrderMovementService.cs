@@ -1,6 +1,6 @@
-﻿using AlMamoun.Application.Security;
-using AlMamoun.Application.Bills;
+﻿using AlMamoun.Application.Bills;
 using AlMamoun.Application.Offers;
+using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Application.Stores;
 using AlMamoun.Contracts.DTOs.Orders;
@@ -33,6 +33,9 @@ public sealed class OrderMovementService(
     BillCopyService billCopies,
     StoreTransferService transfers,
     BillStock stock,
+    CardAccess access,
+    DocumentAccess documents,
+    StockAccess goods,
     BillOffers offers,
     MainCards mainCards,
     IUnitOfWork unitOfWork) : IOrderMovementService
@@ -178,18 +181,21 @@ public sealed class OrderMovementService(
     public async Task<IReadOnlyList<OrderedMaterialRow>> GetMaterialAsync(Guid materialId, MaterialUnit? unit = null, CancellationToken ct = default)
     {
         var material = await materials.GetRequiredAsync(materialId, ct);
+        await access.EnsureMaterialAsync(material, PermissionOperation.Browse, ct);
+        var rights = await goods.LoadAsync(ct);
+        var seesStore = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
         var factor = material.UnitFactor(unit ?? material.MainUnit);
         var finished = (int)OrderStatus.Finished;
         var open = infos.Query().Where(i => i.Finished != finished && (i.CancelledFlag == "" || i.CancelledFlag == "0")).Select(i => i.OrderId);
         var orderTypes = types.Query().Where(t => t.Group == BillTypeGroup.SalesOrder || t.Group == BillTypeGroup.PurchaseOrder).Select(t => t.Id);
-        var orders = await bills.Query().Where(b => orderTypes.Contains(b.BillTypeId) && open.Contains(b.Id) && b.Items.Any(i => i.MaterialId == materialId)).ToListAsync(ct);
+        var orders = await (await documents.VisibleAsync(bills.Query(), ct)).Where(b => orderTypes.Contains(b.BillTypeId) && open.Contains(b.Id) && b.Items.Any(i => i.MaterialId == materialId)).ToListAsync(ct);
         var lines = (await tracker.LoadAsync(orders, ct)).SelectMany(t => t.Progress.Lines.Where(l => l.Item.MaterialId == materialId).Select(l =>
             (StoreId: t.Order.StoreOf(l.Item), t.Type.OrderDirection, Ordered: l.Item.Quantity - l.Divided, l.Billed))).ToLookup(l => l.StoreId);
         var stockOf = (await balances.Query().AsNoTracking().Where(b => b.MaterialId == materialId && b.StoreId != Guid.Empty).ToListAsync(ct))
-            .GroupBy(b => b.StoreId).ToDictionary(g => g.Key, g => g.Sum(b => b.Quantity));
+            .GroupBy(b => b.StoreId).ToDictionary(g => g.Key, g => rights.QuantityOf(material, g.Sum(b => b.Quantity)));
         var names = await stores.Query().Select(s => new { s.Id, s.Code, s.Name, s.LatinName }).ToDictionaryAsync(s => s.Id, ct);
 
-        return [.. lines.Select(g => g.Key).Union(stockOf.Keys).OrderBy(id => names.GetValueOrDefault(id)?.Code, StringComparer.Ordinal).Select(id =>
+        return [.. lines.Select(g => g.Key).Union(stockOf.Keys).Where(seesStore).OrderBy(id => names.GetValueOrDefault(id)?.Code, StringComparer.Ordinal).Select(id =>
         {
             var onHand = stockOf.GetValueOrDefault(id) / factor;
             var (bought, received) = Sum(OrderDirection.Purchase);

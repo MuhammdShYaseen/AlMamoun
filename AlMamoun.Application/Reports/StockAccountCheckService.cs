@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Costing;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Domain.Inventory.Costing;
@@ -9,7 +10,8 @@ namespace AlMamoun.Application.Reports;
 
 /// <summary>مطابقة حسابات المخزون مع قيمة البضاعة. المصدر: repStockAccountsCheck و repStockAccountsCheckByCost و repStockAccountsCheckByOap.</summary>
 public sealed class StockAccountCheckService(
-    IRepository<MaterialOutBalanceAveragePrice> periodPrices, MaterialSelector materials, StockMovements stockMovements, EntryLines lines, AccountTrees trees) : IStockAccountCheckService
+    IRepository<MaterialOutBalanceAveragePrice> periodPrices, MaterialSelector materials, StockMovements stockMovements, EntryLines lines, AccountTrees trees,
+    CardAccess access, StockAccess stock) : IStockAccountCheckService
 {
     /// <summary>حال مادة بعد حركة.</summary>
     private readonly record struct State(DateTime Date, decimal Quantity, decimal Value);
@@ -19,10 +21,15 @@ public sealed class StockAccountCheckService(
         var to = (f.To ?? DateTime.Today).Date;
         var cards = await (await materials.SelectAsync(new MaterialFilter { MaterialIds = f.MaterialId is { } id ? [id] : null, GroupId = f.GroupId }, ct))
             .Where(m => m.Type != MaterialType.Service).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
-        var places = (await trees.LoadAsync(ct)).Walk(f.AccountId);
+        // المجاميع من كل القيود والمواد، وإلا ظهر فرق لا وجود له. الأسطر وحدها حسب الصلاحيات
+        await stock.EnsureBalanceAsync(ct);
+        var rights = await stock.LoadAsync(ct);
+        var shownCards = (await (await access.MaterialsAsync(await materials.SelectAsync(null, ct), PermissionOperation.Browse, ct)).Select(m => m.Id).ToListAsync(ct)).ToHashSet();
+        var visible = (await trees.LoadAsync(ct)).Walk(f.AccountId).Select(p => p.Card.Id).ToHashSet();
+        var places = (await trees.LoadAsync(ct, everything: true)).Walk(f.AccountId);
         var accountIds = places.ConvertAll(p => p.Card.Id);
         var filter = new EntryReportFilter { To = to };
-        var sums = (await EntryLines.SumAsync(EntryLines.Within(await lines.SelectAsync(filter, ct), filter).Where(r => accountIds.Contains(r.Line.AccountId)), ct))
+        var sums = (await EntryLines.SumAsync(EntryLines.Within(await lines.SelectAsync(filter, ct, reading: EntryReading.Everything), filter).Where(r => accountIds.Contains(r.Line.AccountId)), ct))
             .ConvertAll(s => (s.AccountId, Date: s.Date.Date, Net: s.Debit - s.Credit));
         var movements = await stockMovements.LoadAsync(cards, null, to, ct);
         var states = f.UsesPeriodAverage ? await PeriodStatesAsync(movements, to, ct) : movements.ToDictionary(g => g.Key, StatesOf);
@@ -53,12 +60,13 @@ public sealed class StockAccountCheckService(
 
         var shown = problem?.Date ?? to;
         var previous = days.LastOrDefault(d => d < shown);
-        return new StockAccountCheck(problem, new StockAccountPoint(to, goods, accounts), [.. states.Select(s =>
+        return new StockAccountCheck(problem, new StockAccountPoint(to, goods, accounts), [.. states.Where(s => shownCards.Contains(s.Key) && rights.QuantityOf(cards[s.Key], 1) != 0).Select(s =>
             {
                 var (card, now, before) = (cards[s.Key], At(s.Value, shown), At(s.Value, previous));
-                return new StockAccountMaterial(card.Id, card.Code, LocalName.Of(card.Name, card.LatinName), card.Unit1, now.Quantity, now.Value, now.Value - before.Value);
+                return new StockAccountMaterial(card.Id, card.Code, LocalName.Of(card.Name, card.LatinName), card.Unit1, now.Quantity, rights.AverageOf(card, now.Value),
+                    rights.AverageOf(card, now.Value - before.Value));
             }).Where(m => m.Value != 0 || m.Quantity != 0 || m.Movement != 0).OrderBy(m => m.Code, StringComparer.Ordinal)],
-            [.. places.Where(p => p.IsLeaf).Select(p => new StockAccountBalance(p.Card.Id, p.Card.Code, p.Card.Name, NetOf(p.Card.Id, null), NetOf(p.Card.Id, previous)))
+            [.. places.Where(p => p.IsLeaf && visible.Contains(p.Card.Id)).Select(p => new StockAccountBalance(p.Card.Id, p.Card.Code, p.Card.Name, NetOf(p.Card.Id, null), NetOf(p.Card.Id, previous)))
                 .Where(a => a.Balance != 0 || a.Movement != 0)]);
 
         static State At(List<State> own, DateTime day) => own.LastOrDefault(s => s.Date <= day);

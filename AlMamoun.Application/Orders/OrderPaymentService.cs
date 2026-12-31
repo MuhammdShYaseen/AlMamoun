@@ -1,5 +1,5 @@
-﻿using AlMamoun.Application.Security;
-using AlMamoun.Application.Payments;
+﻿using AlMamoun.Application.Payments;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Domain.Accounting.Payments;
@@ -19,6 +19,7 @@ public sealed class OrderPaymentService(
     IRepository<BillTypeMaturityAlert> alerts,
     OrderTracker tracker,
     OrderDues dues,
+    DocumentAccess access,
     DebtSettlementService debtSettlements,
     IUnitOfWork unitOfWork) : IOrderPaymentService
 {
@@ -122,8 +123,10 @@ public sealed class OrderPaymentService(
 
     private async Task<IEnumerable<OrderDueRow>> LoadAsync(OrderDueFilter f, List<Guid>? typeIds, CancellationToken ct)
     {
+        var limits = await access.BillLimitsAsync(ct);
+        var visible = await access.VisibleAsync(bills.Query(), ct);
         var found = await (
-            from b in bills.Query().AsNoTracking().IgnoreAutoIncludes()
+            from b in visible.AsNoTracking().IgnoreAutoIncludes()
             join i in infos.Query().AsNoTracking() on b.Id equals i.OrderId
             join t in types.Query().AsNoTracking() on b.BillTypeId equals t.Id
             where b.PaymentMethod == PaymentMethod.Credit && (i.CancelledFlag == "" || i.CancelledFlag == "0")
@@ -132,7 +135,7 @@ public sealed class OrderPaymentService(
                 && (f.OrderTypeId == null || t.Id == f.OrderTypeId) && (f.CustomerId == null || b.CustomerId == f.CustomerId)
                 && (typeIds == null || typeIds.Contains(t.Id))
             select new { Order = b, Info = i, Type = t }).ToListAsync(ct);
-        found = [.. found.DistinctBy(x => x.Order.Id)];
+        found = [.. found.DistinctBy(x => x.Order.Id).Where(x => limits.SeesPrices(x.Type.Id, x.Order.Security))];
         var dueOf = await dues.LoadAsync(found.ConvertAll(x => (x.Order, x.Info)), ct);
         return found.SelectMany(x => dueOf[x.Order.Id].Select(d => new OrderDueRow(x.Order.Id, x.Order.Number, x.Type.Id, LocalName.Of(x.Type.Name, x.Type.LatinName),
                 x.Type.OrderDirection, x.Order.CustomerId, x.Order.CustomerName, d.Number, dueOf[x.Order.Id].Count, d.Date, (d.Date.Date - DateTime.Today).Days, d.Value,

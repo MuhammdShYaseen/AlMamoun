@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using AlMamoun.Application.Costing;
 using AlMamoun.Application.Materials;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Domain.Billing.Bills;
@@ -24,6 +25,8 @@ public sealed class ExpiryDateService(
     IRepository<Option> options,
     StockMovements stockMovements,
     MaterialSelector selector,
+    CardAccess access,
+    StockAccess stock,
     CardScope scope,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IExpiryDateService
@@ -56,10 +59,12 @@ public sealed class ExpiryDateService(
     public async Task<IReadOnlyList<ExpiryRow>> GetListAsync(ExpiryFilter filter, CancellationToken ct = default)
     {
         var day = (filter.Date ?? DateTime.Today).Date;
-        var cards = await CardsAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct);
+        var cards = await CardsAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct, visibleOnly: true);
+        var rights = await stock.LoadAsync(ct);
+        var seesStore = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
         var names = await stores.Query().Select(s => new { s.Id, s.Name, s.LatinName }).ToDictionaryAsync(s => s.Id, s => LocalName.Of(s.Name, s.LatinName), ct);
         var batches = (await AllocateAsync(cards, filter.StoreId, day, ct)).SelectMany(a => a.Batches)
-            .Where(b => DaysLeft(b) is var days && (filter.MinDays is null || days >= filter.MinDays) && (filter.MaxDays is null || days <= filter.MaxDays)).ToList();
+            .Where(b => seesStore(b.Source.StoreId) && (!filter.ByBill || rights.CanBrowse(b.Source))).Where(b => DaysLeft(b) is var days && (filter.MinDays is null || days >= filter.MinDays) && (filter.MaxDays is null || days <= filter.MaxDays)).ToList();
 
         var billIds = filter.ByBill ? batches.Select(b => b.Source.BillId).Distinct().ToList() : [];
         var info = (await (
@@ -71,7 +76,7 @@ public sealed class ExpiryDateService(
             ? batches.Select(b => Row(b, b.Source.IsInput ? b.Source.Moved : 0, b.Remaining) with
             {
                 BillId = b.Source.BillId, BillTypeName = LocalName.Of(info[b.Source.BillId].Name, info[b.Source.BillId].LatinName),
-                BillNumber = b.Source.BillNumber, BillDate = b.Source.Date, CustomerName = info[b.Source.BillId].CustomerName, Price = b.Source.NetPrice
+                BillNumber = b.Source.BillNumber, BillDate = b.Source.Date, CustomerName = info[b.Source.BillId].CustomerName, Price = rights.Bills.SeesPrices(b.Source.BillTypeId, b.Source.Security) ? b.Source.NetPrice : 0
             })
             : batches.GroupBy(b => (b.Source.MaterialId, b.Source.StoreId, b.ExpireDate))
                 .Select(g => Row(g.First(), g.Where(b => b.Source.IsInput).Sum(b => b.Source.Moved), g.Sum(b => b.Remaining)))
@@ -159,11 +164,19 @@ public sealed class ExpiryDateService(
         ];
     }
 
-    private async Task<Dictionary<Guid, Material>> CardsAsync(Guid? materialId, Guid? groupId, Guid? conditionId, CancellationToken ct) =>
-        await (await selector.SelectAsync(new MaterialFilter
+    private async Task<Dictionary<Guid, Material>> CardsAsync(Guid? materialId, Guid? groupId, Guid? conditionId, CancellationToken ct, bool visibleOnly = false)
+    {
+        var selected = await selector.SelectAsync(new MaterialFilter
         {
             GroupId = groupId, ConditionId = conditionId, MaterialIds = materialId is { } id ? [id] : null
-        }, ct)).Where(m => m.HasExpireDate).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
+        }, ct);
+        if (visibleOnly)
+        {
+            var limit = (await stock.LoadAsync(ct)).Quantity;
+            selected = (await access.MaterialsAsync(selected, PermissionOperation.Browse, ct)).Where(m => m.Security <= limit);
+        }
+        return await selected.Where(m => m.HasExpireDate).AsNoTracking().ToDictionaryAsync(m => m.Id, ct);
+    }
 
     private static DateTime StartOf(DateTime date, ExpiryPeriod period) => period switch
     {
