@@ -5612,5 +5612,47 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("MaintenanceOperationUnknown", resourceCulture);
             }
         }
+
+        public static string BackupScheduleNotFound {
+            get {
+                return ResourceManager.GetString("BackupScheduleNotFound", resourceCulture);
+            }
+        }
+
+        public static string BackupScheduleNameRequired {
+            get {
+                return ResourceManager.GetString("BackupScheduleNameRequired", resourceCulture);
+            }
+        }
+
+        public static string BackupScheduleDaysRequired {
+            get {
+                return ResourceManager.GetString("BackupScheduleDaysRequired", resourceCulture);
+            }
+        }
+
+        public static string BackupScheduleMonthDay {
+            get {
+                return ResourceManager.GetString("BackupScheduleMonthDay", resourceCulture);
+            }
+        }
+
+        public static string BackupScheduleHours {
+            get {
+                return ResourceManager.GetString("BackupScheduleHours", resourceCulture);
+            }
+        }
+
+        public static string BackupScheduleKeep {
+            get {
+                return ResourceManager.GetString("BackupScheduleKeep", resourceCulture);
+            }
+        }
+
+        public static string BackupSchedulesUnreadable {
+            get {
+                return ResourceManager.GetString("BackupSchedulesUnreadable", resourceCulture);
+            }
+        }
     }
 }

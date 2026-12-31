@@ -2443,4 +2443,25 @@
   <data name="MaintenanceOperationUnknown" xml:space="preserve">
     <value>İşlem {0}</value>
   </data>
+  <data name="BackupScheduleNotFound" xml:space="preserve">
+    <value>Yedekleme zamanı bulunamadı.</value>
+  </data>
+  <data name="BackupScheduleNameRequired" xml:space="preserve">
+    <value>Yedekleme zamanı için bir ad girin.</value>
+  </data>
+  <data name="BackupScheduleDaysRequired" xml:space="preserve">
+    <value>Haftanın günlerini seçin.</value>
+  </data>
+  <data name="BackupScheduleMonthDay" xml:space="preserve">
+    <value>Ayın günü 1 ile 31 arasında olmalı.</value>
+  </data>
+  <data name="BackupScheduleHours" xml:space="preserve">
+    <value>Saat sayısı 1 ile 23 arasında olmalı.</value>
+  </data>
+  <data name="BackupScheduleKeep" xml:space="preserve">
+    <value>Saklanacak yedek sayısı eksi olamaz.</value>
+  </data>
+  <data name="BackupSchedulesUnreadable" xml:space="preserve">
+    <value>Yedekleme zamanları dosyası okunamıyor: {0}.</value>
+  </data>
 </root>

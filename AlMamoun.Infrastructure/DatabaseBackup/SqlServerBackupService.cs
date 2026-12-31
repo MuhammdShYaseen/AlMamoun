@@ -50,6 +50,9 @@ public sealed class SqlServerBackupService : IBackupService, IDatabaseMaintenanc
     /// <summary>القاعدة التي يعمل عليها البرنامج.</summary>
     internal string Database => _database;
 
+    /// <summary>مجلد نسخ هذه القاعدة.</summary>
+    internal string Folder => _folder;
+
     // ── القائمة والملفات ─────────────────────────────────────────────────────
 
     public async Task<IReadOnlyList<BackupInfo>> GetListAsync(CancellationToken ct = default)

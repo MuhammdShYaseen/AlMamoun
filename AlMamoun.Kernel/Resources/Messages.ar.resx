@@ -2443,4 +2443,25 @@
   <data name="MaintenanceOperationUnknown" xml:space="preserve">
     <value>عملية رقم {0}</value>
   </data>
+  <data name="BackupScheduleNotFound" xml:space="preserve">
+    <value>موعد النسخ غير موجود.</value>
+  </data>
+  <data name="BackupScheduleNameRequired" xml:space="preserve">
+    <value>اكتب اسماً لموعد النسخ.</value>
+  </data>
+  <data name="BackupScheduleDaysRequired" xml:space="preserve">
+    <value>حدد أيام الأسبوع.</value>
+  </data>
+  <data name="BackupScheduleMonthDay" xml:space="preserve">
+    <value>يجب أن يكون يوم الشهر من 1 إلى 31.</value>
+  </data>
+  <data name="BackupScheduleHours" xml:space="preserve">
+    <value>يجب أن يكون عدد الساعات من 1 إلى 23.</value>
+  </data>
+  <data name="BackupScheduleKeep" xml:space="preserve">
+    <value>لا يمكن أن يكون عدد النسخ المحفوظة سالباً.</value>
+  </data>
+  <data name="BackupSchedulesUnreadable" xml:space="preserve">
+    <value>تعذرت قراءة ملف مواعيد النسخ: {0}.</value>
+  </data>
 </root>

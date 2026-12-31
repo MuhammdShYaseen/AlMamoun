@@ -40,6 +40,10 @@ public static class ServiceCollectionExtensions
             provider, connectionString, backup));
         services.AddSingleton<IBackupService>(provider => provider.GetRequiredService<SqlServerBackupService>());
         services.AddSingleton<IDatabaseMaintenance>(provider => provider.GetRequiredService<SqlServerBackupService>());
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<BackupScheduleService>(
+            provider, provider.GetRequiredService<SqlServerBackupService>().Folder));
+        services.AddSingleton<IBackupScheduleService>(provider => provider.GetRequiredService<BackupScheduleService>());
+        services.AddSingleton<IBackupScheduler>(provider => provider.GetRequiredService<BackupScheduleService>());
         services.AddScoped<IDataCheckService, DataCheckService>();
         services.AddSingleton<IYearFiles, YearFiles>();
         services.AddScoped<IFileDatabases, FileDatabases>();

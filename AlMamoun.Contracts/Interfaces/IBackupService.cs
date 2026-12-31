@@ -23,7 +23,7 @@ public interface IBackupService
     /// <summary>محتوى ملف النسخة. على المستدعي إغلاق الـ Stream.</summary>
     Task<Stream> DownloadAsync(string fileName, CancellationToken ct = default);
 
-    /// <summary>حذف ملف نسخة. النسخ لا تُحذف آلياً أبداً.</summary>
+    /// <summary>حذف ملف نسخة. لا يُحذف آلياً إلا ما زاد من نسخ موعد مجدول حُدد له عدد.</summary>
     Task DeleteAsync(string fileName, CancellationToken ct = default);
 
     /// <summary>

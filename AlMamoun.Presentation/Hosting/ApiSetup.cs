@@ -36,6 +36,7 @@ public static class ApiSetup
         });
 
         services.AddHostedService<DatabaseRecovery>();
+        services.AddHostedService<BackupTimer>();
         services.AddSwaggerGen(options =>
         {
             options.SwaggerDoc("v1", new OpenApiInfo { Title = "AlMamoun API", Version = "v1" });

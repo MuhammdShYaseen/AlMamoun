@@ -45,7 +45,7 @@ public sealed class BackupsController(IBackupService service) : ControllerBase
     public Task<RestoreResult> Restore(string fileName, RestoreRequest request, CancellationToken ct) =>
         service.RestoreAsync(fileName, request, ct);
 
-    /// <summary>حذف ملف نسخة. النسخ لا تُحذف آلياً أبداً.</summary>
+    /// <summary>حذف ملف نسخة. لا يُحذف آلياً إلا ما زاد من نسخ موعد مجدول حُدد له عدد.</summary>
     [HttpDelete("{fileName}")]
     public Task Delete(string fileName, CancellationToken ct) =>
         service.DeleteAsync(fileName, ct);

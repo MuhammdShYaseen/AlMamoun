@@ -2443,4 +2443,25 @@
   <data name="MaintenanceOperationUnknown" xml:space="preserve">
     <value>Operation {0}</value>
   </data>
+  <data name="BackupScheduleNotFound" xml:space="preserve">
+    <value>Backup schedule not found.</value>
+  </data>
+  <data name="BackupScheduleNameRequired" xml:space="preserve">
+    <value>Enter a name for the backup schedule.</value>
+  </data>
+  <data name="BackupScheduleDaysRequired" xml:space="preserve">
+    <value>Choose the days of the week.</value>
+  </data>
+  <data name="BackupScheduleMonthDay" xml:space="preserve">
+    <value>The day of the month must be from 1 to 31.</value>
+  </data>
+  <data name="BackupScheduleHours" xml:space="preserve">
+    <value>The number of hours must be from 1 to 23.</value>
+  </data>
+  <data name="BackupScheduleKeep" xml:space="preserve">
+    <value>The number of backups to keep cannot be negative.</value>
+  </data>
+  <data name="BackupSchedulesUnreadable" xml:space="preserve">
+    <value>The file of backup schedules cannot be read: {0}.</value>
+  </data>
 </root>
