@@ -1,5 +1,6 @@
 ﻿using AlMamoun.Application.Bills;
 using AlMamoun.Application.Budgets;
+using AlMamoun.Application.Messaging;
 using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
@@ -35,6 +36,7 @@ public sealed class OrderService(
     OrderApprovals approvals,
     OrderDues dues,
     OrderRecords records,
+    OrderMessages messages,
     BillService billService,
     BillCopyService billCopies,
     BillStock stock,
@@ -190,6 +192,7 @@ public sealed class OrderService(
         await infos.AddAsync(info, ct);
         await StartAsync(order, ct);
         await approvals.StartAsync(order, type, ct);
+        await messages.SendAsync(order, type, OrderMessageEvent.New, ct);
         return (order, await CheckLimitAsync(order, type, ct));
     }
 
@@ -217,6 +220,7 @@ public sealed class OrderService(
             await dues.FollowAsync(order, t.Info, ct);
             await approvals.CancelAllAsync(id, ct);
             await tracker.EnsureParentCoversAsync(id, ct);
+            await messages.SendAsync(order, type, OrderMessageEvent.Edit, ct);
             return new SaveResult(id, order.Number, await CheckLimitAsync(order, type, ct));
         }, ct);
 
@@ -226,6 +230,7 @@ public sealed class OrderService(
             t.Info.EnsureActive();
             await EnsureApprovalAllowsChangeAsync(t, ct);
             Apply(t.Info, t.Order, request);
+            await messages.SendAsync(t.Order, t.Type, OrderMessageEvent.Edit, ct);
         }, ct);
 
     /// <summary>المصدر: trg_bu000_CheckConstraints_orders.</summary>
@@ -279,6 +284,7 @@ public sealed class OrderService(
             await relations.AddAsync(new OrderRelation(order, t.Order), ct);
             await StartAsync(order, ct);
             await approvals.StartAsync(order, type, ct);
+            await messages.SendAsync(order, type, OrderMessageEvent.New, ct);
             return new SaveResult(order.Id, order.Number, []);
         }, ct);
 
@@ -291,14 +297,14 @@ public sealed class OrderService(
                     covered.GetValueOrDefault(g.Key) + g.Sum(l => l.Billed) < g.Sum(l => l.Item.Quantity) - Tolerance.Quantity))
                 throw new DomainException("OrderNotCovered", Messages.OrderNotCovered, t.Order.Number);
             t.Info.Finish(DateTime.Today);
-            return Task.CompletedTask;
+            return messages.SendAsync(t.Order, t.Type, OrderMessageEvent.Close, ct);
         }, ct);
 
     public Task CancelAsync(Guid id, CancellationToken ct = default) =>
         ChangeAsync(id, t =>
         {
             t.Info.Cancel();
-            return Task.CompletedTask;
+            return messages.SendAsync(t.Order, t.Type, OrderMessageEvent.Cancel, ct);
         }, ct);
 
     public Task ReopenAsync(Guid id, CancellationToken ct = default) =>
@@ -320,6 +326,7 @@ public sealed class OrderService(
                 await access.IsAllowedAsync(PermissionSubject.DeleteApprovedOrder, ct));
             await billService.RemoveAsync(t.Order, t.Type, isGeneratedFromAssembly: false, ct);
             await records.RemoveAsync(id, ct);
+            await messages.SendAsync(t.Order, t.Type, OrderMessageEvent.Delete, ct);
         }, ct, DocumentAccess.DeleteOf);
 
     // ── أدوات ────────────────────────────────────────────────────────────────

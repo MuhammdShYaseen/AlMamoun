@@ -6573,5 +6573,131 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_UserLog", resourceCulture);
             }
         }
+
+        public static string MessageKindInvalid {
+            get {
+                return ResourceManager.GetString("MessageKindInvalid", resourceCulture);
+            }
+        }
+
+        public static string MessageFlagInvalid {
+            get {
+                return ResourceManager.GetString("MessageFlagInvalid", resourceCulture);
+            }
+        }
+
+        public static string MessageNotTask {
+            get {
+                return ResourceManager.GetString("MessageNotTask", resourceCulture);
+            }
+        }
+
+        public static string MessageDaysInvalid {
+            get {
+                return ResourceManager.GetString("MessageDaysInvalid", resourceCulture);
+            }
+        }
+
+        public static string MessageReceiversRequired {
+            get {
+                return ResourceManager.GetString("MessageReceiversRequired", resourceCulture);
+            }
+        }
+
+        public static string MessageReplySubject {
+            get {
+                return ResourceManager.GetString("MessageReplySubject", resourceCulture);
+            }
+        }
+
+        public static string MessageForwardSubject {
+            get {
+                return ResourceManager.GetString("MessageForwardSubject", resourceCulture);
+            }
+        }
+
+        public static string MessagesOfOthers {
+            get {
+                return ResourceManager.GetString("MessagesOfOthers", resourceCulture);
+            }
+        }
+
+        public static string OrderMessageEvent_New {
+            get {
+                return ResourceManager.GetString("OrderMessageEvent_New", resourceCulture);
+            }
+        }
+
+        public static string OrderMessageEvent_Edit {
+            get {
+                return ResourceManager.GetString("OrderMessageEvent_Edit", resourceCulture);
+            }
+        }
+
+        public static string OrderMessageEvent_Cancel {
+            get {
+                return ResourceManager.GetString("OrderMessageEvent_Cancel", resourceCulture);
+            }
+        }
+
+        public static string OrderMessageEvent_Close {
+            get {
+                return ResourceManager.GetString("OrderMessageEvent_Close", resourceCulture);
+            }
+        }
+
+        public static string OrderMessageEvent_Delete {
+            get {
+                return ResourceManager.GetString("OrderMessageEvent_Delete", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_Send {
+            get {
+                return ResourceManager.GetString("MessageAction_Send", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_Reply {
+            get {
+                return ResourceManager.GetString("MessageAction_Reply", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_Forward {
+            get {
+                return ResourceManager.GetString("MessageAction_Forward", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_Delete {
+            get {
+                return ResourceManager.GetString("MessageAction_Delete", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_Restore {
+            get {
+                return ResourceManager.GetString("MessageAction_Restore", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_EmptyDeleted {
+            get {
+                return ResourceManager.GetString("MessageAction_EmptyDeleted", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_Complete {
+            get {
+                return ResourceManager.GetString("MessageAction_Complete", resourceCulture);
+            }
+        }
+
+        public static string MessageAction_ClearLog {
+            get {
+                return ResourceManager.GetString("MessageAction_ClearLog", resourceCulture);
+            }
+        }
     }
 }

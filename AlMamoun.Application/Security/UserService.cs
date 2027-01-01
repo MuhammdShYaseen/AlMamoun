@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Contracts.DTOs.Security;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Billing.Discounts;
+using AlMamoun.Domain.Messaging;
 using AlMamoun.Domain.Security;
 using AlMamoun.Domain.Settings;
 using AlMamoun.Domain.Settings.Customization;
@@ -27,7 +28,7 @@ public sealed class UserService(
     private static readonly Type[] Personal =
     [
         typeof(UserRole), typeof(UserPermission), typeof(UserDiscountLimit), typeof(FavoriteAccount), typeof(Option), typeof(UserOption),
-        typeof(DesktopSchedule), typeof(ReportLayout), typeof(ReportState), typeof(OrderAlertSettings), typeof(UserLog)
+        typeof(DesktopSchedule), typeof(ReportLayout), typeof(ReportState), typeof(OrderAlertSettings), typeof(UserLog), typeof(MessageLog), typeof(MessageView)
     ];
 
     public async Task<IReadOnlyList<UserResponse>> GetAllAsync(UserFilter filter, CancellationToken ct = default)

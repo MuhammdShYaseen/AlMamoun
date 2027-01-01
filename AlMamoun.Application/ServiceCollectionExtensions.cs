@@ -14,6 +14,7 @@ using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Offers;
+using AlMamoun.Application.Messaging;
 using AlMamoun.Application.Orders;
 using AlMamoun.Application.Payments;
 using AlMamoun.Application.Pictures;
@@ -144,6 +145,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<SellerAccess>();
         services.AddScoped<OperationLog>();
         services.AddScoped<IUserLogService, UserLogService>();
+        services.AddScoped<IMessageService, MessageService>();
+        services.AddScoped<IMessageLogService, MessageLogService>();
         services.AddScoped<IUserLimitService, UserLimitService>();
         services.AddScoped<CardPermissionService>();
         services.AddScoped<ICardPermissionService>(s => s.GetRequiredService<CardPermissionService>());
@@ -208,6 +211,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<OrderDues>();
         services.AddScoped<OrderBills>();
         services.AddScoped<OrderRecords>();
+        services.AddScoped<OrderMessages>();
         services.AddScoped<OfferScope>();
         services.AddScoped<OfferProposer>();
         services.AddScoped<EntryLines>();

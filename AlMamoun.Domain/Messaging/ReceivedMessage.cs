@@ -1,13 +1,13 @@
 ﻿namespace AlMamoun.Domain.Messaging;
 
-/// <summary>رسالة مستلمة. الجدول: ReceivedUserMessage000</summary>
+/// <summary>نسخة متلقٍّ واحد من رسالة. الجدول: ReceivedUserMessage000</summary>
 public class ReceivedMessage : AggregateRoot
 {
     public Guid ParentId { get; private set; }  // ParentGuid
     public Guid ReceiverId { get; private set; }  // ReceiverGuid
     public int Flag { get; private set; }
     public bool IsReplied { get; private set; }
-    public bool State { get; private set; }
+    public bool IsRead { get; private set; }  // State
     public DateTime ReplyTime { get; private set; } = NoDate;
     public bool IsForwarded { get; private set; }
     public DateTime ForwardTime { get; private set; } = NoDate;
@@ -18,27 +18,45 @@ public class ReceivedMessage : AggregateRoot
 
     private ReceivedMessage() { }
 
-    public ReceivedMessage(Guid parentId)
+    public ReceivedMessage(SentMessage message, Guid receiverId)
     {
-        ParentId = NotEmpty(parentId);
+        ParentId = message.Id;
+        ReceiverId = NotEmpty(receiverId);
+        Flag = SentMessage.FirstFlag;
     }
 
-    /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
-    public void Update(
-        Guid? receiverId = null, int? flag = null, bool? isReplied = null, bool? state = null,
-        DateTime? replyTime = null, bool? isForwarded = null, DateTime? forwardTime = null, bool? isDeleted = null,
-        DateTime? deleteTime = null, bool? isCompleted = null, DateTime? completionTime = null)
+    public void MarkRead(bool isRead) => IsRead = isRead;
+
+    public void SetFlag(int flag) => Flag = SentMessage.ValidFlag(flag);
+
+    public void MarkReplied(DateTime time) => (IsRead, IsReplied, ReplyTime) = (true, true, time);
+
+    public void MarkForwarded(DateTime time) => (IsRead, IsForwarded, ForwardTime) = (true, true, time);
+
+    /// <summary>إلى المحذوفات. يعيد false إذا كانت فيها.</summary>
+    public bool Delete(DateTime time)
     {
-        ReceiverId = receiverId ?? ReceiverId;
-        Flag = flag ?? Flag;
-        IsReplied = isReplied ?? IsReplied;
-        State = state ?? State;
-        ReplyTime = replyTime ?? ReplyTime;
-        IsForwarded = isForwarded ?? IsForwarded;
-        ForwardTime = forwardTime ?? ForwardTime;
-        IsDeleted = isDeleted ?? IsDeleted;
-        DeleteTime = deleteTime ?? DeleteTime;
-        IsCompleted = isCompleted ?? IsCompleted;
-        CompletionTime = completionTime ?? CompletionTime;
+        if (IsDeleted)
+            return false;
+        (IsDeleted, DeleteTime) = (true, time);
+        return true;
+    }
+
+    public bool Restore()
+    {
+        if (!IsDeleted)
+            return false;
+        (IsDeleted, DeleteTime) = (false, NoDate);
+        return true;
+    }
+
+    /// <summary>إنجاز المهمة أو إعادة فتحها. يعيد true إذا أُنجزت الآن.</summary>
+    public bool Complete(SentMessage message, bool isCompleted, DateTime time)
+    {
+        Ensure(message.IsTask, "MessageNotTask", Messages.MessageNotTask);
+        if (IsCompleted == isCompleted)
+            return false;
+        (IsCompleted, CompletionTime) = (isCompleted, isCompleted ? time : NoDate);
+        return isCompleted;
     }
 }

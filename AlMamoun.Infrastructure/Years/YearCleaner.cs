@@ -23,7 +23,9 @@ internal static class YearCleaner
         // دفعات الأوراق المقبوضة جزئياً
         "ColCh000",
         // سجل العمليات يخص مستندات السنة المنتهية
-        "lg000"
+        "lg000",
+        // مراسلات المستخدمين، الحالية والقديمة، تبقى في ملف سنتها
+        "SentUserMessage000", "ReceivedUserMessage000", "UserMessagesLog000", "MsgHeader000", "MsgDetail000"
     ];
 
     public static async Task CleanAsync(DbConnection connection, YearKeep keep, CancellationToken ct)

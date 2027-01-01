@@ -1,4 +1,5 @@
 ﻿using AlMamoun.Application.Bills;
+using AlMamoun.Application.Messaging;
 using AlMamoun.Application.Offers;
 using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
@@ -29,6 +30,7 @@ public sealed class OrderMovementService(
     IRepository<Material> materials,
     OrderTracker tracker,
     OrderApprovals approvals,
+    OrderMessages messages,
     BillService billService,
     BillCopyService billCopies,
     StoreTransferService transfers,
@@ -102,6 +104,8 @@ public sealed class OrderMovementService(
             await unitOfWork.SaveChangesAsync(ct);
             var after = await tracker.GetAsync(orderId, ct);
             after.Info.FollowQuantities(after.Progress.IsComplete, date);
+            if (!after.Info.IsActive)
+                await messages.SendAsync(order, type, OrderMessageEvent.Close, ct);
             return new OrderMoveResult(generated.BillId, generated.TransferId, generated.Number, after.Info.Status, generated.Warnings);
         }, ct);
 

@@ -3,7 +3,7 @@
 /// <summary>مستخدم تصله رسائل نمط طلبيات. الجدول: OMSG000</summary>
 public class OrderTypeMessageRecipient : AggregateRoot
 {
-    /// <summary>النمط. مستنتج: لا يقرأ الجدولَ أي إجراء في القاعدة الأصلية إلا لنسخه.</summary>
+    /// <summary>النمط. المصدر: prcSaveOrderMsgReciver.</summary>
     public Guid OrderTypeId { get; private set; }  // ParentGuid
     public Guid ReceiverId { get; private set; }  // ReciverGUID
 

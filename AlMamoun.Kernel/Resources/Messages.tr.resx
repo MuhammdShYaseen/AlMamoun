@@ -2923,4 +2923,67 @@
   <data name="Entity_UserLog" xml:space="preserve">
     <value>İşlem kaydı</value>
   </data>
+  <data name="MessageKindInvalid" xml:space="preserve">
+    <value>Mesaj türü veya önceliği bilinmiyor.</value>
+  </data>
+  <data name="MessageFlagInvalid" xml:space="preserve">
+    <value>İşaret {0} ile {1} arasında olmalıdır.</value>
+  </data>
+  <data name="MessageNotTask" xml:space="preserve">
+    <value>Yalnızca görevler tamamlanabilir.</value>
+  </data>
+  <data name="MessageDaysInvalid" xml:space="preserve">
+    <value>Gün sayısı negatif olamaz.</value>
+  </data>
+  <data name="MessageReceiversRequired" xml:space="preserve">
+    <value>En az bir alıcı seçin.</value>
+  </data>
+  <data name="MessageReplySubject" xml:space="preserve">
+    <value>Yanıt: {0}</value>
+  </data>
+  <data name="MessageForwardSubject" xml:space="preserve">
+    <value>İlet: {0}</value>
+  </data>
+  <data name="MessagesOfOthers" xml:space="preserve">
+    <value>Diğer kullanıcıların mesaj kaydını yalnızca yönetici görebilir veya temizleyebilir.</value>
+  </data>
+  <data name="OrderMessageEvent_New" xml:space="preserve">
+    <value>(Yeni)</value>
+  </data>
+  <data name="OrderMessageEvent_Edit" xml:space="preserve">
+    <value>(Değişiklik)</value>
+  </data>
+  <data name="OrderMessageEvent_Cancel" xml:space="preserve">
+    <value>(İptal)</value>
+  </data>
+  <data name="OrderMessageEvent_Close" xml:space="preserve">
+    <value>(Bitiş)</value>
+  </data>
+  <data name="OrderMessageEvent_Delete" xml:space="preserve">
+    <value>(Silme)</value>
+  </data>
+  <data name="MessageAction_Send" xml:space="preserve">
+    <value>Gönderme</value>
+  </data>
+  <data name="MessageAction_Reply" xml:space="preserve">
+    <value>Yanıtlama</value>
+  </data>
+  <data name="MessageAction_Forward" xml:space="preserve">
+    <value>İletme</value>
+  </data>
+  <data name="MessageAction_Delete" xml:space="preserve">
+    <value>Silme</value>
+  </data>
+  <data name="MessageAction_Restore" xml:space="preserve">
+    <value>Geri alma</value>
+  </data>
+  <data name="MessageAction_EmptyDeleted" xml:space="preserve">
+    <value>Silinenleri boşaltma</value>
+  </data>
+  <data name="MessageAction_Complete" xml:space="preserve">
+    <value>Görev tamamlama</value>
+  </data>
+  <data name="MessageAction_ClearLog" xml:space="preserve">
+    <value>Kaydı temizleme</value>
+  </data>
 </root>

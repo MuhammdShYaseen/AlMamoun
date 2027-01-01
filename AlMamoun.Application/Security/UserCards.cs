@@ -1,5 +1,7 @@
 ﻿using AlMamoun.Domain.Billing.Discounts;
 using AlMamoun.Domain.Inventory.Materials;
+using AlMamoun.Domain.Messaging;
+using AlMamoun.Domain.Orders;
 using AlMamoun.Domain.Security;
 
 namespace AlMamoun.Application.Security;
@@ -15,6 +17,9 @@ public sealed class UserCards(
     IRepository<UserDiscountLimit> limits,
     IRepository<MaterialAccounts> accounts,
     IRepository<CardPermission> cardPermissions,
+    IRepository<ReceivedMessage> messages,
+    IRepository<MessageView> messageViews,
+    IRepository<OrderTypeMessageRecipient> orderRecipients,
     ILoginStore logins)
 {
     public async Task<UserTree> LoadAsync(CancellationToken ct) => new(
@@ -83,6 +88,9 @@ public sealed class UserCards(
         permissions.RemoveRange(await permissions.Query().Where(p => p.UserId == user.Id).ToListAsync(ct));
         limits.RemoveRange(await limits.Query().Where(l => l.UserId == user.Id).ToListAsync(ct));
         accounts.RemoveRange(await accounts.Query().Where(a => a.ObjectId == user.Id).ToListAsync(ct));
+        messages.RemoveRange(await messages.Query().Where(m => m.ReceiverId == user.Id).ToListAsync(ct));
+        messageViews.RemoveRange(await messageViews.Query().Where(v => v.UserId == user.Id).ToListAsync(ct));
+        orderRecipients.RemoveRange(await orderRecipients.Query().Where(r => r.ReceiverId == user.Id).ToListAsync(ct));
         // رقمه قد يأخذه مستخدم جديد، فلا يجوز أن يرث بطاقاته
         foreach (var row in await cardPermissions.Query().ToListAsync(ct))
             row.Set(user.Number, false);

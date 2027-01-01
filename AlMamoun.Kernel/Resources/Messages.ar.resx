@@ -2923,4 +2923,67 @@
   <data name="Entity_UserLog" xml:space="preserve">
     <value>سجل العمليات</value>
   </data>
+  <data name="MessageKindInvalid" xml:space="preserve">
+    <value>نوع الرسالة أو أهميتها غير معروف.</value>
+  </data>
+  <data name="MessageFlagInvalid" xml:space="preserve">
+    <value>يجب أن تكون العلامة بين {0} و{1}.</value>
+  </data>
+  <data name="MessageNotTask" xml:space="preserve">
+    <value>الإنجاز للمهام وحدها.</value>
+  </data>
+  <data name="MessageDaysInvalid" xml:space="preserve">
+    <value>لا يمكن أن يكون عدد الأيام سالباً.</value>
+  </data>
+  <data name="MessageReceiversRequired" xml:space="preserve">
+    <value>اختر متلقياً واحداً على الأقل.</value>
+  </data>
+  <data name="MessageReplySubject" xml:space="preserve">
+    <value>رد: {0}</value>
+  </data>
+  <data name="MessageForwardSubject" xml:space="preserve">
+    <value>تحويل: {0}</value>
+  </data>
+  <data name="MessagesOfOthers" xml:space="preserve">
+    <value>لا يرى سجل رسائل غيره ولا يفرغه إلا المدير.</value>
+  </data>
+  <data name="OrderMessageEvent_New" xml:space="preserve">
+    <value>(جديد)</value>
+  </data>
+  <data name="OrderMessageEvent_Edit" xml:space="preserve">
+    <value>(تعديل)</value>
+  </data>
+  <data name="OrderMessageEvent_Cancel" xml:space="preserve">
+    <value>(إلغاء)</value>
+  </data>
+  <data name="OrderMessageEvent_Close" xml:space="preserve">
+    <value>(إنهاء)</value>
+  </data>
+  <data name="OrderMessageEvent_Delete" xml:space="preserve">
+    <value>(حذف)</value>
+  </data>
+  <data name="MessageAction_Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="MessageAction_Reply" xml:space="preserve">
+    <value>رد</value>
+  </data>
+  <data name="MessageAction_Forward" xml:space="preserve">
+    <value>تحويل</value>
+  </data>
+  <data name="MessageAction_Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="MessageAction_Restore" xml:space="preserve">
+    <value>استعادة</value>
+  </data>
+  <data name="MessageAction_EmptyDeleted" xml:space="preserve">
+    <value>إفراغ المحذوفات</value>
+  </data>
+  <data name="MessageAction_Complete" xml:space="preserve">
+    <value>إنجاز مهمة</value>
+  </data>
+  <data name="MessageAction_ClearLog" xml:space="preserve">
+    <value>إفراغ السجل</value>
+  </data>
 </root>

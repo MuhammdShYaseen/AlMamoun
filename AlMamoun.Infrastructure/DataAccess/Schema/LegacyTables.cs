@@ -1300,20 +1300,6 @@ public static class LegacyTables
             .Key(true, "GUID")
             .Index("uixndx1", false, false, "UserGUID", "ReportID", "SubID", "PermType");
 
-        new LegacyTable(modelBuilder, "UserMessagesProfile000")
-            .Column("GUID", "uniqueidentifier", "newid()", nullable: false, rowGuid: true)
-            .Column("FilterBySender", "uniqueidentifier", "0x00")
-            .Column("FilterMessagesSentFrom", "int", "(5)")
-            .Column("FilterByRecieverFlag", "int", "(65535)")
-            .Column("FilterBySenderFlag", "int", "(65535)")
-            .Column("FilterByType", "int", "(65535)")
-            .Column("FilterByPriority", "int", "(65535)")
-            .Column("FilterByStatus", "int", "(65535)")
-            .Column("SortBy", "nvarchar(500)", "'SentTime'")
-            .Column("FilterByAction", "int", "(0)")
-            .Column("UserGuid", "uniqueidentifier", "0x00")
-            .Key(false, "GUID");
-
         new LegacyTable(modelBuilder, "usx")
             .Column("guid", "uniqueidentifier", nullable: false)
             .Column("bAdmin", "bit")

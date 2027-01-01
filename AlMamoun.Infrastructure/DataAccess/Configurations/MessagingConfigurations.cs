@@ -75,7 +75,7 @@ public class ReceivedMessageConfiguration : IEntityTypeConfiguration<ReceivedMes
         builder.Column(x => x.ReceiverId, "ReceiverGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Flag, "Flag", "int", "(0)");
         builder.Column(x => x.IsReplied, "IsReplied", "bit", "(0)");
-        builder.Column(x => x.State, "State", "bit", "(0)");
+        builder.Column(x => x.IsRead, "State", "bit", "(0)");
         builder.Column(x => x.ReplyTime, "ReplyTime", "datetime", "'1/1/1980'");
         builder.Column(x => x.IsForwarded, "IsForwarded", "bit", "(0)");
         builder.Column(x => x.ForwardTime, "ForwardTime", "datetime", "'1/1/1980'");
@@ -94,7 +94,7 @@ public class SentMessageConfiguration : IEntityTypeConfiguration<SentMessage>
         builder.HasKey(x => x.Id).IsClustered(false);
 
         builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
-        builder.Column(x => x.SenderId, "SenderGuid", "uniqueidentifier", "0x00");
+        builder.Column(x => x.SenderUserId, "SenderGuid", "uniqueidentifier", "0x00");
         builder.Column(x => x.Subject, "Subject", "nvarchar(500)", "''");
         builder.Column(x => x.Body, "Body", "nvarchar(4000)", "''");
         builder.Column(x => x.SendTime, "SendTime", "datetime", "getdate()");
@@ -102,5 +102,26 @@ public class SentMessageConfiguration : IEntityTypeConfiguration<SentMessage>
         builder.Column(x => x.Status, "Status", "bit", "(0)");
         builder.Column(x => x.ContentType, "ContentType", "int", "(1)");
         builder.Column(x => x.Flag, "Flag", "int", "(0)");
+    }
+}
+
+public class MessageViewConfiguration : IEntityTypeConfiguration<MessageView>
+{
+    public void Configure(EntityTypeBuilder<MessageView> builder)
+    {
+        builder.ToTable("UserMessagesProfile000");
+        builder.HasKey(x => x.Id).IsClustered(false);
+
+        builder.Column(x => x.Id, "GUID", "uniqueidentifier", "newid()", nullable: false).IsRowGuid();
+        builder.Column(x => x.SenderUserId, "FilterBySender", "uniqueidentifier", "0x00");
+        builder.Column(x => x.Days, "FilterMessagesSentFrom", "int", "(5)");
+        builder.Column(x => x.Flags, "FilterByRecieverFlag", "int", "(65535)");
+        builder.Column(x => x.SenderFlags, "FilterBySenderFlag", "int", "(65535)");
+        builder.Column(x => x.Kinds, "FilterByType", "int", "(65535)");
+        builder.Column(x => x.Priorities, "FilterByPriority", "int", "(65535)");
+        builder.Column(x => x.ReadStates, "FilterByStatus", "int", "(65535)");
+        builder.Column(x => x.SortBy, "SortBy", "nvarchar(500)", "'SentTime'");
+        builder.Column(x => x.Responses, "FilterByAction", "int", "(0)");
+        builder.Column(x => x.UserId, "UserGuid", "uniqueidentifier", "0x00");
     }
 }

@@ -2923,4 +2923,67 @@
   <data name="Entity_UserLog" xml:space="preserve">
     <value>Operations log</value>
   </data>
+  <data name="MessageKindInvalid" xml:space="preserve">
+    <value>Unknown message type or priority.</value>
+  </data>
+  <data name="MessageFlagInvalid" xml:space="preserve">
+    <value>The flag must be between {0} and {1}.</value>
+  </data>
+  <data name="MessageNotTask" xml:space="preserve">
+    <value>Only a task can be completed.</value>
+  </data>
+  <data name="MessageDaysInvalid" xml:space="preserve">
+    <value>The number of days cannot be negative.</value>
+  </data>
+  <data name="MessageReceiversRequired" xml:space="preserve">
+    <value>Choose at least one receiver.</value>
+  </data>
+  <data name="MessageReplySubject" xml:space="preserve">
+    <value>Re: {0}</value>
+  </data>
+  <data name="MessageForwardSubject" xml:space="preserve">
+    <value>Fw: {0}</value>
+  </data>
+  <data name="MessagesOfOthers" xml:space="preserve">
+    <value>Only an administrator can see or clear the messages log of other users.</value>
+  </data>
+  <data name="OrderMessageEvent_New" xml:space="preserve">
+    <value>(New)</value>
+  </data>
+  <data name="OrderMessageEvent_Edit" xml:space="preserve">
+    <value>(Modify)</value>
+  </data>
+  <data name="OrderMessageEvent_Cancel" xml:space="preserve">
+    <value>(Cancel)</value>
+  </data>
+  <data name="OrderMessageEvent_Close" xml:space="preserve">
+    <value>(End)</value>
+  </data>
+  <data name="OrderMessageEvent_Delete" xml:space="preserve">
+    <value>(Delete)</value>
+  </data>
+  <data name="MessageAction_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="MessageAction_Reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="MessageAction_Forward" xml:space="preserve">
+    <value>Forward</value>
+  </data>
+  <data name="MessageAction_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="MessageAction_Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="MessageAction_EmptyDeleted" xml:space="preserve">
+    <value>Empty deleted messages</value>
+  </data>
+  <data name="MessageAction_Complete" xml:space="preserve">
+    <value>Complete a task</value>
+  </data>
+  <data name="MessageAction_ClearLog" xml:space="preserve">
+    <value>Clear the log</value>
+  </data>
 </root>
