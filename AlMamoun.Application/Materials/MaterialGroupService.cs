@@ -42,11 +42,12 @@ public sealed class MaterialGroupService(
         unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
 
     /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
-    internal async Task<Guid> AddAsync(MaterialGroupRequest request, CancellationToken ct)
+    internal async Task<Guid> AddAsync(MaterialGroupRequest request, CancellationToken ct, Guid? id = null)
     {
         await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
         await groups.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
         var group = new MaterialGroup(request.Code ?? "", request.Name ?? "");
+        group.KeepImportedId(id);
         group.Update(number: await groups.Query().NextNumberAsync(g => g.Number, ct), security: 1);
         Apply(group, request);
         if (request.ParentId is { } parentId)

@@ -83,5 +83,8 @@ public enum PermissionSubject
     ImportMaterials = 0x7A000030,
     ImportBills = 0x7A000031,
     /// <summary>قراءة القيم من Excel.</summary>
-    DataExchange = 0x7A000032
+    DataExchange = 0x7A000032,
+    /// <summary>نقل البيانات بين الملفات بـ XML.</summary>
+    XmlExport = 0x7A000033,
+    XmlImport = 0x7A000034
 }

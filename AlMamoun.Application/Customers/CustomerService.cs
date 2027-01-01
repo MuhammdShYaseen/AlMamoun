@@ -98,7 +98,7 @@ public sealed class CustomerService(
         unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
 
     /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
-    internal async Task<Guid> AddAsync(CustomerRequest request, CancellationToken ct)
+    internal async Task<Guid> AddAsync(CustomerRequest request, CancellationToken ct, Guid? id = null)
     {
         await access.EnsureAsync(PermissionSubject.Customer, PermissionOperation.Enter, request.Security ?? 1, ct);
         await EnsureBarcodeIsFreeAsync(request.Barcode, Guid.Empty, ct);
@@ -111,6 +111,7 @@ public sealed class CustomerService(
         }, ct);
 
         var customer = new Customer(request.Name ?? "", accountId);
+        customer.KeepImportedId(id);
         customer.Update(number: await customers.Query().NextNumberAsync(c => c.Number, ct), security: 1);
         await ApplyAsync(customer, request, ct);
         await customers.AddAsync(customer, ct);

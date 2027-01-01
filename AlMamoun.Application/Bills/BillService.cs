@@ -320,7 +320,7 @@ public sealed class BillService(
     /// <param name="prices">لمن لا يحق له تغيير السعر.</param>
     internal async Task<Bill> AddAsync(
         BillType type, BillRequest request, int? number, CancellationToken ct, EntryPriceSource? priceSource = null, bool isOrder = false,
-        PriceGuard? prices = null)
+        PriceGuard? prices = null, Guid? id = null)
     {
         if (type.IsOrder != isOrder)
             throw new DomainException("BillGroup", Messages.BillGroupNotSupported, type.Name);
@@ -328,6 +328,7 @@ public sealed class BillService(
         await documentLock.EnsureOpenAsync(request.Date, type, ct);
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         var bill = new Bill(type.Id, request.Date);
+        bill.KeepImportedId(id);
         bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: number ?? await NextNumberAsync(type.Id, branchId, ct));
         await FillAsync(bill, type, request, ct, priceSource, prices);
         await bills.AddAsync(bill, ct);
@@ -340,13 +341,13 @@ public sealed class BillService(
     }
 
     /// <summary>ترحيل الفاتورة الجديدة وتوليد قيدها حسب خيارات النمط.</summary>
-    /// <param name="post">false يتركها دون ترحيل مهما كان النمط.</param>
-    internal async Task<IReadOnlyList<DomainWarning>> CompleteAsync(Bill bill, BillType type, CancellationToken ct, bool post = true)
+    /// <param name="post">false يتركها دون ترحيل مهما كان النمط. ومثله entry للقيد.</param>
+    internal async Task<IReadOnlyList<DomainWarning>> CompleteAsync(Bill bill, BillType type, CancellationToken ct, bool post = true, bool entry = true)
     {
         var warnings = new List<DomainWarning>();
         if (post && type is { AutoPost: true, NoPost: false })
             warnings.AddRange(await stock.PostAsync(bill, type, ct));
-        if (type is { AutoEntry: true, NoEntry: false })
+        if (entry && type is { AutoEntry: true, NoEntry: false })
             warnings.AddRange(await GenerateEntryAsync(bill, type, null, ct));
         return warnings;
     }

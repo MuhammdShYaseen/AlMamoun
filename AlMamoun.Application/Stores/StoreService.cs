@@ -43,22 +43,27 @@ public sealed class StoreService(
     }
 
     public Task<Guid> CreateAsync(StoreRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
-            await stores.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
-            var store = new Store(request.Code ?? "", request.Name ?? "");
-            store.Update(number: await stores.Query().NextNumberAsync(s => s.Number, ct), security: 1, isActive: true);
-            await ApplyAsync(store, request, ct);
-            if (request.ParentId is { } parentId)
-                await MoveAsync(store, parentId, ct);
-            await access.PlaceAsync(store, ct);
-            await stores.AddAsync(store, ct);
-            await log.RecordAsync(UserLogOperation.Store, store, UserLogEvent.Add, ct);
-            await SetItemsAsync(store, request.ItemIds, ct);
-            await customFields.SaveAsync(CustomFieldTarget.Store, store.Id, request.CustomFields, isNew: true, ct);
-            return store.Id;
-        }, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    /// <param name="id">معرّف السجل المستورد.</param>
+    internal async Task<Guid> AddAsync(StoreRequest request, CancellationToken ct, Guid? id = null)
+    {
+        await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
+        await stores.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
+        var store = new Store(request.Code ?? "", request.Name ?? "");
+        store.KeepImportedId(id);
+        store.Update(number: await stores.Query().NextNumberAsync(s => s.Number, ct), security: 1, isActive: true);
+        await ApplyAsync(store, request, ct);
+        if (request.ParentId is { } parentId)
+            await MoveAsync(store, parentId, ct);
+        await access.PlaceAsync(store, ct);
+        await stores.AddAsync(store, ct);
+        await log.RecordAsync(UserLogOperation.Store, store, UserLogEvent.Add, ct);
+        await SetItemsAsync(store, request.ItemIds, ct);
+        await customFields.SaveAsync(CustomFieldTarget.Store, store.Id, request.CustomFields, isNew: true, ct);
+        return store.Id;
+    }
 
     public Task UpdateAsync(Guid id, StoreRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

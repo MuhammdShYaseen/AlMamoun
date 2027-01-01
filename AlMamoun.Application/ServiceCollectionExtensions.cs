@@ -14,6 +14,7 @@ using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Maintenance;
 using AlMamoun.Application.Materials;
 using AlMamoun.Application.Offers;
+using AlMamoun.Application.Exchange;
 using AlMamoun.Application.Import;
 using AlMamoun.Application.Messaging;
 using AlMamoun.Application.Orders;
@@ -39,7 +40,7 @@ public static class ServiceCollectionExtensions
         // ── البطاقات ──────────────────────────────────────────────────────────
         services.AddScoped<IAccountService>(p => p.GetRequiredService<AccountService>());
         services.AddScoped<IFinancialStatementService, FinancialStatementService>();
-        services.AddScoped<ICostCenterService, CostCenterService>();
+        services.AddScoped<ICostCenterService>(p => p.GetRequiredService<CostCenterService>());
         services.AddScoped<IBudgetPeriodService, BudgetPeriodService>();
         services.AddScoped<IAccountBudgetService, AccountBudgetService>();
         services.AddScoped<ICurrencyService>(p => p.GetRequiredService<CurrencyService>());
@@ -50,7 +51,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaterialCodeService, MaterialCodeService>();
         services.AddScoped<IMaterialTargetService, MaterialTargetService>();
         services.AddScoped<IAlternativeMaterialService, AlternativeMaterialService>();
-        services.AddScoped<IStoreService, StoreService>();
+        services.AddScoped<IStoreService>(p => p.GetRequiredService<StoreService>());
         services.AddScoped<IBankService, BankService>();
         services.AddScoped<IBranchService, BranchService>();
         services.AddScoped<IDepartmentService, DepartmentService>();
@@ -221,7 +222,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AccountImporter>();
         services.AddScoped<MaterialImporter>();
         services.AddScoped<BillImporter>();
+        services.AddScoped<StoreService>();
+        services.AddScoped<CostCenterService>();
         services.AddScoped<IImportService, ImportService>();
+        services.AddScoped<XmlExporter>();
+        services.AddScoped<XmlImportServices>();
+        services.AddScoped<XmlImporter>();
+        services.AddScoped<IXmlExchangeService, XmlExchangeService>();
         services.AddScoped<IDataExchangeService, DataExchangeService>();
         services.AddScoped<OfferScope>();
         services.AddScoped<OfferProposer>();

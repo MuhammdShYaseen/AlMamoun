@@ -3826,4 +3826,85 @@
   <data name="DataFieldRequired" xml:space="preserve">
     <value>حدد {0}.</value>
   </data>
+  <data name="ExchangeKind_BillType" xml:space="preserve">
+    <value>نمط فاتورة</value>
+  </data>
+  <data name="ExchangeKind_VoucherType" xml:space="preserve">
+    <value>نمط سند</value>
+  </data>
+  <data name="ExchangeKind_ChequeType" xml:space="preserve">
+    <value>نمط ورقة مالية</value>
+  </data>
+  <data name="ExchangeKind_Currency" xml:space="preserve">
+    <value>عملة</value>
+  </data>
+  <data name="ExchangeKind_Account" xml:space="preserve">
+    <value>حساب</value>
+  </data>
+  <data name="ExchangeKind_Customer" xml:space="preserve">
+    <value>زبون</value>
+  </data>
+  <data name="ExchangeKind_MaterialGroup" xml:space="preserve">
+    <value>مجموعة مواد</value>
+  </data>
+  <data name="ExchangeKind_Store" xml:space="preserve">
+    <value>مستودع</value>
+  </data>
+  <data name="ExchangeKind_CostCenter" xml:space="preserve">
+    <value>مركز كلفة</value>
+  </data>
+  <data name="ExchangeKind_Material" xml:space="preserve">
+    <value>مادة</value>
+  </data>
+  <data name="ExchangeKind_Bill" xml:space="preserve">
+    <value>فاتورة</value>
+  </data>
+  <data name="ExchangeKind_Cheque" xml:space="preserve">
+    <value>ورقة مالية</value>
+  </data>
+  <data name="ExchangeKind_Voucher" xml:space="preserve">
+    <value>سند</value>
+  </data>
+  <data name="ExchangeKind_JournalEntry" xml:space="preserve">
+    <value>قيد</value>
+  </data>
+  <data name="PermissionSubject_XmlExport" xml:space="preserve">
+    <value>تصدير إلى ملف XML</value>
+  </data>
+  <data name="PermissionSubject_XmlImport" xml:space="preserve">
+    <value>استيراد من ملف XML</value>
+  </data>
+  <data name="XmlFileInvalid" xml:space="preserve">
+    <value>الملف ليس ملف XML صالحاً لنقل البيانات.</value>
+  </data>
+  <data name="XmlAlreadyImported" xml:space="preserve">
+    <value>هذا آخر ملف استُورد، فلا يُستورد مرة ثانية.</value>
+  </data>
+  <data name="XmlUpdateOrRepeat" xml:space="preserve">
+    <value>اختر تعديل المستندات الموجودة أو تكرارها، لا الاثنين.</value>
+  </data>
+  <data name="XmlTypesMissing" xml:space="preserve">
+    <value>اختر الأنماط المقابلة لـ: {0}</value>
+  </data>
+  <data name="XmlReferenceMissing" xml:space="preserve">
+    <value>يستعمل بطاقة غير معروفة هنا: {0}</value>
+  </data>
+  <data name="XmlBaseCurrencyDiffers" xml:space="preserve">
+    <value>العملة الأساسية في الملف، {0}، ليست العملة الأساسية هنا.</value>
+  </data>
+  <data name="XmlIdExists" xml:space="preserve">
+    <value>موجود مسبقاً</value>
+  </data>
+  <data name="XmlNumberExists" xml:space="preserve">
+    <value>الرقم مستعمل لمستند آخر</value>
+  </data>
+  <data name="XmlRenumbered" xml:space="preserve">
+    <value>أُضيف برقم جديد</value>
+  </data>
+  <data name="XmlCompositeIgnored" xml:space="preserve">
+    <value>فروع البطاقة التجميعية أو التوزيعية ليست في الملف</value>
+  </data>
+  <data name="XmlChequeState" xml:space="preserve">
+    <value>أُضيفت غير مقبوضة: عملياتها ليست في الملف</value>
+  </data>
 </root>

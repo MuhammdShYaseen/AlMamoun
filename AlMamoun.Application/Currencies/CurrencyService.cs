@@ -23,17 +23,22 @@ public sealed class CurrencyService(
             .ToListAsync(ct);
 
     public Task<Guid> CreateAsync(CurrencyRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            await currencies.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
-            var currency = new Currency(request.Code ?? "", request.Name ?? "");
-            currency.Update(number: await currencies.Query().NextNumberAsync(c => c.Number, ct), rate: 1, date: DateTime.Today,
-                security: 1);
-            Apply(currency, request);
-            await cards.PlaceAsync(currency, ct);
-            await currencies.AddAsync(currency, ct);
-            return currency.Id;
-        }, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    /// <param name="id">معرّف السجل المستورد.</param>
+    internal async Task<Guid> AddAsync(CurrencyRequest request, CancellationToken ct, Guid? id = null)
+    {
+        await currencies.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
+        var currency = new Currency(request.Code ?? "", request.Name ?? "");
+        currency.KeepImportedId(id);
+        currency.Update(number: await currencies.Query().NextNumberAsync(c => c.Number, ct), rate: 1, date: DateTime.Today,
+            security: 1);
+        Apply(currency, request);
+        await cards.PlaceAsync(currency, ct);
+        await currencies.AddAsync(currency, ct);
+        return currency.Id;
+    }
 
     public Task UpdateAsync(Guid id, CurrencyRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

@@ -43,38 +43,49 @@ public sealed class CostCenterService(
     }
 
     public Task<Guid> CreateAsync(CostCenterRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
-            await costCenters.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
-            var center = new CostCenter(request.Code ?? "", request.Name ?? "");
-            center.Update(number: await costCenters.Query().NextNumberAsync(c => c.Number, ct), security: 1);
-            Apply(center, request);
-            if (request.ParentId is { } parentId)
-                await MoveAsync(center, parentId, ct);
-            await access.PlaceAsync(center, ct);
-            await costCenters.AddAsync(center, ct);
-            await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Add, ct);
-            await SetItemsAsync(center, request.Items, ct);
-            await customFields.SaveAsync(CustomFieldTarget.CostCenter, center.Id, request.CustomFields, isNew: true, ct);
-            return center.Id;
-        }, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    /// <param name="id">معرّف السجل المستورد.</param>
+    internal async Task<Guid> AddAsync(CostCenterRequest request, CancellationToken ct, Guid? id = null)
+    {
+        await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
+        await costCenters.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
+        var center = new CostCenter(request.Code ?? "", request.Name ?? "");
+        center.KeepImportedId(id);
+        center.Update(number: await costCenters.Query().NextNumberAsync(c => c.Number, ct), security: 1);
+        Apply(center, request);
+        if (request.ParentId is { } parentId)
+            await MoveAsync(center, parentId, ct);
+        await access.PlaceAsync(center, ct);
+        await costCenters.AddAsync(center, ct);
+        await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Add, ct);
+        await SetItemsAsync(center, request.Items, ct);
+        await customFields.SaveAsync(CustomFieldTarget.CostCenter, center.Id, request.CustomFields, isNew: true, ct);
+        return center.Id;
+    }
 
     public Task UpdateAsync(Guid id, CostCenterRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await costCenters.EnsureCodeIsFreeAsync(request.Code, id, ct);
-            var center = await costCenters.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, center, ct, request.Security ?? 0);
-            await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Modify, ct);
-            if (request.Type is { } type && type != center.Type)
-                center.EnsureCanChangeType(type, await costCenters.Query().AnyAsync(c => c.ParentId == id, ct)
-                    || await entries.Query().AnyAsync(e => e.Lines.Any(l => l.CostCenterId == id), ct));
-            Apply(center, request);
-            await SetItemsAsync(center, request.Items, ct);
-            await customFields.SaveAsync(CustomFieldTarget.CostCenter, id, request.CustomFields, isNew: false, ct);
+            await ModifyAsync(id, request, ct);
             return true;
         }, ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task ModifyAsync(Guid id, CostCenterRequest request, CancellationToken ct)
+    {
+        await costCenters.EnsureCodeIsFreeAsync(request.Code, id, ct);
+        var center = await costCenters.GetRequiredAsync(id, ct);
+        await EnsureAsync(PermissionOperation.Modify, center, ct, request.Security ?? 0);
+        await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Modify, ct);
+        if (request.Type is { } type && type != center.Type)
+            center.EnsureCanChangeType(type, await costCenters.Query().AnyAsync(c => c.ParentId == id, ct)
+                || await entries.Query().AnyAsync(e => e.Lines.Any(l => l.CostCenterId == id), ct));
+        Apply(center, request);
+        await SetItemsAsync(center, request.Items, ct);
+        await customFields.SaveAsync(CustomFieldTarget.CostCenter, id, request.CustomFields, isNew: false, ct);
+    }
 
     public Task MoveAsync(Guid id, Guid newParentId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

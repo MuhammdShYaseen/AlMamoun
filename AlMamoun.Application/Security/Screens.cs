@@ -51,6 +51,8 @@ internal static class Screens
         [PermissionSubject.ImportMaterials] = [Enter],
         [PermissionSubject.ImportBills] = [Enter],
         [PermissionSubject.DataExchange] = View,
+        [PermissionSubject.XmlExport] = [Enter],
+        [PermissionSubject.XmlImport] = [Enter],
         [PermissionSubject.Backups] = Full,
         [PermissionSubject.Maintenance] = [Browse, Modify, PermissionOperation.Delete],
         [PermissionSubject.ReviewMarks] = [Modify],

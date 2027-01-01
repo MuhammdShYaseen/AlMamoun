@@ -5,7 +5,7 @@ namespace AlMamoun.Application.Import;
 /// <summary>سطر بعد دراسته: ماذا سيُفعل به، وكيف.</summary>
 /// <param name="Run">الحفظ، ويعيد المعرّف. null لما لا يُحفظ.</param>
 /// <param name="IsListed">false لما يُضاف ضمناً، مثل مجموعة جديدة.</param>
-internal sealed record ImportStep(int Line, string Code, string Name, ImportAction Action, string Note, Func<Task<Guid>>? Run, bool IsListed = true)
+internal sealed record ImportStep(int Line, string Code, string Name, ImportAction Action, string Note, Func<Task<Guid>>? Run, bool IsListed = true, ExchangeKind Kind = default)
 {
     public static ImportStep Ignore(int line, string code, string name, string note) => new(line, code, name, ImportAction.Ignore, note, null);
     public static ImportStep Fail(int line, string code, string name, string note) => new(line, code, name, ImportAction.Failed, note, null);
@@ -18,17 +18,28 @@ public sealed class ImportRunner(IUnitOfWork unitOfWork)
     private const int MaxFailures = 50;
 
     /// <summary>سطر رفض البرنامج حفظه.</summary>
-    private sealed class LineException(int line, DomainException reason) : Exception(reason.Message, reason)
+    private sealed class LineException(ImportStep step, DomainException reason) : Exception(reason.Message, reason)
     {
-        public int Line { get; } = line;
+        public ImportStep Step { get; } = step;
+        public int Line => Step.Line;
         public DomainException Reason { get; } = reason;
     }
 
     /// <param name="study">يأخذ السطور التي فشلت سابقاً مع أسبابها، ويُستدعى من جديد بعد كل فشل. الكيانات التي يحمّلها لا تُستعمل عند الحفظ.</param>
     internal async Task<ImportReport> RunAsync(Func<IReadOnlyDictionary<int, string>, Task<List<ImportStep>>> study, bool preview, bool skipFailed, CancellationToken ct)
     {
+        var (steps, ids) = await RunStepsAsync(study, preview, skipFailed, (step, reason) => string.Format(Messages.ImportLineFailed, step.Line, reason), null, ct);
+        return ToReport(steps, ids);
+    }
+
+    /// <param name="describe">نص الخطأ: أي سطر أو سجل، وسببه.</param>
+    /// <param name="finish">ما يُكتب في العملية نفسها بعد كل الخطوات.</param>
+    internal async Task<(List<ImportStep> Steps, Dictionary<ImportStep, Guid> Ids)> RunStepsAsync(
+        Func<IReadOnlyDictionary<int, string>, Task<List<ImportStep>>> study, bool preview, bool skipFailed, Func<ImportStep, string, string> describe,
+        Func<Task>? finish, CancellationToken ct)
+    {
         if (preview)
-            return ToReport(await study(new Dictionary<int, string>()), []);
+            return (await study(new Dictionary<int, string>()), []);
         var failed = new Dictionary<int, string>();
         while (true)
             try
@@ -37,7 +48,7 @@ public sealed class ImportRunner(IUnitOfWork unitOfWork)
                 {
                     var steps = await study(failed);
                     if (!skipFailed && steps.Find(s => s.Action == ImportAction.Failed) is { } first)
-                        throw new DomainException("ImportLine", Messages.ImportLineFailed, first.Line, first.Note);
+                        throw new DomainException("ImportLine", "{0}", describe(first, first.Note));
                     var ids = new Dictionary<ImportStep, Guid>(ReferenceEqualityComparer.Instance);
                     foreach (var step in steps.Where(s => s.Run is not null))
                         try
@@ -47,9 +58,11 @@ public sealed class ImportRunner(IUnitOfWork unitOfWork)
                         }
                         catch (DomainException reason)
                         {
-                            throw new LineException(step.Line, reason);
+                            throw new LineException(step, reason);
                         }
-                    return ToReport(steps, ids);
+                    if (finish is not null)
+                        await finish();
+                    return (steps, ids);
                 }, ct);
             }
             catch (LineException e) when (skipFailed && failed.Count < MaxFailures && e.Line > 0 && !failed.ContainsKey(e.Line))
@@ -58,7 +71,7 @@ public sealed class ImportRunner(IUnitOfWork unitOfWork)
             }
             catch (LineException e)
             {
-                throw new DomainException(e.Reason.Code, Messages.ImportLineFailed, e.Line, e.Reason.Message);
+                throw new DomainException(e.Reason.Code, "{0}", describe(e.Step, e.Reason.Message));
             }
     }
 

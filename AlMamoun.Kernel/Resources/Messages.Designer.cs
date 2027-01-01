@@ -8379,5 +8379,167 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("DataFieldRequired", resourceCulture);
             }
         }
+
+        public static string ExchangeKind_BillType {
+            get {
+                return ResourceManager.GetString("ExchangeKind_BillType", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_VoucherType {
+            get {
+                return ResourceManager.GetString("ExchangeKind_VoucherType", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_ChequeType {
+            get {
+                return ResourceManager.GetString("ExchangeKind_ChequeType", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Currency {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Currency", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Account {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Account", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Customer {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Customer", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_MaterialGroup {
+            get {
+                return ResourceManager.GetString("ExchangeKind_MaterialGroup", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Store {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Store", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_CostCenter {
+            get {
+                return ResourceManager.GetString("ExchangeKind_CostCenter", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Material {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Material", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Bill {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Bill", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Cheque {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Cheque", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_Voucher {
+            get {
+                return ResourceManager.GetString("ExchangeKind_Voucher", resourceCulture);
+            }
+        }
+
+        public static string ExchangeKind_JournalEntry {
+            get {
+                return ResourceManager.GetString("ExchangeKind_JournalEntry", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_XmlExport {
+            get {
+                return ResourceManager.GetString("PermissionSubject_XmlExport", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_XmlImport {
+            get {
+                return ResourceManager.GetString("PermissionSubject_XmlImport", resourceCulture);
+            }
+        }
+
+        public static string XmlFileInvalid {
+            get {
+                return ResourceManager.GetString("XmlFileInvalid", resourceCulture);
+            }
+        }
+
+        public static string XmlAlreadyImported {
+            get {
+                return ResourceManager.GetString("XmlAlreadyImported", resourceCulture);
+            }
+        }
+
+        public static string XmlUpdateOrRepeat {
+            get {
+                return ResourceManager.GetString("XmlUpdateOrRepeat", resourceCulture);
+            }
+        }
+
+        public static string XmlTypesMissing {
+            get {
+                return ResourceManager.GetString("XmlTypesMissing", resourceCulture);
+            }
+        }
+
+        public static string XmlReferenceMissing {
+            get {
+                return ResourceManager.GetString("XmlReferenceMissing", resourceCulture);
+            }
+        }
+
+        public static string XmlBaseCurrencyDiffers {
+            get {
+                return ResourceManager.GetString("XmlBaseCurrencyDiffers", resourceCulture);
+            }
+        }
+
+        public static string XmlIdExists {
+            get {
+                return ResourceManager.GetString("XmlIdExists", resourceCulture);
+            }
+        }
+
+        public static string XmlNumberExists {
+            get {
+                return ResourceManager.GetString("XmlNumberExists", resourceCulture);
+            }
+        }
+
+        public static string XmlRenumbered {
+            get {
+                return ResourceManager.GetString("XmlRenumbered", resourceCulture);
+            }
+        }
+
+        public static string XmlCompositeIgnored {
+            get {
+                return ResourceManager.GetString("XmlCompositeIgnored", resourceCulture);
+            }
+        }
+
+        public static string XmlChequeState {
+            get {
+                return ResourceManager.GetString("XmlChequeState", resourceCulture);
+            }
+        }
     }
 }

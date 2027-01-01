@@ -111,21 +111,27 @@ public sealed class AccountService(
     public Task UpdateAsync(Guid id, AccountRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await accounts.EnsureCodeIsFreeAsync(request.Code, id, ct);
-            var account = await accounts.GetRequiredAsync(id, ct);
-            await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, account, ct, request.Security ?? 0);
-            await log.RecordAsync(UserLogOperation.Account, account, UserLogEvent.Modify, ct);
-            if (request.Type is { } type && type != account.Type)
-                account.EnsureCanChangeType(type, await HasMovementsAsync(id, ct)
-                    || await accounts.Query().AnyAsync(a => a.ParentId == id || a.FinalAccountId == id, ct));
-
-            var oldFinalId = account.FinalAccountId;
-            Apply(account, request);
-            await ClassifyAsync(account, request, ct);
-            await SetItemsAsync(account, request.Items, ct);
-            await RefreshChildrenCountAsync([id, oldFinalId, account.FinalAccountId], ct);
+            await ModifyAsync(id, request, ct);
             return true;
         }, ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task ModifyAsync(Guid id, AccountRequest request, CancellationToken ct)
+    {
+        await accounts.EnsureCodeIsFreeAsync(request.Code, id, ct);
+        var account = await accounts.GetRequiredAsync(id, ct);
+        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, account, ct, request.Security ?? 0);
+        await log.RecordAsync(UserLogOperation.Account, account, UserLogEvent.Modify, ct);
+        if (request.Type is { } type && type != account.Type)
+            account.EnsureCanChangeType(type, await HasMovementsAsync(id, ct)
+                || await accounts.Query().AnyAsync(a => a.ParentId == id || a.FinalAccountId == id, ct));
+
+        var oldFinalId = account.FinalAccountId;
+        Apply(account, request);
+        await ClassifyAsync(account, request, ct);
+        await SetItemsAsync(account, request.Items, ct);
+        await RefreshChildrenCountAsync([id, oldFinalId, account.FinalAccountId], ct);
+    }
 
     public Task MoveAsync(Guid id, Guid newParentId, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
@@ -172,7 +178,7 @@ public sealed class AccountService(
     }
 
     /// <summary>يضيف الحساب ضمن عملية قائمة. الصلاحية يفحصها من يستدعيه.</summary>
-    internal async Task<Guid> AddAsync(AccountRequest request, CancellationToken ct)
+    internal async Task<Guid> AddAsync(AccountRequest request, CancellationToken ct, Guid? id = null)
     {
         if (string.IsNullOrWhiteSpace(request.Code))
             request = request with { Code = await GetNextCodeAsync(request.ParentId, ct) };
@@ -180,6 +186,7 @@ public sealed class AccountService(
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, DateTime.Today, ct);
 
         var account = new Account(request.Code!, request.Name ?? "");
+        account.KeepImportedId(id);
         account.Update(number: await accounts.Query().NextNumberAsync(a => a.Number, ct),
             createdDate: DateTime.Today, checkDate: await options.GetDateAsync(OptionNames.PeriodStart, ct), currencyId: currencyId, currencyRate: rate, security: 1);
         Apply(account, request);

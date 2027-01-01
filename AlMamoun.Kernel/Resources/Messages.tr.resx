@@ -3826,4 +3826,85 @@
   <data name="DataFieldRequired" xml:space="preserve">
     <value>Lütfen {0} belirtin.</value>
   </data>
+  <data name="ExchangeKind_BillType" xml:space="preserve">
+    <value>Fatura türü</value>
+  </data>
+  <data name="ExchangeKind_VoucherType" xml:space="preserve">
+    <value>Fiş türü</value>
+  </data>
+  <data name="ExchangeKind_ChequeType" xml:space="preserve">
+    <value>Kıymetli evrak türü</value>
+  </data>
+  <data name="ExchangeKind_Currency" xml:space="preserve">
+    <value>Para birimi</value>
+  </data>
+  <data name="ExchangeKind_Account" xml:space="preserve">
+    <value>Hesap</value>
+  </data>
+  <data name="ExchangeKind_Customer" xml:space="preserve">
+    <value>Müşteri</value>
+  </data>
+  <data name="ExchangeKind_MaterialGroup" xml:space="preserve">
+    <value>Malzeme grubu</value>
+  </data>
+  <data name="ExchangeKind_Store" xml:space="preserve">
+    <value>Depo</value>
+  </data>
+  <data name="ExchangeKind_CostCenter" xml:space="preserve">
+    <value>Maliyet merkezi</value>
+  </data>
+  <data name="ExchangeKind_Material" xml:space="preserve">
+    <value>Malzeme</value>
+  </data>
+  <data name="ExchangeKind_Bill" xml:space="preserve">
+    <value>Fatura</value>
+  </data>
+  <data name="ExchangeKind_Cheque" xml:space="preserve">
+    <value>Kıymetli evrak</value>
+  </data>
+  <data name="ExchangeKind_Voucher" xml:space="preserve">
+    <value>Fiş</value>
+  </data>
+  <data name="ExchangeKind_JournalEntry" xml:space="preserve">
+    <value>Yevmiye kaydı</value>
+  </data>
+  <data name="PermissionSubject_XmlExport" xml:space="preserve">
+    <value>XML dosyasına aktarma</value>
+  </data>
+  <data name="PermissionSubject_XmlImport" xml:space="preserve">
+    <value>XML dosyasından içe aktarma</value>
+  </data>
+  <data name="XmlFileInvalid" xml:space="preserve">
+    <value>Dosya geçerli bir XML aktarım dosyası değil.</value>
+  </data>
+  <data name="XmlAlreadyImported" xml:space="preserve">
+    <value>Bu dosya en son içe aktarılan dosyadır, tekrar aktarılmaz.</value>
+  </data>
+  <data name="XmlUpdateOrRepeat" xml:space="preserve">
+    <value>Mevcut belgeleri güncellemeyi veya tekrarlamayı seçin, ikisini değil.</value>
+  </data>
+  <data name="XmlTypesMissing" xml:space="preserve">
+    <value>Şunlar için eşleşen türleri seçin: {0}</value>
+  </data>
+  <data name="XmlReferenceMissing" xml:space="preserve">
+    <value>Kullandığı bir kart burada bilinmiyor: {0}</value>
+  </data>
+  <data name="XmlBaseCurrencyDiffers" xml:space="preserve">
+    <value>Dosyanın ana para birimi {0}, buradaki ana para birimi değil.</value>
+  </data>
+  <data name="XmlIdExists" xml:space="preserve">
+    <value>Zaten var</value>
+  </data>
+  <data name="XmlNumberExists" xml:space="preserve">
+    <value>Numara başka bir belgede kullanılıyor</value>
+  </data>
+  <data name="XmlRenumbered" xml:space="preserve">
+    <value>Yeni numarayla eklendi</value>
+  </data>
+  <data name="XmlCompositeIgnored" xml:space="preserve">
+    <value>Dosya bileşik ve dağıtım kartlarının parçalarını içermez</value>
+  </data>
+  <data name="XmlChequeState" xml:space="preserve">
+    <value>Beklemede olarak eklendi: işlemleri dosyada yok</value>
+  </data>
 </root>

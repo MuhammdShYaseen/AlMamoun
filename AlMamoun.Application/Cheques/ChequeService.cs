@@ -88,77 +88,85 @@ public sealed class ChequeService(
     // ── العمليات ─────────────────────────────────────────────────────────────
 
     public Task<SaveResult> CreateAsync(ChequeRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            var type = await types.GetRequiredAsync(request.TypeId, ct);
-            await access.EnsureAsync(type, PermissionOperation.Enter, request.Security ?? 1, ct);
-            var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
 
-            var cheque = new Cheque(type, request.Direction, request.Value * rate, request.Date, rate);
-            cheque.Update(security: request.Security ?? 1, dueDate: request.DueDate, chequeNumber: request.ChequeNumber, issuerName: request.IssuerName,
-                notes: request.Notes, notes2: request.Notes, accountId: request.AccountId, currencyId: currencyId,
-                costCenter1Id: request.CostCenterId ?? type.CostCenterId, costCenter2Id: request.PortfolioCostCenterId ?? type.DefaultCostCenterId,
-                branchId: await branches.ResolveAsync(request.BranchId, Guid.Empty, ct), bankId: request.BankId ?? type.BankId,
-                number: await cheques.Query().Where(c => c.ChequeTypeId == type.Id).NumberOrNextAsync(request.Number, c => c.Number, ct));
-            SetFile(cheque, request.File);
-            await LinkBillAsync(cheque, request.BillId, ct);
-            await ChoosePortfolioAsync(cheque, type, request.PortfolioId, request.PortfolioAccountId, ct);
-            cheque.EnsureComplete(type);
-            await branches.EnsureCardsAllowedAsync(cheque.BranchId, [type], ct);
-            await mainCards.EnsureCostCentersAllowedAsync([cheque.CostCenter1Id, cheque.CostCenter2Id], ct);
-            var repeated = await FindRepeatedNumberAsync(cheque, ct);
-            await DescribeAsync(cheque, type, ct);
-            await cheques.AddAsync(cheque, ct);
-            await log.RecordAsync(cheque, UserLogEvent.Add, ct);
-            await distributions.SetAsync(cheque.Id, request.Distributions, DistributionFields, ct);
-            // حفظ ضمن الـ transaction نفسها، لأن توليد القيد يقرأ النسب من القاعدة
-            await unitOfWork.SaveChangesAsync(ct);
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    /// <param name="id">معرّف السجل المستورد.</param>
+    internal async Task<SaveResult> AddAsync(ChequeRequest request, CancellationToken ct, Guid? id = null)
+    {
+        var type = await types.GetRequiredAsync(request.TypeId, ct);
+        await access.EnsureAsync(type, PermissionOperation.Enter, request.Security ?? 1, ct);
+        var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
 
-            var result = type.GeneratesEntryOnIssue ? await IssueAsync(cheque, type, null, [], ct) : await SaveWithoutEntryAsync(cheque, type);
-            return result with { Warnings = [.. repeated, .. result.Warnings] };
-        }, ct);
+        var cheque = new Cheque(type, request.Direction, request.Value * rate, request.Date, rate);
+        cheque.KeepImportedId(id);
+        cheque.Update(security: request.Security ?? 1, dueDate: request.DueDate, chequeNumber: request.ChequeNumber, issuerName: request.IssuerName,
+            notes: request.Notes, notes2: request.Notes, accountId: request.AccountId, currencyId: currencyId,
+            costCenter1Id: request.CostCenterId ?? type.CostCenterId, costCenter2Id: request.PortfolioCostCenterId ?? type.DefaultCostCenterId,
+            branchId: await branches.ResolveAsync(request.BranchId, Guid.Empty, ct), bankId: request.BankId ?? type.BankId,
+            number: await cheques.Query().Where(c => c.ChequeTypeId == type.Id).NumberOrNextAsync(request.Number, c => c.Number, ct));
+        SetFile(cheque, request.File);
+        await LinkBillAsync(cheque, request.BillId, ct);
+        await ChoosePortfolioAsync(cheque, type, request.PortfolioId, request.PortfolioAccountId, ct);
+        cheque.EnsureComplete(type);
+        await branches.EnsureCardsAllowedAsync(cheque.BranchId, [type], ct);
+        await mainCards.EnsureCostCentersAllowedAsync([cheque.CostCenter1Id, cheque.CostCenter2Id], ct);
+        var repeated = await FindRepeatedNumberAsync(cheque, ct);
+        await DescribeAsync(cheque, type, ct);
+        await cheques.AddAsync(cheque, ct);
+        await log.RecordAsync(cheque, UserLogEvent.Add, ct);
+        await distributions.SetAsync(cheque.Id, request.Distributions, DistributionFields, ct);
+        // حفظ ضمن الـ transaction نفسها، لأن توليد القيد يقرأ النسب من القاعدة
+        await unitOfWork.SaveChangesAsync(ct);
+
+        var result = type.GeneratesEntryOnIssue ? await IssueAsync(cheque, type, null, [], ct) : await SaveWithoutEntryAsync(cheque, type);
+        return result with { Warnings = [.. repeated, .. result.Warnings] };
+    }
 
     public Task<SaveResult> UpdateAsync(Guid id, ChequeUpdateRequest r, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
+        unitOfWork.ExecuteAsync(() => ModifyAsync(id, r, ct), ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task<SaveResult> ModifyAsync(Guid id, ChequeUpdateRequest r, CancellationToken ct)
+    {
+        var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
+        await access.EnsureAsync(type, PermissionOperation.Modify, r.Security ?? 0, ct);
+        var changesEntry = r is not { Date: null, Value: null, CurrencyId: null, CurrencyRate: null, AccountId: null, PortfolioId: null, PortfolioAccountId: null,
+            CostCenterId: null, PortfolioCostCenterId: null, Distributions: null };
+        if (changesEntry)
+            cheque.EnsureNoOperations(Messages.ChequeFieldsLocked);
+
+        if (r.AccountId is { } accountId)
+            await accounts.GetRequiredAsync(accountId, ct);
+        if (r.BankId is { } bankId && bankId != Guid.Empty)
+            await banks.GetRequiredAsync(bankId, ct);
+        if (r.Value is not null || r.CurrencyId is not null || r.CurrencyRate is not null)
         {
-            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
-            await access.EnsureAsync(type, PermissionOperation.Modify, r.Security ?? 0, ct);
-            var changesEntry = r is not { Date: null, Value: null, CurrencyId: null, CurrencyRate: null, AccountId: null, PortfolioId: null, PortfolioAccountId: null,
-                CostCenterId: null, PortfolioCostCenterId: null, Distributions: null };
-            if (changesEntry)
-                cheque.EnsureNoOperations(Messages.ChequeFieldsLocked);
+            var own = cheque.Value / cheque.CurrencyRate;
+            var (currencyId, rate) = await currencies.ResolveAsync(r.CurrencyId ?? cheque.CurrencyId,
+                r.CurrencyRate ?? (r.CurrencyId is null || r.CurrencyId == cheque.CurrencyId ? cheque.CurrencyRate : null), r.Date ?? cheque.Date, ct);
+            cheque.ChangeValue((r.Value ?? own) * rate, rate);
+            cheque.Update(currencyId: currencyId);
+        }
+        cheque.Update(security: r.Security, date: r.Date, dueDate: r.DueDate, chequeNumber: r.ChequeNumber, issuerName: r.IssuerName, notes: r.Notes, notes2: r.Notes,
+            accountId: r.AccountId, costCenter1Id: r.CostCenterId, costCenter2Id: r.PortfolioCostCenterId, bankId: r.BankId);
+        SetFile(cheque, r.File);
+        await LinkBillAsync(cheque, r.BillId, ct);
+        await ChoosePortfolioAsync(cheque, type, r.PortfolioId, r.PortfolioAccountId, ct);
+        cheque.EnsureComplete(type);
+        await mainCards.EnsureCostCentersAllowedAsync([cheque.CostCenter1Id, cheque.CostCenter2Id], ct);
+        if (r.Notes is not null)
+            await DescribeAsync(cheque, type, ct);
+        await distributions.SetAsync(cheque.Id, r.Distributions, DistributionFields, ct);
+        cheque.RecordEdit(DateTime.Today);
+        var repeated = r.ChequeNumber is null ? [] : await FindRepeatedNumberAsync(cheque, ct);
 
-            if (r.AccountId is { } accountId)
-                await accounts.GetRequiredAsync(accountId, ct);
-            if (r.BankId is { } bankId && bankId != Guid.Empty)
-                await banks.GetRequiredAsync(bankId, ct);
-            if (r.Value is not null || r.CurrencyId is not null || r.CurrencyRate is not null)
-            {
-                var own = cheque.Value / cheque.CurrencyRate;
-                var (currencyId, rate) = await currencies.ResolveAsync(r.CurrencyId ?? cheque.CurrencyId,
-                    r.CurrencyRate ?? (r.CurrencyId is null || r.CurrencyId == cheque.CurrencyId ? cheque.CurrencyRate : null), r.Date ?? cheque.Date, ct);
-                cheque.ChangeValue((r.Value ?? own) * rate, rate);
-                cheque.Update(currencyId: currencyId);
-            }
-            cheque.Update(security: r.Security, date: r.Date, dueDate: r.DueDate, chequeNumber: r.ChequeNumber, issuerName: r.IssuerName, notes: r.Notes, notes2: r.Notes,
-                accountId: r.AccountId, costCenter1Id: r.CostCenterId, costCenter2Id: r.PortfolioCostCenterId, bankId: r.BankId);
-            SetFile(cheque, r.File);
-            await LinkBillAsync(cheque, r.BillId, ct);
-            await ChoosePortfolioAsync(cheque, type, r.PortfolioId, r.PortfolioAccountId, ct);
-            cheque.EnsureComplete(type);
-            await mainCards.EnsureCostCentersAllowedAsync([cheque.CostCenter1Id, cheque.CostCenter2Id], ct);
-            if (r.Notes is not null)
-                await DescribeAsync(cheque, type, ct);
-            await distributions.SetAsync(cheque.Id, r.Distributions, DistributionFields, ct);
-            cheque.RecordEdit(DateTime.Today);
-            var repeated = r.ChequeNumber is null ? [] : await FindRepeatedNumberAsync(cheque, ct);
-
-            // قيد الإصدار يتبع الورقة ما دامت بلا عمليات
-            var result = !cheque.HasOperations && (await ledger.GetByDocumentAsync(id, ct, JournalEntrySourceType.Cheque)).Count > 0
-                ? await ReissueAsync(cheque, type, ct)
-                : new SaveResult(cheque.Id, cheque.Number, []);
-            return result with { Warnings = [.. repeated, .. result.Warnings] };
-        }, ct);
+        // قيد الإصدار يتبع الورقة ما دامت بلا عمليات
+        var result = !cheque.HasOperations && (await ledger.GetByDocumentAsync(id, ct, JournalEntrySourceType.Cheque)).Count > 0
+            ? await ReissueAsync(cheque, type, ct)
+            : new SaveResult(cheque.Id, cheque.Number, []);
+        return result with { Warnings = [.. repeated, .. result.Warnings] };
+    }
 
     /// <summary>الورقة للتغيير: بصلاحيتها، وبلا علامة مراجعة لمن لا يحق له تعديل ما روجع.</summary>
     private async Task<(Cheque Cheque, ChequeType Type)> OpenAsync(Guid id, PermissionOperation operation, CancellationToken ct, string notes = "")

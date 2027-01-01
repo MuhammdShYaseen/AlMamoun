@@ -82,26 +82,33 @@ public sealed class JournalEntryService(
     }
 
     /// <summary>يضيف القيد ضمن عملية قائمة.</summary>
-    internal async Task<SaveResult> AddAsync(JournalEntryRequest request, CancellationToken ct)
+    internal async Task<SaveResult> AddAsync(JournalEntryRequest request, CancellationToken ct, Guid? id = null)
     {
         var branchId = await branches.ResolveAsync(request.BranchId, Guid.Empty, ct);
-        return await AddAsync(request, branchId, await ledger.NumberOrNextAsync(request.Number, branchId, ct), null, [], ct);
+        return await AddAsync(request, branchId, await ledger.NumberOrNextAsync(request.Number, branchId, ct), null, [], ct, id);
     }
 
     public Task<SaveResult> ReplaceAsync(Guid id, JournalEntryRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            var old = await GetManualAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, request, old.Security, ct);
-            await access.EnsureBranchAsync(old.BranchId, PermissionOperation.Modify, ct);
-            var branchId = await branches.ResolveAsync(request.BranchId, old.BranchId, ct);
-            var number = branchId == old.BranchId && (request.Number is null || request.Number == old.Number)
-                ? old.Number
-                : await ledger.NumberOrNextAsync(request.Number, branchId, ct);
-            var links = await debtLinks.TakeAsync([old], ct);
-            await ledger.DeleteAsync(old, ct);
-            return await AddAsync(request, branchId, number, old, links, ct);
-        }, ct);
+        unitOfWork.ExecuteAsync(() => ChangeAsync(id, request, null, ct), ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync. القيد الجديد يحل محل القديم.</summary>
+    /// <param name="newId">معرّف القيد الجديد إذا كان مستورداً.</param>
+    internal async Task<SaveResult> ChangeAsync(Guid id, JournalEntryRequest request, Guid? newId, CancellationToken ct)
+    {
+        var old = await GetManualAsync(id, ct);
+        await EnsureAsync(PermissionOperation.Modify, request, old.Security, ct);
+        await access.EnsureBranchAsync(old.BranchId, PermissionOperation.Modify, ct);
+        var branchId = await branches.ResolveAsync(request.BranchId, old.BranchId, ct);
+        var number = branchId == old.BranchId && (request.Number is null || request.Number == old.Number)
+            ? old.Number
+            : await ledger.NumberOrNextAsync(request.Number, branchId, ct);
+        var links = await debtLinks.TakeAsync([old], ct);
+        await ledger.DeleteAsync(old, ct);
+        // القديم يُحذف من القاعدة قبل أن يأخذ الجديد معرّفه
+        if (newId is not null)
+            await unitOfWork.SaveChangesAsync(ct);
+        return await AddAsync(request, branchId, number, old, links, ct, newId);
+    }
 
     public Task UpdateNotesAsync(Guid id, EntryNotesRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
@@ -181,10 +188,11 @@ public sealed class JournalEntryService(
 
     /// <param name="old">القيد المستبدَل: يؤخذ منه ما لم يُرسل من حقول الرأس.</param>
     private async Task<SaveResult> AddAsync(
-        JournalEntryRequest request, Guid branchId, int number, JournalEntry? old, IReadOnlyList<DebtLinks.Loose> links, CancellationToken ct)
+        JournalEntryRequest request, Guid branchId, int number, JournalEntry? old, IReadOnlyList<DebtLinks.Loose> links, CancellationToken ct, Guid? id = null)
     {
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
         var entry = new JournalEntry(request.Date);
+        entry.KeepImportedId(id);
         entry.Update(type: 1, number: number, notes: request.Notes ?? old?.Notes, currencyRate: rate, state: old?.State,
             security: request.Security ?? old?.Security ?? 1, number1: old?.Number1, number2: old?.Number2,
             branchId: branchId, currencyId: currencyId);

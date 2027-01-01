@@ -15,6 +15,13 @@ public abstract class Entity : IEquatable<Entity>
     /// <summary>للسجل المنقول من جدول قديم، حتى يبقى بمعرّفه.</summary>
     protected void UseId(Guid id) => Id = NotEmpty(id);
 
+    /// <summary>سجل مستورد من ملف آخر يبقى بمعرّفه هناك، فيُعرف عند استيراده ثانية. يُستدعى قبل حفظه أول مرة، وnull لا يغيّر شيئاً.</summary>
+    public void KeepImportedId(Guid? id)
+    {
+        if (id is { } given)
+            UseId(given);
+    }
+
     public bool Equals(Entity? other) =>
         other is not null && (ReferenceEquals(this, other) || (GetType() == other.GetType() && Id == other.Id));
 

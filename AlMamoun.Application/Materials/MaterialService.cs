@@ -95,13 +95,14 @@ public sealed class MaterialService(
         unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
 
     /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
-    internal async Task<Guid> AddAsync(MaterialRequest request, CancellationToken ct)
+    internal async Task<Guid> AddAsync(MaterialRequest request, CancellationToken ct, Guid? id = null)
     {
         await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Enter, request.Security ?? 1, ct);
         await materials.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, DateTime.Today, ct);
 
         var material = new Material(request.Code ?? "", request.Name ?? "");
+        material.KeepImportedId(id);
         await EnsureNameIsFreeAsync(material.Name, material.Id, ct);
         material.Update(number: await materials.Query().NextNumberAsync(m => m.Number, ct), security: 1, createDate: DateTime.Today);
         material.SetPricing(priceBasis: MaterialPriceBasis.Fixed, currencyId: currencyId, currencyRate: rate);

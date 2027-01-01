@@ -49,11 +49,12 @@ public sealed class VoucherService(
         unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
 
     /// <summary>يضيف السند ضمن عملية قائمة.</summary>
-    internal async Task<SaveResult> AddAsync(VoucherRequest request, CancellationToken ct)
+    internal async Task<SaveResult> AddAsync(VoucherRequest request, CancellationToken ct, Guid? id = null)
     {
         var type = await types.GetRequiredAsync(request.TypeId, ct);
         await access.EnsureAsync(type, PermissionOperation.Enter, request.Security ?? 1, ct);
         var voucher = new PaymentVoucher(type.Id);
+        voucher.KeepImportedId(id);
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
         await vouchers.AddAsync(voucher, ct);
@@ -63,22 +64,25 @@ public sealed class VoucherService(
     }
 
     public Task<SaveResult> UpdateAsync(Guid id, VoucherRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            var voucher = await GetEditableAsync(id, ct);
-            var type = await types.GetRequiredAsync(voucher.TypeId, ct);
-            await access.EnsureAsync(type, PermissionOperation.Modify, voucher, ct, request.Security ?? 0);
-            var branchId = await branches.ResolveAsync(request.BranchId, voucher.BranchId, ct);
-            // لكل فرع أرقامه
-            var isMoved = branchId != voucher.BranchId;
-            if (isMoved || (request.Number is { } number && number != voucher.Number))
-                voucher.Update(branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
-            await log.RecordAsync(voucher, UserLogEvent.Modify, ct);
-            await customFields.SaveAsync(CustomFieldTarget.Voucher, id, request.CustomFields, isNew: false, ct, type.Id);
-            var taken = await debtLinks.TakeAsync(await ledger.GetByDocumentAsync(id, ct), ct);
-            var oldNumber = await ledger.DeleteByDocumentAsync(id, ct);
-            return await SaveAsync(voucher, type, request, isMoved ? null : oldNumber, taken, ct);
-        }, ct);
+        unitOfWork.ExecuteAsync(() => ModifyAsync(id, request, ct), ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task<SaveResult> ModifyAsync(Guid id, VoucherRequest request, CancellationToken ct)
+    {
+        var voucher = await GetEditableAsync(id, ct);
+        var type = await types.GetRequiredAsync(voucher.TypeId, ct);
+        await access.EnsureAsync(type, PermissionOperation.Modify, voucher, ct, request.Security ?? 0);
+        var branchId = await branches.ResolveAsync(request.BranchId, voucher.BranchId, ct);
+        // لكل فرع أرقامه
+        var isMoved = branchId != voucher.BranchId;
+        if (isMoved || (request.Number is { } number && number != voucher.Number))
+            voucher.Update(branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
+        await log.RecordAsync(voucher, UserLogEvent.Modify, ct);
+        await customFields.SaveAsync(CustomFieldTarget.Voucher, id, request.CustomFields, isNew: false, ct, type.Id);
+        var taken = await debtLinks.TakeAsync(await ledger.GetByDocumentAsync(id, ct), ct);
+        var oldNumber = await ledger.DeleteByDocumentAsync(id, ct);
+        return await SaveAsync(voucher, type, request, isMoved ? null : oldNumber, taken, ct);
+    }
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
