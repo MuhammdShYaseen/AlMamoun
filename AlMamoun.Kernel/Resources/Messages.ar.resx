@@ -3907,4 +3907,52 @@
   <data name="XmlChequeState" xml:space="preserve">
     <value>أُضيفت غير مقبوضة: عملياتها ليست في الملف</value>
   </data>
+  <data name="Entity_LabelPaper" xml:space="preserve">
+    <value>ورق لصاقات</value>
+  </data>
+  <data name="Entity_LabelDesign" xml:space="preserve">
+    <value>تصميم لصاقة</value>
+  </data>
+  <data name="Entity_PrintStyle" xml:space="preserve">
+    <value>إعدادات الصفحة</value>
+  </data>
+  <data name="Entity_BillLayout" xml:space="preserve">
+    <value>تنسيق طباعة الفاتورة</value>
+  </data>
+  <data name="Entity_BillPrintOption" xml:space="preserve">
+    <value>خيار طباعة الفاتورة</value>
+  </data>
+  <data name="PermissionSubject_LabelDesigns" xml:space="preserve">
+    <value>تصاميم اللصاقات وورقها</value>
+  </data>
+  <data name="PermissionSubject_LabelPrinting" xml:space="preserve">
+    <value>طباعة اللصاقات</value>
+  </data>
+  <data name="PermissionSubject_PrintStyles" xml:space="preserve">
+    <value>إدارة إعدادات الصفحة</value>
+  </data>
+  <data name="PermissionSubject_BillLayouts" xml:space="preserve">
+    <value>تنسيقات طباعة الفواتير</value>
+  </data>
+  <data name="PrintNameUsed" xml:space="preserve">
+    <value>الاسم «{0}» مستعمل.</value>
+  </data>
+  <data name="LabelPaperInvalid" xml:space="preserve">
+    <value>الورق «{0}»: قياس الورقة واللصاقة وعدد اللصاقات أكبر من الصفر، والهوامش والخطوات ليست سالبة.</value>
+  </data>
+  <data name="LabelCountMissing" xml:space="preserve">
+    <value>اكتب عدد اللصاقات لكل بطاقة.</value>
+  </data>
+  <data name="LabelStockMissing" xml:space="preserve">
+    <value>اختر واحداً على الأقل: المواد الموجودة أو الفارغة أو السالبة.</value>
+  </data>
+  <data name="LabelBillMissing" xml:space="preserve">
+    <value>اختر نمط الفاتورة ورقمها.</value>
+  </data>
+  <data name="LabelsEmpty" xml:space="preserve">
+    <value>لا شيء يُطبع بهذه الخيارات.</value>
+  </data>
+  <data name="LabelsAllFractions" xml:space="preserve">
+    <value>كميات الأقلام كلها أقل من الوحدة المختارة.</value>
+  </data>
 </root>

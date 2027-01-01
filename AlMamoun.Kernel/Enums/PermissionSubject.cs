@@ -86,5 +86,11 @@ public enum PermissionSubject
     DataExchange = 0x7A000032,
     /// <summary>نقل البيانات بين الملفات بـ XML.</summary>
     XmlExport = 0x7A000033,
-    XmlImport = 0x7A000034
+    XmlImport = 0x7A000034,
+    /// <summary>ورق اللصاقات وتصاميمها.</summary>
+    LabelDesigns = 0x7A000035,
+    LabelPrinting = 0x7A000036,
+    /// <summary>إعدادات الصفحة عند المستخدمين الآخرين. إعداداته هو لا تحتاجها.</summary>
+    PrintStyles = 0x7A000037,
+    BillLayouts = 0x7A000038
 }

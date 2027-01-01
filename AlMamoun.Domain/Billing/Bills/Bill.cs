@@ -133,6 +133,9 @@ public class Bill : AggregateRoot, IBranchDocument
     /// </summary>
     public decimal NetTotal => Total - TotalDiscount + TotalExtra + Vat;
 
+    /// <summary>الطباعة لا تغيّر الفاتورة، فتُقبل بعد الترحيل. المصدر: prcSetBillPrinted.</summary>
+    public void MarkPrinted() => IsPrinted = true;
+
     public void ChangeDate(DateTime date)
     {
         EnsureNotPosted();

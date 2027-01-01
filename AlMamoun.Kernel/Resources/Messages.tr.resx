@@ -3907,4 +3907,52 @@
   <data name="XmlChequeState" xml:space="preserve">
     <value>Beklemede olarak eklendi: işlemleri dosyada yok</value>
   </data>
+  <data name="Entity_LabelPaper" xml:space="preserve">
+    <value>Etiket kâğıdı</value>
+  </data>
+  <data name="Entity_LabelDesign" xml:space="preserve">
+    <value>Etiket tasarımı</value>
+  </data>
+  <data name="Entity_PrintStyle" xml:space="preserve">
+    <value>Sayfa yapısı</value>
+  </data>
+  <data name="Entity_BillLayout" xml:space="preserve">
+    <value>Fatura düzeni</value>
+  </data>
+  <data name="Entity_BillPrintOption" xml:space="preserve">
+    <value>Fatura yazdırma seçeneği</value>
+  </data>
+  <data name="PermissionSubject_LabelDesigns" xml:space="preserve">
+    <value>Etiket tasarımları ve kâğıtları</value>
+  </data>
+  <data name="PermissionSubject_LabelPrinting" xml:space="preserve">
+    <value>Etiket yazdırma</value>
+  </data>
+  <data name="PermissionSubject_PrintStyles" xml:space="preserve">
+    <value>Sayfa yapısı yönetimi</value>
+  </data>
+  <data name="PermissionSubject_BillLayouts" xml:space="preserve">
+    <value>Fatura düzenleri</value>
+  </data>
+  <data name="PrintNameUsed" xml:space="preserve">
+    <value>'{0}' adı zaten kullanılıyor.</value>
+  </data>
+  <data name="LabelPaperInvalid" xml:space="preserve">
+    <value>Kâğıt '{0}': sayfa, etiket ve adetler sıfırdan büyük olmalı, kenar boşlukları ve adımlar negatif olamaz.</value>
+  </data>
+  <data name="LabelCountMissing" xml:space="preserve">
+    <value>Her kart için etiket sayısını girin.</value>
+  </data>
+  <data name="LabelStockMissing" xml:space="preserve">
+    <value>En az birini seçin: stokta olan, olmayan veya negatif malzemeler.</value>
+  </data>
+  <data name="LabelBillMissing" xml:space="preserve">
+    <value>Fatura türünü ve numarasını seçin.</value>
+  </data>
+  <data name="LabelsEmpty" xml:space="preserve">
+    <value>Bu seçimlere uyan yazdırılacak bir şey yok.</value>
+  </data>
+  <data name="LabelsAllFractions" xml:space="preserve">
+    <value>Tüm satır miktarları seçilen birimden küçük.</value>
+  </data>
 </root>

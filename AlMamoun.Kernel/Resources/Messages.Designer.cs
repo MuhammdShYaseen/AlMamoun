@@ -8541,5 +8541,101 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("XmlChequeState", resourceCulture);
             }
         }
+
+        public static string Entity_LabelPaper {
+            get {
+                return ResourceManager.GetString("Entity_LabelPaper", resourceCulture);
+            }
+        }
+
+        public static string Entity_LabelDesign {
+            get {
+                return ResourceManager.GetString("Entity_LabelDesign", resourceCulture);
+            }
+        }
+
+        public static string Entity_PrintStyle {
+            get {
+                return ResourceManager.GetString("Entity_PrintStyle", resourceCulture);
+            }
+        }
+
+        public static string Entity_BillLayout {
+            get {
+                return ResourceManager.GetString("Entity_BillLayout", resourceCulture);
+            }
+        }
+
+        public static string Entity_BillPrintOption {
+            get {
+                return ResourceManager.GetString("Entity_BillPrintOption", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_LabelDesigns {
+            get {
+                return ResourceManager.GetString("PermissionSubject_LabelDesigns", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_LabelPrinting {
+            get {
+                return ResourceManager.GetString("PermissionSubject_LabelPrinting", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_PrintStyles {
+            get {
+                return ResourceManager.GetString("PermissionSubject_PrintStyles", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_BillLayouts {
+            get {
+                return ResourceManager.GetString("PermissionSubject_BillLayouts", resourceCulture);
+            }
+        }
+
+        public static string PrintNameUsed {
+            get {
+                return ResourceManager.GetString("PrintNameUsed", resourceCulture);
+            }
+        }
+
+        public static string LabelPaperInvalid {
+            get {
+                return ResourceManager.GetString("LabelPaperInvalid", resourceCulture);
+            }
+        }
+
+        public static string LabelCountMissing {
+            get {
+                return ResourceManager.GetString("LabelCountMissing", resourceCulture);
+            }
+        }
+
+        public static string LabelStockMissing {
+            get {
+                return ResourceManager.GetString("LabelStockMissing", resourceCulture);
+            }
+        }
+
+        public static string LabelBillMissing {
+            get {
+                return ResourceManager.GetString("LabelBillMissing", resourceCulture);
+            }
+        }
+
+        public static string LabelsEmpty {
+            get {
+                return ResourceManager.GetString("LabelsEmpty", resourceCulture);
+            }
+        }
+
+        public static string LabelsAllFractions {
+            get {
+                return ResourceManager.GetString("LabelsAllFractions", resourceCulture);
+            }
+        }
     }
 }

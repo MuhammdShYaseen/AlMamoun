@@ -12,6 +12,7 @@ using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.Stores;
 using AlMamoun.Domain.Settings.CustomFields;
 using AlMamoun.Domain.Settings.Customization;
+using AlMamoun.Domain.Printing;
 
 namespace AlMamoun.Application.Bills;
 
@@ -25,6 +26,7 @@ public sealed class BillTypeService(
     IRepository<BillTypeCustomField> billTypeFields,
     IRepository<BillTypeReportOrder> reportOrders,
     IRepository<SalesReturnTypeLink> returnLinks,
+    IRepository<BillPrintOption> printOptions,
     IRepository<Account> accounts,
     IRepository<Store> stores,
     IRepository<CostCenter> costCenters,
@@ -125,6 +127,7 @@ public sealed class BillTypeService(
         [
             typeof(BillTypeSalesTax), typeof(BillTypeMaturityAlert), typeof(MaterialAccounts), typeof(UserDiscountLimit),
             typeof(CustomFieldSelection), typeof(BillTypeCustomField), typeof(BillTypeReportOrder), typeof(SalesReturnTypeLink),
+            typeof(BillPrintOption),
             .. ignored
         ]));
 
@@ -139,6 +142,7 @@ public sealed class BillTypeService(
         discountLimits.RemoveRange(await discountLimits.Query().Where(l => l.BillTypeId == id).ToListAsync(ct));
         billTypeFields.RemoveRange(await billTypeFields.Query().Where(f => f.BillTypeId == id).ToListAsync(ct));
         returnLinks.RemoveRange(await returnLinks.Query().Where(l => l.SalesTypeId == id || l.ReturnTypeId == id).ToListAsync(ct));
+        printOptions.RemoveRange(await printOptions.Query().Where(o => o.BillTypeId == id).ToListAsync(ct));
         await customFields.DeleteSelectionsAsync(id, ct);
         await billTerms.RemoveAsync(PaymentTermOwner.BillType, id, ct);
         await RemoveFromReportOrdersAsync(id, ct);

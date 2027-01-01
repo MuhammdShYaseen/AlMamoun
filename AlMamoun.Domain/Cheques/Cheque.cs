@@ -78,6 +78,8 @@ public class Cheque : AggregateRoot, IBranchDocument
         BankId = bankId ?? BankId;
     }
 
+    public void MarkPrinted() => IsPrinted = true;
+
     private readonly List<ChequeCollection> _collections = [];
     private readonly List<ChequeHistoryEntry> _history = [];
 

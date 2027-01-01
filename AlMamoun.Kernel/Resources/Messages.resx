@@ -3907,4 +3907,52 @@
   <data name="XmlChequeState" xml:space="preserve">
     <value>Added as pending: its operations are not in the file</value>
   </data>
+  <data name="Entity_LabelPaper" xml:space="preserve">
+    <value>Label paper</value>
+  </data>
+  <data name="Entity_LabelDesign" xml:space="preserve">
+    <value>Label design</value>
+  </data>
+  <data name="Entity_PrintStyle" xml:space="preserve">
+    <value>Page setup</value>
+  </data>
+  <data name="Entity_BillLayout" xml:space="preserve">
+    <value>Bill layout</value>
+  </data>
+  <data name="Entity_BillPrintOption" xml:space="preserve">
+    <value>Bill print option</value>
+  </data>
+  <data name="PermissionSubject_LabelDesigns" xml:space="preserve">
+    <value>Label designs and papers</value>
+  </data>
+  <data name="PermissionSubject_LabelPrinting" xml:space="preserve">
+    <value>Label printing</value>
+  </data>
+  <data name="PermissionSubject_PrintStyles" xml:space="preserve">
+    <value>Page setup management</value>
+  </data>
+  <data name="PermissionSubject_BillLayouts" xml:space="preserve">
+    <value>Bill layouts</value>
+  </data>
+  <data name="PrintNameUsed" xml:space="preserve">
+    <value>The name '{0}' is already used.</value>
+  </data>
+  <data name="LabelPaperInvalid" xml:space="preserve">
+    <value>Paper '{0}': the sheet, the label and the counts must be larger than zero, and the margins and steps cannot be negative.</value>
+  </data>
+  <data name="LabelCountMissing" xml:space="preserve">
+    <value>Enter how many labels to print for each card.</value>
+  </data>
+  <data name="LabelStockMissing" xml:space="preserve">
+    <value>Choose at least one: in stock, out of stock or negative materials.</value>
+  </data>
+  <data name="LabelBillMissing" xml:space="preserve">
+    <value>Choose the bill type and number.</value>
+  </data>
+  <data name="LabelsEmpty" xml:space="preserve">
+    <value>Nothing to print matches these choices.</value>
+  </data>
+  <data name="LabelsAllFractions" xml:space="preserve">
+    <value>The quantities of all lines are smaller than the chosen unit.</value>
+  </data>
 </root>
