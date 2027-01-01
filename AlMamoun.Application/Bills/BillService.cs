@@ -13,6 +13,7 @@ using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.DTOs.Security;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Billing.BillTypes;
+using AlMamoun.Domain.Billing.Discounts;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.FixedAssets.Assets;
@@ -62,6 +63,7 @@ public sealed class BillService(
     BranchAccess branches,
     DocumentLock documentLock,
     DocumentAccess access,
+    SellerAccess seller,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillService
 {
@@ -522,26 +524,31 @@ public sealed class BillService(
 
     // ── ما لا يحق للمستخدم تغييره من الأسعار ─────────────────────────────────
 
-    /// <summary>من لا يحق له تغيير السعر يُقبل منه السعر المقترح، وسعر القلم قبل التعديل.</summary>
-    /// <param name="Known">أسعار الأقلام قبل التعديل.</param>
-    internal sealed record PriceGuard(IReadOnlyList<(Guid MaterialId, MaterialUnit Unit, decimal Price)> Known);
+    /// <summary>ما يقيّد أسعار المستخدم وحسومه. من لا يحق له تغيير السعر يُقبل منه السعر المقترح، وسعر القلم قبل التعديل.</summary>
+    /// <param name="Known">أسعار الأقلام قبل التعديل. null لمن يحق له تغيير السعر.</param>
+    /// <param name="Limits">سقف حسمه وأدنى سعر يبيع به، أو null.</param>
+    internal sealed record PriceGuard(IReadOnlyList<(Guid MaterialId, MaterialUnit Unit, decimal Price)>? Known, SellerLimits? Limits);
+
+    private static PriceGuard? GuardOf(IReadOnlyList<(Guid MaterialId, MaterialUnit Unit, decimal Price)>? known, SellerLimits? limits) =>
+        known is null && limits is null ? null : new PriceGuard(known, limits);
 
     /// <param name="Keep">يعيد إلى الطلب المبالغ التي لا يراها المستخدم، وإلا حُفظت أصفاراً كما ظهرت له.</param>
     internal sealed record ChangeRules(Func<BillRequest, BillRequest> Keep, PriceGuard? Prices);
 
     internal async Task<ChangeRules> RulesForNewAsync(BillType type, int? security, CancellationToken ct) =>
-        new(r => r, await access.CanAsync(type, PermissionOperation.ChangePrice, security ?? 1, ct) ? null : new PriceGuard([]));
+        new(r => r, GuardOf(await access.CanAsync(type, PermissionOperation.ChangePrice, security ?? 1, ct) ? null : [], await seller.LoadAsync(type, ct)));
 
     /// <summary>يفحص صلاحية التعديل، ويقرأ من الفاتورة ما يلزم قبل تفريغها.</summary>
     /// <param name="newSecurity">السرية المطلوبة: لا يرفعها فوق درجته.</param>
     internal async Task<ChangeRules> RulesForChangeAsync(Bill bill, BillType type, int? newSecurity, CancellationToken ct)
     {
         await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill, ct, newSecurity ?? 0);
-        var prices = await access.CanAsync(type, PermissionOperation.ChangePrice, bill.Security, ct)
+        List<(Guid, MaterialUnit, decimal)>? known = await access.CanAsync(type, PermissionOperation.ChangePrice, bill.Security, ct)
             ? null
-            : new PriceGuard([.. bill.Items.Select(i => (i.MaterialId, i.Unit, i.Price))]);
+            : [.. bill.Items.Select(i => (i.MaterialId, i.Unit, i.Price))];
         if (await access.CanAsync(type, PermissionOperation.ReadPrice, bill.Security, ct))
-            return new ChangeRules(r => r, prices);
+            return new ChangeRules(r => r, GuardOf(known, await seller.LoadAsync(type, ct)));
+        // من لا يرى المبالغ تبقى كما كانت، فلا يُحاسب على ما أدخله غيره
 
         var materials = await stock.LoadMaterialsAsync(bill, ct);
         var costs = BillLetterCosts.SharesOf(await letterCosts.LoadAsync(bill.Id, ct), bill, m => materials[m], strict: false);
@@ -575,7 +582,7 @@ public sealed class BillService(
                     };
                 })]
             };
-        }, prices);
+        }, GuardOf(known, null));
     }
 
     // ── أدوات ────────────────────────────────────────────────────────────────
@@ -615,6 +622,7 @@ public sealed class BillService(
         var materials = await stock.LoadMaterialsAsync(request.Items.Select(i => i.MaterialId), ct);
         var usedOffers = await offers.LoadRequestedAsync(request, ct);
         await branches.EnsureCardsAllowedAsync(bill.BranchId, [type, .. loadedStores, .. materials.Values, .. usedOffers.Values], ct);
+        var itemsNet = 0m;
         foreach (var line in request.Items)
         {
             var material = materials[line.MaterialId];
@@ -627,10 +635,20 @@ public sealed class BillService(
             var vatRatio = type.VatSystem == VatSystem.None ? 0 : line.VatRatio ?? material.Vat;
             var withVat = type.VatSystem == VatSystem.Included ? 1 + vatRatio / 100 : 1;
             var price = await PriceOfAsync(type, customer, material, line, factor, rate, priceSource, ct) / withVat;
-            if (prices is not null && line.Price is not null
-                && !prices.Known.Any(k => k.MaterialId == material.Id && k.Unit == line.Unit && Math.Abs(k.Price - price) < PriceTolerance)
+            if (prices?.Known is { } known && line.Price is not null
+                && !known.Any(k => k.MaterialId == material.Id && k.Unit == line.Unit && Math.Abs(k.Price - price) < PriceTolerance)
                 && !(await SuggestPriceAsync(type, customer, material, line, factor, priceSource, ct) / withVat is { } suggested && Math.Abs(suggested - price) < PriceTolerance))
                 throw CardAccess.Denied(type.PermissionSubject, PermissionOperation.ChangePrice, LocalName.Of(type.Name, type.LatinName));
+            if (prices?.Limits is { } limits && line.SpecialOfferLineId is null)
+            {
+                // ما يعطيه العرض أو العقد ليس حسماً من المستخدم
+                var (value, discount) = (price * withVat * line.Quantity, (line.Discount - line.ContractDiscount) * rate);
+                limits.EnsureDiscount(value, discount);
+                if (limits.HasPriceFloor)
+                    limits.EnsurePrice(material, limits.MinPrice == EntryPriceSource.Cost ? price : price * withVat,
+                        await SellingPriceAsync(type, customer, material, line, limits.MinPrice, ct));
+            }
+            itemsNet += price * withVat * line.Quantity - line.Discount * rate;
             var item = bill.AddItem(new BillItem(material.Id, quantity: line.Quantity * factor, bonusQuantity: line.BonusQuantity * factor,
                 unit: line.Unit, quantity2: QuantityIn(MaterialUnit.Second, line.Quantity2), quantity3: QuantityIn(MaterialUnit.Third, line.Quantity3),
                 price: price, discount: line.Discount * rate, extra: line.Extra * rate, vatRatio: vatRatio,
@@ -647,6 +665,8 @@ public sealed class BillService(
         foreach (var a in request.Adjustments)
             bill.AddAdjustment(new BillAdjustment(a.AccountId, a.Discount * rate, a.Extra * rate, rate, a.Notes,
                 currencyId: currencyId, costCenterId: bill.CostCenterId, contraAccountId: a.ContraAccountId));
+
+        prices?.Limits?.EnsureDiscount(itemsNet, request.Adjustments.Sum(a => a.Discount) * rate);
 
         type.EnsureAccepts(bill);
         await letterCosts.AddToAsync(bill, id => materials[id], ct);
@@ -673,9 +693,16 @@ public sealed class BillService(
     private async Task<decimal?> SuggestPriceAsync(
         BillType type, Customer? customer, Material material, BillItemRequest line, decimal factor, EntryPriceSource? source, CancellationToken ct)
     {
-        var components = material.CalculatePriceFromComponents ? await parts.GetComponentsAsync(material.Id, ct) : [];
-        return type.SuggestPrice(customer, t => MaterialParts.SellingPrice(material, components, t, line.Unit), source ?? EntryPriceSource.None)
+        return await SellingPriceAsync(type, customer, material, line, source ?? EntryPriceSource.None, ct)
             ?? (type.IsPaired || source is not null ? material.AveragePrice * factor : null);
+    }
+
+    /// <returns>null إذا لم يكن لهذا المصدر سعر، مثل سعر بطاقة الزبون في فاتورة بلا زبون.</returns>
+    private async Task<decimal?> SellingPriceAsync(
+        BillType type, Customer? customer, Material material, BillItemRequest line, EntryPriceSource source, CancellationToken ct)
+    {
+        var components = material.CalculatePriceFromComponents ? await parts.GetComponentsAsync(material.Id, ct) : [];
+        return type.SuggestPrice(customer, t => MaterialParts.SellingPrice(material, components, t, line.Unit), source);
     }
 
     private async Task<IReadOnlyList<DomainWarning>> RegenerateEntryAsync(Bill bill, BillType type, CancellationToken ct)
@@ -693,7 +720,7 @@ public sealed class BillService(
 
         var objectIds = materials.Values.SelectMany(m => new[] { m.Id, m.GroupId }).Append(bill.UserId).Distinct().ToList();
         var special = (await materialAccounts.Query()
-                .Where(a => a.BillTypeId == type.Id && objectIds.Contains(a.ObjectId)).ToListAsync(ct))
+                .Where(a => a.Type != MaterialAccountsOwner.Computed && a.BillTypeId == type.Id && objectIds.Contains(a.ObjectId)).ToListAsync(ct))
             .DistinctBy(a => a.ObjectId).ToDictionary(a => a.ObjectId);
 
         var assetMaterials = materials.Values.Where(m => m.Type == MaterialType.Asset).Select(m => m.Id).ToList();

@@ -43,8 +43,12 @@ public sealed class AccountReconciliationService(
         return await ToResponsesAsync(await query.ToListAsync(ct), filter.CurrencyId, ct);
     }
 
-    public async Task<ReconciliationResponse> GetAsync(Guid id, CancellationToken ct = default) =>
-        (await ToResponsesAsync([await reconciliations.GetRequiredAsync(id, ct)], null, ct))[0];
+    public async Task<ReconciliationResponse> GetAsync(Guid id, CancellationToken ct = default)
+    {
+        var found = await reconciliations.GetRequiredAsync(id, ct);
+        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Browse, await accounts.GetRequiredAsync(found.AccountId, ct), ct);
+        return (await ToResponsesAsync([found], null, ct))[0];
+    }
 
     // المصدر: repMatchAcc
     public async Task<IReadOnlyList<ReconciliationStatusRow>> GetStatusAsync(ReconciliationStatusFilter filter, CancellationToken ct = default)

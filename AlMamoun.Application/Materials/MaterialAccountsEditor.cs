@@ -5,7 +5,7 @@ using AlMamoun.Domain.Inventory.Materials;
 
 namespace AlMamoun.Application.Materials;
 
-/// <summary>حسابات المواد والمجموعات الخاصة بكل نمط فاتورة.</summary>
+/// <summary>حسابات المواد والمجموعات والمستخدمين الخاصة بكل نمط فاتورة.</summary>
 public sealed class MaterialAccountsEditor(
     IRepository<MaterialAccounts> rows, IRepository<BillType> billTypes, IRepository<Account> accounts)
 {
@@ -13,7 +13,7 @@ public sealed class MaterialAccountsEditor(
         await (
             from a in rows.Query().AsNoTracking()
             join t in billTypes.Query() on a.BillTypeId equals t.Id
-            where a.ObjectId == ownerId
+            where a.ObjectId == ownerId && a.Type != MaterialAccountsOwner.Computed
             orderby t.SortNumber
             select new BillTypeAccounts
             {
@@ -39,7 +39,7 @@ public sealed class MaterialAccountsEditor(
             r.BonusAccountId, r.BonusContraAccountId, r.CashAccountId
         }), ct);
 
-        var current = await rows.Query().Where(a => a.ObjectId == ownerId).ToListAsync(ct);
+        var current = await rows.Query().Where(a => a.ObjectId == ownerId && a.Type != MaterialAccountsOwner.Computed).ToListAsync(ct);
         rows.RemoveRange(current.Where(a => requested.All(r => r.BillTypeId != a.BillTypeId)));
         foreach (var r in requested)
         {

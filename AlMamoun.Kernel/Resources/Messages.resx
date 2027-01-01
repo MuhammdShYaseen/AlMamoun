@@ -2788,4 +2788,55 @@
   <data name="CardPermissionsUser" xml:space="preserve">
     <value>Cards are assigned to users whose number is 1 to {1}, not to roles: {0}.</value>
   </data>
+  <data name="DiscountOverLimit" xml:space="preserve">
+    <value>The discount is above the highest allowed to you: {0}%.</value>
+  </data>
+  <data name="PriceUnderLimit" xml:space="preserve">
+    <value>The price of {0} is below the lowest allowed to you: {1}.</value>
+  </data>
+  <data name="MaxDiscountRange" xml:space="preserve">
+    <value>The highest discount is a percentage from 0 to 100.</value>
+  </data>
+  <data name="MinPriceKind" xml:space="preserve">
+    <value>This price cannot be the lowest price: {0}.</value>
+  </data>
+  <data name="RoleLimitsGeneralOnly" xml:space="preserve">
+    <value>A role has general limits only. Limits and accounts for each bill type are set for the user: {0}.</value>
+  </data>
+  <data name="EntryPriceSource_None" xml:space="preserve">
+    <value>No price</value>
+  </data>
+  <data name="EntryPriceSource_Cost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="EntryPriceSource_Whole" xml:space="preserve">
+    <value>Wholesale</value>
+  </data>
+  <data name="EntryPriceSource_Half" xml:space="preserve">
+    <value>Half wholesale</value>
+  </data>
+  <data name="EntryPriceSource_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="EntryPriceSource_Vendor" xml:space="preserve">
+    <value>Distributor</value>
+  </data>
+  <data name="EntryPriceSource_Retail" xml:space="preserve">
+    <value>Retail</value>
+  </data>
+  <data name="EntryPriceSource_EndUser" xml:space="preserve">
+    <value>End user</value>
+  </data>
+  <data name="EntryPriceSource_BillPrice" xml:space="preserve">
+    <value>Price in the bill</value>
+  </data>
+  <data name="EntryPriceSource_LastPrice" xml:space="preserve">
+    <value>Last price</value>
+  </data>
+  <data name="EntryPriceSource_CustomerPrice" xml:space="preserve">
+    <value>Price of the customer card</value>
+  </data>
+  <data name="EntryPriceSource_BillUnitPrice" xml:space="preserve">
+    <value>Unit price in the bill</value>
+  </data>
 </root>

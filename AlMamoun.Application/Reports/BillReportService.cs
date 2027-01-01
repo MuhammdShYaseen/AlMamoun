@@ -240,7 +240,7 @@ public sealed class BillReportService(
     private async Task<Func<StockLine, Guid>> AccountsAsync(
         CheckedAccount account, List<IGrouping<Guid, StockLine>> groups, IReadOnlyDictionary<Guid, Material> cards, Dictionary<Guid, BillType> types, CancellationToken ct)
     {
-        var special = (await materialAccounts.Query().AsNoTracking().ToListAsync(ct)).DistinctBy(a => (a.BillTypeId, a.ObjectId)).ToDictionary(a => (a.BillTypeId, a.ObjectId));
+        var special = (await materialAccounts.Query().AsNoTracking().Where(a => a.Type != MaterialAccountsOwner.Computed).ToListAsync(ct)).DistinctBy(a => (a.BillTypeId, a.ObjectId)).ToDictionary(a => (a.BillTypeId, a.ObjectId));
         var assetAccounts = (await assets.Query().Select(a => new { a.ParentId, a.AccountId }).ToListAsync(ct)).DistinctBy(a => a.ParentId).ToDictionary(a => a.ParentId, a => a.AccountId);
         var inContracts = (await contractItems.Query().Select(c => c.BillItemId).ToListAsync(ct)).ToHashSet();
         var heads = new Dictionary<Guid, Bill>();

@@ -2788,4 +2788,55 @@
   <data name="CardPermissionsUser" xml:space="preserve">
     <value>Kartlar role değil, numarası 1 ile {1} arasında olan kullanıcıya atanır: {0}.</value>
   </data>
+  <data name="DiscountOverLimit" xml:space="preserve">
+    <value>İndirim size izin verilen en yüksek orandan fazla: %{0}.</value>
+  </data>
+  <data name="PriceUnderLimit" xml:space="preserve">
+    <value>{0} fiyatı size izin verilen en düşük fiyatın altında: {1}.</value>
+  </data>
+  <data name="MaxDiscountRange" xml:space="preserve">
+    <value>En yüksek indirim 0 ile 100 arasında bir yüzdedir.</value>
+  </data>
+  <data name="MinPriceKind" xml:space="preserve">
+    <value>Bu fiyat en düşük fiyat olamaz: {0}.</value>
+  </data>
+  <data name="RoleLimitsGeneralOnly" xml:space="preserve">
+    <value>Rolün yalnızca genel sınırları vardır. Her fatura türünün sınırları ve hesapları kullanıcıya atanır: {0}.</value>
+  </data>
+  <data name="EntryPriceSource_None" xml:space="preserve">
+    <value>Fiyat yok</value>
+  </data>
+  <data name="EntryPriceSource_Cost" xml:space="preserve">
+    <value>Maliyet</value>
+  </data>
+  <data name="EntryPriceSource_Whole" xml:space="preserve">
+    <value>Toptan</value>
+  </data>
+  <data name="EntryPriceSource_Half" xml:space="preserve">
+    <value>Yarı toptan</value>
+  </data>
+  <data name="EntryPriceSource_Export" xml:space="preserve">
+    <value>İhracat</value>
+  </data>
+  <data name="EntryPriceSource_Vendor" xml:space="preserve">
+    <value>Dağıtıcı</value>
+  </data>
+  <data name="EntryPriceSource_Retail" xml:space="preserve">
+    <value>Perakende</value>
+  </data>
+  <data name="EntryPriceSource_EndUser" xml:space="preserve">
+    <value>Son kullanıcı</value>
+  </data>
+  <data name="EntryPriceSource_BillPrice" xml:space="preserve">
+    <value>Faturadaki fiyat</value>
+  </data>
+  <data name="EntryPriceSource_LastPrice" xml:space="preserve">
+    <value>Son fiyat</value>
+  </data>
+  <data name="EntryPriceSource_CustomerPrice" xml:space="preserve">
+    <value>Müşteri kartı fiyatı</value>
+  </data>
+  <data name="EntryPriceSource_BillUnitPrice" xml:space="preserve">
+    <value>Faturadaki birim fiyat</value>
+  </data>
 </root>

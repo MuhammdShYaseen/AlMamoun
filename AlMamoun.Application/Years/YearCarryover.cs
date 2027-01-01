@@ -231,7 +231,7 @@ public sealed class YearCarryover(
     {
         var system = await types.Query().AsNoTracking().Where(t => t.Group == BillTypeGroup.System && (t.SortNumber == OpeningGoods || t.SortNumber == ClosingGoods)).ToListAsync(ct);
         var typeIds = system.ConvertAll(t => t.Id);
-        var special = await materialAccounts.Query().AsNoTracking().Where(a => typeIds.Contains(a.BillTypeId) && a.MaterialAccountId != Guid.Empty).ToListAsync(ct);
+        var special = await materialAccounts.Query().AsNoTracking().Where(a => a.Type != MaterialAccountsOwner.Computed && typeIds.Contains(a.BillTypeId) && a.MaterialAccountId != Guid.Empty).ToListAsync(ct);
         var opening = system.Find(t => t.SortNumber == OpeningGoods);
         var ofMaterial = special.Where(a => a.BillTypeId == opening?.Id).DistinctBy(a => a.ObjectId).ToDictionary(a => a.ObjectId, a => a.MaterialAccountId);
         return (id => ofMaterial.GetValueOrDefault(id, opening?.DefaultBillAccountId ?? Guid.Empty),

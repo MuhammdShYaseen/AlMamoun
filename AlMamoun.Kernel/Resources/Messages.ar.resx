@@ -2788,4 +2788,55 @@
   <data name="CardPermissionsUser" xml:space="preserve">
     <value>البطاقات تُعيَّن لمستخدم رقمه من 1 إلى {1}، لا لدور: {0}.</value>
   </data>
+  <data name="DiscountOverLimit" xml:space="preserve">
+    <value>الحسم أعلى من المسموح لك: {0}%.</value>
+  </data>
+  <data name="PriceUnderLimit" xml:space="preserve">
+    <value>سعر {0} أقل من أدنى سعر مسموح لك: {1}.</value>
+  </data>
+  <data name="MaxDiscountRange" xml:space="preserve">
+    <value>سقف الحسم نسبة من 0 إلى 100.</value>
+  </data>
+  <data name="MinPriceKind" xml:space="preserve">
+    <value>لا يصلح هذا السعر حداً أدنى: {0}.</value>
+  </data>
+  <data name="RoleLimitsGeneralOnly" xml:space="preserve">
+    <value>للدور سقف عام وحده. السقوف والحسابات لكل نمط تُعيَّن للمستخدم: {0}.</value>
+  </data>
+  <data name="EntryPriceSource_None" xml:space="preserve">
+    <value>بلا سعر</value>
+  </data>
+  <data name="EntryPriceSource_Cost" xml:space="preserve">
+    <value>الكلفة</value>
+  </data>
+  <data name="EntryPriceSource_Whole" xml:space="preserve">
+    <value>الجملة</value>
+  </data>
+  <data name="EntryPriceSource_Half" xml:space="preserve">
+    <value>نصف الجملة</value>
+  </data>
+  <data name="EntryPriceSource_Export" xml:space="preserve">
+    <value>التصدير</value>
+  </data>
+  <data name="EntryPriceSource_Vendor" xml:space="preserve">
+    <value>الموزع</value>
+  </data>
+  <data name="EntryPriceSource_Retail" xml:space="preserve">
+    <value>المفرق</value>
+  </data>
+  <data name="EntryPriceSource_EndUser" xml:space="preserve">
+    <value>المستهلك</value>
+  </data>
+  <data name="EntryPriceSource_BillPrice" xml:space="preserve">
+    <value>سعر المادة في الفاتورة</value>
+  </data>
+  <data name="EntryPriceSource_LastPrice" xml:space="preserve">
+    <value>آخر سعر</value>
+  </data>
+  <data name="EntryPriceSource_CustomerPrice" xml:space="preserve">
+    <value>سعر بطاقة الزبون</value>
+  </data>
+  <data name="EntryPriceSource_BillUnitPrice" xml:space="preserve">
+    <value>سعر الوحدة في الفاتورة</value>
+  </data>
 </root>

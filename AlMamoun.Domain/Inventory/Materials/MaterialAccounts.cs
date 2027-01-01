@@ -1,6 +1,6 @@
 ﻿namespace AlMamoun.Domain.Inventory.Materials;
 
-/// <summary>حسابات المادة أو المجموعة لكل نمط فاتورة. الجدول: ma000</summary>
+/// <summary>حسابات المادة أو المجموعة أو المستخدم لكل نمط فاتورة. الجدول: ma000</summary>
 public class MaterialAccounts : AggregateRoot
 {
     public MaterialAccountsOwner Type { get; private set; }

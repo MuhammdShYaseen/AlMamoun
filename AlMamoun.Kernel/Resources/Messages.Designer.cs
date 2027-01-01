@@ -6303,5 +6303,107 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("CardPermissionsUser", resourceCulture);
             }
         }
+
+        public static string DiscountOverLimit {
+            get {
+                return ResourceManager.GetString("DiscountOverLimit", resourceCulture);
+            }
+        }
+
+        public static string PriceUnderLimit {
+            get {
+                return ResourceManager.GetString("PriceUnderLimit", resourceCulture);
+            }
+        }
+
+        public static string MaxDiscountRange {
+            get {
+                return ResourceManager.GetString("MaxDiscountRange", resourceCulture);
+            }
+        }
+
+        public static string MinPriceKind {
+            get {
+                return ResourceManager.GetString("MinPriceKind", resourceCulture);
+            }
+        }
+
+        public static string RoleLimitsGeneralOnly {
+            get {
+                return ResourceManager.GetString("RoleLimitsGeneralOnly", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_None {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_None", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_Cost {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_Cost", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_Whole {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_Whole", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_Half {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_Half", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_Export {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_Export", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_Vendor {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_Vendor", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_Retail {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_Retail", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_EndUser {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_EndUser", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_BillPrice {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_BillPrice", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_LastPrice {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_LastPrice", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_CustomerPrice {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_CustomerPrice", resourceCulture);
+            }
+        }
+
+        public static string EntryPriceSource_BillUnitPrice {
+            get {
+                return ResourceManager.GetString("EntryPriceSource_BillUnitPrice", resourceCulture);
+            }
+        }
     }
 }
