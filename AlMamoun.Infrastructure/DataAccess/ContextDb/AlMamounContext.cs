@@ -28,9 +28,28 @@ public class AlMamounContext(DbContextOptions<AlMamounContext> options) : DbCont
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        MergeLogs();
         await FillBranchesAsync(cancellationToken);
         await FillCardPermissionsAsync(cancellationToken);
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>العملية الواحدة قد تحفظ الفاتورة عدة مرات، ويُكتب لها سطر واحد في سجل العمليات.</summary>
+    private void MergeLogs()
+    {
+        foreach (var group in ChangeTracker.Entries<UserLog>().Where(e => e.State != EntityState.Deleted && e.Entity.RecordId != Guid.Empty)
+            .GroupBy(e => (e.Entity.Operation, e.Entity.RecordId)).Where(g => g.Count() > 1).ToList())
+        {
+            var rows = group.OrderBy(e => e.Entity.Order).ToList();
+            var first = rows[0];
+            foreach (var later in rows.Skip(1))
+            {
+                var remains = first.State == EntityState.Detached || first.Entity.Absorb(later.Entity);
+                later.State = EntityState.Detached;
+                if (!remains)
+                    Remove(first.Entity);
+            }
+        }
     }
 
     /// <summary>

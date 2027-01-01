@@ -6405,5 +6405,173 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("EntryPriceSource_BillUnitPrice", resourceCulture);
             }
         }
+
+        public static string UserLogOperation_Bill {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Bill", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_JournalEntry {
+            get {
+                return ResourceManager.GetString("UserLogOperation_JournalEntry", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_Voucher {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Voucher", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_Cheque {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Cheque", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_Account {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Account", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_Material {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Material", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_Customer {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Customer", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_CostCenter {
+            get {
+                return ResourceManager.GetString("UserLogOperation_CostCenter", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_Store {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Store", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_MaterialGroup {
+            get {
+                return ResourceManager.GetString("UserLogOperation_MaterialGroup", resourceCulture);
+            }
+        }
+
+        public static string UserLogOperation_Screen {
+            get {
+                return ResourceManager.GetString("UserLogOperation_Screen", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_Add {
+            get {
+                return ResourceManager.GetString("UserLogEvent_Add", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_Delete {
+            get {
+                return ResourceManager.GetString("UserLogEvent_Delete", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_Modify {
+            get {
+                return ResourceManager.GetString("UserLogEvent_Modify", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_Login {
+            get {
+                return ResourceManager.GetString("UserLogEvent_Login", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_Logout {
+            get {
+                return ResourceManager.GetString("UserLogEvent_Logout", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_PasswordChange {
+            get {
+                return ResourceManager.GetString("UserLogEvent_PasswordChange", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_LogStart {
+            get {
+                return ResourceManager.GetString("UserLogEvent_LogStart", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_LogStop {
+            get {
+                return ResourceManager.GetString("UserLogEvent_LogStop", resourceCulture);
+            }
+        }
+
+        public static string UserLogEvent_LogClear {
+            get {
+                return ResourceManager.GetString("UserLogEvent_LogClear", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_UserLog {
+            get {
+                return ResourceManager.GetString("PermissionSubject_UserLog", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_OwnLog {
+            get {
+                return ResourceManager.GetString("PermissionSubject_OwnLog", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_UserCards {
+            get {
+                return ResourceManager.GetString("PermissionSubject_UserCards", resourceCulture);
+            }
+        }
+
+        public static string LogPosted {
+            get {
+                return ResourceManager.GetString("LogPosted", resourceCulture);
+            }
+        }
+
+        public static string LogUnposted {
+            get {
+                return ResourceManager.GetString("LogUnposted", resourceCulture);
+            }
+        }
+
+        public static string LogSession {
+            get {
+                return ResourceManager.GetString("LogSession", resourceCulture);
+            }
+        }
+
+        public static string LogOperationUnknown {
+            get {
+                return ResourceManager.GetString("LogOperationUnknown", resourceCulture);
+            }
+        }
+
+        public static string Entity_UserLog {
+            get {
+                return ResourceManager.GetString("Entity_UserLog", resourceCulture);
+            }
+        }
     }
 }

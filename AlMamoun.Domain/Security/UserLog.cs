@@ -29,6 +29,48 @@ public class UserLog : AggregateRoot
     public int RecordNumber { get; private set; }  // RecNum
     public int OperationType { get; private set; }
 
+    /// <summary>شاشة السجل في القاعدة الأصلية. المصدر: fnGetCardRecLog.</summary>
+    public const int LogScreen = 0x200051B0;
+    /// <summary>الدخول والخروج وكلمة المرور. الرقم خاص بالمأمون.</summary>
+    public const int SessionScreen = 0x7A00F001;
+
+    /// <summary>أرقام أحداث شاشة السجل تبدأ بعد هذا. المصدر: fnGetCardRecLog.</summary>
+    private const int LogEventShift = UserLogEvent.LogStart - (UserLogEvent)2;
+
+    private static long _last;
+
+    /// <summary>ترتيب الإنشاء، لأن الوقت لا يكفي داخل العملية الواحدة. لا يُخزّن.</summary>
+    public long Order { get; } = Interlocked.Increment(ref _last);
+
+    public UserLogEvent Event => (UserLogOperation)Operation == UserLogOperation.Screen && ReportId == LogScreen
+        ? (UserLogEvent)(OperationType + LogEventShift)
+        : (UserLogEvent)OperationType;
+
+    private UserLog() { }
+
+    public UserLog(Guid userId, string computer, UserLogOperation operation, UserLogEvent happened)
+    {
+        UserId = userId;
+        Computer = Limit(computer, Computer, 250);
+        Operation = (int)operation;
+        if (happened >= UserLogEvent.LogStart)
+            (ReportId, OperationType) = (LogScreen, (int)happened - LogEventShift);
+        else
+            OperationType = (int)happened;
+    }
+
+    /// <summary>يجمع حدثين على السجل نفسه في عملية واحدة: ما أُضيف ثم عُدّل إضافة، وما عُدّل ثم حُذف حذف.</summary>
+    /// <returns>false إذا أُضيف ثم حُذف، فلا يبقى ما يُسجّل.</returns>
+    public bool Absorb(UserLog later)
+    {
+        if (Event == UserLogEvent.Add)
+            return later.Event != UserLogEvent.Delete;
+        OperationType = later.OperationType;
+        if (later.Notes.Length > 0)
+            Notes = later.Notes;
+        return true;
+    }
+
     /// <summary>يعدّل القيم الممررة فقط، ويترك الباقي كما هو.</summary>
     public void Update(
         DateTime? logTime = null, Guid? userId = null, string? computer = null, int? operation = null,

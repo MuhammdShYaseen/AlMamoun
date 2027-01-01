@@ -19,6 +19,7 @@ public sealed class OptionService(
     IRepository<Account> accounts,
     IRepository<JournalEntryType> voucherTypes,
     CardPermissionService cardPermissions,
+    OperationLog log,
     DocumentAccess access,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IOptionService
@@ -42,7 +43,7 @@ public sealed class OptionService(
             IsOn(OptionNames.ChequeNumberCanRepeat), IsOn(OptionNames.StockIsCheckedPerStore), IsOn(OptionNames.NegativeStockIsPrevented),
             IsOn(OptionNames.OverdueCustomersAreChecked),
             IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented),
-            IsOn(OptionNames.BranchesAreEnabled), IsOn(OptionNames.CardPermissionsAreEnabled), OptionReader.ToGuid(Value(OptionNames.SalesManager)),
+            IsOn(OptionNames.BranchesAreEnabled), IsOn(OptionNames.CardPermissionsAreEnabled), IsOn(OptionNames.OperationsAreLogged), OptionReader.ToGuid(Value(OptionNames.SalesManager)),
             OptionReader.ToGuid(Value(OptionNames.PurchaseManager)), IsOn(OptionNames.LaterApprovalsAreKept), IsOn(OptionNames.BudgetsAreChecked),
             OptionReader.ToGuid(Value(OptionNames.OpeningVoucherType)), OptionReader.ToGuid(Value(OptionNames.ProfitAccount)));
 
@@ -68,6 +69,8 @@ public sealed class OptionService(
 
             if (request.CardPermissionsAreEnabled == true && !await options.IsOnAsync(OptionNames.CardPermissionsAreEnabled, ct))
                 await cardPermissions.InstallAsync(ct);
+            if (request.OperationsAreLogged is { } logged && logged != await options.IsOnAsync(OptionNames.OperationsAreLogged, ct))
+                await log.RecordLogAsync(logged ? UserLogEvent.LogStart : UserLogEvent.LogStop, ct);
 
             foreach (var (name, value) in new (string, string?)[]
             {
@@ -93,6 +96,7 @@ public sealed class OptionService(
                 (OptionNames.MainGroupIsPrevented, Flag(request.MainGroupIsPrevented)),
                 (OptionNames.BranchesAreEnabled, Flag(request.BranchesAreEnabled)),
                 (OptionNames.CardPermissionsAreEnabled, Flag(request.CardPermissionsAreEnabled)),
+                (OptionNames.OperationsAreLogged, Flag(request.OperationsAreLogged)),
                 (OptionNames.SalesManager, request.SalesManagerId?.ToString()),
                 (OptionNames.PurchaseManager, request.PurchaseManagerId?.ToString()),
                 (OptionNames.LaterApprovalsAreKept, Flag(request.LaterApprovalsAreKept)),

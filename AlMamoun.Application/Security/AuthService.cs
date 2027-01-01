@@ -11,7 +11,8 @@ public sealed class AuthService(
     ILoginStore logins,
     IPasswordHash passwords,
     ILoginSession session,
-    ICurrentUser currentUser) : IAuthService
+    ICurrentUser currentUser,
+    OperationLog log) : IAuthService
 {
     /// <summary>بصمة لا تطابق شيئاً: الاسم غير الموجود يأخذ وقت الموجود نفسه، فلا يُعرف من سرعة الرد.</summary>
     private static string? _unknown;
@@ -44,6 +45,7 @@ public sealed class AuthService(
         login.RecordLogin(now);
         await logins.SaveAsync(ct);
         await session.StartAsync(login, user.LoginName, isPersistent: false);
+        await RecordAsync(UserLogEvent.Login, user.Id, user.LoginName, ct);
         return await ToResponseAsync(user, ct);
     }
 
@@ -71,10 +73,35 @@ public sealed class AuthService(
         login.RecordLogin(now);
         await logins.SaveAsync(ct);
         await session.StartAsync(login, user.LoginName, request.StaySignedIn);
+        await RecordAsync(UserLogEvent.Login, user.Id, user.LoginName, ct);
         return await ToResponseAsync(user, ct);
     }
 
-    public Task LogoutAsync(CancellationToken ct = default) => session.EndAsync();
+    public async Task LogoutAsync(CancellationToken ct = default)
+    {
+        var current = await FindCurrentAsync(ct);
+        await session.EndAsync();
+        if (current is { User: var user })
+            await RecordAsync(UserLogEvent.Logout, user.Id, user.LoginName, ct);
+    }
+
+    private async Task RecordAsync(UserLogEvent happened, Guid userId, string name, CancellationToken ct)
+    {
+        if (!await log.IsOnAsync(ct))
+            return;
+        try
+        {
+            await unitOfWork.ExecuteAsync(async () =>
+            {
+                await log.RecordScreenAsync(UserLog.SessionScreen, happened, userId, name, ct, userId);
+                return true;
+            }, ct);
+        }
+        catch (DomainException)
+        {
+            // القاعدة مشغولة أو غير مجهزة للكتابة: الدخول نفسه تمّ
+        }
+    }
 
     public async Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct = default)
     {
@@ -92,6 +119,7 @@ public sealed class AuthService(
         login.SetPassword(passwords.Create(request.NewPassword));
         await logins.SaveAsync(ct);
         await session.StartAsync(login, user.LoginName, isPersistent: false);
+        await RecordAsync(UserLogEvent.PasswordChange, user.Id, user.LoginName, ct);
     }
 
     private static DomainException Failed() => new("LoginFailed", Messages.LoginFailed);

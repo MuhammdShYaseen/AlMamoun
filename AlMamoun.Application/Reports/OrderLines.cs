@@ -76,6 +76,8 @@ public sealed class OrderLines(
             || (t.Group == BillTypeGroup.PurchaseOrder && f.Direction != OrderDirection.Sales)).Select(t => t.Id);
         var selected = (await documents.VisibleAsync(bills.Query(), ct)).Where(b => orderTypes.Contains(b.BillTypeId) && (f.Number == null || b.Number == f.Number) && (f.BranchId == null || b.BranchId == f.BranchId)
             && (f.PaymentMethod == null || b.PaymentMethod == f.PaymentMethod));
+        if (f.RecordedById is { } recordedBy)
+            selected = selected.Where(b => b.UserId == recordedBy);
         if (f.OrderTypeIds is { Count: > 0 } typeIds)
             selected = selected.Where(b => typeIds.Contains(b.BillTypeId));
         if (f.From?.Date is { } from)

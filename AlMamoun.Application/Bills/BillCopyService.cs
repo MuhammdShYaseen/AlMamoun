@@ -43,6 +43,7 @@ public sealed class BillCopyService(
     MaterialSelector materialSelector,
     CardScope scope,
     BranchAccess branches,
+    OperationLog log,
     DocumentLock documentLock,
     DocumentAccess access,
     ICurrentUser currentUser,
@@ -338,6 +339,7 @@ public sealed class BillCopyService(
         await branches.EnsureCardsAllowedAsync(bill.BranchId, [type], ct);
         bill.Update(security: 1, userId: currentUser.UserId, number: await billService.NextNumberAsync(type.Id, bill.BranchId, ct));
         await bills.AddAsync(bill, ct);
+        await log.RecordAsync(bill, UserLogEvent.Add, ct);
         await billTerms.FollowAsync(bill, type, null, ct);
         if (draft.Sources is [var only])
             await customFields.CopyAsync(CustomFieldTarget.Bill, only.Bill.Id, bill.Id, type.Id, ct);

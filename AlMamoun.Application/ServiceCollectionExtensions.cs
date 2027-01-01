@@ -142,6 +142,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentAccess>();
         services.AddScoped<StockAccess>();
         services.AddScoped<SellerAccess>();
+        services.AddScoped<OperationLog>();
+        services.AddScoped<IUserLogService, UserLogService>();
         services.AddScoped<IUserLimitService, UserLimitService>();
         services.AddScoped<CardPermissionService>();
         services.AddScoped<ICardPermissionService>(s => s.GetRequiredService<CardPermissionService>());

@@ -30,6 +30,7 @@ public sealed class ChequeService(
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
+    OperationLog log,
     DocumentAccess access,
     IRepository<Option> options,
     ICurrentUser currentUser,
@@ -108,6 +109,7 @@ public sealed class ChequeService(
             var repeated = await FindRepeatedNumberAsync(cheque, ct);
             await DescribeAsync(cheque, type, ct);
             await cheques.AddAsync(cheque, ct);
+            await log.RecordAsync(cheque, UserLogEvent.Add, ct);
             await distributions.SetAsync(cheque.Id, request.Distributions, DistributionFields, ct);
             // حفظ ضمن الـ transaction نفسها، لأن توليد القيد يقرأ النسب من القاعدة
             await unitOfWork.SaveChangesAsync(ct);
@@ -159,12 +161,13 @@ public sealed class ChequeService(
         }, ct);
 
     /// <summary>الورقة للتغيير: بصلاحيتها، وبلا علامة مراجعة لمن لا يحق له تعديل ما روجع.</summary>
-    private async Task<(Cheque Cheque, ChequeType Type)> OpenAsync(Guid id, PermissionOperation operation, CancellationToken ct)
+    private async Task<(Cheque Cheque, ChequeType Type)> OpenAsync(Guid id, PermissionOperation operation, CancellationToken ct, string notes = "")
     {
         var cheque = await cheques.GetRequiredAsync(id, ct);
         var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
         await access.EnsureAsync(type, operation, cheque, ct);
         await access.EnsureNotReviewedAsync(cheque, ct);
+        await log.RecordAsync(cheque, operation == PermissionOperation.Delete ? UserLogEvent.Delete : UserLogEvent.Modify, ct, notes);
         return (cheque, type);
     }
 
@@ -182,7 +185,7 @@ public sealed class ChequeService(
     public Task<SaveResult> ExecuteAsync(Guid id, ChequeOperationRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct);
+            var (cheque, type) = await OpenAsync(id, PermissionOperation.Modify, ct, request.Operation.ToText());
             var amount = request.Amount * cheque.CurrencyRate;
             var endorseAccountId = request.EndorseAccountId ?? Guid.Empty;
             var commissionAccountId = request.CommissionAccountId ?? Guid.Empty;
@@ -284,6 +287,8 @@ public sealed class ChequeService(
             var selected = await access.VisibleAsync(cheques.Query().Where(c => c.ChequeTypeId == typeId && c.Date >= first && c.Date < next), ct);
             var changed = await selected.Where(c => c.Security != security).ToListAsync(ct);
             changed.ForEach(c => c.Update(security: security));
+            foreach (var cheque in changed)
+                await log.RecordAsync(cheque, UserLogEvent.Modify, ct);
             if (request.IncludesEntries)
                 foreach (var entry in await entries.Query().Where(e => e.Security != security
                     && sources.Query().Any(s => s.JournalEntryId == e.Id && selected.Any(c => c.Id == s.SourceId))).ToListAsync(ct))
@@ -322,6 +327,7 @@ public sealed class ChequeService(
     {
         await ledger.DeleteByDocumentAsync(cheque.Id, ct);
         await distributions.DeleteAsync(cheque.Id, ct);
+        await log.RecordAsync(cheque, UserLogEvent.Delete, ct);
         cheques.Remove(cheque);
     }
 

@@ -55,6 +55,8 @@ internal static class Screens
         [PermissionSubject.SalesReports] = View,
         [PermissionSubject.CustomerReports] = View,
         [PermissionSubject.ChequeReports] = View,
-        [PermissionSubject.OrderReports] = View
+        [PermissionSubject.OrderReports] = View,
+        [PermissionSubject.UserLog] = [Browse, PermissionOperation.Delete],
+        [PermissionSubject.OwnLog] = View
     };
 }

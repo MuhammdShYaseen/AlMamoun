@@ -27,6 +27,7 @@ public sealed class JournalEntryService(
     DebtLinks debtLinks,
     CurrencyService currencies,
     BranchAccess branches,
+    OperationLog log,
     MainCards mainCards,
     DocumentLock documentLock,
     DocumentAccess access,
@@ -108,6 +109,7 @@ public sealed class JournalEntryService(
             var entry = await entries.GetRequiredAsync(id, ct);
             await access.EnsureAsync(entry, PermissionOperation.Modify, ct);
             await access.EnsureNotReviewedAsync(entry, ct);
+            await log.RecordAsync(entry, UserLogEvent.Modify, ct);
             foreach (var line in request.Lines ?? [])
                 entry.ChangeLineNotes(line.LineId, line.Notes);
             if (request.Notes is { } notes)
@@ -124,6 +126,7 @@ public sealed class JournalEntryService(
             var entry = await entries.GetRequiredAsync(id, ct);
             await access.EnsureAsync(entry, PermissionOperation.Modify, ct);
             await access.EnsureNotReviewedAsync(entry, ct);
+            await log.RecordAsync(entry, UserLogEvent.Modify, ct);
             return entry.AssignContraAccounts(overwrite);
         }, ct);
 
@@ -141,6 +144,7 @@ public sealed class JournalEntryService(
         {
             var entry = await entries.GetRequiredAsync(id, ct);
             await access.EnsureAsync(entry, PermissionOperation.Post, ct);
+            await log.RecordAsync(entry, UserLogEvent.Modify, ct, OperationLog.PostingNote(true));
             return new SaveResult(entry.Id, entry.Number, await PostAsync(entry, ct));
         }, ct);
 
@@ -157,6 +161,7 @@ public sealed class JournalEntryService(
         {
             var entry = await entries.GetRequiredAsync(id, ct);
             await access.EnsureAsync(entry, PermissionOperation.Post, ct);
+            await log.RecordAsync(entry, UserLogEvent.Modify, ct, OperationLog.PostingNote(false));
             await ledger.UnpostAsync(entry, ct);
             return true;
         }, ct);
@@ -167,6 +172,7 @@ public sealed class JournalEntryService(
             var entry = await GetManualAsync(id, ct);
             await access.EnsureAsync(PermissionSubject.JournalEntry, PermissionOperation.Delete, entry.Security, ct);
             await access.EnsureBranchAsync(entry.BranchId, PermissionOperation.Delete, ct);
+            await log.RecordAsync(entry, UserLogEvent.Delete, ct);
             await ledger.DeleteAsync(entry, ct);
             return true;
         }, ct);
@@ -188,6 +194,7 @@ public sealed class JournalEntryService(
 
         await documentLock.EnsureOpenAsync(entry, ct);
         await entries.AddAsync(entry, ct);
+        await log.RecordAsync(entry, old is null ? UserLogEvent.Add : UserLogEvent.Modify, ct);
         var warnings = await debtLinks.RestoreAsync(links, entry, entry.Id, ct);
         return new SaveResult(entry.Id, number, request.Post ? [.. await ledger.PostAsync(entry, ct), .. warnings] : warnings);
     }

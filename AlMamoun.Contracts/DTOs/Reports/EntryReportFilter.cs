@@ -32,4 +32,6 @@ public record EntryReportFilter
     public Guid? MaterialId { get; init; }
     /// <summary>أسطر أقلام مواد هذه المجموعة وما تحتها.</summary>
     public Guid? MaterialGroupId { get; init; }
+    /// <summary>مستندات أضافها هذا المستخدم أو عدّلها، حسب سجل العمليات، ومعها الفواتير المسجّلة باسمه. المصدر: repJournal و RepCostGL.</summary>
+    public Guid? RecordedById { get; init; }
 }

@@ -18,6 +18,8 @@ public record OrderReportFilter
     /// <summary>شرط طلبيات محفوظ.</summary>
     public Guid? OrderConditionId { get; init; }
     public PaymentMethod? PaymentMethod { get; init; }
+    /// <summary>الطلبيات المسجّلة باسم هذا المستخدم.</summary>
+    public Guid? RecordedById { get; init; }
     public Guid? BranchId { get; init; }
 
     public Guid? MaterialId { get; init; }

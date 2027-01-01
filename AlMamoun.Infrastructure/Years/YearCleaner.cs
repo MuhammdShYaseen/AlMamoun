@@ -21,7 +21,9 @@ internal static class YearCleaner
         // المستودعات
         "ms000", "snc000", "snt000", "sn000", "ts000", "RecostMaterials000", "InvReconcileHeader000", "InvReconcileItem000", "km000", "ki000",
         // دفعات الأوراق المقبوضة جزئياً
-        "ColCh000"
+        "ColCh000",
+        // سجل العمليات يخص مستندات السنة المنتهية
+        "lg000"
     ];
 
     public static async Task CleanAsync(DbConnection connection, YearKeep keep, CancellationToken ct)

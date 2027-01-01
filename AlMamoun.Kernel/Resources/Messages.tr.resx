@@ -2839,4 +2839,88 @@
   <data name="EntryPriceSource_BillUnitPrice" xml:space="preserve">
     <value>Faturadaki birim fiyat</value>
   </data>
+  <data name="UserLogOperation_Bill" xml:space="preserve">
+    <value>Fatura</value>
+  </data>
+  <data name="UserLogOperation_JournalEntry" xml:space="preserve">
+    <value>Yevmiye kaydı</value>
+  </data>
+  <data name="UserLogOperation_Voucher" xml:space="preserve">
+    <value>Fiş</value>
+  </data>
+  <data name="UserLogOperation_Cheque" xml:space="preserve">
+    <value>Çek</value>
+  </data>
+  <data name="UserLogOperation_Account" xml:space="preserve">
+    <value>Hesap</value>
+  </data>
+  <data name="UserLogOperation_Material" xml:space="preserve">
+    <value>Malzeme</value>
+  </data>
+  <data name="UserLogOperation_Customer" xml:space="preserve">
+    <value>Müşteri</value>
+  </data>
+  <data name="UserLogOperation_CostCenter" xml:space="preserve">
+    <value>Masraf merkezi</value>
+  </data>
+  <data name="UserLogOperation_Store" xml:space="preserve">
+    <value>Depo</value>
+  </data>
+  <data name="UserLogOperation_MaterialGroup" xml:space="preserve">
+    <value>Malzeme grubu</value>
+  </data>
+  <data name="UserLogOperation_Screen" xml:space="preserve">
+    <value>Ekran</value>
+  </data>
+  <data name="UserLogEvent_Add" xml:space="preserve">
+    <value>Ekleme</value>
+  </data>
+  <data name="UserLogEvent_Delete" xml:space="preserve">
+    <value>Silme</value>
+  </data>
+  <data name="UserLogEvent_Modify" xml:space="preserve">
+    <value>Düzenleme</value>
+  </data>
+  <data name="UserLogEvent_Login" xml:space="preserve">
+    <value>Giriş</value>
+  </data>
+  <data name="UserLogEvent_Logout" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="UserLogEvent_PasswordChange" xml:space="preserve">
+    <value>Parola değişikliği</value>
+  </data>
+  <data name="UserLogEvent_LogStart" xml:space="preserve">
+    <value>Kayıt başladı</value>
+  </data>
+  <data name="UserLogEvent_LogStop" xml:space="preserve">
+    <value>Kayıt durduruldu</value>
+  </data>
+  <data name="UserLogEvent_LogClear" xml:space="preserve">
+    <value>Kayıt temizlendi</value>
+  </data>
+  <data name="PermissionSubject_UserLog" xml:space="preserve">
+    <value>İşlem kaydı</value>
+  </data>
+  <data name="PermissionSubject_OwnLog" xml:space="preserve">
+    <value>Kayıttaki kendi işlemleri</value>
+  </data>
+  <data name="PermissionSubject_UserCards" xml:space="preserve">
+    <value>Kullanıcılar ve roller</value>
+  </data>
+  <data name="LogPosted" xml:space="preserve">
+    <value>Kaydedildi</value>
+  </data>
+  <data name="LogUnposted" xml:space="preserve">
+    <value>Kaydı geri alındı</value>
+  </data>
+  <data name="LogSession" xml:space="preserve">
+    <value>Oturum</value>
+  </data>
+  <data name="LogOperationUnknown" xml:space="preserve">
+    <value>İşlem {0}</value>
+  </data>
+  <data name="Entity_UserLog" xml:space="preserve">
+    <value>İşlem kaydı</value>
+  </data>
 </root>

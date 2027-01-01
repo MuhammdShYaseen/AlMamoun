@@ -2839,4 +2839,88 @@
   <data name="EntryPriceSource_BillUnitPrice" xml:space="preserve">
     <value>سعر الوحدة في الفاتورة</value>
   </data>
+  <data name="UserLogOperation_Bill" xml:space="preserve">
+    <value>فاتورة</value>
+  </data>
+  <data name="UserLogOperation_JournalEntry" xml:space="preserve">
+    <value>سند قيد</value>
+  </data>
+  <data name="UserLogOperation_Voucher" xml:space="preserve">
+    <value>سند</value>
+  </data>
+  <data name="UserLogOperation_Cheque" xml:space="preserve">
+    <value>ورقة مالية</value>
+  </data>
+  <data name="UserLogOperation_Account" xml:space="preserve">
+    <value>حساب</value>
+  </data>
+  <data name="UserLogOperation_Material" xml:space="preserve">
+    <value>مادة</value>
+  </data>
+  <data name="UserLogOperation_Customer" xml:space="preserve">
+    <value>زبون</value>
+  </data>
+  <data name="UserLogOperation_CostCenter" xml:space="preserve">
+    <value>مركز كلفة</value>
+  </data>
+  <data name="UserLogOperation_Store" xml:space="preserve">
+    <value>مستودع</value>
+  </data>
+  <data name="UserLogOperation_MaterialGroup" xml:space="preserve">
+    <value>مجموعة مواد</value>
+  </data>
+  <data name="UserLogOperation_Screen" xml:space="preserve">
+    <value>شاشة</value>
+  </data>
+  <data name="UserLogEvent_Add" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="UserLogEvent_Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="UserLogEvent_Modify" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="UserLogEvent_Login" xml:space="preserve">
+    <value>دخول</value>
+  </data>
+  <data name="UserLogEvent_Logout" xml:space="preserve">
+    <value>خروج</value>
+  </data>
+  <data name="UserLogEvent_PasswordChange" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="UserLogEvent_LogStart" xml:space="preserve">
+    <value>بدء التسجيل</value>
+  </data>
+  <data name="UserLogEvent_LogStop" xml:space="preserve">
+    <value>إيقاف التسجيل</value>
+  </data>
+  <data name="UserLogEvent_LogClear" xml:space="preserve">
+    <value>إفراغ السجل</value>
+  </data>
+  <data name="PermissionSubject_UserLog" xml:space="preserve">
+    <value>سجل العمليات</value>
+  </data>
+  <data name="PermissionSubject_OwnLog" xml:space="preserve">
+    <value>عملياته في السجل</value>
+  </data>
+  <data name="PermissionSubject_UserCards" xml:space="preserve">
+    <value>المستخدمون والأدوار</value>
+  </data>
+  <data name="LogPosted" xml:space="preserve">
+    <value>ترحيل</value>
+  </data>
+  <data name="LogUnposted" xml:space="preserve">
+    <value>فك الترحيل</value>
+  </data>
+  <data name="LogSession" xml:space="preserve">
+    <value>الدخول والخروج</value>
+  </data>
+  <data name="LogOperationUnknown" xml:space="preserve">
+    <value>عملية رقم {0}</value>
+  </data>
+  <data name="Entity_UserLog" xml:space="preserve">
+    <value>سجل العمليات</value>
+  </data>
 </root>

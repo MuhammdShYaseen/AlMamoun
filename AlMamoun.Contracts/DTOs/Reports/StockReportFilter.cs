@@ -25,6 +25,8 @@ public record StockReportFilter
     public Guid? CostCenterId { get; init; }
     public Guid? BranchId { get; init; }
     public IReadOnlyList<Guid>? BillTypeIds { get; init; }
+    /// <summary>الفواتير المسجّلة باسم هذا المستخدم.</summary>
+    public Guid? RecordedById { get; init; }
     public Guid? CustomerId { get; init; }
     /// <summary>فواتير زبائن هذا الحساب وما تحته.</summary>
     public Guid? AccountId { get; init; }

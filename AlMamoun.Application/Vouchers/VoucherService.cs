@@ -27,6 +27,7 @@ public sealed class VoucherService(
     CurrencyService currencies,
     MainCards mainCards,
     BranchAccess branches,
+    OperationLog log,
     DocumentAccess access,
     IUnitOfWork unitOfWork) : IVoucherService
 {
@@ -56,6 +57,7 @@ public sealed class VoucherService(
         var branchId = await branches.ResolveAsync(request.BranchId, type.DefaultBranchId, ct);
         voucher.Update(security: 1, branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
         await vouchers.AddAsync(voucher, ct);
+        await log.RecordAsync(voucher, UserLogEvent.Add, ct);
         await customFields.SaveAsync(CustomFieldTarget.Voucher, voucher.Id, request.CustomFields, isNew: true, ct, type.Id);
         return await SaveAsync(voucher, type, request, null, [], ct);
     }
@@ -71,6 +73,7 @@ public sealed class VoucherService(
             var isMoved = branchId != voucher.BranchId;
             if (isMoved || (request.Number is { } number && number != voucher.Number))
                 voucher.Update(branchId: branchId, number: await NumberOrNextAsync(request.Number, type.Id, branchId, ct));
+            await log.RecordAsync(voucher, UserLogEvent.Modify, ct);
             await customFields.SaveAsync(CustomFieldTarget.Voucher, id, request.CustomFields, isNew: false, ct, type.Id);
             var taken = await debtLinks.TakeAsync(await ledger.GetByDocumentAsync(id, ct), ct);
             var oldNumber = await ledger.DeleteByDocumentAsync(id, ct);
@@ -84,6 +87,7 @@ public sealed class VoucherService(
             await access.EnsureAsync(await types.GetRequiredAsync(voucher.TypeId, ct), PermissionOperation.Delete, voucher, ct);
             await ledger.DeleteByDocumentAsync(id, ct);
             await customFields.DeleteAsync(CustomFieldTarget.Voucher, id, ct);
+            await log.RecordAsync(voucher, UserLogEvent.Delete, ct);
             vouchers.Remove(voucher);
             return true;
         }, ct);
@@ -99,6 +103,8 @@ public sealed class VoucherService(
             var visible = await access.VisibleAsync(vouchers.Query().Where(v => v.TypeId == typeId && v.Date >= first && v.Date < next), ct);
             var changed = await visible.Where(v => v.Security != security).ToListAsync(ct);
             changed.ForEach(v => v.Update(security: security));
+            foreach (var voucher in changed)
+                await log.RecordAsync(voucher, UserLogEvent.Modify, ct);
             await unitOfWork.SaveChangesAsync(ct);
             if (request.IncludesEntries)
                 await ledger.SetSecurityAsync(visible.Where(v => v.Security == security).Select(v => v.Id), security, ct);

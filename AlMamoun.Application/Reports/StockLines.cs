@@ -252,6 +252,8 @@ public sealed class StockLines(
             var matched = (await conditions.ApplyAsync(customers.Query(), customerCondition, ct)).Select(c => c.Id);
             selected = selected.Where(b => matched.Contains(b.CustomerId));
         }
+        if (f.RecordedById is { } recordedBy)
+            selected = selected.Where(b => b.UserId == recordedBy);
         if (f.PaymentMethod is { } method)
             selected = selected.Where(b => b.PaymentMethod == method);
         if (f.SalesmanNumber is { } salesman)

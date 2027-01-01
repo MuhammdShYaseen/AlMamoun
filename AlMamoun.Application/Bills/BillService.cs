@@ -64,6 +64,7 @@ public sealed class BillService(
     DocumentLock documentLock,
     DocumentAccess access,
     SellerAccess seller,
+    OperationLog log,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IBillService
 {
@@ -228,6 +229,7 @@ public sealed class BillService(
             await EnsureStandaloneAsync(id, ct);
             var bill = await bills.GetRequiredAsync(id, ct);
             await EnsureAsync(bill, _ => PermissionOperation.GenerateEntry, ct);
+            await log.RecordAsync(bill, UserLogEvent.Modify, ct);
             await documentLock.EnsureOpenAsync(bill.Date, await types.GetRequiredAsync(bill.BillTypeId, ct), ct);
             return await ledger.DeleteByDocumentAsync(id, ct) is not null;
         }, ct);
@@ -238,6 +240,7 @@ public sealed class BillService(
         {
             var bill = await bills.GetRequiredAsync(id, ct);
             await EnsureAsync(bill, DocumentAccess.ModifyOf, ct);
+            await log.RecordAsync(bill, UserLogEvent.Modify, ct);
             bill.ChangeNotes(request.Notes, request.Items.DistinctBy(i => i.Number).ToDictionary(i => i.Number, i => i.Notes));
             return true;
         }, ct);
@@ -253,6 +256,8 @@ public sealed class BillService(
             var visible = await access.VisibleAsync(bills.Query().Where(b => b.BillTypeId == typeId && b.Date >= first && b.Date < next), ct);
             var changed = await visible.Where(b => b.Security != security).ToListAsync(ct);
             changed.ForEach(b => b.ChangeSecurity(security));
+            foreach (var bill in changed)
+                await log.RecordAsync(bill, UserLogEvent.Modify, ct);
             await unitOfWork.SaveChangesAsync(ct);
             if (request.IncludesEntries)
                 await ledger.SetSecurityAsync(visible.Where(b => b.Security == security).Select(b => b.Id), security, ct);
@@ -326,6 +331,7 @@ public sealed class BillService(
         bill.Update(security: 1, userId: currentUser.UserId, branchId: branchId, number: number ?? await NextNumberAsync(type.Id, branchId, ct));
         await FillAsync(bill, type, request, ct, priceSource, prices);
         await bills.AddAsync(bill, ct);
+        await log.RecordAsync(bill, UserLogEvent.Add, ct);
         await billTerms.FollowAsync(bill, type, request.DueDate, ct);
         await customFields.SaveAsync(CustomFieldTarget.Bill, bill.Id, request.CustomFields, isNew: true, ct, type.Id);
         // حفظ ضمن الـ transaction نفسها، لأن الترحيل يقرأ الأرقام التسلسلية من القاعدة
@@ -350,6 +356,7 @@ public sealed class BillService(
     {
         await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
+        await log.RecordAsync(bill, UserLogEvent.Modify, ct);
         var wasPosted = bill.IsPosted;
         if (wasPosted)
             await stock.UnpostAsync(bill, type, ct);
@@ -394,6 +401,7 @@ public sealed class BillService(
     internal async Task RemoveAsync(Bill bill, BillType type, bool isGeneratedFromAssembly, CancellationToken ct)
     {
         await access.EnsureAsync(type, DocumentAccess.DeleteOf(bill), bill, ct);
+        await log.RecordAsync(bill, UserLogEvent.Delete, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         if (bill.IsPosted)
             await stock.UnpostAsync(bill, type, ct);
@@ -457,6 +465,7 @@ public sealed class BillService(
     {
         await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
+        await log.RecordAsync(bill, UserLogEvent.Modify, ct);
         var materials = await stock.LoadMaterialsAsync(bill, ct);
         var wasPosted = bill.IsPosted;
         if (wasPosted)
@@ -497,12 +506,14 @@ public sealed class BillService(
         if (type.NoPost)
             throw new DomainException("NoPost", Messages.BillTypeNoPost, type.Name);
         await access.EnsureAsync(type, PermissionOperation.Post, bill, ct);
+        await log.RecordAsync(bill, UserLogEvent.Modify, ct, OperationLog.PostingNote(true));
         return [.. await stock.PostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
     }
 
     internal async Task<IReadOnlyList<DomainWarning>> UnpostAsync(Bill bill, BillType type, CancellationToken ct)
     {
         await access.EnsureAsync(type, PermissionOperation.Post, bill, ct);
+        await log.RecordAsync(bill, UserLogEvent.Modify, ct, OperationLog.PostingNote(false));
         return [.. await stock.UnpostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
     }
 
@@ -518,6 +529,7 @@ public sealed class BillService(
         if (type.NoEntry)
             throw new DomainException("NoEntry", Messages.BillTypeNoEntry, type.Name);
         await access.EnsureAsync(type, PermissionOperation.GenerateEntry, bill, ct);
+        await log.RecordAsync(bill, UserLogEvent.Modify, ct, PermissionOperation.GenerateEntry.ToText());
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         return await GenerateEntryAsync(bill, type, await ledger.DeleteByDocumentAsync(bill.Id, ct), ct);
     }

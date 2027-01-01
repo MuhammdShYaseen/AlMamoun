@@ -45,6 +45,9 @@ internal static class OptionNames
     /// <summary>حجب بطاقات بعينها عن مستخدم بعينه: CardPermission.</summary>
     public const string CardPermissionsAreEnabled = "EnableItemSecurity";
 
+    /// <summary>تسجيل عمليات المستخدمين. المصدر: prcCopyBills.</summary>
+    public const string OperationsAreLogged = "AmnCfg_UseLogging";
+
     /// <summary>أدنى درجة بين المستخدم وأدواره بدل أعلاها. المصدر: prcUser_RebuildSecurityTable.</summary>
     public const string LowestPermissionWins = "AmnCfg_PessimisticSecurity";
 
@@ -70,7 +73,7 @@ internal static class OptionNames
         PeriodStart, PeriodEnd, StopDate, BillsAreStopped, BillStopDate, StopDays, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
         ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented, OverdueCustomersAreChecked,
-        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled, CardPermissionsAreEnabled,
+        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled, CardPermissionsAreEnabled, OperationsAreLogged,
         SalesManager, PurchaseManager, LaterApprovalsAreKept, BudgetsAreChecked, OpeningVoucherType, ProfitAccount
     ];
 

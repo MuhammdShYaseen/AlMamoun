@@ -2839,4 +2839,88 @@
   <data name="EntryPriceSource_BillUnitPrice" xml:space="preserve">
     <value>Unit price in the bill</value>
   </data>
+  <data name="UserLogOperation_Bill" xml:space="preserve">
+    <value>Bill</value>
+  </data>
+  <data name="UserLogOperation_JournalEntry" xml:space="preserve">
+    <value>Journal entry</value>
+  </data>
+  <data name="UserLogOperation_Voucher" xml:space="preserve">
+    <value>Voucher</value>
+  </data>
+  <data name="UserLogOperation_Cheque" xml:space="preserve">
+    <value>Cheque</value>
+  </data>
+  <data name="UserLogOperation_Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="UserLogOperation_Material" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="UserLogOperation_Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="UserLogOperation_CostCenter" xml:space="preserve">
+    <value>Cost center</value>
+  </data>
+  <data name="UserLogOperation_Store" xml:space="preserve">
+    <value>Store</value>
+  </data>
+  <data name="UserLogOperation_MaterialGroup" xml:space="preserve">
+    <value>Material group</value>
+  </data>
+  <data name="UserLogOperation_Screen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="UserLogEvent_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="UserLogEvent_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="UserLogEvent_Modify" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="UserLogEvent_Login" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="UserLogEvent_Logout" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="UserLogEvent_PasswordChange" xml:space="preserve">
+    <value>Password change</value>
+  </data>
+  <data name="UserLogEvent_LogStart" xml:space="preserve">
+    <value>Logging started</value>
+  </data>
+  <data name="UserLogEvent_LogStop" xml:space="preserve">
+    <value>Logging stopped</value>
+  </data>
+  <data name="UserLogEvent_LogClear" xml:space="preserve">
+    <value>Log cleared</value>
+  </data>
+  <data name="PermissionSubject_UserLog" xml:space="preserve">
+    <value>Operations log</value>
+  </data>
+  <data name="PermissionSubject_OwnLog" xml:space="preserve">
+    <value>Own operations in the log</value>
+  </data>
+  <data name="PermissionSubject_UserCards" xml:space="preserve">
+    <value>Users and roles</value>
+  </data>
+  <data name="LogPosted" xml:space="preserve">
+    <value>Posted</value>
+  </data>
+  <data name="LogUnposted" xml:space="preserve">
+    <value>Unposted</value>
+  </data>
+  <data name="LogSession" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="LogOperationUnknown" xml:space="preserve">
+    <value>Operation {0}</value>
+  </data>
+  <data name="Entity_UserLog" xml:space="preserve">
+    <value>Operations log</value>
+  </data>
 </root>

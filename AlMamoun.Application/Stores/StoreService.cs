@@ -15,6 +15,7 @@ public sealed class StoreService(
     CardAccess access,
     CustomFieldEditor customFields,
     IUsageChecker usage,
+    OperationLog log,
     IUnitOfWork unitOfWork) : IStoreService
 {
     public async Task<IReadOnlyList<StoreResponse>> GetAllAsync(CancellationToken ct = default)
@@ -53,6 +54,7 @@ public sealed class StoreService(
                 await MoveAsync(store, parentId, ct);
             await access.PlaceAsync(store, ct);
             await stores.AddAsync(store, ct);
+            await log.RecordAsync(UserLogOperation.Store, store, UserLogEvent.Add, ct);
             await SetItemsAsync(store, request.ItemIds, ct);
             await customFields.SaveAsync(CustomFieldTarget.Store, store.Id, request.CustomFields, isNew: true, ct);
             return store.Id;
@@ -64,6 +66,7 @@ public sealed class StoreService(
             await stores.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var store = await stores.GetRequiredAsync(id, ct);
             await EnsureAsync(PermissionOperation.Modify, store, ct, request.Security ?? 0);
+            await log.RecordAsync(UserLogOperation.Store, store, UserLogEvent.Modify, ct);
             if (request.Kind is { } kind && kind != store.Kind)
                 store.EnsureCanChangeKind(kind, await stores.Query().AnyAsync(s => s.ParentId == id, ct) || await IsUsedAsync(id, ct));
             await ApplyAsync(store, request, ct);
@@ -77,6 +80,7 @@ public sealed class StoreService(
         {
             var store = await stores.GetRequiredAsync(id, ct);
             await EnsureAsync(PermissionOperation.Modify, store, ct);
+            await log.RecordAsync(UserLogOperation.Store, store, UserLogEvent.Modify, ct);
             await MoveAsync(store, newParentId, ct);
             return true;
         }, ct);
@@ -89,6 +93,7 @@ public sealed class StoreService(
             store.EnsureCanDelete(await stores.Query().AnyAsync(s => s.ParentId == id, ct), await IsUsedAsync(id, ct));
             storeItems.RemoveRange(await storeItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
             await customFields.DeleteAsync(CustomFieldTarget.Store, id, ct);
+            await log.RecordAsync(UserLogOperation.Store, store, UserLogEvent.Delete, ct);
             stores.Remove(store);
             return true;
         }, ct);

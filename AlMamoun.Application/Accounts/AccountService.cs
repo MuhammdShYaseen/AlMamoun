@@ -22,6 +22,7 @@ public sealed class AccountService(
     CardScope scope,
     CardAccess access,
     IUsageChecker usage,
+    OperationLog log,
     IUnitOfWork unitOfWork) : IAccountService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -113,6 +114,7 @@ public sealed class AccountService(
             await accounts.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var account = await accounts.GetRequiredAsync(id, ct);
             await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, account, ct, request.Security ?? 0);
+            await log.RecordAsync(UserLogOperation.Account, account, UserLogEvent.Modify, ct);
             if (request.Type is { } type && type != account.Type)
                 account.EnsureCanChangeType(type, await HasMovementsAsync(id, ct)
                     || await accounts.Query().AnyAsync(a => a.ParentId == id || a.FinalAccountId == id, ct));
@@ -131,6 +133,7 @@ public sealed class AccountService(
             var all = await accounts.Query().ToDictionaryAsync(a => a.Id, ct);
             var account = all.GetValueOrDefault(id) ?? throw RepositoryExtensions.NotFound<Account>();
             await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, account, ct);
+            await log.RecordAsync(UserLogOperation.Account, account, UserLogEvent.Modify, ct);
             var oldParentId = account.ParentId;
             new AccountTree(all.GetValueOrDefault).Move(account, newParentId, await HasMovementsAsync(newParentId, ct));
             await RefreshChildrenCountAsync([oldParentId, newParentId], ct);
@@ -163,6 +166,7 @@ public sealed class AccountService(
 
         accountItems.RemoveRange(items);
         favorites.RemoveRange(await favorites.Query().Where(f => f.AccountId == id).ToListAsync(ct));
+        await log.RecordAsync(UserLogOperation.Account, account, UserLogEvent.Delete, ct);
         accounts.Remove(account);
         await RefreshChildrenCountAsync([account.ParentId, account.FinalAccountId], ct);
     }
@@ -193,6 +197,7 @@ public sealed class AccountService(
         }
         await ClassifyAsync(account, request, ct);
         await accounts.AddAsync(account, ct);
+        await log.RecordAsync(UserLogOperation.Account, account, UserLogEvent.Add, ct);
         await SetItemsAsync(account, request.Items, ct);
         await RefreshChildrenCountAsync([account.Id, account.ParentId, account.FinalAccountId], ct);
         return account.Id;

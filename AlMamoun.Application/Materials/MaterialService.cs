@@ -26,6 +26,7 @@ public sealed class MaterialService(
     CurrencyService currencies,
     MainCards mainCards,
     IUsageChecker usage,
+    OperationLog log,
     IUnitOfWork unitOfWork) : IMaterialService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -104,6 +105,7 @@ public sealed class MaterialService(
             await ApplyAsync(material, request, ct);
             await access.PlaceAsync(material, ct);
             await materials.AddAsync(material, ct);
+            await log.RecordAsync(UserLogOperation.Material, material, UserLogEvent.Add, ct);
             await ApplyPartsAsync(material, request, ct);
             await customFields.SaveAsync(CustomFieldTarget.Material, material.Id, request.CustomFields, isNew: true, ct);
             return material.Id;
@@ -167,6 +169,7 @@ public sealed class MaterialService(
             await accounts.DeleteAsync([id], ct);
             await parts.DeleteAsync(material, ct);
             await customFields.DeleteAsync(CustomFieldTarget.Material, id, ct);
+            await log.RecordAsync(UserLogOperation.Material, material, UserLogEvent.Delete, ct);
             materials.Remove(material);
             return true;
         }, ct);
@@ -176,6 +179,7 @@ public sealed class MaterialService(
     /// <summary>تعديل مادة موجودة.</summary>
     private async Task ChangeAsync(Material material, MaterialRequest request, CancellationToken ct)
     {
+        await log.RecordAsync(UserLogOperation.Material, material, UserLogEvent.Modify, ct);
         foreach (var (unit, factor) in new[] { (MaterialUnit.Second, request.Unit2Factor), (MaterialUnit.Third, request.Unit3Factor) })
             if (factor is not null && factor != material.UnitFactor(unit))
                 material.EnsureCanChangeFactor(unit, factor, await parts.IsUnitUsedAsync(material.Id, unit, ct));

@@ -5,4 +5,7 @@ public interface ICurrentUser
 {
     /// <summary>معرّف المستخدم في us000، أو Guid.Empty إذا لم يُسجّل الدخول.</summary>
     Guid UserId { get; }
+
+    /// <summary>الجهاز الذي جاء منه الطلب.</summary>
+    string Computer => Environment.MachineName;
 }

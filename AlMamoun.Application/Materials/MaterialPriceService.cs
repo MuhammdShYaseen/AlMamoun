@@ -10,6 +10,7 @@ public sealed class MaterialPriceService(
     IRepository<Material> materials,
     IRepository<MaterialPriceHistory> history,
     MaterialSelector selector,
+    OperationLog log,
     CardAccess access,
     CurrencyService currencies,
     IUnitOfWork unitOfWork) : IMaterialPriceService
@@ -38,6 +39,8 @@ public sealed class MaterialPriceService(
                     continue;
                 // حتى في المعاينة، لتظهر أخطاء السعر قبل الحفظ
                 material.SetPrice(request.Target, unit, price);
+                if (!request.Preview)
+                    await log.RecordAsync(UserLogOperation.Material, material, UserLogEvent.Modify, ct);
                 changes.Add(new MaterialPriceChange(material.Id, material.Code, LocalName.Of(material.Name, material.LatinName), unit, old, price));
             }
             return changes;

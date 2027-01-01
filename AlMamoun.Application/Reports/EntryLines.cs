@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Materials;
+﻿using AlMamoun.Domain.Security;
+using AlMamoun.Application.Materials;
 using AlMamoun.Application.Security;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Materials;
@@ -53,6 +54,7 @@ public sealed class EntryLines(
     IRepository<Bill> bills,
     IRepository<Account> accounts,
     IRepository<CostCenter> costCenters,
+    IRepository<UserLog> logs,
     UserAccess access,
     CardAccess cards,
     DocumentAccess documents,
@@ -81,6 +83,13 @@ public sealed class EntryLines(
             selected = selected.Where(e => typeIds.Contains(e.JournalEntryTypeId));
         if (f.BranchId is { } branchId)
             selected = selected.Where(e => e.BranchId == branchId);
+        if (f.RecordedById is { } userId)
+        {
+            var own = bills.Query().Where(b => b.UserId == userId).Select(b => b.Id);
+            var recorded = logs.Query().Where(l => l.UserId == userId && l.Operation < (int)UserLogOperation.Account).Select(l => l.RecordId);
+            selected = selected.Where(e => recorded.Contains(e.Id)
+                || sources.Query().Any(s => s.JournalEntryId == e.Id && (recorded.Contains(s.SourceId) || own.Contains(s.SourceId))));
+        }
         selected = await ByConditionsAsync(selected, f, ct);
 
         var rows = selected.SelectMany(e => e.Lines, (e, l) => new EntryRow

@@ -16,6 +16,7 @@ public sealed class CostCenterService(
     CustomFieldEditor customFields,
     CardAccess access,
     IUsageChecker usage,
+    OperationLog log,
     IUnitOfWork unitOfWork) : ICostCenterService
 {
     public async Task<IReadOnlyList<CostCenterResponse>> GetAllAsync(CancellationToken ct = default)
@@ -53,6 +54,7 @@ public sealed class CostCenterService(
                 await MoveAsync(center, parentId, ct);
             await access.PlaceAsync(center, ct);
             await costCenters.AddAsync(center, ct);
+            await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Add, ct);
             await SetItemsAsync(center, request.Items, ct);
             await customFields.SaveAsync(CustomFieldTarget.CostCenter, center.Id, request.CustomFields, isNew: true, ct);
             return center.Id;
@@ -64,6 +66,7 @@ public sealed class CostCenterService(
             await costCenters.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var center = await costCenters.GetRequiredAsync(id, ct);
             await EnsureAsync(PermissionOperation.Modify, center, ct, request.Security ?? 0);
+            await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Modify, ct);
             if (request.Type is { } type && type != center.Type)
                 center.EnsureCanChangeType(type, await costCenters.Query().AnyAsync(c => c.ParentId == id, ct)
                     || await entries.Query().AnyAsync(e => e.Lines.Any(l => l.CostCenterId == id), ct));
@@ -78,6 +81,7 @@ public sealed class CostCenterService(
         {
             var center = await costCenters.GetRequiredAsync(id, ct);
             await EnsureAsync(PermissionOperation.Modify, center, ct);
+            await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Modify, ct);
             await MoveAsync(center, newParentId, ct);
             return true;
         }, ct);
@@ -92,6 +96,7 @@ public sealed class CostCenterService(
             costCenterItems.RemoveRange(await costCenterItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
             budgetOrder.RemoveRange(await budgetOrder.Query().Where(o => o.CostCenterId == id).ToListAsync(ct));
             await customFields.DeleteAsync(CustomFieldTarget.CostCenter, id, ct);
+            await log.RecordAsync(UserLogOperation.CostCenter, center, UserLogEvent.Delete, ct);
             costCenters.Remove(center);
             return true;
         }, ct);

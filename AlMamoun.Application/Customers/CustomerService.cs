@@ -28,6 +28,7 @@ public sealed class CustomerService(
     CustomFieldEditor customFields,
     BillTerms billTerms,
     IUsageChecker usage,
+    OperationLog log,
     IUnitOfWork unitOfWork) : ICustomerService
 {
     // ── القراءة ──────────────────────────────────────────────────────────────
@@ -110,6 +111,7 @@ public sealed class CustomerService(
             customer.Update(number: await customers.Query().NextNumberAsync(c => c.Number, ct), security: 1);
             await ApplyAsync(customer, request, ct);
             await customers.AddAsync(customer, ct);
+            await log.RecordAsync(customer, UserLogEvent.Add, ct);
             await customFields.SaveAsync(CustomFieldTarget.Customer, customer.Id, request.CustomFields, isNew: true, ct);
             return customer.Id;
         }, ct);
@@ -120,6 +122,7 @@ public sealed class CustomerService(
             await EnsureBarcodeIsFreeAsync(request.Barcode, id, ct);
             var customer = await customers.GetRequiredAsync(id, ct);
             await access.EnsureAsync(PermissionOperation.Modify, customer, ct, request.Security ?? 0);
+            await log.RecordAsync(customer, UserLogEvent.Modify, ct);
             if (request.AccountId is { } accountId && accountId != customer.AccountId)
             {
                 (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
@@ -145,6 +148,7 @@ public sealed class CustomerService(
             routes.RemoveRange(await routes.Query().Where(r => r.CustomerId == id).ToListAsync(ct));
             await customFields.DeleteAsync(CustomFieldTarget.Customer, id, ct);
             await billTerms.RemoveAsync(PaymentTermOwner.Customer, id, ct);
+            await log.RecordAsync(customer, UserLogEvent.Delete, ct);
             customers.Remove(customer);
             if (withAccount)
             {

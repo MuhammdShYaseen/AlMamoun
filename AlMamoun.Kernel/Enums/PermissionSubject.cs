@@ -70,5 +70,11 @@ public enum PermissionSubject
     SalesReports = 0x7A000027,
     CustomerReports = 0x7A000028,
     ChequeReports = 0x7A000029,
-    OrderReports = 0x7A00002A
+    OrderReports = 0x7A00002A,
+    /// <summary>سجل العمليات كله. والإفراغ بصلاحية الحذف.</summary>
+    UserLog = 0x7A00002B,
+    /// <summary>عمليات المستخدم نفسه في السجل.</summary>
+    OwnLog = 0x7A00002C,
+    /// <summary>المستخدمون والأدوار وصلاحياتهم. للمدير وحده فلا تُعيَّن، ويُسجّل بها ما يتغير فيها.</summary>
+    UserCards = 0x7A00002D
 }

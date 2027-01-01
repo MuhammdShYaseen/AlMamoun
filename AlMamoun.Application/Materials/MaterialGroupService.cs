@@ -13,6 +13,7 @@ public sealed class MaterialGroupService(
     MaterialSelector selector,
     CardAccess access,
     IUsageChecker usage,
+    OperationLog log,
     IUnitOfWork unitOfWork) : IMaterialGroupService
 {
     public async Task<IReadOnlyList<MaterialGroupResponse>> GetAllAsync(CancellationToken ct = default)
@@ -49,6 +50,7 @@ public sealed class MaterialGroupService(
                 await MoveAsync(group, parentId, ct);
             await access.PlaceAsync(group, ct);
             await groups.AddAsync(group, ct);
+            await log.RecordAsync(UserLogOperation.MaterialGroup, group, UserLogEvent.Add, ct);
             await SetItemsAsync(group, request.MaterialIds, ct);
             await accounts.SetAsync(MaterialAccountsOwner.MaterialGroup, group.Id, request.Accounts, ct);
             return group.Id;
@@ -60,6 +62,7 @@ public sealed class MaterialGroupService(
             await groups.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var group = await groups.GetRequiredAsync(id, ct);
             await EnsureAsync(PermissionOperation.Modify, group, ct, request.Security ?? 0);
+            await log.RecordAsync(UserLogOperation.MaterialGroup, group, UserLogEvent.Modify, ct);
             if (request.Kind is { } kind && kind != group.Kind)
                 group.EnsureCanChangeKind(kind, await HoldsCardsAsync(id, ct));
             Apply(group, request);
@@ -73,6 +76,7 @@ public sealed class MaterialGroupService(
         {
             var group = await groups.GetRequiredAsync(id, ct);
             await EnsureAsync(PermissionOperation.Modify, group, ct);
+            await log.RecordAsync(UserLogOperation.MaterialGroup, group, UserLogEvent.Modify, ct);
             await MoveAsync(group, newParentId, ct);
             return true;
         }, ct);
@@ -104,6 +108,7 @@ public sealed class MaterialGroupService(
                 throw new DomainException("InUse", Messages.CardInUse, group);
             groupItems.RemoveRange(await groupItems.Query().Where(i => i.GroupId == id).ToListAsync(ct));
             await accounts.DeleteAsync([id], ct);
+            await log.RecordAsync(UserLogOperation.MaterialGroup, group, UserLogEvent.Delete, ct);
             groups.Remove(group);
             return true;
         }, ct);
