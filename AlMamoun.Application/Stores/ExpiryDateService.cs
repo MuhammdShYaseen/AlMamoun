@@ -64,7 +64,7 @@ public sealed class ExpiryDateService(
         var seesStore = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
         var names = await stores.Query().Select(s => new { s.Id, s.Name, s.LatinName }).ToDictionaryAsync(s => s.Id, s => LocalName.Of(s.Name, s.LatinName), ct);
         var batches = (await AllocateAsync(cards, filter.StoreId, day, ct)).SelectMany(a => a.Batches)
-            .Where(b => seesStore(b.Source.StoreId) && (!filter.ByBill || rights.CanBrowse(b.Source))).Where(b => DaysLeft(b) is var days && (filter.MinDays is null || days >= filter.MinDays) && (filter.MaxDays is null || days <= filter.MaxDays)).ToList();
+            .Where(b => seesStore(b.Source.StoreId) && rights.SeesBranch(b.Source) && (!filter.ByBill || rights.CanBrowse(b.Source))).Where(b => DaysLeft(b) is var days && (filter.MinDays is null || days >= filter.MinDays) && (filter.MaxDays is null || days <= filter.MaxDays)).ToList();
 
         var billIds = filter.ByBill ? batches.Select(b => b.Source.BillId).Distinct().ToList() : [];
         var info = (await (

@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أرصدة الحسابات وحركتها. ما لم تُرسل عملة فالأرقام بالعملة الأساسية، وما لم يُطلب غيره فمن القيود المرحّلة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.AccountReports)]
 [Route("api/account-reports")]
 public sealed class AccountReportsController(IAccountReportService service) : ControllerBase
 {

@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Costing;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الوسطي المرجح الثابت: سعر واحد للمادة في كل شهر.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.CostPrices)]
 [Route("api/period-averages")]
 public sealed class PeriodAveragesController(IPeriodAverageService service) : ControllerBase
 {
@@ -20,7 +22,7 @@ public sealed class PeriodAveragesController(IPeriodAverageService service) : Co
         service.CheckAsync(request, ct);
 
     /// <summary>حساب الأسعار لفترات متتالية، وحذف الفترات التي بعدها للمواد نفسها. يعيد عدد الأسعار.</summary>
-    [HttpPost("calculate")]
+    [HttpPost("calculate"), Screen(PermissionSubject.CostPrices, PermissionOperation.Modify)]
     public Task<int> Calculate(PeriodAverageRequest request, CancellationToken ct) =>
         service.CalculateAsync(request, ct);
 }

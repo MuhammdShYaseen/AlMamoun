@@ -126,6 +126,8 @@ public sealed class StockLines(
         var ids = materials.Select(m => m.Id);
 
         var selected = await BillsAsync(f, from, to, ct);
+        if (reading != StockReading.Everything)
+            selected = await documents.InBranchesAsync(selected, ct);
         var rows =
             from b in selected
             from i in b.Items
@@ -160,7 +162,7 @@ public sealed class StockLines(
         }).AsNoTracking().ToListAsync(ct);
         var limits = await documents.BillLimitsAsync(ct);
         if (reading == StockReading.Visible && !limits.HasAll)
-            found = found.FindAll(r => limits.CanBrowse(r.TypeId, r.IsPosted, r.Security));
+            found = found.FindAll(r => limits.CanBrowse(r.TypeId, r.IsPosted, r.Security, r.BranchId));
 
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var factors = new Dictionary<(Guid, decimal, DateTime), decimal>();
@@ -170,7 +172,7 @@ public sealed class StockLines(
             var (i, card) = (r.Item, cards[r.Item.MaterialId]);
             if (!factors.TryGetValue((r.CurrencyId, r.CurrencyRate, r.Date), out var inReport))
                 factors[(r.CurrencyId, r.CurrencyRate, r.Date)] = inReport = convert(1, r.CurrencyId, r.CurrencyRate, r.Date);
-            var isVisible = limits.CanBrowse(r.TypeId, r.IsPosted, r.Security);
+            var isVisible = limits.CanBrowse(r.TypeId, r.IsPosted, r.Security, r.BranchId);
             var seesPrices = isVisible && limits.SeesPrices(r.TypeId, r.Security);
             if (!seesPrices)
                 inReport = 0;
@@ -207,14 +209,13 @@ public sealed class StockLines(
         HashSet<Guid> hidden = [], hiddenAccounts = [];
         if (by?.Any(d => d is StockDimension.Customer or StockDimension.CustomerAccount || StockNames.CustomerFields.ContainsKey(d)) == true)
         {
-            var limit = await access.LimitAsync(PermissionSubject.Customer, PermissionOperation.Browse, ct);
-            hidden = [.. await customers.Query().Where(c => c.Security > limit).Select(c => c.Id).ToListAsync(ct)];
+            var shown = await access.CustomersAsync(customers.Query(), ct);
+            hidden = [.. await customers.Query().Where(c => !shown.Any(s => s.Id == c.Id)).Select(c => c.Id).ToListAsync(ct)];
         }
         if (Has(StockDimension.CustomerAccount))
         {
-            var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
-            var closed = accounts.Query().Where(a => a.Security > limit).Select(a => a.Id);
-            hiddenAccounts = [.. await customers.Query().Where(c => closed.Contains(c.AccountId)).Select(c => c.Id).ToListAsync(ct)];
+            var shown = await access.AccountsAsync(accounts.Query(), ct);
+            hiddenAccounts = [.. await customers.Query().Where(c => c.AccountId != Guid.Empty && !shown.Any(a => a.Id == c.AccountId)).Select(c => c.Id).ToListAsync(ct)];
         }
         return l => store?.Invoke(l.StoreId) != false && center?.Invoke(l.CostCenterId) != false && !hidden.Contains(l.CustomerId) && !hiddenAccounts.Contains(l.CustomerId);
     }

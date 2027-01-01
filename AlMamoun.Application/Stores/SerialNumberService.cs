@@ -60,7 +60,7 @@ public sealed class SerialNumberService(
     public async Task<IReadOnlyList<SerialCounterpart>> GetCounterpartsAsync(Guid billId, CancellationToken ct = default)
     {
         var bill = await bills.GetRequiredAsync(billId, ct);
-        await access.EnsureAsync(await types.GetRequiredAsync(bill.BillTypeId, ct), DocumentAccess.BrowseOf(bill), bill.Security, ct);
+        await access.EnsureAsync(await types.GetRequiredAsync(bill.BillTypeId, ct), DocumentAccess.BrowseOf(bill), bill, ct);
         var ids = bill.Items.Select(i => i.MaterialId).Distinct().ToList();
         var moves = await LoadAsync(await CardsAsync(new SerialNumberFilter(), ids, ct), new SerialNumberFilter { To = DateTime.MaxValue.Date.AddDays(-1) }, true, ct);
         return

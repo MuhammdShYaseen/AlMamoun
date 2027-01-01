@@ -121,8 +121,7 @@ public sealed class EntryLines(
         var levels = await access.LoadAsync(ct);
         if (levels.HasAll)
             return rows;
-        var browse = levels.LimitOf(PermissionSubject.Account, PermissionOperation.Browse);
-        var shown = accounts.Query().Where(a => a.Security <= browse).Select(a => a.Id);
+        var shown = (await cards.AccountsAsync(accounts.Query(), ct)).Select(a => a.Id);
         rows = rows.Where(r => shown.Contains(r.Line.AccountId));
 
         var visible = (await documents.VisibleAsync(entries.Query().IgnoreAutoIncludes(), ct)).Select(e => e.Id);
@@ -131,6 +130,9 @@ public sealed class EntryLines(
         {
             var open = accounts.Query().Where(a => a.Security <= balance).Select(a => a.Id);
             rows = rows.Where(r => visible.Contains(r.EntryId) || (r.Security <= balance && open.Contains(r.Line.AccountId)));
+            // القيد السري يدخل في الرصيد، أما قيد فرع لا يقرؤه فلا. المصدر: vbce
+            if (levels.Branches is { Readable: var readable })
+                rows = rows.Where(r => r.BranchId == Guid.Empty || readable.Contains(r.BranchId));
         }
         else
             rows = rows.Where(r => visible.Contains(r.EntryId));

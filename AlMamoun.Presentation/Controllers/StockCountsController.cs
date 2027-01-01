@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الجرد: ما في المستودع، ومحاضر الجرد، وتسوية الفرق بفاتورتي إدخال وإخراج.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.StockCounts)]
 [Route("api/stock-counts")]
 public sealed class StockCountsController(IStockCountService service) : ControllerBase
 {

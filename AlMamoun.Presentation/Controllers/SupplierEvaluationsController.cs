@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقييم الموردين ومعاييره.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Evaluations)]
 [Route("api/supplier-evaluations")]
 public sealed class SupplierEvaluationsController(ISupplierEvaluationService service) : ControllerBase
 {

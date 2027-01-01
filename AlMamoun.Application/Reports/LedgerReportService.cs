@@ -239,7 +239,7 @@ public sealed class LedgerReportService(
     public async Task<BillAccountBalance> GetBillBalanceAsync(Guid billId, Guid? currencyId = null, CancellationToken ct = default)
     {
         var bill = await bills.GetRequiredAsync(billId, ct);
-        await access.EnsureAsync(await billTypes.GetRequiredAsync(bill.BillTypeId, ct), DocumentAccess.BrowseOf(bill), bill.Security, ct);
+        await access.EnsureAsync(await billTypes.GetRequiredAsync(bill.BillTypeId, ct), DocumentAccess.BrowseOf(bill), bill, ct);
         var customer = await customers.GetRequiredAsync(bill.CustomerId, ct);
         var wanted = currencyId is { } id && id != Guid.Empty ? id : bill.CurrencyId;
         var convert = await currencies.ConverterAsync(wanted, ct);

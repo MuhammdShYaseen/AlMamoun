@@ -23,6 +23,8 @@ public sealed record FileSettingsRequest
     // ── الفروع ────────────────────────────────────────────────────────────
     /// <summary>المستند لا يقبل إلا بطاقات فرعه، والكمية تُفحص في كل فرع أيضاً. لا أثر له قبل إضافة فرعين.</summary>
     public bool? BranchesAreEnabled { get; init; }
+    /// <summary>حجب بطاقات بعينها عن مستخدم بعينه. عند التفعيل لا يرى غير المدراء أي حساب أو مركز أو مادة أو مستودع حتى تُعيَّن لهم من card-permissions.</summary>
+    public bool? CardPermissionsAreEnabled { get; init; }
 
     // ── العرض ─────────────────────────────────────────────────────────────
     /// <summary>عدد المنازل العشرية عند عرض الأسعار والمبالغ.</summary>
@@ -75,6 +77,6 @@ public sealed record FileSettingsResponse(
     int PriceDecimals, int QuantityDecimals, int CurrencyRateDecimals,
     bool MaterialBarcodeIsUnique, bool MaterialNameCanRepeat, bool CustomerAccountIsAutomatic, Guid CustomerParentAccountId,
     bool ChequeNumberCanRepeat, bool StockIsCheckedPerStore, bool NegativeStockIsPrevented, bool OverdueCustomersAreChecked,
-    bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented, bool BranchesAreEnabled,
+    bool MainStoreIsPrevented, bool MainCostCenterIsPrevented, bool MainGroupIsPrevented, bool BranchesAreEnabled, bool CardPermissionsAreEnabled,
     Guid SalesManagerId, Guid PurchaseManagerId, bool LaterApprovalsAreKept, bool BudgetsAreChecked,
     Guid OpeningVoucherTypeId, Guid ProfitAccountId);

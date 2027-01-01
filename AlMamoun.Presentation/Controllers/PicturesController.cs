@@ -2,14 +2,16 @@
 using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Common;
+using AlMamoun.Kernel.Enums;
 using AlMamoun.Kernel.Resources;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>صور المواد والبطاقات.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Pictures)]
 [Route("api/pictures")]
 public sealed class PicturesController(IPictureService service) : ControllerBase
 {

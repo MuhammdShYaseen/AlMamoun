@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تصميم التقارير التحليلية: مجموعات، وتقارير، وبنود كل تقرير.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.CustomReports)]
 [Route("api/analytical-reports")]
 public sealed class AnalyticalReportsController(IAnalyticalReportService service) : ControllerBase
 {

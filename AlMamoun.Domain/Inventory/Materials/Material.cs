@@ -4,8 +4,10 @@ using AlMamoun.Domain.Inventory.Costing;
 namespace AlMamoun.Domain.Inventory.Materials;
 
 /// <summary>مادة. الجدول: mt000</summary>
-public class Material : CardEntity, IBranchCard
+public class Material : CardEntity, IGuardedCard
 {
+    Guid IGuardedCard.ParentCardId => GroupId;
+
     public string Barcode { get; private set; } = string.Empty;  // BarCode
     public string CodedCode { get; private set; } = string.Empty;
     public string Unit1 { get; private set; } = string.Empty;  // Unity

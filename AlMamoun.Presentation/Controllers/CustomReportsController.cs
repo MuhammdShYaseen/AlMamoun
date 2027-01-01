@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>التقارير التي يضيفها المستخدم إلى القوائم مع ملفات تصميمها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.CustomReports)]
 [Route("api/custom-reports")]
 public sealed class CustomReportsController(ICustomReportService service) : ControllerBase
 {

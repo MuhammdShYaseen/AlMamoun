@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقارير مراكز الكلفة والفروع والعملات. الأبعاد تُرسل في by مكررة، مثل by=CostCenter&amp;by=Account.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.AccountReports)]
 [Route("api/entry-reports")]
 public sealed class EntryReportsController(IEntryReportService service) : ControllerBase
 {

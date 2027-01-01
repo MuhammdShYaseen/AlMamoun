@@ -2653,4 +2653,139 @@
   <data name="EntryReconciledDenied" xml:space="preserve">
     <value>You are not allowed to change posted movements of the account {0} before its reconciliation date {1}.</value>
   </data>
+  <data name="PermissionSubject_Currencies" xml:space="preserve">
+    <value>Currencies and rates</value>
+  </data>
+  <data name="PermissionSubject_Banks" xml:space="preserve">
+    <value>Banks</value>
+  </data>
+  <data name="PermissionSubject_Departments" xml:space="preserve">
+    <value>Sales departments</value>
+  </data>
+  <data name="PermissionSubject_AlternativeMaterials" xml:space="preserve">
+    <value>Alternative materials</value>
+  </data>
+  <data name="PermissionSubject_MaterialCodes" xml:space="preserve">
+    <value>Material coding</value>
+  </data>
+  <data name="PermissionSubject_MaterialTargets" xml:space="preserve">
+    <value>Material targets</value>
+  </data>
+  <data name="PermissionSubject_MaterialPriceHistory" xml:space="preserve">
+    <value>Material price history</value>
+  </data>
+  <data name="PermissionSubject_DiscountCards" xml:space="preserve">
+    <value>Discount types and cards</value>
+  </data>
+  <data name="PermissionSubject_SpecialOffers" xml:space="preserve">
+    <value>Special offers and contracts</value>
+  </data>
+  <data name="PermissionSubject_DocumentTypes" xml:space="preserve">
+    <value>Document types</value>
+  </data>
+  <data name="PermissionSubject_BranchCards" xml:space="preserve">
+    <value>Branches and their cards</value>
+  </data>
+  <data name="PermissionSubject_CustomFields" xml:space="preserve">
+    <value>Custom fields</value>
+  </data>
+  <data name="PermissionSubject_SavedConditions" xml:space="preserve">
+    <value>Saved conditions</value>
+  </data>
+  <data name="PermissionSubject_CustomReports" xml:space="preserve">
+    <value>Custom and analytical reports</value>
+  </data>
+  <data name="PermissionSubject_Pictures" xml:space="preserve">
+    <value>Pictures</value>
+  </data>
+  <data name="PermissionSubject_Settings" xml:space="preserve">
+    <value>File settings</value>
+  </data>
+  <data name="PermissionSubject_PaymentTerms" xml:space="preserve">
+    <value>Payment terms and due dates</value>
+  </data>
+  <data name="PermissionSubject_DebtSettlements" xml:space="preserve">
+    <value>Debt settlements</value>
+  </data>
+  <data name="PermissionSubject_AccountReconciliations" xml:space="preserve">
+    <value>Account reconciliations</value>
+  </data>
+  <data name="PermissionSubject_Allotments" xml:space="preserve">
+    <value>Expense allotments</value>
+  </data>
+  <data name="PermissionSubject_Budgets" xml:space="preserve">
+    <value>Budgets</value>
+  </data>
+  <data name="PermissionSubject_StockCounts" xml:space="preserve">
+    <value>Stock counts and adjustment</value>
+  </data>
+  <data name="PermissionSubject_PackingLists" xml:space="preserve">
+    <value>Packing lists</value>
+  </data>
+  <data name="PermissionSubject_SerialNumbers" xml:space="preserve">
+    <value>Serial numbers and expiry dates</value>
+  </data>
+  <data name="PermissionSubject_LoyaltyCustomers" xml:space="preserve">
+    <value>Customer loyalty points</value>
+  </data>
+  <data name="PermissionSubject_PurchasePlans" xml:space="preserve">
+    <value>Purchase plans</value>
+  </data>
+  <data name="PermissionSubject_Evaluations" xml:space="preserve">
+    <value>Supplier and material evaluations</value>
+  </data>
+  <data name="PermissionSubject_OrderUsers" xml:space="preserve">
+    <value>Order approval substitutes</value>
+  </data>
+  <data name="PermissionSubject_CostPrices" xml:space="preserve">
+    <value>Inventory cost and repricing</value>
+  </data>
+  <data name="PermissionSubject_Closing" xml:space="preserve">
+    <value>Closing, rounding and exchange entries</value>
+  </data>
+  <data name="PermissionSubject_NewYear" xml:space="preserve">
+    <value>New year</value>
+  </data>
+  <data name="PermissionSubject_LinkedFiles" xml:space="preserve">
+    <value>Linked files and merging</value>
+  </data>
+  <data name="PermissionSubject_Backups" xml:space="preserve">
+    <value>Backup and restore</value>
+  </data>
+  <data name="PermissionSubject_Maintenance" xml:space="preserve">
+    <value>File maintenance</value>
+  </data>
+  <data name="PermissionSubject_ReviewMarks" xml:space="preserve">
+    <value>Review marks in reports</value>
+  </data>
+  <data name="PermissionSubject_AccountReports" xml:space="preserve">
+    <value>Account and entry reports</value>
+  </data>
+  <data name="PermissionSubject_FinancialReports" xml:space="preserve">
+    <value>Financial statements and final accounts</value>
+  </data>
+  <data name="PermissionSubject_StockReports" xml:space="preserve">
+    <value>Material and store reports</value>
+  </data>
+  <data name="PermissionSubject_SalesReports" xml:space="preserve">
+    <value>Sales, profit and bill reports</value>
+  </data>
+  <data name="PermissionSubject_CustomerReports" xml:space="preserve">
+    <value>Customer and debt reports</value>
+  </data>
+  <data name="PermissionSubject_ChequeReports" xml:space="preserve">
+    <value>Cheque reports</value>
+  </data>
+  <data name="PermissionSubject_OrderReports" xml:space="preserve">
+    <value>Order reports</value>
+  </data>
+  <data name="CardPermissionsOff" xml:space="preserve">
+    <value>Hiding single cards from users is not enabled. Enable it in the file settings first.</value>
+  </data>
+  <data name="CardPermissionsKind" xml:space="preserve">
+    <value>Single cards can be hidden only for accounts, cost centers, materials, groups and stores.</value>
+  </data>
+  <data name="CardPermissionsUser" xml:space="preserve">
+    <value>Cards are assigned to users whose number is 1 to {1}, not to roles: {0}.</value>
+  </data>
 </root>

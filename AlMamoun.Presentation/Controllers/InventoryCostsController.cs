@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Costing;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقييم المخزون بكل طرق التسعير، وكلفة الإخراج حسب الوارد أولاً صادر أولاً.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.CostPrices)]
 [Route("api/inventory-costs")]
 public sealed class InventoryCostsController(IInventoryCostService service) : ControllerBase
 {
@@ -25,7 +27,7 @@ public sealed class InventoryCostsController(IInventoryCostService service) : Co
         service.GetIssuesAsync(filter, ct);
 
     /// <summary>كتابة هذه الكلفة في فواتير الإخراج والمناقلات نفسها، وإعادة توليد قيودها. تُرفض إذا خرجت كمية قبل دخولها.</summary>
-    [HttpPost("issues/reprice")]
+    [HttpPost("issues/reprice"), Screen(PermissionSubject.CostPrices, PermissionOperation.Modify)]
     public Task<RepriceIssuesResult> RepriceIssues(RepriceIssuesRequest request, CancellationToken ct) =>
         service.RepriceIssuesAsync(request, ct);
 }

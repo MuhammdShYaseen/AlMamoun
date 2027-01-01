@@ -111,7 +111,7 @@ public sealed class LetterOfCreditService(
     {
         var bill = await bills.GetRequiredAsync(billId, ct);
         var billType = await billTypes.GetRequiredAsync(bill.BillTypeId, ct);
-        await access.EnsureAsync(billType, DocumentAccess.BrowseOf(bill), bill.Security, ct);
+        await access.EnsureAsync(billType, DocumentAccess.BrowseOf(bill), bill, ct);
         await access.EnsureAsync(billType, PermissionOperation.ReadPrice, bill.Security, ct);
         var type = await FindTypeAsync(await billTypes.GetRequiredAsync(bill.BillTypeId, ct), ct);
         var materials = await stock.LoadMaterialsAsync(bill, ct);

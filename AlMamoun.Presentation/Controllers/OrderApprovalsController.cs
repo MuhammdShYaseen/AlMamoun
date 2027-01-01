@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الموافقات على الطلبيات. لا تُنقل كميات الطلبية قبل اكتمال موافقاتها.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/orders")]
 public sealed class OrderApprovalsController(IOrderApprovalService service) : ControllerBase
 {
@@ -26,7 +27,7 @@ public sealed class OrderApprovalsController(IOrderApprovalService service) : Co
         service.ResetAsync(orderId, ct);
 
     /// <summary>تطبيق موافقي الأنماط الحاليين على الطلبيات المفتوحة. تعيد عدد الطلبيات التي تغيّرت.</summary>
-    [HttpPost("approvals/sync")]
+    [HttpPost("approvals/sync"), Screen(PermissionSubject.Maintenance, PermissionOperation.Modify)]
     public Task<int> Sync(OrderApprovalSyncRequest request, CancellationToken ct) =>
         service.SyncAsync(request, ct);
 }

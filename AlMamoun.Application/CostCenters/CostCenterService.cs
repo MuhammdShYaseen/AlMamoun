@@ -29,7 +29,7 @@ public sealed class CostCenterService(
     public async Task<CostCenterDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var c = await costCenters.GetRequiredAsync(id, ct);
-        await EnsureAsync(PermissionOperation.Browse, c.Security, c.ParentId, ct);
+        await EnsureAsync(PermissionOperation.Browse, c, ct);
         var items = await (
             from i in costCenterItems.Query().AsNoTracking()
             join x in costCenters.Query() on i.ItemCostCenterId equals x.Id
@@ -51,6 +51,7 @@ public sealed class CostCenterService(
             Apply(center, request);
             if (request.ParentId is { } parentId)
                 await MoveAsync(center, parentId, ct);
+            await access.PlaceAsync(center, ct);
             await costCenters.AddAsync(center, ct);
             await SetItemsAsync(center, request.Items, ct);
             await customFields.SaveAsync(CustomFieldTarget.CostCenter, center.Id, request.CustomFields, isNew: true, ct);
@@ -62,7 +63,7 @@ public sealed class CostCenterService(
         {
             await costCenters.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var center = await costCenters.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, Math.Max(center.Security, request.Security ?? 0), center.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Modify, center, ct, request.Security ?? 0);
             if (request.Type is { } type && type != center.Type)
                 center.EnsureCanChangeType(type, await costCenters.Query().AnyAsync(c => c.ParentId == id, ct)
                     || await entries.Query().AnyAsync(e => e.Lines.Any(l => l.CostCenterId == id), ct));
@@ -76,7 +77,7 @@ public sealed class CostCenterService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var center = await costCenters.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, center.Security, center.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Modify, center, ct);
             await MoveAsync(center, newParentId, ct);
             return true;
         }, ct);
@@ -85,7 +86,7 @@ public sealed class CostCenterService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var center = await costCenters.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Delete, center.Security, center.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Delete, center, ct);
             center.EnsureCanDelete(await costCenters.Query().AnyAsync(c => c.ParentId == id, ct),
                 await usage.IsUsedAsync<CostCenter>(id, ct, typeof(CostCenterBudgetOrder)));
             costCenterItems.RemoveRange(await costCenterItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
@@ -94,6 +95,9 @@ public sealed class CostCenterService(
             costCenters.Remove(center);
             return true;
         }, ct);
+
+    private Task EnsureAsync(PermissionOperation operation, CostCenter card, CancellationToken ct, int newSecurity = 0) =>
+        access.EnsureAsync(PermissionSubject.CostCenter, operation, card, ct, newSecurity, card.ParentId);
 
     private Task EnsureAsync(PermissionOperation operation, int security, Guid parentId, CancellationToken ct) =>
         access.EnsureAsync(PermissionSubject.CostCenter, operation, security, ct, parentId);

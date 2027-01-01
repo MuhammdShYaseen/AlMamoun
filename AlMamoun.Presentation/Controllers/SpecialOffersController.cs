@@ -2,12 +2,13 @@
 using AlMamoun.Contracts.DTOs.Offers;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>العروض الخاصة: هدايا، وحسم على الكمية، وعرض متعدد المواد، وعقود، وميزانيات حسم.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.SpecialOffers)]
 [Route("api/special-offers")]
 public sealed class SpecialOffersController(ISpecialOfferService service) : ControllerBase
 {
@@ -44,7 +45,7 @@ public sealed class SpecialOffersController(ISpecialOfferService service) : Cont
         service.DeleteAsync(id, ct);
 
     /// <summary>العروض التي تناسب فاتورة لم تُحفظ بعد، وما يتغير فيها مع كل عرض. لا تحفظ شيئاً.</summary>
-    [HttpPost("proposals")]
+    [HttpPost("proposals"), Screen]
     public Task<IReadOnlyList<OfferProposal>> Propose(OfferProposalRequest request, CancellationToken ct) =>
         service.ProposeAsync(request, ct);
 
@@ -62,7 +63,7 @@ public sealed class SpecialOffersController(ISpecialOfferService service) : Cont
         service.GetTotalsAsync(from, to, kind, ct);
 
     /// <summary>ينقل العروض القديمة إلى الصيغة الجديدة، ويوجّه أقلام فواتيرها إليها. ما نُقل قبلاً لا يُنقل ثانية. يعيد عدد ما نُقل.</summary>
-    [HttpPost("upgrade-old")]
+    [HttpPost("upgrade-old"), Screen(PermissionSubject.Maintenance, PermissionOperation.Modify)]
     public Task<int> UpgradeOld(CancellationToken ct) =>
         service.UpgradeOldAsync(ct);
 }

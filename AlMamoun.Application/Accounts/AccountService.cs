@@ -29,7 +29,7 @@ public sealed class AccountService(
     public async Task<AccountDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var a = await accounts.GetRequiredAsync(id, ct);
-        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Browse, a.Security, ct);
+        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Browse, a, ct);
         var seesBalance = a.Security <= await BalanceLimitAsync(ct);
         var items = await (
             from i in accountItems.Query().AsNoTracking()
@@ -56,9 +56,7 @@ public sealed class AccountService(
     public async Task<PagedResult<AccountResponse>> GetListAsync(
         string? search = null, Guid? parentId = null, AccountType? type = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
     {
-        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
-        return await accounts.Query().AsNoTracking()
-            .Where(a => a.Security <= limit)
+        return await (await access.AccountsAsync(accounts.Query(), ct)).AsNoTracking()
             .Where(a => search == null || a.Code.Contains(search) || a.Name.Contains(search) || a.LatinName.Contains(search))
             .Where(a => parentId == null || a.ParentId == parentId)
             .Where(a => type == null || a.Type == type)
@@ -70,8 +68,7 @@ public sealed class AccountService(
     public async Task<IReadOnlyList<AccountNode>> GetDescendantsAsync(Guid id, CancellationToken ct = default)
     {
         var nodes = await scope.OfAccountAsync(id, ct);
-        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
-        var cards = await accounts.Query().AsNoTracking().Where(a => a.Security <= limit).Select(ToResponse(await BalanceLimitAsync(ct))).ToDictionaryAsync(a => a.Id, ct);
+        var cards = await (await access.AccountsAsync(accounts.Query(), ct)).AsNoTracking().Select(ToResponse(await BalanceLimitAsync(ct))).ToDictionaryAsync(a => a.Id, ct);
         return [.. nodes.Where(n => cards.ContainsKey(n.Id)).Select(n => new AccountNode(n.Level, cards[n.Id]))];
     }
 
@@ -115,7 +112,7 @@ public sealed class AccountService(
         {
             await accounts.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var account = await accounts.GetRequiredAsync(id, ct);
-            await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, Math.Max(account.Security, request.Security ?? 0), ct);
+            await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, account, ct, request.Security ?? 0);
             if (request.Type is { } type && type != account.Type)
                 account.EnsureCanChangeType(type, await HasMovementsAsync(id, ct)
                     || await accounts.Query().AnyAsync(a => a.ParentId == id || a.FinalAccountId == id, ct));
@@ -133,7 +130,7 @@ public sealed class AccountService(
         {
             var all = await accounts.Query().ToDictionaryAsync(a => a.Id, ct);
             var account = all.GetValueOrDefault(id) ?? throw RepositoryExtensions.NotFound<Account>();
-            await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, account.Security, ct);
+            await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Modify, account, ct);
             var oldParentId = account.ParentId;
             new AccountTree(all.GetValueOrDefault).Move(account, newParentId, await HasMovementsAsync(newParentId, ct));
             await RefreshChildrenCountAsync([oldParentId, newParentId], ct);
@@ -149,7 +146,7 @@ public sealed class AccountService(
         }, ct);
 
     internal async Task EnsureCanDeleteAsync(Guid id, CancellationToken ct) =>
-        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Delete, (await accounts.GetRequiredAsync(id, ct)).Security, ct);
+        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Delete, await accounts.GetRequiredAsync(id, ct), ct);
 
     /// <summary>الأرصدة تظهر لحسابات سريتها لا تزيد عليه، وتظهر صفراً لغيرها. المصدر: fnGetUserAccountSec_readBalance.</summary>
     private Task<int> BalanceLimitAsync(CancellationToken ct) => access.LimitAsync(PermissionSubject.AccountBalance, PermissionOperation.Enter, ct);
@@ -182,6 +179,7 @@ public sealed class AccountService(
         account.Update(number: await accounts.Query().NextNumberAsync(a => a.Number, ct),
             createdDate: DateTime.Today, checkDate: await options.GetDateAsync(OptionNames.PeriodStart, ct), currencyId: currencyId, currencyRate: rate, security: 1);
         Apply(account, request);
+        await access.PlaceAsync(account, ct);
 
         if (request.ParentId is { } parentId && parentId != Guid.Empty)
         {

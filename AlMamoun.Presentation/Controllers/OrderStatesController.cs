@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>حالات الطلبيات. لكل من طلبيات البيع والشراء حالاتها وترتيبها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DocumentTypes)]
 [Route("api/order-states")]
 public sealed class OrderStatesController(IOrderStateService service) : ControllerBase
 {

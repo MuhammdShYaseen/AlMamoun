@@ -102,6 +102,7 @@ public sealed class MaterialService(
             material.Update(number: await materials.Query().NextNumberAsync(m => m.Number, ct), security: 1, createDate: DateTime.Today);
             material.SetPricing(priceBasis: MaterialPriceBasis.Fixed, currencyId: currencyId, currencyRate: rate);
             await ApplyAsync(material, request, ct);
+            await access.PlaceAsync(material, ct);
             await materials.AddAsync(material, ct);
             await ApplyPartsAsync(material, request, ct);
             await customFields.SaveAsync(CustomFieldTarget.Material, material.Id, request.CustomFields, isNew: true, ct);

@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>خطط الشراء: ما يلزم شراؤه لتغطية طلبيات البيع.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.PurchasePlans)]
 [Route("api/purchase-plans")]
 public sealed class PurchasePlansController(IPurchasePlanService service) : ControllerBase
 {

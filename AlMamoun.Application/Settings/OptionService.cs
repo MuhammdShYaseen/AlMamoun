@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Linq.Expressions;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
@@ -17,6 +18,8 @@ public sealed class OptionService(
     IRepository<User> users,
     IRepository<Account> accounts,
     IRepository<JournalEntryType> voucherTypes,
+    CardPermissionService cardPermissions,
+    DocumentAccess access,
     ICurrentUser currentUser,
     IUnitOfWork unitOfWork) : IOptionService
 {
@@ -39,7 +42,7 @@ public sealed class OptionService(
             IsOn(OptionNames.ChequeNumberCanRepeat), IsOn(OptionNames.StockIsCheckedPerStore), IsOn(OptionNames.NegativeStockIsPrevented),
             IsOn(OptionNames.OverdueCustomersAreChecked),
             IsOn(OptionNames.MainStoreIsPrevented), IsOn(OptionNames.MainCostCenterIsPrevented), IsOn(OptionNames.MainGroupIsPrevented),
-            IsOn(OptionNames.BranchesAreEnabled), OptionReader.ToGuid(Value(OptionNames.SalesManager)),
+            IsOn(OptionNames.BranchesAreEnabled), IsOn(OptionNames.CardPermissionsAreEnabled), OptionReader.ToGuid(Value(OptionNames.SalesManager)),
             OptionReader.ToGuid(Value(OptionNames.PurchaseManager)), IsOn(OptionNames.LaterApprovalsAreKept), IsOn(OptionNames.BudgetsAreChecked),
             OptionReader.ToGuid(Value(OptionNames.OpeningVoucherType)), OptionReader.ToGuid(Value(OptionNames.ProfitAccount)));
 
@@ -62,6 +65,9 @@ public sealed class OptionService(
             if (request.ProfitAccountId is { } profitId && profitId != Guid.Empty)
                 (await accounts.GetRequiredAsync(profitId, ct)).EnsureAcceptsEntries();
             await users.LoadRequiredAsync(new[] { request.SalesManagerId, request.PurchaseManagerId }.OfType<Guid>().Where(id => id != Guid.Empty), ct);
+
+            if (request.CardPermissionsAreEnabled == true && !await options.IsOnAsync(OptionNames.CardPermissionsAreEnabled, ct))
+                await cardPermissions.InstallAsync(ct);
 
             foreach (var (name, value) in new (string, string?)[]
             {
@@ -86,6 +92,7 @@ public sealed class OptionService(
                 (OptionNames.MainCostCenterIsPrevented, Flag(request.MainCostCenterIsPrevented)),
                 (OptionNames.MainGroupIsPrevented, Flag(request.MainGroupIsPrevented)),
                 (OptionNames.BranchesAreEnabled, Flag(request.BranchesAreEnabled)),
+                (OptionNames.CardPermissionsAreEnabled, Flag(request.CardPermissionsAreEnabled)),
                 (OptionNames.SalesManager, request.SalesManagerId?.ToString()),
                 (OptionNames.PurchaseManager, request.PurchaseManagerId?.ToString()),
                 (OptionNames.LaterApprovalsAreKept, Flag(request.LaterApprovalsAreKept)),
@@ -106,14 +113,14 @@ public sealed class OptionService(
 
     public async Task<IReadOnlyList<OptionResponse>> GetListAsync(OptionOwner owner, string? prefix = null, CancellationToken ct = default)
     {
-        await EnsureOwnerAsync(owner, ct);
+        await EnsureOwnerAsync(owner, PermissionOperation.Browse, ct);
         return (await Rows(owner).Where(o => prefix == null || o.Name.StartsWith(prefix)).OrderBy(o => o.Name).ToListAsync(ct))
             .ConvertAll(ToResponse);
     }
 
     public async Task<OptionResponse> GetAsync(OptionOwner owner, string name, CancellationToken ct = default)
     {
-        await EnsureOwnerAsync(owner, ct);
+        await EnsureOwnerAsync(owner, PermissionOperation.Browse, ct);
         var found = await Rows(owner).FirstOrDefaultAsync(o => o.Name == name, ct);
         // نقاط البيع لا ترجع إلى خيار الملف. المصدر: prcPOSGetOptions
         if (found is null && owner is { Area: OptionArea.General, Scope: not OptionScope.File })
@@ -124,7 +131,7 @@ public sealed class OptionService(
     public Task SetAsync(OptionOwner owner, IReadOnlyList<OptionRequest> requested, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await EnsureOwnerAsync(owner, ct);
+            await EnsureOwnerAsync(owner, PermissionOperation.Modify, ct);
             var (userId, computer) = (owner.UserId, owner.Computer);
             foreach (var (name, value) in requested.DistinctBy(o => o.Name, StringComparer.OrdinalIgnoreCase))
             {
@@ -153,7 +160,7 @@ public sealed class OptionService(
     public Task<int> DeleteAsync(OptionOwner owner, string name, bool isPrefix = false, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await EnsureOwnerAsync(owner, ct);
+            await EnsureOwnerAsync(owner, PermissionOperation.Delete, ct);
             var names = await Rows(owner).Where(o => isPrefix ? o.Name.StartsWith(name) : o.Name == name).Select(o => o.Name).ToListAsync(ct);
             names.ForEach(n => EnsureEditable(owner, n));
             var (userId, computer) = (owner.UserId, owner.Computer);
@@ -177,8 +184,17 @@ public sealed class OptionService(
 
     // ── أدوات ────────────────────────────────────────────────────────────────
 
-    private async Task EnsureOwnerAsync(OptionOwner owner, CancellationToken ct)
+    /// <summary>خيارات المستخدم نفسه وخيارات الجهاز مفتوحة، وخيارات الملف للقراءة. ما عداها يلزمه صلاحية الإعدادات.</summary>
+    private async Task EnsureOwnerAsync(OptionOwner owner, PermissionOperation operation, CancellationToken ct)
     {
+        var isOpen = owner.Scope switch
+        {
+            OptionScope.User => owner.UserId == currentUser.UserId,
+            OptionScope.Computer => true,
+            _ => operation == PermissionOperation.Browse
+        };
+        if (!isOpen)
+            await access.EnsureAsync(PermissionSubject.Settings, operation, 1, ct);
         if (owner.Scope == OptionScope.User)
             await users.GetRequiredAsync(owner.UserId ?? Guid.Empty, ct);
         if (owner.Scope == OptionScope.Computer && string.IsNullOrWhiteSpace(owner.Computer))

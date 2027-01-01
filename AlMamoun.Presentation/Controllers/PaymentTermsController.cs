@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>شروط الدفع: متى تستحق الفاتورة الآجلة، وحسم التعجيل.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.PaymentTerms)]
 [Route("api/payment-terms")]
 public sealed class PaymentTermsController(IPaymentTermService service) : ControllerBase
 {

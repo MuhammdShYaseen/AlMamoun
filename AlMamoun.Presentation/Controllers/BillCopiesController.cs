@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>توليد فواتير من فواتير: النسخ إلى نمط آخر، والتجميع في فاتورة واحدة، والمرتجع من المبيع.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/bill-copies")]
 public sealed class BillCopiesController(IBillCopyService service) : ControllerBase
 {

@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>جرد المواد وحركتها الإجمالية وحدودها. الأبعاد تُرسل في by مكررة، مثل by=Material&amp;by=Store.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.StockReports)]
 [Route("api/stock-reports")]
 public sealed class StockReportsController(IStockReportService service) : ControllerBase
 {

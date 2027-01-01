@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>المناقلات بين المستودعات. فاتورتا المناقلة تُحفظان وتُرحّلان وتُحذفان معاً، وتظهران في الفواتير للقراءة.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/store-transfers")]
 public sealed class StoreTransfersController(IStoreTransferService service) : ControllerBase
 {

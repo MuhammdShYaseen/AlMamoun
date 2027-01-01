@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Closing;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>إغلاق الفترات وقيود الإقفال. الإغلاق نفسه بـ stopDate في options/settings.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Closing)]
 [Route("api/closing")]
 public sealed class ClosingController(IClosingService service) : ControllerBase
 {
@@ -21,7 +23,7 @@ public sealed class ClosingController(IClosingService service) : ControllerBase
         service.PostEntriesAsync(request, ct);
 
     /// <summary>أسطر قيد الإقفال والربح أو الخسارة، دون حفظ.</summary>
-    [HttpPost("entries/preview")]
+    [HttpPost("entries/preview"), Screen(PermissionSubject.Closing, PermissionOperation.Browse)]
     public Task<ClosingPreview> PreviewEntry(ClosingEntryRequest request, CancellationToken ct) =>
         service.PreviewEntryAsync(request, ct);
 

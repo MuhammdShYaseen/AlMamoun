@@ -14,12 +14,11 @@ public sealed class ReportCustomers(IRepository<Customer> customers, IRepository
     internal async Task<IQueryable<Customer>> SelectAsync(Guid? customerId, Guid? accountId, Guid? conditionId, CancellationToken ct, bool everything = false)
     {
         var selected = customers.Query().AsNoTracking().Where(c => c.AccountId != Guid.Empty);
-        var limit = everything ? int.MaxValue : await access.LimitAsync(PermissionSubject.Customer, PermissionOperation.Browse, ct);
-        var accountLimit = everything ? int.MaxValue : await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
-        if (limit != int.MaxValue)
-            selected = selected.Where(c => c.Security <= limit);
-        if (accountLimit != int.MaxValue)
-            selected = selected.Where(c => accounts.Query().Any(a => a.Id == c.AccountId && a.Security <= accountLimit));
+        if (!everything)
+        {
+            var shown = await access.AccountsAsync(accounts.Query(), ct);
+            selected = (await access.CustomersAsync(selected, ct)).Where(c => shown.Any(a => a.Id == c.AccountId));
+        }
         if (conditionId is { } condition && condition != Guid.Empty)
             selected = await conditions.ApplyAsync(selected, condition, ct);
         if (customerId is { } id && id != Guid.Empty)

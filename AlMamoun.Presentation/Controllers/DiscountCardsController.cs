@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>بطاقات حسم الزبائن، وأنماطها وحالاتها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DiscountCards)]
 [Route("api/discount-cards")]
 public sealed class DiscountCardsController(IDiscountCardService service) : ControllerBase
 {
@@ -44,7 +46,7 @@ public sealed class DiscountCardsController(IDiscountCardService service) : Cont
         service.SetLockedAsync(id, isLocked, ct);
 
     /// <summary>الحسم الذي تعطيه البطاقة لأقلام فاتورة. لا يحفظ شيئاً.</summary>
-    [HttpPost("{id:guid}/calculate")]
+    [HttpPost("{id:guid}/calculate"), Screen]
     public Task<DiscountCalculation> Calculate(Guid id, DiscountCalculationRequest request, CancellationToken ct) =>
         service.CalculateAsync(id, request, ct);
 

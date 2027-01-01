@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>رموز قيم خصائص المواد، ومنها يتولد رمز المادة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.MaterialCodes)]
 [Route("api/material-codes")]
 public sealed class MaterialCodesController(IMaterialCodeService service) : ControllerBase
 {

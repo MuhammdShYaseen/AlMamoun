@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>حركة المواد قلماً قلماً، والمناقلات، وأسعار الشراء.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.StockReports)]
 [Route("api/material-moves")]
 public sealed class MaterialMoveReportsController(IMaterialMoveReportService service) : ControllerBase
 {

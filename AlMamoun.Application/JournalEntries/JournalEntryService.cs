@@ -92,6 +92,7 @@ public sealed class JournalEntryService(
         {
             var old = await GetManualAsync(id, ct);
             await EnsureAsync(PermissionOperation.Modify, request, old.Security, ct);
+            await access.EnsureBranchAsync(old.BranchId, PermissionOperation.Modify, ct);
             var branchId = await branches.ResolveAsync(request.BranchId, old.BranchId, ct);
             var number = branchId == old.BranchId && (request.Number is null || request.Number == old.Number)
                 ? old.Number
@@ -165,6 +166,7 @@ public sealed class JournalEntryService(
         {
             var entry = await GetManualAsync(id, ct);
             await access.EnsureAsync(PermissionSubject.JournalEntry, PermissionOperation.Delete, entry.Security, ct);
+            await access.EnsureBranchAsync(entry.BranchId, PermissionOperation.Delete, ct);
             await ledger.DeleteAsync(entry, ct);
             return true;
         }, ct);

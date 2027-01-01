@@ -2,12 +2,13 @@
 using AlMamoun.Contracts.DTOs.Customers;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>برنامج نقاط الزبائن: المشتركون ومشترياتهم ونقاطهم.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.LoyaltyCustomers)]
 [Route("api/loyalty-customers")]
 public sealed class LoyaltyCustomersController(ILoyaltyService service) : ControllerBase
 {

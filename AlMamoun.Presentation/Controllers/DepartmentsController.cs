@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Branches;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أقسام البيع ومجموعات موادها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Departments)]
 [Route("api/departments")]
 public sealed class DepartmentsController(IDepartmentService service) : ControllerBase
 {

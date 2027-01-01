@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Cheques;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>المصارف.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Banks)]
 [Route("api/banks")]
 public sealed class BanksController(IBankService service) : ControllerBase
 {

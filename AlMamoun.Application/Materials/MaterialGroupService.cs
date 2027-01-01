@@ -26,7 +26,7 @@ public sealed class MaterialGroupService(
     public async Task<MaterialGroupDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var g = await groups.GetRequiredAsync(id, ct);
-        await EnsureAsync(PermissionOperation.Browse, g.Security, g.ParentId, ct);
+        await EnsureAsync(PermissionOperation.Browse, g, ct);
         var items = await (
             from i in groupItems.Query().AsNoTracking()
             join m in materials.Query() on i.MaterialId equals m.Id
@@ -47,6 +47,7 @@ public sealed class MaterialGroupService(
             Apply(group, request);
             if (request.ParentId is { } parentId)
                 await MoveAsync(group, parentId, ct);
+            await access.PlaceAsync(group, ct);
             await groups.AddAsync(group, ct);
             await SetItemsAsync(group, request.MaterialIds, ct);
             await accounts.SetAsync(MaterialAccountsOwner.MaterialGroup, group.Id, request.Accounts, ct);
@@ -58,7 +59,7 @@ public sealed class MaterialGroupService(
         {
             await groups.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var group = await groups.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, Math.Max(group.Security, request.Security ?? 0), group.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Modify, group, ct, request.Security ?? 0);
             if (request.Kind is { } kind && kind != group.Kind)
                 group.EnsureCanChangeKind(kind, await HoldsCardsAsync(id, ct));
             Apply(group, request);
@@ -71,7 +72,7 @@ public sealed class MaterialGroupService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var group = await groups.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, group.Security, group.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Modify, group, ct);
             await MoveAsync(group, newParentId, ct);
             return true;
         }, ct);
@@ -81,7 +82,7 @@ public sealed class MaterialGroupService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var group = await groups.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Browse, group.Security, group.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Browse, group, ct);
             // ما لا يحق له تعديله يُتجاوز، كما في كل تعديل بالجملة
             var canModify = await access.TreeAsync(PermissionSubject.MaterialGroup, PermissionOperation.Modify, ct);
             var materialIds = toMaterials
@@ -97,7 +98,7 @@ public sealed class MaterialGroupService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var group = await groups.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Delete, group.Security, group.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Delete, group, ct);
             if (await groups.Query().AnyAsync(g => g.ParentId == id, ct)
                 || await usage.IsUsedAsync<MaterialGroup>(id, ct, typeof(MaterialGroupItem)))
                 throw new DomainException("InUse", Messages.CardInUse, group);
@@ -106,6 +107,9 @@ public sealed class MaterialGroupService(
             groups.Remove(group);
             return true;
         }, ct);
+
+    private Task EnsureAsync(PermissionOperation operation, MaterialGroup card, CancellationToken ct, int newSecurity = 0) =>
+        access.EnsureAsync(PermissionSubject.MaterialGroup, operation, card, ct, newSecurity, card.ParentId);
 
     private Task EnsureAsync(PermissionOperation operation, int security, Guid parentId, CancellationToken ct) =>
         access.EnsureAsync(PermissionSubject.MaterialGroup, operation, security, ct, parentId);

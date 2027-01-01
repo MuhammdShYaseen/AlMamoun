@@ -31,7 +31,7 @@ public sealed class OrderTracker(
         var orderType = await types.GetRequiredAsync(order.BillTypeId, ct);
         orderType.EnsureIsOrder();
         foreach (var operation in operations)
-            await access.EnsureAsync(orderType, operation(order), order.Security, ct);
+            await access.EnsureAsync(orderType, operation(order), order, ct);
         return (await LoadAsync([order], ct))[0];
     }
 

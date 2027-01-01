@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Settings;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.Currencies;
@@ -16,11 +17,12 @@ public sealed class VoucherTypeService(
     IRepository<Currency> currencies,
     BranchAccess branches,
     CustomFieldEditor customFields,
+    CardAccess cards,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IVoucherTypeService
 {
     public async Task<IReadOnlyList<VoucherTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
-        await types.Query().AsNoTracking().OrderBy(t => t.SortNumber)
+        await (await cards.InBranchesAsync(types.Query(), ct)).AsNoTracking().OrderBy(t => t.SortNumber)
             .Select(t => new VoucherTypeResponse(t.Id, t.Name, t.LatinName, t.Abbreviation, t.SortNumber, t.DefaultAccountId,
                 t.Detailed, t.AutoPost, t.ForceCostCenter, t.IsUsingAddedValue))
             .ToListAsync(ct);
@@ -53,6 +55,7 @@ public sealed class VoucherTypeService(
                 acceptCostAccount: true, detailed: true, autoPost: true);
             type.SetColumns([EntryColumn.AccountName, EntryColumn.Debit, EntryColumn.Credit, EntryColumn.Notes]);
             await ApplyAsync(type, request, ct);
+            await cards.PlaceAsync(type, ct);
             await types.AddAsync(type, ct);
             return type.Id;
         }, ct);

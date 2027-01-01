@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.JournalEntries;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Payments;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Bills;
@@ -32,13 +33,14 @@ public sealed class BillTypeService(
     CustomFieldEditor customFields,
     BillTerms billTerms,
     BranchAccess branches,
+    CardAccess cards,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IBillTypeService
 {
     private static readonly DistributionField[] DistributionFields = [DistributionField.BillTypeMaterialAccount];
 
     public async Task<IReadOnlyList<BillTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
-        await types.Query().AsNoTracking().OrderBy(t => t.Group).ThenBy(t => t.SortNumber)
+        await (await cards.InBranchesAsync(types.Query(), ct)).AsNoTracking().OrderBy(t => t.Group).ThenBy(t => t.SortNumber)
             .Select(t => new BillTypeResponse(t.Id, t.Name, t.LatinName, t.Abbreviation, t.Group, t.Kind, t.SortNumber, t.MenuName,
                 t.MenuLatinName, t.Color1, t.Color2, t.IsInput, t.VatSystem, t.DefaultStoreId, t.DefaultBillAccountId, t.DefaultCashAccountId,
                 t.ContinuousInventory, t.AutoPost, t.AutoEntry, t.AutoEntryPost, t.NoPost, t.NoEntry))
@@ -97,6 +99,7 @@ public sealed class BillTypeService(
             type.UseDefaultsOf(request.Kind);
             type.Update(sortNumber: await types.Query().Where(t => t.Group == type.Group).NextNumberAsync(t => t.SortNumber, ct));
             await ApplyAsync(type, request, ct);
+            await cards.PlaceAsync(type, ct);
             await types.AddAsync(type, ct);
             return type.Id;
         }, ct);

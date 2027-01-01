@@ -1,13 +1,15 @@
-﻿using AlMamoun.Contracts.Common;
+﻿using System.ComponentModel.DataAnnotations;
+using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Maintenance;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel.DataAnnotations;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>سجل عمليات الصيانة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Maintenance)]
 [Route("api/maintenance-logs")]
 public sealed class MaintenanceLogsController(IMaintenanceLogService service) : ControllerBase
 {

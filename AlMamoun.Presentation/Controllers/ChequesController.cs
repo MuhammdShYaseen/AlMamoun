@@ -2,12 +2,13 @@
 using AlMamoun.Contracts.DTOs.Cheques;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الشيكات والأوراق المالية.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/cheques")]
 public sealed class ChequesController(IChequeService service) : ControllerBase
 {

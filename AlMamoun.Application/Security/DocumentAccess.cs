@@ -27,6 +27,19 @@ public sealed class DocumentAccess(
     internal static PermissionOperation ModifyOf(Bill bill) => bill.IsPosted ? PermissionOperation.Modify : PermissionOperation.ModifyUnposted;
     internal static PermissionOperation DeleteOf(Bill bill) => bill.IsPosted ? PermissionOperation.Delete : PermissionOperation.DeleteUnposted;
 
+    internal async Task<bool> CanAsync(BillType type, PermissionOperation operation, Bill bill, CancellationToken ct)
+    {
+        var levels = await access.LoadAsync(ct);
+        return bill.Security <= levels.LimitOf(type, operation) && levels.Branches?.CanWrite(bill.BranchId) != false;
+    }
+
+    /// <param name="newSecurity">السرية المطلوبة: لا يرفعها فوق درجته.</param>
+    internal async Task EnsureAsync(BillType type, PermissionOperation operation, Bill bill, CancellationToken ct, int newSecurity = 0)
+    {
+        await EnsureAsync(type, operation, Math.Max(bill.Security, newSecurity), ct);
+        await EnsureBranchAsync(bill.BranchId, operation, ct);
+    }
+
     internal async Task<bool> CanAsync(BillType type, PermissionOperation operation, int security, CancellationToken ct) =>
         security <= (await access.LoadAsync(ct)).LimitOf(type, operation);
 
@@ -42,7 +55,7 @@ public sealed class DocumentAccess(
         if (levels.HasAll)
             return query;
         var types = await billTypes.Query().AsNoTracking().ToListAsync(ct);
-        return query.Where(Predicates.Or(
+        return InBranches(query, levels).Where(Predicates.Or(
             Predicates.And(b => b.IsPosted, Within<Bill>(b => b.BillTypeId, b => b.Security, types.ToDictionary(t => t.Id, t => levels.LimitOf(t, PermissionOperation.BrowsePosted)))),
             Predicates.And(b => !b.IsPosted, Within<Bill>(b => b.BillTypeId, b => b.Security, types.ToDictionary(t => t.Id, t => levels.LimitOf(t, PermissionOperation.Browse))))));
     }
@@ -52,7 +65,7 @@ public sealed class DocumentAccess(
     {
         var levels = await access.LoadAsync(ct);
         return levels.HasAll ? BillLimits.All : new BillLimits((await billTypes.Query().AsNoTracking().ToListAsync(ct)).ToDictionary(t => t.Id, t => (
-            levels.LimitOf(t, PermissionOperation.BrowsePosted), levels.LimitOf(t, PermissionOperation.Browse), levels.LimitOf(t, PermissionOperation.ReadPrice))));
+            levels.LimitOf(t, PermissionOperation.BrowsePosted), levels.LimitOf(t, PermissionOperation.Browse), levels.LimitOf(t, PermissionOperation.ReadPrice))), levels.Branches);
     }
 
     /// <summary>الفواتير التي لا يرى أسعارها، فتظهر مبالغها صفراً. المصدر: prcCheckSecurity_readPriceSec.</summary>
@@ -66,7 +79,44 @@ public sealed class DocumentAccess(
             .Where(b => !limits.SeesPrices(b.BillTypeId, b.Security)).Select(b => b.Id)];
     }
 
+    // ── الفروع ───────────────────────────────────────────────────────────────
+
+    /// <summary>مستندات الفروع التي يقرؤها المستخدم. المصدر: prcBranch_Optimize.</summary>
+    internal async Task<IQueryable<T>> InBranchesAsync<T>(IQueryable<T> query, CancellationToken ct) where T : class, IBranchDocument =>
+        InBranches(query, await access.LoadAsync(ct));
+
+    private static IQueryable<T> InBranches<T>(IQueryable<T> query, PermissionLevels levels) where T : class, IBranchDocument
+    {
+        if (levels.Branches is not { } reach)
+            return query;
+        var readable = reach.Readable;
+        return query.Where(d => d.BranchId == Guid.Empty || readable.Contains(d.BranchId));
+    }
+
+    /// <summary>الاستعراض يلزمه قراءة الفرع، وكل ما عداه يلزمه الكتابة فيه.</summary>
+    internal async Task EnsureBranchAsync(Guid branchId, PermissionOperation operation, CancellationToken ct)
+    {
+        if ((await access.LoadAsync(ct)).Branches is not { } reach)
+            return;
+        if (operation is PermissionOperation.Browse or PermissionOperation.BrowsePosted or PermissionOperation.ReadPrice)
+            reach.EnsureCanRead(branchId);
+        else
+            reach.EnsureCanWrite(branchId);
+    }
+
     // ── السندات والأوراق المالية ─────────────────────────────────────────────
+
+    internal async Task EnsureAsync(JournalEntryType type, PermissionOperation operation, PaymentVoucher voucher, CancellationToken ct, int newSecurity = 0)
+    {
+        await EnsureAsync(type, operation, Math.Max(voucher.Security, newSecurity), ct);
+        await EnsureBranchAsync(voucher.BranchId, operation, ct);
+    }
+
+    internal async Task EnsureAsync(ChequeType type, PermissionOperation operation, Cheque cheque, CancellationToken ct, int newSecurity = 0)
+    {
+        await EnsureAsync(type, operation, Math.Max(cheque.Security, newSecurity), ct);
+        await EnsureBranchAsync(cheque.BranchId, operation, ct);
+    }
 
     internal Task EnsureAsync(JournalEntryType type, PermissionOperation operation, int security, CancellationToken ct) =>
         EnsureAsync(PermissionSubject.Voucher, operation, security, ct, type.Id, LocalName.Of(type.Name, type.LatinName));
@@ -86,12 +136,12 @@ public sealed class DocumentAccess(
 
     internal async Task<IQueryable<PaymentVoucher>> VisibleAsync(IQueryable<PaymentVoucher> query, CancellationToken ct) =>
         await access.LoadAsync(ct) is { HasAll: false } levels
-            ? query.Where(Within<PaymentVoucher>(v => v.TypeId, v => v.Security, await LimitsAsync(voucherTypes, PermissionSubject.Voucher, levels, ct)))
+            ? InBranches(query, levels).Where(Within<PaymentVoucher>(v => v.TypeId, v => v.Security, await LimitsAsync(voucherTypes, PermissionSubject.Voucher, levels, ct)))
             : query;
 
     internal async Task<IQueryable<Cheque>> VisibleAsync(IQueryable<Cheque> query, CancellationToken ct) =>
         await access.LoadAsync(ct) is { HasAll: false } levels
-            ? query.Where(Within<Cheque>(c => c.ChequeTypeId, c => c.Security, await LimitsAsync(chequeTypes, PermissionSubject.Cheque, levels, ct)))
+            ? InBranches(query, levels).Where(Within<Cheque>(c => c.ChequeTypeId, c => c.Security, await LimitsAsync(chequeTypes, PermissionSubject.Cheque, levels, ct)))
             : query;
 
     private static async Task<Dictionary<Guid, int>> LimitsAsync<TType>(
@@ -113,7 +163,7 @@ public sealed class DocumentAccess(
             limits.TryAdd(type.Id, levels.LimitOf(type, PermissionOperation.BrowsePosted));
         var known = limits.Keys.ToList();
         var own = levels.LimitOf(PermissionSubject.JournalEntry, PermissionOperation.Browse);
-        return query.Where(Predicates.Or(
+        return InBranches(query, levels).Where(Predicates.Or(
             Within<JournalEntry>(e => e.JournalEntryTypeId, e => e.Security, limits), e => !known.Contains(e.JournalEntryTypeId) && e.Security <= own));
     }
 
@@ -122,6 +172,7 @@ public sealed class DocumentAccess(
     {
         if ((await access.LoadAsync(ct)).HasAll)
             return;
+        await EnsureBranchAsync(entry.BranchId, operation, ct);
         var typeId = entry.JournalEntryTypeId;
         if (typeId != Guid.Empty && await voucherTypes.GetByIdAsync(typeId, ct) is { } voucherType)
             await EnsureAsync(voucherType, operation, entry.Security, ct);
@@ -177,14 +228,17 @@ public sealed class DocumentAccess(
 
 /// <summary>أعلى سرية يصل إليها المستخدم في كل نمط فواتير.</summary>
 /// <param name="limits">null لمن له كل الصلاحيات.</param>
-internal sealed class BillLimits(IReadOnlyDictionary<Guid, (int Posted, int Unposted, int Prices)>? limits)
+/// <param name="branches">null لمن يصل إلى كل الفروع.</param>
+internal sealed class BillLimits(IReadOnlyDictionary<Guid, (int Posted, int Unposted, int Prices)>? limits, BranchReach? branches = null)
 {
     public static BillLimits All { get; } = new(null);
 
     public bool HasAll => limits is null;
 
-    public bool CanBrowse(Guid typeId, bool isPosted, int security) =>
-        limits is null || (limits.TryGetValue(typeId, out var limit) && security <= (isPosted ? limit.Posted : limit.Unposted));
+    public bool SeesBranch(Guid branchId) => branches?.CanRead(branchId) != false;
+
+    public bool CanBrowse(Guid typeId, bool isPosted, int security, Guid branchId) =>
+        limits is null || (SeesBranch(branchId) && limits.TryGetValue(typeId, out var limit) && security <= (isPosted ? limit.Posted : limit.Unposted));
 
     public bool SeesPrices(Guid typeId, int security) => limits is null || (limits.TryGetValue(typeId, out var limit) && security <= limit.Prices);
 }

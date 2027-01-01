@@ -1,8 +1,10 @@
 ﻿namespace AlMamoun.Domain.Inventory.Stores;
 
 /// <summary>مستودع. الجدول: st000</summary>
-public class Store : CardEntity, IBranchCard
+public class Store : CardEntity, IGuardedCard
 {
+    Guid IGuardedCard.ParentCardId => ParentId;
+
     public string Notes { get; private set; } = string.Empty;
     public string Address { get; private set; } = string.Empty;
     public string Keeper { get; private set; } = string.Empty;

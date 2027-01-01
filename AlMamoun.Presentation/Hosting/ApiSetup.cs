@@ -15,11 +15,15 @@ public static class ApiSetup
 {
     private static readonly string[] Languages = ["ar", "en", "tr"];
 
-    /// <param name="loginRequired">false يترك الـ API مفتوحاً: للتطوير فقط، حتى تكتمل الصلاحيات.</param>
+    /// <param name="loginRequired">false يترك الـ API مفتوحاً وبكل الصلاحيات: للتجارب فقط.</param>
     public static IServiceCollection AddApi(this IServiceCollection services, bool loginRequired = true)
     {
         // كل الردود JSON، حتى النص المفرد، ليقرأها الـ client بالطريقة نفسها
-        services.AddControllers(options => options.OutputFormatters.RemoveType<StringOutputFormatter>())
+        services.AddControllers(options =>
+            {
+                options.OutputFormatters.RemoveType<StringOutputFormatter>();
+                options.Filters.Add<ScreenFilter>();
+            })
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = context =>
             new BadRequestObjectResult(new ApiError("Validation", Messages.RequestInvalid,

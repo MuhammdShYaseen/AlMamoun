@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الأرقام التسلسلية. إدخالها وإخراجها من الفواتير نفسها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.SerialNumbers)]
 [Route("api/serial-numbers")]
 public sealed class SerialNumbersController(ISerialNumberService service) : ControllerBase
 {
@@ -25,7 +27,7 @@ public sealed class SerialNumbersController(ISerialNumberService service) : Cont
         service.GetCounterpartsAsync(billId, ct);
 
     /// <summary>فحص أرقام قبل إدخالها في فاتورة: هل هي معروفة؟ وأين هي؟</summary>
-    [HttpPost("status/{materialId:guid}")]
+    [HttpPost("status/{materialId:guid}"), Screen]
     public Task<IReadOnlyList<SerialNumberStatus>> GetStatus(Guid materialId, IReadOnlyList<string> values, CancellationToken ct) =>
         service.GetStatusAsync(materialId, values, ct);
 
@@ -55,7 +57,7 @@ public sealed class SerialNumbersController(ISerialNumberService service) : Cont
         service.CheckAsync(ct);
 
     /// <summary>تصحيح ما يظهر في الفحص. يعيد ما صُحّح.</summary>
-    [HttpPost("repair")]
+    [HttpPost("repair"), Screen(PermissionSubject.SerialNumbers, PermissionOperation.Modify)]
     public Task<SerialCheckResult> Repair(CancellationToken ct) =>
         service.RepairAsync(ct);
 }

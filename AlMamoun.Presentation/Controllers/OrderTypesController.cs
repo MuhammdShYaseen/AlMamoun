@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أنماط طلبيات البيع والشراء، مع حالاتها ووثائقها ومتلقي رسائلها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DocumentTypes)]
 [Route("api/order-types")]
 public sealed class OrderTypesController(IOrderTypeService service) : ControllerBase
 {

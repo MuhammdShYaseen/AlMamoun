@@ -30,7 +30,10 @@ internal sealed record StockRights(BillLimits Bills, int Quantity, int LastPrice
     public decimal LastPriceOf(Material card, decimal price) => card.Security <= LastPrice ? price : 0;
     public decimal AverageOf(Material card, decimal price) => card.Security <= Average ? price : 0;
 
-    public bool CanBrowse(StockMovement m) => Bills.CanBrowse(m.BillTypeId, m.IsPosted, m.Security);
+    public bool CanBrowse(StockMovement m) => Bills.CanBrowse(m.BillTypeId, m.IsPosted, m.Security, m.BranchId);
+
+    /// <summary>الأرصدة تعدّ كل فواتير فروعه، ولو لم يستعرضها.</summary>
+    public bool SeesBranch(StockMovement m) => Bills.SeesBranch(m.BranchId);
 
     /// <summary>الحركات التي تُحسب منها الأسعار: تسقط الفاتورة المحجوبة، وما لا يرى سعره يدخل بسعر صفر كالأصل.</summary>
     public List<StockMovement> Priced(IEnumerable<StockMovement> movements) => Bills.HasAll

@@ -79,15 +79,15 @@ public sealed class ReportService(
     {
         var accountIds = accountId is { } id ? (await scope.OfAccountAsync(id, ct)).ConvertAll(a => a.Id) : null;
         var limits = await documents.BillLimitsAsync(ct);
-        var accountLimit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        var shown = await access.AccountsAsync(accounts.Query(), ct);
         var selected = (await documents.VisibleAsync(bills.Query(), ct)).Where(b => (from == null || b.Date >= from) && (to == null || b.Date <= to)
             && (billTypeId == null || b.BillTypeId == billTypeId) && (customerId == null || b.CustomerId == customerId));
         return [.. (await (
             from b in selected
             from d in b.Adjustments
             join t in billTypes.Query() on b.BillTypeId equals t.Id
-            join a in accounts.Query() on d.AccountId equals a.Id
-            where a.Security <= accountLimit && (accountIds == null || accountIds.Contains(a.Id)) && (billTypeId != null || (t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder))
+            join a in shown on d.AccountId equals a.Id
+            where (accountIds == null || accountIds.Contains(a.Id)) && (billTypeId != null || (t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder))
             orderby b.Date, b.Number, d.Number
             select new
             {
@@ -102,9 +102,9 @@ public sealed class ReportService(
         Guid accountId, DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
     {
         var cards = await accounts.Query().AsNoTracking()
-            .Select(a => new { a.Id, a.Code, a.Name, a.LatinName, a.ParentId, a.Security }).ToDictionaryAsync(a => a.Id, ct);
-        var root = cards.GetValueOrDefault(accountId) ?? throw RepositoryExtensions.NotFound<Account>();
-        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Browse, root.Security, ct);
+            .Select(a => new { a.Id, a.Code, a.Name, a.LatinName, a.ParentId }).ToDictionaryAsync(a => a.Id, ct);
+        var root = await accounts.GetRequiredAsync(accountId, ct);
+        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Browse, root, ct);
         var ids = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
 
         var posted = (await entryLines.SelectAsync(new EntryReportFilter { Posting = EntryPosting.Posted }, ct)).Where(r => ids.Contains(r.Line.AccountId));
@@ -126,7 +126,7 @@ public sealed class ReportService(
         Guid? contraAccountId = null, bool includeUnposted = false, CancellationToken ct = default)
     {
         var root = await accounts.GetRequiredAsync(accountId, ct);
-        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Browse, root.Security, ct);
+        await access.EnsureAsync(PermissionSubject.Account, PermissionOperation.Browse, root, ct);
         var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
         var centerIds = costCenterId is { } center && center != Guid.Empty ? await scope.OfCostCenterAsync(center, ct) : null;
         var currency = currencyId is { } wanted && wanted != Guid.Empty
@@ -165,7 +165,7 @@ public sealed class ReportService(
         var seesCenter = byCostCenter ? await access.TreeAsync(PermissionSubject.CostCenter, PermissionOperation.Browse, ct) : _ => true;
         var storeIds = storeId is { } store ? await scope.OfStoreAsync(store, ct) : null;
         var moves = await (
-            from b in bills.Query().Where(b => b.IsPosted && (branchId == null || b.BranchId == branchId))
+            from b in (await documents.InBranchesAsync(bills.Query(), ct)).Where(b => b.IsPosted && (branchId == null || b.BranchId == branchId))
             from i in b.Items
             join t in billTypes.Query() on b.BillTypeId equals t.Id
             where i.MaterialId == materialId

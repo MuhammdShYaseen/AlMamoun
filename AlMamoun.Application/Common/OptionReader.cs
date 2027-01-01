@@ -42,6 +42,9 @@ internal static class OptionNames
     /// <summary>تفعيل الفروع. قاعدة البرنامج الأصلي تتبعه عند النسخ: BranchViews.</summary>
     public const string BranchesAreEnabled = "EnableBranches";
 
+    /// <summary>حجب بطاقات بعينها عن مستخدم بعينه: CardPermission.</summary>
+    public const string CardPermissionsAreEnabled = "EnableItemSecurity";
+
     /// <summary>أدنى درجة بين المستخدم وأدواره بدل أعلاها. المصدر: prcUser_RebuildSecurityTable.</summary>
     public const string LowestPermissionWins = "AmnCfg_PessimisticSecurity";
 
@@ -67,16 +70,15 @@ internal static class OptionNames
         PeriodStart, PeriodEnd, StopDate, BillsAreStopped, BillStopDate, StopDays, DefaultCurrency, PriceDecimals, QuantityDecimals, CurrencyRateDecimals,
         MaterialBarcodeIsUnique, MaterialNameCanRepeat, CustomerAccountIsAutomatic, CustomerParentAccount,
         ChequeNumberCanRepeat, StockIsCheckedPerStore, NegativeStockIsPrevented, OverdueCustomersAreChecked,
-        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled,
+        MainStoreIsPrevented, MainCostCenterIsPrevented, MainGroupIsPrevented, BranchesAreEnabled, CardPermissionsAreEnabled,
         SalesManager, PurchaseManager, LaterApprovalsAreKept, BudgetsAreChecked, OpeningVoucherType, ProfitAccount
     ];
 
     /// <summary>
-    /// خيارات تغيّر بنية القاعدة نفسها (دقة الصفر، وسرية البطاقات)، فتغيير قيمتها وحدها يفسد عملها.
-    /// المصدر: prc_InstallZeroValue و prcItemSecurityExtended_Optimize.
+    /// خيارات تغيّر بنية القاعدة نفسها (دقة الصفر)، فتغيير قيمتها وحدها يفسد عملها. المصدر: prc_InstallZeroValue.
     /// </summary>
     public static readonly string[] Structural =
-        ["AmnCfgZerAccuracy", "AmnCfgZerAccuracyQty", "EnableItemSecurity"];
+        ["AmnCfgZerAccuracy", "AmnCfgZerAccuracyQty"];
 }
 
 /// <summary>قراءة خيارات الملف. المصدر: fnOption_Get.</summary>

@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Currencies;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Contracts.DTOs.Currencies;
 using AlMamoun.Domain.Accounting.Currencies;
 using AlMamoun.Domain.Accounting.JournalEntries;
 
@@ -9,13 +10,14 @@ public sealed class CurrencyService(
     IRepository<Currency> currencies,
     IRepository<CurrencyRate> rates,
     IRepository<JournalEntry> entries,
+    CardAccess cards,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : ICurrencyService
 {
     // ── العملات ──────────────────────────────────────────────────────────────
 
     public async Task<IReadOnlyList<CurrencyResponse>> GetAllAsync(CancellationToken ct = default) =>
-        await currencies.Query().AsNoTracking().OrderBy(c => c.Number)
+        await (await cards.InBranchesAsync(currencies.Query(), ct)).AsNoTracking().OrderBy(c => c.Number)
             .Select(c => new CurrencyResponse(c.Id, c.Number, c.Code, c.Name, c.LatinName, c.Rate, c.Number == 1,
                 c.PartName, c.LatinPartName, c.PartPrecision, c.Security))
             .ToListAsync(ct);
@@ -28,6 +30,7 @@ public sealed class CurrencyService(
             currency.Update(number: await currencies.Query().NextNumberAsync(c => c.Number, ct), rate: 1, date: DateTime.Today,
                 security: 1);
             Apply(currency, request);
+            await cards.PlaceAsync(currency, ct);
             await currencies.AddAsync(currency, ct);
             return currency.Id;
         }, ct);

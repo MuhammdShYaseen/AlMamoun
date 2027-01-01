@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>علامات المراجعة على أسطر التقارير.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.ReviewMarks)]
 [Route("api/report-checks")]
 public sealed class ReportChecksController(IReportCheckService service) : ControllerBase
 {

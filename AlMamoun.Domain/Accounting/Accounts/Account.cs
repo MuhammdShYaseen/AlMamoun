@@ -1,8 +1,10 @@
 ﻿namespace AlMamoun.Domain.Accounting.Accounts;
 
 /// <summary>حساب في شجرة الحسابات. الجدول: ac000</summary>
-public class Account : CardEntity, IBranchCard
+public class Account : CardEntity, IGuardedCard
 {
+    Guid IGuardedCard.ParentCardId => ParentId;
+
     public DateTime CreatedDate { get; private set; } = NoDate;  // CDate
     public int ChildrenCount { get; private set; }  // NSons
     public decimal Debit { get; private set; }

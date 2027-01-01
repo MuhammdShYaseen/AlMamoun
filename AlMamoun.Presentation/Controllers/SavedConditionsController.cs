@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الشروط المحفوظة على المواد والزبائن والسندات.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.SavedConditions)]
 [Route("api/saved-conditions")]
 public sealed class SavedConditionsController(ISavedConditionService service) : ControllerBase
 {

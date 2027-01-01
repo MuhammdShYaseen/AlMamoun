@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Stores;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Domain.Billing.Bills;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.PackingLists;
@@ -12,13 +13,14 @@ public sealed class PackingListService(
     IRepository<Bill> bills,
     IRepository<Material> materials,
     BranchAccess branches,
+    DocumentAccess documents,
     IUnitOfWork unitOfWork) : IPackingListService
 {
-    public Task<PagedResult<PackingListSummary>> GetListAsync(
+    public async Task<PagedResult<PackingListSummary>> GetListAsync(
         Guid? billId = null, Guid? materialId = null, DateTime? from = null, DateTime? to = null, string? search = null, Guid? branchId = null,
         int page = 1, int pageSize = 100, CancellationToken ct = default) =>
-        (
-            from l in lists.Query()
+        await (
+            from l in await documents.InBranchesAsync(lists.Query(), ct)
             join b in bills.Query() on l.BillId equals b.Id into linked
             from bill in linked.DefaultIfEmpty()
             where (billId == null || l.BillId == billId) && (branchId == null || l.BranchId == branchId)
@@ -32,6 +34,7 @@ public sealed class PackingListService(
     public async Task<PackingListDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var l = await lists.GetRequiredAsync(id, ct);
+        await documents.EnsureBranchAsync(l.BranchId, PermissionOperation.Browse, ct);
         // قد تأتي من البرنامج الأصلي قائمة حُذفت فاتورتها
         var bill = l.BillId == Guid.Empty ? null : await bills.GetByIdAsync(l.BillId, ct);
         var cards = await materials.LoadRequiredAsync(l.Items.Select(i => i.MaterialId).Concat(bill?.Items.Select(i => i.MaterialId) ?? []), ct);
@@ -64,6 +67,7 @@ public sealed class PackingListService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var list = await lists.GetRequiredAsync(id, ct);
+            await documents.EnsureBranchAsync(list.BranchId, PermissionOperation.Modify, ct);
             await FindBillAsync(request.BillId, ct);
             var branchId = await branches.ResolveAsync(request.BranchId, list.BranchId, ct);
             // لكل فرع أرقامه
@@ -76,7 +80,9 @@ public sealed class PackingListService(
     public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            lists.Remove(await lists.GetRequiredAsync(id, ct));
+            var list = await lists.GetRequiredAsync(id, ct);
+            await documents.EnsureBranchAsync(list.BranchId, PermissionOperation.Delete, ct);
+            lists.Remove(list);
             return true;
         }, ct);
 

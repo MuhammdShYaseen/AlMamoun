@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Files;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>مجموعات الملفات ودمجها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.LinkedFiles)]
 [Route("api/file-groups")]
 public sealed class FileGroupsController(IFileGroupService service) : ControllerBase
 {

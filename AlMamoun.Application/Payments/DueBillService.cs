@@ -33,6 +33,7 @@ public sealed class DueBillService(
     CurrencyService currencies,
     ConditionFilter conditions,
     DocumentAccess access,
+    CardAccess cards,
     CardScope scope,
     BranchAccess branches,
     MainCards mainCards,
@@ -171,8 +172,8 @@ public sealed class DueBillService(
 
     private async Task<HashSet<Guid>> HiddenCustomersAsync(CancellationToken ct)
     {
-        var limit = await access.LimitAsync(PermissionSubject.Customer, PermissionOperation.Browse, ct);
-        return limit == int.MaxValue ? [] : [.. await customers.Query().Where(c => c.Security > limit).Select(c => c.Id).ToListAsync(ct)];
+        var shown = await cards.CustomersAsync(customers.Query(), ct);
+        return [.. await customers.Query().Where(c => !shown.Any(s => s.Id == c.Id)).Select(c => c.Id).ToListAsync(ct)];
     }
 
     private static (DateTime First, DateTime Next) PeriodOf(DueBillFilter f) =>

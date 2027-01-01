@@ -37,7 +37,7 @@ public sealed class MaterialRecostService(
         DateTime? from = null, DateTime? to = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
     {
         await EnsureAsync(PermissionOperation.Browse, ct);
-        return await Summaries().Where(c => (from == null || c.Date >= from) && (to == null || c.Date <= to))
+        return await (await SummariesAsync(ct)).Where(c => (from == null || c.Date >= from) && (to == null || c.Date <= to))
             .OrderByDescending(c => c.Date).ThenByDescending(c => c.Number)
             .Select(c => new MaterialRecostSummary(c.Id, c.Number, c.Date, c.StoreId, c.BranchId, c.OutBillId, c.InBillId, c.OldValue, c.NewValue))
             .ToPagedAsync(page, pageSize, ct);
@@ -48,7 +48,7 @@ public sealed class MaterialRecostService(
     public async Task<MaterialRecostDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         await EnsureAsync(PermissionOperation.Browse, ct);
-        var c = await Summaries().FirstOrDefaultAsync(c => c.Id == id, ct) ?? throw RepositoryExtensions.NotFound<MaterialRecost>();
+        var c = await (await SummariesAsync(ct)).FirstOrDefaultAsync(c => c.Id == id, ct) ?? throw RepositoryExtensions.NotFound<MaterialRecost>();
         var (output, input) = (await bills.GetRequiredAsync(c.OutBillId, ct), await bills.GetRequiredAsync(c.InBillId, ct));
         var cards = await materials.LoadRequiredAsync(output.Items.Select(i => i.MaterialId), ct);
         return new MaterialRecostDetails(
@@ -171,8 +171,8 @@ public sealed class MaterialRecostService(
         public decimal NewValue { get; init; }
     }
 
-    private IQueryable<Summary> Summaries() =>
-        from r in recosts.Query()
+    private async Task<IQueryable<Summary>> SummariesAsync(CancellationToken ct) =>
+        from r in await access.InBranchesAsync(recosts.Query(), ct)
         join output in bills.Query() on r.OutBillId equals output.Id
         join input in bills.Query() on r.InBillId equals input.Id
         select new Summary

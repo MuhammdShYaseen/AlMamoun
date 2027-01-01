@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Budgets;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>شجرة الفترات، للموازنات وأهداف المواد وعروض الميزانية.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Budgets)]
 [Route("api/budget-periods")]
 public sealed class BudgetPeriodsController(IBudgetPeriodService service) : ControllerBase
 {

@@ -1,4 +1,5 @@
-﻿using AlMamoun.Application.Currencies;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Application.Currencies;
 using AlMamoun.Application.JournalEntries;
 using AlMamoun.Application.Settings;
 using AlMamoun.Contracts.DTOs.Allotments;
@@ -24,13 +25,15 @@ public sealed class AllotmentService(
     CustomFieldEditor customFields,
     CurrencyService currencies,
     BranchAccess branches,
+    UserAccess access,
     IUnitOfWork unitOfWork) : IAllotmentService
 {
     // ── البطاقة ──────────────────────────────────────────────────────────────
 
     public async Task<IReadOnlyList<AllotmentSummary>> GetAllAsync(CancellationToken ct = default)
     {
-        var all = await allotments.Query().AsNoTracking().OrderBy(a => a.Number).ToListAsync(ct);
+        var reach = (await access.LoadAsync(ct)).Branches;
+        var all = (await allotments.Query().AsNoTracking().OrderBy(a => a.Number).ToListAsync(ct)).FindAll(a => reach?.CanRead(a.BranchId) != false);
         var ids = all.SelectMany(a => a.Allocations).Select(a => a.Id).ToList();
         var generated = (await Living(ids).Select(e => e.AllocationId).Distinct().ToListAsync(ct)).ToHashSet();
         return [.. all.Select(a => new AllotmentSummary(a.Id, a.Number, a.Name, a.Notes, a.BranchId, a.Allocations.Sum(x => x.Total),
@@ -41,6 +44,7 @@ public sealed class AllotmentService(
     public async Task<AllotmentDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var allotment = await allotments.GetRequiredAsync(id, ct);
+        (await access.LoadAsync(ct)).Branches?.EnsureCanRead(allotment.BranchId);
         var recorded = await Living(IdsOf(allotment)).AsNoTracking().ToListAsync(ct);
         var entryIds = recorded.Select(e => e.JournalEntryId).Distinct().ToList();
         var entryOf = await entries.Query().IgnoreAutoIncludes().Where(e => entryIds.Contains(e.Id))
@@ -226,6 +230,7 @@ public sealed class AllotmentService(
     private async Task<(Allotment Allotment, List<AllocationEntry> Recorded)> LoadAsync(Guid id, CancellationToken ct)
     {
         var allotment = await allotments.GetRequiredAsync(id, ct);
+        (await access.LoadAsync(ct)).Branches?.EnsureCanWrite(allotment.BranchId);
         var ids = IdsOf(allotment);
         var living = await Living(ids).ToListAsync(ct);
         allocationEntries.RemoveRange((await allocationEntries.Query().Where(e => ids.Contains(e.AllocationId)).ToListAsync(ct)).Except(living));

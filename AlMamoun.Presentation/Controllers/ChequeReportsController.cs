@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقارير الأوراق المالية.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.ChequeReports)]
 [Route("api/cheque-reports")]
 public sealed class ChequeReportsController(IChequeReportService service) : ControllerBase
 {

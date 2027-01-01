@@ -2653,4 +2653,139 @@
   <data name="EntryReconciledDenied" xml:space="preserve">
     <value>لا صلاحية لك على تغيير حركات الحساب {0} المرحّلة قبل تاريخ مطابقته {1}.</value>
   </data>
+  <data name="PermissionSubject_Currencies" xml:space="preserve">
+    <value>العملات وأسعارها</value>
+  </data>
+  <data name="PermissionSubject_Banks" xml:space="preserve">
+    <value>المصارف</value>
+  </data>
+  <data name="PermissionSubject_Departments" xml:space="preserve">
+    <value>أقسام البيع</value>
+  </data>
+  <data name="PermissionSubject_AlternativeMaterials" xml:space="preserve">
+    <value>المواد البديلة</value>
+  </data>
+  <data name="PermissionSubject_MaterialCodes" xml:space="preserve">
+    <value>ترميز المواد</value>
+  </data>
+  <data name="PermissionSubject_MaterialTargets" xml:space="preserve">
+    <value>أهداف المواد</value>
+  </data>
+  <data name="PermissionSubject_MaterialPriceHistory" xml:space="preserve">
+    <value>تسجيل تاريخ أسعار المواد</value>
+  </data>
+  <data name="PermissionSubject_DiscountCards" xml:space="preserve">
+    <value>أنماط الحسم وبطاقاته</value>
+  </data>
+  <data name="PermissionSubject_SpecialOffers" xml:space="preserve">
+    <value>العروض الخاصة وعقودها</value>
+  </data>
+  <data name="PermissionSubject_DocumentTypes" xml:space="preserve">
+    <value>أنماط المستندات</value>
+  </data>
+  <data name="PermissionSubject_BranchCards" xml:space="preserve">
+    <value>الفروع وبطاقاتها</value>
+  </data>
+  <data name="PermissionSubject_CustomFields" xml:space="preserve">
+    <value>الحقول الإضافية</value>
+  </data>
+  <data name="PermissionSubject_SavedConditions" xml:space="preserve">
+    <value>الشروط المحفوظة</value>
+  </data>
+  <data name="PermissionSubject_CustomReports" xml:space="preserve">
+    <value>التقارير المخصصة والتحليلية</value>
+  </data>
+  <data name="PermissionSubject_Pictures" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="PermissionSubject_Settings" xml:space="preserve">
+    <value>إعدادات الملف</value>
+  </data>
+  <data name="PermissionSubject_PaymentTerms" xml:space="preserve">
+    <value>شروط الدفع والاستحقاق</value>
+  </data>
+  <data name="PermissionSubject_DebtSettlements" xml:space="preserve">
+    <value>ربط الدفعات بالديون</value>
+  </data>
+  <data name="PermissionSubject_AccountReconciliations" xml:space="preserve">
+    <value>مطابقة الحسابات</value>
+  </data>
+  <data name="PermissionSubject_Allotments" xml:space="preserve">
+    <value>تخصيص المصاريف على الأشهر</value>
+  </data>
+  <data name="PermissionSubject_Budgets" xml:space="preserve">
+    <value>الموازنات التقديرية</value>
+  </data>
+  <data name="PermissionSubject_StockCounts" xml:space="preserve">
+    <value>الجرد وتسويته</value>
+  </data>
+  <data name="PermissionSubject_PackingLists" xml:space="preserve">
+    <value>قوائم التعبئة</value>
+  </data>
+  <data name="PermissionSubject_SerialNumbers" xml:space="preserve">
+    <value>الأرقام التسلسلية وتواريخ الصلاحية</value>
+  </data>
+  <data name="PermissionSubject_LoyaltyCustomers" xml:space="preserve">
+    <value>نقاط الزبائن</value>
+  </data>
+  <data name="PermissionSubject_PurchasePlans" xml:space="preserve">
+    <value>خطط الشراء</value>
+  </data>
+  <data name="PermissionSubject_Evaluations" xml:space="preserve">
+    <value>تقييم الموردين والمواد</value>
+  </data>
+  <data name="PermissionSubject_OrderUsers" xml:space="preserve">
+    <value>بدلاء الموافقة على الطلبيات</value>
+  </data>
+  <data name="PermissionSubject_CostPrices" xml:space="preserve">
+    <value>كلفة المخزون وإعادة تسعيره</value>
+  </data>
+  <data name="PermissionSubject_Closing" xml:space="preserve">
+    <value>قيود الإقفال والتقريب وفروق الصرف</value>
+  </data>
+  <data name="PermissionSubject_NewYear" xml:space="preserve">
+    <value>تدوير السنة</value>
+  </data>
+  <data name="PermissionSubject_LinkedFiles" xml:space="preserve">
+    <value>الملفات المرتبطة ودمجها</value>
+  </data>
+  <data name="PermissionSubject_Backups" xml:space="preserve">
+    <value>النسخ الاحتياطي واستعادته</value>
+  </data>
+  <data name="PermissionSubject_Maintenance" xml:space="preserve">
+    <value>صيانة الملف</value>
+  </data>
+  <data name="PermissionSubject_ReviewMarks" xml:space="preserve">
+    <value>علامات المراجعة في التقارير</value>
+  </data>
+  <data name="PermissionSubject_AccountReports" xml:space="preserve">
+    <value>تقارير الحسابات والقيود</value>
+  </data>
+  <data name="PermissionSubject_FinancialReports" xml:space="preserve">
+    <value>القوائم المالية والحسابات الختامية</value>
+  </data>
+  <data name="PermissionSubject_StockReports" xml:space="preserve">
+    <value>تقارير المواد والمستودعات</value>
+  </data>
+  <data name="PermissionSubject_SalesReports" xml:space="preserve">
+    <value>تقارير المبيعات والأرباح والفواتير</value>
+  </data>
+  <data name="PermissionSubject_CustomerReports" xml:space="preserve">
+    <value>تقارير الزبائن والديون</value>
+  </data>
+  <data name="PermissionSubject_ChequeReports" xml:space="preserve">
+    <value>تقارير الأوراق المالية</value>
+  </data>
+  <data name="PermissionSubject_OrderReports" xml:space="preserve">
+    <value>تقارير الطلبيات</value>
+  </data>
+  <data name="CardPermissionsOff" xml:space="preserve">
+    <value>حجب بطاقات بعينها عن المستخدمين غير مفعّل. فعّله من إعدادات الملف أولاً.</value>
+  </data>
+  <data name="CardPermissionsKind" xml:space="preserve">
+    <value>الحجب للحسابات ومراكز الكلفة والمواد والمجموعات والمستودعات وحدها.</value>
+  </data>
+  <data name="CardPermissionsUser" xml:space="preserve">
+    <value>البطاقات تُعيَّن لمستخدم رقمه من 1 إلى {1}، لا لدور: {0}.</value>
+  </data>
 </root>

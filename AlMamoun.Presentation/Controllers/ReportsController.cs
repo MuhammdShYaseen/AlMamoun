@@ -1,21 +1,23 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>التقارير. الأرقام بالعملة الأساسية.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/reports")]
 public sealed class ReportsController(IReportService service) : ControllerBase
 {
     /// <summary>ميزان المراجعة.</summary>
-    [HttpGet("trial-balance")]
+    [HttpGet("trial-balance"), Screen(PermissionSubject.AccountReports)]
     public Task<TrialBalance> GetTrialBalance(DateTime? from = null, DateTime? to = null, CancellationToken ct = default) =>
         service.GetTrialBalanceAsync(from, to, ct);
 
     /// <summary>كشف حساب، ويشمل أبناءه إن وجدوا.</summary>
-    [HttpGet("account-statement/{accountId:guid}")]
+    [HttpGet("account-statement/{accountId:guid}"), Screen(PermissionSubject.AccountReports)]
     public Task<AccountStatement> GetAccountStatement(Guid accountId, DateTime? from = null, DateTime? to = null, CancellationToken ct = default) =>
         service.GetAccountStatementAsync(accountId, from, to, ct);
 
@@ -35,13 +37,13 @@ public sealed class ReportsController(IReportService service) : ControllerBase
 
     /// <summary>حسميات الفواتير وإضافاتها على مستوى الفاتورة، لا حسميات الأقلام.</summary>
     /// <param name="accountId">يشمل ما تحته.</param>
-    [HttpGet("bill-adjustments")]
+    [HttpGet("bill-adjustments"), Screen(PermissionSubject.SalesReports)]
     public Task<IReadOnlyList<BillAdjustmentRow>> GetBillAdjustments(
         DateTime? from = null, DateTime? to = null, Guid? billTypeId = null, Guid? accountId = null, Guid? customerId = null, CancellationToken ct = default) =>
         service.GetBillAdjustmentsAsync(from, to, billTypeId, accountId, customerId, ct);
 
     /// <summary>رصيد المواد في المستودعات.</summary>
-    [HttpGet("stock")]
+    [HttpGet("stock"), Screen(PermissionSubject.StockReports)]
     public Task<IReadOnlyList<StockRow>> GetStock(
         Guid? storeId = null, Guid? materialId = null, Guid? conditionId = null, CancellationToken ct = default) =>
         service.GetStockAsync(storeId, materialId, conditionId, ct);

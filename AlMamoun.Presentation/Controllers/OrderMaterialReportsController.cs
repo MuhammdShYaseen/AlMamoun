@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقارير المواد المطلوبة. الأبعاد تُرسل في by مكررة، مثل by=Customer&amp;by=Material.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.OrderReports)]
 [Route("api/order-material-reports")]
 public sealed class OrderMaterialReportsController(IOrderMaterialReportService service) : ControllerBase
 {

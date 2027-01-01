@@ -65,7 +65,7 @@ public sealed class InventoryCostService(
         var rows = new List<InventoryValuationRow>();
         foreach (var card in cards.Values.OrderBy(m => m.Code))
         {
-            var all = movements[card.Id]
+            var all = movements[card.Id].Where(rights.SeesBranch)
                 .Where(m => costCenterIds is null || costCenterIds.Contains(m.CostCenterId))
                 .Where(m => filter.BillTypeIds is not { Count: > 0 } typeIds || typeIds.Contains(m.BillTypeId)).ToList();
             var inStores = all.FindAll(m => (storeIds is null || storeIds.Contains(m.StoreId)) && seesStore(m.StoreId));

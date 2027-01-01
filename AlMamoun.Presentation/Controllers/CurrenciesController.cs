@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Currencies;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>العملات وأسعارها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Currencies)]
 [Route("api/currencies")]
 public sealed class CurrenciesController(ICurrencyService service) : ControllerBase
 {

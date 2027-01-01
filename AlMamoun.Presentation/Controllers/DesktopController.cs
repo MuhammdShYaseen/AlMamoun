@@ -1,11 +1,12 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>سطح المكتب عند المستخدم الحالي: العرض الدوري للوحات، وتنبيهات الطلبيات المتأخرة.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/desktop")]
 public sealed class DesktopController(IDesktopService service) : ControllerBase
 {

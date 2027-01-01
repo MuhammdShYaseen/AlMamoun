@@ -108,13 +108,13 @@ public sealed class AccountTrees(IRepository<Account> accounts, IRepository<Comp
     /// <param name="everything">كل الحسابات مهما كانت صلاحية المستخدم، لما يولّد قيداً أو يطابق حسابات.</param>
     internal async Task<AccountTree> LoadAsync(CancellationToken ct, bool everything = false)
     {
-        var limit = everything ? int.MaxValue : await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        var shown = everything ? null : (await (await access.AccountsAsync(accounts.Query(), ct)).Select(a => a.Id).ToListAsync(ct)).ToHashSet();
         var cards = (await accounts.Query().AsNoTracking().Select(a => new
         {
             a.Id, a.Code, a.Name, a.LatinName, a.ParentId, a.Type, a.ChildrenCount, a.CurrencyId, a.CurrencyRate, a.FinalAccountId, a.Notes, a.IsUsingAddedValue, a.IsSync,
             a.BalanceLimit, a.BalanceLimitSide, a.IncomeType, a.CashFlowActivity, a.BalanceSheetSectionId, a.Security
         }).ToListAsync(ct)).ToDictionary(a => a.Id, a => new AccountCard(a.Id, a.Code, LocalName.Of(a.Name, a.LatinName), a.ParentId, a.Type, a.ChildrenCount, a.CurrencyId,
-            a.CurrencyRate, a.FinalAccountId, a.Notes, a.IsUsingAddedValue, a.IsSync, a.BalanceLimit, a.BalanceLimitSide, a.IncomeType, a.CashFlowActivity, a.BalanceSheetSectionId, a.Security, a.Security > limit));
+            a.CurrencyRate, a.FinalAccountId, a.Notes, a.IsUsingAddedValue, a.IsSync, a.BalanceLimit, a.BalanceLimitSide, a.IncomeType, a.CashFlowActivity, a.BalanceSheetSectionId, a.Security, shown?.Contains(a.Id) == false));
         var links = (await items.Query().AsNoTracking().OrderBy(i => i.Item).Select(i => new CardParent(i.ItemAccountId, i.ParentId)).ToListAsync(ct))
             .ToLookup(i => i.ParentId, i => i.Id);
         return new AccountTree(cards, links);

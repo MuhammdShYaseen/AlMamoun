@@ -1,6 +1,9 @@
 ﻿using AlMamoun.Domain.Branches;
 using AlMamoun.Domain.Common;
+using AlMamoun.Domain.Security;
+using AlMamoun.Domain.Settings;
 using AlMamoun.Infrastructure.DataAccess.Schema;
+using AlMamoun.Kernel.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -26,6 +29,7 @@ public class AlMamounContext(DbContextOptions<AlMamounContext> options) : DbCont
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         await FillBranchesAsync(cancellationToken);
+        await FillCardPermissionsAsync(cancellationToken);
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
@@ -42,5 +46,38 @@ public class AlMamounContext(DbContextOptions<AlMamounContext> options) : DbCont
             return;
         cards.ForEach(c => c.SetBranches(branch.Mask));
         documents.ForEach(d => d.SetBranch(branch.Id));
+    }
+
+    /// <summary>
+    /// إذا كان حجب البطاقات بعينها مفعّلاً، فالبطاقة الجديدة يصل إليها من يصل إلى أبيها، أو المدراء وحدهم إذا كانت بلا أب.
+    /// والبطاقة المحذوفة يُحذف سطرها. المصدر: الـ triggers التي يضيفها prcItemSecurityExtended_InstallTable.
+    /// </summary>
+    private async Task FillCardPermissionsAsync(CancellationToken ct)
+    {
+        var changed = ChangeTracker.Entries<IGuardedCard>().Where(e => e.State is EntityState.Added or EntityState.Deleted).ToList();
+        if (changed.Count == 0 || !await Set<Option>().AnyAsync(o => o.Type == (int)OptionScope.File && o.Name == "EnableItemSecurity" && o.Value == "1", ct))
+            return;
+        var removed = changed.Where(e => e.State == EntityState.Deleted).Select(e => e.Entity.Id).ToList();
+        RemoveRange(await Set<CardPermission>().Where(p => removed.Contains(p.ObjectId)).ToListAsync(ct));
+
+        var added = changed.Where(e => e.State == EntityState.Added).Select(e => e.Entity).ToDictionary(c => c.Id);
+        if (added.Count == 0)
+            return;
+        var ids = added.Keys.Concat(added.Values.Select(c => c.ParentCardId)).Distinct().ToList();
+        var known = await Set<CardPermission>().Where(p => ids.Contains(p.ObjectId)).ToDictionaryAsync(p => p.ObjectId, ct);
+        var admins = await Set<User>().Where(u => u.Admin && u.Type == User.UserType).Select(u => u.Number).ToListAsync(ct);
+        foreach (var card in added.Values)
+            Fill(card);
+
+        // الأب قد يكون مضافاً في العملية نفسها
+        CardPermission Fill(IGuardedCard card)
+        {
+            if (known.TryGetValue(card.Id, out var found))
+                return found;
+            var parent = known.GetValueOrDefault(card.ParentCardId) ?? (added.TryGetValue(card.ParentCardId, out var above) ? Fill(above) : null);
+            var row = parent is null ? CardPermission.ForAdmins(card.Id, admins) : CardPermission.LikeParent(card.Id, parent);
+            Add(row);
+            return known[card.Id] = row;
+        }
     }
 }

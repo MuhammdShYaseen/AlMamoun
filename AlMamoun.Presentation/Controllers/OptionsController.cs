@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>خيارات البرنامج: للملف كله، أو لمستخدم، أو لجهاز.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/options")]
 public sealed class OptionsController(IOptionService service) : ControllerBase
 {
@@ -15,7 +17,7 @@ public sealed class OptionsController(IOptionService service) : ControllerBase
         service.GetSettingsAsync(ct);
 
     /// <summary>تعديل خيارات الملف. الحقل الذي لا يُرسل يبقى كما هو.</summary>
-    [HttpPut("settings")]
+    [HttpPut("settings"), Screen(PermissionSubject.Settings, PermissionOperation.Modify)]
     public Task UpdateSettings(FileSettingsRequest request, CancellationToken ct) =>
         service.UpdateSettingsAsync(request, ct);
 

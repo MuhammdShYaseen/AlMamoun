@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>طلبيات البيع والشراء.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/orders")]
 public sealed class OrdersController(IOrderService service) : ControllerBase
 {

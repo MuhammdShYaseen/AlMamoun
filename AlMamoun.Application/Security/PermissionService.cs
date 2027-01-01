@@ -35,6 +35,12 @@ public sealed class PermissionService(
     /// <summary>صلاحية تُعيَّن، وعملياتها.</summary>
     private sealed record Item(PermissionSubject Subject, Guid SubId, string SubName, PermissionOperation[] Operations, int MaxLevel = UserPermission.MaxLevel);
 
+    public async Task EnsureScreenAsync(PermissionSubject screen, PermissionOperation operation, CancellationToken ct = default)
+    {
+        if (Screens.All[screen].Contains(operation) && (await access.LoadAsync(ct)).Of(screen, operation) < Yes)
+            throw CardAccess.Denied(screen, operation);
+    }
+
     public async Task<MyPermissions> GetMineAsync(CancellationToken ct = default)
     {
         if (currentUser.UserId == Guid.Empty)
@@ -82,13 +88,13 @@ public sealed class PermissionService(
             return true;
         }, ct);
 
-    private IQueryable<UserPermission> OwnAsync(Guid id) => permissions.Query().Where(p => p.UserId == id && p.System == UserPermission.MainSystem);
+    private IQueryable<UserPermission> OwnAsync(Guid id) => permissions.Query().Where(p => p.UserId == id && (p.System == UserPermission.MainSystem || p.System == UserPermission.OwnSystem));
 
     private static (PermissionSubject, Guid, PermissionOperation) KeyOf(UserPermission p) =>
         // أرقام القطاعات الأخرى أكبر من int، ولا تقابل شيئاً هنا
         (p.ReportId <= int.MaxValue ? (PermissionSubject)(int)p.ReportId : default, p.SubId, (PermissionOperation)p.PermType);
 
-    /// <summary>كل ما يمكن تعيينه في هذا الملف: البطاقات، ثم المستندات بأنماطها، ثم الأرصدة والأسعار، ثم الصلاحيات المفردة والفروع.</summary>
+    /// <summary>كل ما يمكن تعيينه في هذا الملف: البطاقات، ثم المستندات بأنماطها، ثم الأرصدة والأسعار، ثم الصلاحيات المفردة والفروع، ثم الشاشات الخاصة بالمأمون.</summary>
     private async Task<List<Item>> LoadItemsAsync(CancellationToken ct)
     {
         var bills = await billTypes.Query().AsNoTracking().OrderBy(t => t.Group).ThenBy(t => t.SortNumber).ToListAsync(ct);
@@ -114,7 +120,8 @@ public sealed class PermissionService(
             {
                 PermissionSubject.ChangeReconciled, PermissionSubject.ChangeReviewed, PermissionSubject.ModifyApprovedOrder, PermissionSubject.DeleteApprovedOrder
             }.Select(s => new Item(s, Guid.Empty, "", [Enter], Yes)),
-            .. allBranches.Select(b => new Item(PermissionSubject.Branch, b.Id, LocalName.Of(b.Name, b.LatinName), [Enter], BranchWrite))
+            .. allBranches.Select(b => new Item(PermissionSubject.Branch, b.Id, LocalName.Of(b.Name, b.LatinName), [Enter], BranchWrite)),
+            .. Screens.All.Select(s => new Item(s.Key, Guid.Empty, "", s.Value, Yes))
         ];
     }
 }

@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أنماط الحسم: نسبة أو مبلغ على مجموع الفاتورة، أو شرائح، أو حسم على مواد ومجموعات بعينها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DiscountCards)]
 [Route("api/discount-types")]
 public sealed class DiscountTypesController(IDiscountTypeService service) : ControllerBase
 {
@@ -35,7 +37,7 @@ public sealed class DiscountTypesController(IDiscountTypeService service) : Cont
         service.DeleteAsync(id, ct);
 
     /// <summary>الحسم الذي يعطيه النمط لأقلام فاتورة. لا يحفظ شيئاً.</summary>
-    [HttpPost("{id:guid}/calculate")]
+    [HttpPost("{id:guid}/calculate"), Screen]
     public Task<DiscountCalculation> Calculate(Guid id, DiscountCalculationRequest request, CancellationToken ct) =>
         service.CalculateAsync(id, request, ct);
 }

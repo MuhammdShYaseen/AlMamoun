@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقييم عينات المواد من الموردين.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Evaluations)]
 [Route("api/material-evaluations")]
 public sealed class MaterialEvaluationsController(IMaterialEvaluationService service) : ControllerBase
 {

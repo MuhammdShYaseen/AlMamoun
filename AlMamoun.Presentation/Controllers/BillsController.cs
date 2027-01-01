@@ -1,13 +1,14 @@
-﻿using AlMamoun.Contracts.DTOs.Security;
-using AlMamoun.Contracts.Common;
+﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Bills;
+using AlMamoun.Contracts.DTOs.Security;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الفواتير.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/bills")]
 public sealed class BillsController(IBillService service) : ControllerBase
 {

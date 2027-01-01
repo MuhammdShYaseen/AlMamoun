@@ -39,9 +39,8 @@ public sealed class DebtAgeService(
             selectedEntries = selectedEntries.Where(e => typeIds.Contains(e.JournalEntryTypeId));
         var lines = selectedEntries.SelectMany(e => e.Lines, (e, l) => new { EntryId = e.Id, EntryNumber = e.Number, Line = l })
             .Where(x => x.Line.Date < next && (x.Line.Debit > 0 || x.Line.Credit > 0));
-        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
-        if (limit != int.MaxValue)
-            lines = lines.Where(x => accounts.Query().Any(a => a.Id == x.Line.AccountId && a.Security <= limit));
+        var shown = await access.AccountsAsync(accounts.Query(), ct);
+        lines = lines.Where(x => shown.Any(a => a.Id == x.Line.AccountId));
         if (filter.AccountId is { } accountId)
         {
             var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);

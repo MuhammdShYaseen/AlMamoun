@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>استحقاق الطلبيات الآجلة ودفعاتها المجدولة. إعداد التنبيه لكل نمط: due-bills/alerts/settings?ofOrders=true.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/orders")]
 public sealed class OrderPaymentsController(IOrderPaymentService service) : ControllerBase
 {

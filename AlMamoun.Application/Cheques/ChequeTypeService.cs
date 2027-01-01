@@ -1,4 +1,5 @@
-﻿using AlMamoun.Contracts.DTOs.Cheques;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Contracts.DTOs.Cheques;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.CostCenters;
 using AlMamoun.Domain.Cheques;
@@ -12,11 +13,12 @@ public sealed class ChequeTypeService(
     IRepository<Account> accounts,
     IRepository<CostCenter> costCenters,
     IRepository<Bank> banks,
+    CardAccess cards,
     IUsageChecker usage,
     IUnitOfWork unitOfWork) : IChequeTypeService
 {
     public async Task<IReadOnlyList<ChequeTypeResponse>> GetAllAsync(CancellationToken ct = default) =>
-        await types.Query().AsNoTracking().OrderBy(t => t.SortNumber)
+        await (await cards.InBranchesAsync(types.Query(), ct)).AsNoTracking().OrderBy(t => t.SortNumber)
             .Select(t => new ChequeTypeResponse(t.Id, t.Name, t.LatinName, t.IsReceivable, t.IsPayable, t.CanCollect,
                 t.CanEndorse, t.CanDiscount, t.AutoPost))
             .ToListAsync(ct);
@@ -65,6 +67,7 @@ public sealed class ChequeTypeService(
             type.Update(sortNumber: await types.Query().NextNumberAsync(t => t.SortNumber, ct), autoPost: true);
             type.SetOperations(autoEntry: true, isReceivable: true, isPayable: true, canReceiveOrPay: true, canReturn: true);
             await ApplyAsync(type, request with { GeneratesEntries = request.GeneratesEntries ?? true }, ct);
+            await cards.PlaceAsync(type, ct);
             await types.AddAsync(type, ct);
             return type.Id;
         }, ct);

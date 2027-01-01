@@ -74,7 +74,7 @@ public sealed class BillService(
     {
         var b = await bills.GetRequiredAsync(id, ct);
         var type = await types.GetRequiredAsync(b.BillTypeId, ct);
-        await access.EnsureAsync(type, DocumentAccess.BrowseOf(b), b.Security, ct);
+        await access.EnsureAsync(type, DocumentAccess.BrowseOf(b), b, ct);
         var materials = await stock.LoadMaterialsAsync(b, ct);
         var serials = await stock.GetSerialsAsync(id, ct);
         var contracts = await offers.GetContractsAsync(b.Items.Select(i => i.Id), ct);
@@ -258,7 +258,7 @@ public sealed class BillService(
         }, ct);
 
     private async Task EnsureAsync(Bill bill, Func<Bill, PermissionOperation> operation, CancellationToken ct) =>
-        await access.EnsureAsync(await types.GetRequiredAsync(bill.BillTypeId, ct), operation(bill), bill.Security, ct);
+        await access.EnsureAsync(await types.GetRequiredAsync(bill.BillTypeId, ct), operation(bill), bill, ct);
 
     private Task<SaveResult> ChangeAsync(
         Guid id, Func<Bill, BillType, Task<IReadOnlyList<DomainWarning>>> change, CancellationToken ct) =>
@@ -346,7 +346,7 @@ public sealed class BillService(
     /// <summary>يفك الترحيل ويحذف القيد والأقلام، تمهيداً لكتابتها من جديد.</summary>
     internal async Task<BillState> ClearAsync(Bill bill, BillType type, CancellationToken ct)
     {
-        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill.Security, ct);
+        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var wasPosted = bill.IsPosted;
         if (wasPosted)
@@ -391,7 +391,7 @@ public sealed class BillService(
 
     internal async Task RemoveAsync(Bill bill, BillType type, bool isGeneratedFromAssembly, CancellationToken ct)
     {
-        await access.EnsureAsync(type, DocumentAccess.DeleteOf(bill), bill.Security, ct);
+        await access.EnsureAsync(type, DocumentAccess.DeleteOf(bill), bill, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         if (bill.IsPosted)
             await stock.UnpostAsync(bill, type, ct);
@@ -453,7 +453,7 @@ public sealed class BillService(
     internal async Task<IReadOnlyList<DomainWarning>> ReworkAsync(
         Bill bill, BillType type, Func<Func<Guid, Material>, Task> change, CancellationToken ct)
     {
-        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill.Security, ct);
+        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         var materials = await stock.LoadMaterialsAsync(bill, ct);
         var wasPosted = bill.IsPosted;
@@ -494,13 +494,13 @@ public sealed class BillService(
     {
         if (type.NoPost)
             throw new DomainException("NoPost", Messages.BillTypeNoPost, type.Name);
-        await access.EnsureAsync(type, PermissionOperation.Post, bill.Security, ct);
+        await access.EnsureAsync(type, PermissionOperation.Post, bill, ct);
         return [.. await stock.PostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
     }
 
     internal async Task<IReadOnlyList<DomainWarning>> UnpostAsync(Bill bill, BillType type, CancellationToken ct)
     {
-        await access.EnsureAsync(type, PermissionOperation.Post, bill.Security, ct);
+        await access.EnsureAsync(type, PermissionOperation.Post, bill, ct);
         return [.. await stock.UnpostAsync(bill, type, ct), .. await RegenerateEntryAsync(bill, type, ct)];
     }
 
@@ -515,7 +515,7 @@ public sealed class BillService(
     {
         if (type.NoEntry)
             throw new DomainException("NoEntry", Messages.BillTypeNoEntry, type.Name);
-        await access.EnsureAsync(type, PermissionOperation.GenerateEntry, bill.Security, ct);
+        await access.EnsureAsync(type, PermissionOperation.GenerateEntry, bill, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         return await GenerateEntryAsync(bill, type, await ledger.DeleteByDocumentAsync(bill.Id, ct), ct);
     }
@@ -536,7 +536,7 @@ public sealed class BillService(
     /// <param name="newSecurity">السرية المطلوبة: لا يرفعها فوق درجته.</param>
     internal async Task<ChangeRules> RulesForChangeAsync(Bill bill, BillType type, int? newSecurity, CancellationToken ct)
     {
-        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), Math.Max(bill.Security, newSecurity ?? 0), ct);
+        await access.EnsureAsync(type, DocumentAccess.ModifyOf(bill), bill, ct, newSecurity ?? 0);
         var prices = await access.CanAsync(type, PermissionOperation.ChangePrice, bill.Security, ct)
             ? null
             : new PriceGuard([.. bill.Items.Select(i => (i.MaterialId, i.Unit, i.Price))]);

@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.DatabaseBackup;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>مواعيد النسخ الاحتياطي التلقائي. تُنفّذ ما دام البرنامج يعمل على السيرفر.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Backups)]
 [Route("api/backup-schedules")]
 public sealed class BackupSchedulesController(IBackupScheduleService service) : ControllerBase
 {

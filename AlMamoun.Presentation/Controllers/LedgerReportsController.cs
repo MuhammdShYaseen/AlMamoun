@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقارير أسطر القيود. ما لم تُرسل عملة فالأرقام بالعملة الأساسية، وما لم يُطلب غيره فمن القيود المرحّلة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.AccountReports)]
 [Route("api/account-reports")]
 public sealed class LedgerReportsController(ILedgerReportService service) : ControllerBase
 {
@@ -27,10 +29,10 @@ public sealed class LedgerReportsController(ILedgerReportService service) : Cont
         service.GetCashDayAsync(accountId, date, currencyId, ct);
 
     /// <summary>أول وآخر رقم وتاريخ في القيود.</summary>
-    [HttpGet("entry-range")]
+    [HttpGet("entry-range"), Screen]
     public Task<EntryRange> GetEntryRange(CancellationToken ct) => service.GetEntryRangeAsync(ct);
 
     /// <summary>رصيد زبون فاتورة حتى تاريخها.</summary>
-    [HttpGet("bill-balance/{billId:guid}")]
+    [HttpGet("bill-balance/{billId:guid}"), Screen]
     public Task<BillAccountBalance> GetBillBalance(Guid billId, Guid? currencyId = null, CancellationToken ct = default) => service.GetBillBalanceAsync(billId, currencyId, ct);
 }

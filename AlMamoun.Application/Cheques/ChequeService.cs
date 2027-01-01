@@ -47,7 +47,7 @@ public sealed class ChequeService(
     {
         var c = await cheques.GetRequiredAsync(id, ct);
         var type = await types.GetRequiredAsync(c.ChequeTypeId, ct);
-        await access.EnsureAsync(type, PermissionOperation.Browse, c.Security, ct);
+        await access.EnsureAsync(type, PermissionOperation.Browse, c, ct);
         return new ChequeResponse(c.Id, c.Number, c.ChequeNumber, type.Id, LocalName.Of(type.Name, type.LatinName), c.Direction,
             c.State, c.State.ToText(), c.IsClosed, c.Date, c.DueDate, c.Value, c.Remaining, c.AccountId, c.EndorseAccountId,
             c.CurrencyId, c.CurrencyRate, c.IssuerName, c.Notes,
@@ -163,7 +163,7 @@ public sealed class ChequeService(
     {
         var cheque = await cheques.GetRequiredAsync(id, ct);
         var type = await types.GetRequiredAsync(cheque.ChequeTypeId, ct);
-        await access.EnsureAsync(type, operation, cheque.Security, ct);
+        await access.EnsureAsync(type, operation, cheque, ct);
         await access.EnsureNotReviewedAsync(cheque, ct);
         return (cheque, type);
     }

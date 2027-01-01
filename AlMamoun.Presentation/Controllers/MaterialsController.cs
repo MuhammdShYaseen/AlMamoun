@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>المواد.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/materials")]
 public sealed class MaterialsController(IMaterialService service) : ControllerBase
 {

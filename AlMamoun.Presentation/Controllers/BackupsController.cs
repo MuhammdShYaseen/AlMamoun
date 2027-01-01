@@ -1,13 +1,15 @@
 ﻿using AlMamoun.Contracts.DTOs.DatabaseBackup;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Domain.Common;
+using AlMamoun.Kernel.Enums;
 using AlMamoun.Kernel.Resources;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>النسخ الاحتياطي والاستعادة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Backups)]
 [Route("api/backups")]
 public sealed class BackupsController(IBackupService service) : ControllerBase
 {
@@ -41,7 +43,7 @@ public sealed class BackupsController(IBackupService service) : ControllerBase
     /// <summary>
     /// استعادة نسخة مكان القاعدة الحالية. يلزم confirm = true، ويُنشئ نسخة من البيانات الحالية أولاً إلا إذا أُرسل backupFirst = false.
     /// </summary>
-    [HttpPost("{fileName}/restore")]
+    [HttpPost("{fileName}/restore"), Screen(PermissionSubject.Backups, PermissionOperation.Modify)]
     public Task<RestoreResult> Restore(string fileName, RestoreRequest request, CancellationToken ct) =>
         service.RestoreAsync(fileName, request, ct);
 

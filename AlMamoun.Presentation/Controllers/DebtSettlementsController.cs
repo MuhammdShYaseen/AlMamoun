@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Contracts.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>ربط الدفعات بالديون: ما سُدّد من كل فاتورة وما بقي.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DebtSettlements)]
 [Route("api/debt-settlements")]
 public sealed class DebtSettlementsController(IDebtSettlementService service) : ControllerBase
 {

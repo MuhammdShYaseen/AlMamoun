@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Maintenance;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>صيانة البيانات.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Maintenance)]
 [Route("api/maintenance")]
 public sealed class MaintenanceController(IMaintenanceService service) : ControllerBase
 {
@@ -15,12 +17,12 @@ public sealed class MaintenanceController(IMaintenanceService service) : Control
         service.CheckBalancesAsync(ct);
 
     /// <summary>إعادة حساب الأرصدة من القيود المرحّلة. يعيد ما صُحّح.</summary>
-    [HttpPost("balances/rebuild")]
+    [HttpPost("balances/rebuild"), Screen(PermissionSubject.Maintenance, PermissionOperation.Modify)]
     public Task<BalanceCheck> RebuildBalances(CancellationToken ct) =>
         service.RebuildBalancesAsync(ct);
 
     /// <summary>إعادة ترقيم القيود أو السندات أو الفواتير أو الأوراق المالية من تاريخ محدد. خذ نسخة احتياطية قبلها، فلا يمكن التراجع عنها.</summary>
-    [HttpPost("renumber")]
+    [HttpPost("renumber"), Screen(PermissionSubject.Maintenance, PermissionOperation.Modify)]
     public Task<RenumberResult> Renumber(RenumberRequest request, CancellationToken ct) =>
         service.RenumberAsync(request, ct);
 
@@ -30,7 +32,7 @@ public sealed class MaintenanceController(IMaintenanceService service) : Control
         service.GetMissingNumbersAsync(typeIds, from, ct);
 
     /// <summary>ملء الحساب المقابل الفارغ في كل القيود. يعيد عدد الأسطر التي مُلئت.</summary>
-    [HttpPost("contra-accounts")]
+    [HttpPost("contra-accounts"), Screen(PermissionSubject.Maintenance, PermissionOperation.Modify)]
     public Task<int> AssignContraAccounts(CancellationToken ct) =>
         service.AssignContraAccountsAsync(ct);
 }

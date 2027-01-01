@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أعمار الديون.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.CustomerReports)]
 [Route("api/debt-ages")]
 public sealed class DebtAgesController(IDebtAgeService service) : ControllerBase
 {

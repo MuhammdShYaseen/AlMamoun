@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>قوائم من بطاقات المواد.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.StockReports)]
 [Route("api/material-lists")]
 public sealed class MaterialListReportsController(IMaterialListReportService service) : ControllerBase
 {

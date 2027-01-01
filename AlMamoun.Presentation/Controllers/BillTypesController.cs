@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أنماط الفواتير.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DocumentTypes)]
 [Route("api/bill-types")]
 public sealed class BillTypesController(IBillTypeService service) : ControllerBase
 {

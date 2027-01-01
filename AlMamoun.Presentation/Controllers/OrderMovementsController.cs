@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>نقل كميات الطلبيات بين حالاتها، وتوليد فواتيرها.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/orders")]
 public sealed class OrderMovementsController(IOrderMovementService service) : ControllerBase
 {
@@ -26,7 +27,7 @@ public sealed class OrderMovementsController(IOrderMovementService service) : Co
         service.GetMaterialAsync(materialId, unit, ct);
 
     /// <summary>إصلاح حركات الطلبيات القادمة من ملف قديم.</summary>
-    [HttpPost("repair")]
+    [HttpPost("repair"), Screen(PermissionSubject.Maintenance, PermissionOperation.Modify)]
     public Task<OrderRepairResult> Repair(CancellationToken ct) =>
         service.RepairAsync(ct);
 }

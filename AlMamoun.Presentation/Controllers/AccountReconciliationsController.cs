@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>مطابقة الحسابات: الرصيد الذي وافق عليه صاحب الحساب حتى تاريخ، وهل بقي كما هو.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.AccountReconciliations)]
 [Route("api/account-reconciliations")]
 public sealed class AccountReconciliationsController(IAccountReconciliationService service) : ControllerBase
 {

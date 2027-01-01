@@ -202,7 +202,7 @@ public sealed class BillCopyService(
             foreach (var source in await SelectAsync(request.Selection, ct))
                 if ((request.Again || !await wasTaken(source.Bill.Id))
                     // ما لا يحق له حذفه لا يُنقل. المصدر: prcCopyBills
-                    && (!request.DeleteSource || await access.CanAsync(sourceType, DocumentAccess.DeleteOf(source.Bill), source.Bill.Security, ct)))
+                    && (!request.DeleteSource || await access.CanAsync(sourceType, DocumentAccess.DeleteOf(source.Bill), source.Bill, ct)))
                     sources.Add(source);
             if (sources.Count == 0)
                 throw new DomainException("NoBills", Messages.BillsNothingSelected);
@@ -238,7 +238,7 @@ public sealed class BillCopyService(
             var source = await bills.GetRequiredAsync(billId, ct);
             var sourceType = await types.GetRequiredAsync(source.BillTypeId, ct);
             BillService.EnsureOrdinary(sourceType);
-            await access.EnsureAsync(sourceType, DocumentAccess.BrowseOf(source), source.Security, ct);
+            await access.EnsureAsync(sourceType, DocumentAccess.BrowseOf(source), source, ct);
             var toTypeId = request.ToTypeId
                 ?? await returnLinks.Query().Where(l => l.SalesTypeId == sourceType.Id).OrderBy(l => l.Number).Select(l => l.ReturnTypeId).FirstOrDefaultAsync(ct);
             if (toTypeId == Guid.Empty)
@@ -333,6 +333,7 @@ public sealed class BillCopyService(
     {
         var bill = draft.Bill;
         await access.EnsureAsync(type, PermissionOperation.Enter, 1, ct);
+        await access.EnsureBranchAsync(bill.BranchId, PermissionOperation.Enter, ct);
         await documentLock.EnsureOpenAsync(bill.Date, type, ct);
         await branches.EnsureCardsAllowedAsync(bill.BranchId, [type], ct);
         bill.Update(security: 1, userId: currentUser.UserId, number: await billService.NextNumberAsync(type.Id, bill.BranchId, ct));

@@ -55,8 +55,9 @@ public class Branch : CardEntity
     /// الفرع الذي يأخذه ما لم يُحدَّد فرعه: صاحب أصغر رقم من الفروع التي ليس تحتها فروع.
     /// ويعيد null إذا كان في الملف أقل من فرعين، لأن الفروع لا تعمل قبل ذلك. المصدر: fnBranch_getDefaultGuid و prcBranch_Optimize.
     /// </summary>
-    public static Branch? DefaultOf(IReadOnlyCollection<Branch> all) =>
-        all.Count < 2 ? null : all.Where(b => !b.IsMainIn(all)).MinBy(b => b.Number);
+    /// <param name="allowed">الفروع التي يصل إليها المستخدم. null لكل الفروع.</param>
+    public static Branch? DefaultOf(IReadOnlyCollection<Branch> all, IReadOnlyCollection<Guid>? allowed = null) =>
+        all.Count < 2 ? null : all.Where(b => !b.IsMainIn(all) && allowed?.Contains(b.Id) != false).MinBy(b => b.Number);
 
     /// <summary>الفرع الرئيسي تحته فروع، والمستندات والبطاقات تُربط بفروعه لا به.</summary>
     public bool IsMainIn(IEnumerable<Branch> all) => all.Any(b => b.ParentId == Id);

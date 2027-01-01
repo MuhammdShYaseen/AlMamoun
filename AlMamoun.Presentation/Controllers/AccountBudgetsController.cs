@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Budgets;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الموازنات التقديرية للحسابات ومراكز الكلفة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Budgets)]
 [Route("api/account-budgets")]
 public sealed class AccountBudgetsController(IAccountBudgetService service) : ControllerBase
 {
@@ -39,17 +41,17 @@ public sealed class AccountBudgetsController(IAccountBudgetService service) : Co
         service.ImportAsync(request, ct);
 
     /// <summary>هل تتجاوز حركة لم تُسجّل بعد الموازنة أو سقف الحساب؟ لا يحفظ شيئاً.</summary>
-    [HttpPost("check")]
+    [HttpPost("check"), Screen]
     public Task<BudgetCheckResponse> Check(BudgetCheckRequest request, CancellationToken ct) =>
         service.CheckAsync(request, ct);
 
     /// <summary>فحص فاتورة أو طلبية محفوظة.</summary>
-    [HttpGet("check/bills/{billId:guid}")]
+    [HttpGet("check/bills/{billId:guid}"), Screen]
     public Task<BudgetCheckResponse> CheckBill(Guid billId, [FromQuery] bool? includePending, CancellationToken ct) =>
         service.CheckBillAsync(billId, includePending ?? false, ct);
 
     /// <summary>فحص قيد محفوظ، مرحّلاً كان أو غير مرحّل.</summary>
-    [HttpGet("check/entries/{entryId:guid}")]
+    [HttpGet("check/entries/{entryId:guid}"), Screen]
     public Task<BudgetCheckResponse> CheckEntry(Guid entryId, [FromQuery] bool? includePending, CancellationToken ct) =>
         service.CheckEntryAsync(entryId, includePending ?? false, ct);
 

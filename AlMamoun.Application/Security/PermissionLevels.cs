@@ -25,6 +25,20 @@ public sealed class PermissionLevels
 
     public static PermissionLevels All { get; } = new(hasAll: true);
 
+    /// <summary>فروع المستخدم، أو null إذا كان يصل إليها كلها.</summary>
+    public BranchReach? Branches { get; private set; }
+
+    /// <summary>رقم المستخدم إذا كان حجب البطاقات بعينها مفعّلاً. انظر CardPermission.</summary>
+    public int? CardUser { get; private set; }
+
+    /// <summary>ما يقيّد المستخدم الحالي فوق درجاته. المدير لا يقيّده شيء.</summary>
+    internal PermissionLevels Limit(BranchReach? branches, int? cardUser)
+    {
+        if (!HasAll)
+            (Branches, CardUser) = (branches, cardUser);
+        return this;
+    }
+
     /// <param name="lowest">خيار التشدد: أدنى درجة بين المستخدم وأدواره بدل أعلاها.</param>
     /// <param name="transfers">نمط الإدخال في المناقلة يأخذ ما عُيّن للمستخدم نفسه على نمط إخراجها. ما يأتي من الأدوار لا يُنسخ، كالأصل.</param>
     public static PermissionLevels Of(IEnumerable<PermissionEntry> entries, bool lowest, IEnumerable<(Guid Out, Guid In)> transfers)

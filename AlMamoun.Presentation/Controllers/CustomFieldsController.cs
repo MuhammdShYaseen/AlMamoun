@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تعريف الحقول الإضافية. قيمها تُقرأ وتُحفظ مع البطاقة أو المستند في الحقل customFields.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.CustomFields)]
 [Route("api/custom-fields")]
 public sealed class CustomFieldsController(ICustomFieldService service) : ControllerBase
 {

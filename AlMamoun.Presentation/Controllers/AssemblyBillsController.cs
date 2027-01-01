@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -9,7 +10,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// فواتير التجميع: تُخرج المكوّنات، وتُدخل المادة المجمّعة بكلفتها، وتبيعها إذا كان في النمط نمط بيع.
 /// فواتيرها تُحفظ وتُرحّل وتُحذف معاً، وتظهر في الفواتير للقراءة.
 /// </summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/assembly-bills")]
 public sealed class AssemblyBillsController(IAssemblyBillService service) : ControllerBase
 {

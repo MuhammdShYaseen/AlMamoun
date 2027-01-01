@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أنماط المناقلات بين المستودعات. كل نمط هو نمطا فاتورتين: إخراج وإدخال.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DocumentTypes)]
 [Route("api/store-transfer-types")]
 public sealed class StoreTransferTypesController(IStoreTransferTypeService service) : ControllerBase
 {

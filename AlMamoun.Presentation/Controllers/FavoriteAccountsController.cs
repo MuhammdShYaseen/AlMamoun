@@ -1,11 +1,12 @@
 ﻿using AlMamoun.Contracts.DTOs.Security;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الحسابات المفضلة للمستخدم الحالي.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/favorite-accounts")]
 public sealed class FavoriteAccountsController(IFavoriteAccountService service) : ControllerBase
 {

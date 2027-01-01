@@ -35,6 +35,7 @@ public sealed class VoucherService(
         var voucher = await Responses(vouchers.Query().Where(v => v.Id == id)).FirstOrDefaultAsync(ct)
             ?? throw RepositoryExtensions.NotFound<PaymentVoucher>();
         await access.EnsureAsync(await types.GetRequiredAsync(voucher.TypeId, ct), PermissionOperation.Browse, voucher.Security, ct);
+        await access.EnsureBranchAsync(voucher.BranchId, PermissionOperation.Browse, ct);
         return voucher with { CustomFields = await customFields.GetAsync(CustomFieldTarget.Voucher, id, ct, voucher.TypeId) };
     }
 
@@ -64,7 +65,7 @@ public sealed class VoucherService(
         {
             var voucher = await GetEditableAsync(id, ct);
             var type = await types.GetRequiredAsync(voucher.TypeId, ct);
-            await access.EnsureAsync(type, PermissionOperation.Modify, Math.Max(voucher.Security, request.Security ?? 0), ct);
+            await access.EnsureAsync(type, PermissionOperation.Modify, voucher, ct, request.Security ?? 0);
             var branchId = await branches.ResolveAsync(request.BranchId, voucher.BranchId, ct);
             // لكل فرع أرقامه
             var isMoved = branchId != voucher.BranchId;
@@ -80,7 +81,7 @@ public sealed class VoucherService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var voucher = await GetEditableAsync(id, ct);
-            await access.EnsureAsync(await types.GetRequiredAsync(voucher.TypeId, ct), PermissionOperation.Delete, voucher.Security, ct);
+            await access.EnsureAsync(await types.GetRequiredAsync(voucher.TypeId, ct), PermissionOperation.Delete, voucher, ct);
             await ledger.DeleteByDocumentAsync(id, ct);
             await customFields.DeleteAsync(CustomFieldTarget.Voucher, id, ct);
             vouchers.Remove(voucher);

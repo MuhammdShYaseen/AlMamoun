@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Allotments;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تخصيص مصروف مدفوع مقدماً، كإيجار سنة، على أشهره.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.Allotments)]
 [Route("api/allotments")]
 public sealed class AllotmentsController(IAllotmentService service) : ControllerBase
 {

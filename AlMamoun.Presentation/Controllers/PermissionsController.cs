@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>صلاحيات المستخدمين والأدوار، بدرجاتها من 0 إلى 3.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/permissions")]
 public sealed class PermissionsController(IPermissionService service) : ControllerBase
 {

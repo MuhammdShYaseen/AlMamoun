@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>المبيعات وأرباحها. الأبعاد تُرسل في by مكررة، مثل by=MaterialGroup&amp;by=Month.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.SalesReports)]
 [Route("api/sales-reports")]
 public sealed class SalesReportsController(ISalesReportService service) : ControllerBase
 {

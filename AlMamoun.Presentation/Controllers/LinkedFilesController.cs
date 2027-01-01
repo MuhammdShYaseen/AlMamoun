@@ -1,6 +1,7 @@
 ﻿using AlMamoun.Contracts.DTOs.Files;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
@@ -8,7 +9,7 @@ namespace AlMamoun.Presentation.Controllers;
 /// <summary>
 /// ملفات السنوات الأخرى. لقراءة أي تقرير أو قائمة من ملف مرتبط أرسل اسم قاعدته في الترويسة X-Database مع طلب GET نفسه.
 /// </summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.LinkedFiles)]
 [Route("api/linked-files")]
 public sealed class LinkedFilesController(ILinkedFileService service) : ControllerBase
 {

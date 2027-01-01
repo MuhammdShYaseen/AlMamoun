@@ -1,17 +1,18 @@
 ﻿using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تواريخ صلاحية المواد.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.SerialNumbers)]
 [Route("api/expiry-dates")]
 public sealed class ExpiryDatesController(IExpiryDateService service) : ControllerBase
 {
     /// <summary>التواريخ الموجودة في مستودع من الأقرب انتهاءً، وما يؤخذ من كل منها لإخراج كمية.</summary>
-    [HttpGet("suggest")]
+    [HttpGet("suggest"), Screen]
     public Task<IReadOnlyList<ExpirySuggestion>> Suggest(Guid materialId, Guid storeId, decimal? quantity = null, DateTime? date = null, bool includeExpired = false, CancellationToken ct = default) =>
         service.SuggestAsync(materialId, storeId, quantity, date, includeExpired, ct);
 
@@ -31,7 +32,7 @@ public sealed class ExpiryDatesController(IExpiryDateService service) : Controll
         service.GetByPeriodAsync(filter, period, ct);
 
     /// <summary>كتابة التاريخ في أقلام الإخراج التي بلا تاريخ، من الأقرب انتهاءً، مع تقسيم القلم إذا لزم.</summary>
-    [HttpPost("assign-missing")]
+    [HttpPost("assign-missing"), Screen(PermissionSubject.SerialNumbers, PermissionOperation.Modify)]
     public Task<AssignExpiryResult> AssignMissing(AssignExpiryRequest request, CancellationToken ct) =>
         service.AssignMissingAsync(request, ct);
 }

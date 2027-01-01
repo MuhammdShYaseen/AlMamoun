@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أهداف مبيعات المواد حسب المستودع والفترة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.MaterialTargets)]
 [Route("api/material-targets")]
 public sealed class MaterialTargetsController(IMaterialTargetService service) : ControllerBase
 {

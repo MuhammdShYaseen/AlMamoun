@@ -2,13 +2,14 @@
 using AlMamoun.Contracts.DTOs.Payments;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
-using Microsoft.AspNetCore.Mvc;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>استحقاق الفواتير الآجلة وتنبيهاتها.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.PaymentTerms)]
 [Route("api/due-bills")]
 public sealed class DueBillsController(IDueBillService service) : ControllerBase
 {

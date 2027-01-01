@@ -2,12 +2,13 @@
 using AlMamoun.Contracts.DTOs.Branches;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الفروع، والبطاقات التي تظهر في كل فرع.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.BranchCards)]
 [Route("api/branches")]
 public sealed class BranchesController(IBranchService service) : ControllerBase
 {

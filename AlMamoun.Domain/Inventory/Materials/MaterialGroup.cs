@@ -1,8 +1,10 @@
 ﻿namespace AlMamoun.Domain.Inventory.Materials;
 
 /// <summary>مجموعة مواد. الجدول: gr000</summary>
-public class MaterialGroup : CardEntity, IBranchCard
+public class MaterialGroup : CardEntity, IGuardedCard
 {
+    Guid IGuardedCard.ParentCardId => ParentId;
+
     public string Notes { get; private set; } = string.Empty;
     public int Type { get; private set; }
     public decimal Vat { get; private set; }  // VAT

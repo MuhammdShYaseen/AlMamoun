@@ -33,8 +33,8 @@ public sealed class AccountReconciliationService(
 
     public async Task<IReadOnlyList<ReconciliationResponse>> GetListAsync(ReconciliationFilter filter, CancellationToken ct = default)
     {
-        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
-        var query = InPeriod(filter.From, filter.To).Where(r => accounts.Query().Any(a => a.Id == r.AccountId && a.Security <= limit)).Where(r => filter.CostCenterId == null || r.CostCenterId == filter.CostCenterId);
+        var shown = await access.AccountsAsync(accounts.Query(), ct);
+        var query = InPeriod(filter.From, filter.To).Where(r => shown.Any(a => a.Id == r.AccountId)).Where(r => filter.CostCenterId == null || r.CostCenterId == filter.CostCenterId);
         if (filter.AccountId is { } accountId)
         {
             var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);
@@ -49,9 +49,8 @@ public sealed class AccountReconciliationService(
     // المصدر: repMatchAcc
     public async Task<IReadOnlyList<ReconciliationStatusRow>> GetStatusAsync(ReconciliationStatusFilter filter, CancellationToken ct = default)
     {
-        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
         var balanceLimit = await access.LimitAsync(PermissionSubject.AccountBalance, PermissionOperation.Enter, ct);
-        var query = accounts.Query().AsNoTracking().Where(a => a.Security <= limit && a.Type == AccountType.Normal && !accounts.Query().Any(c => c.ParentId == a.Id));
+        var query = (await access.AccountsAsync(accounts.Query(), ct)).AsNoTracking().Where(a => a.Type == AccountType.Normal && !accounts.Query().Any(c => c.ParentId == a.Id));
         if (filter.AccountId is { } accountId)
         {
             var accountIds = (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id);

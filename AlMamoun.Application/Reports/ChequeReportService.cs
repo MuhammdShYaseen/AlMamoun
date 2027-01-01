@@ -263,9 +263,8 @@ public sealed class ChequeReportService(
     /// <summary>الأوراق التي يستعرضها المستخدم على حساب يستعرضه. المصدر: repCheckDueDate.</summary>
     private async Task<IQueryable<Cheque>> VisibleAsync(CancellationToken ct)
     {
-        var limit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
-        var visible = await documents.VisibleAsync(cheques.Query(), ct);
-        return limit == int.MaxValue ? visible : visible.Where(c => !accounts.Query().Any(a => a.Id == c.AccountId && a.Security > limit));
+        var shown = await access.AccountsAsync(accounts.Query(), ct);
+        return (await documents.VisibleAsync(cheques.Query(), ct)).Where(c => c.AccountId == Guid.Empty || shown.Any(a => a.Id == c.AccountId));
     }
 
     /// <summary>الشروط العامة، دون المدة.</summary>

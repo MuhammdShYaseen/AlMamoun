@@ -370,9 +370,9 @@ public sealed class CustomerReportService(
     private async Task<List<Cheque>> PendingAsync(CustomerDuesFilter f, DateTime start, DateTime end, CancellationToken ct)
     {
         var states = Cheque.PendingStates(f.EndorsedAreReceived, f.DiscountedAreReceived, !f.HideUndelivered);
-        var accountLimit = await access.LimitAsync(PermissionSubject.Account, PermissionOperation.Browse, ct);
+        var shown = await access.AccountsAsync(accounts.Query(), ct);
         var selected = (await documents.VisibleAsync(cheques.Query(), ct)).AsNoTracking().IgnoreAutoIncludes()
-            .Where(c => accounts.Query().Any(a => a.Id == c.AccountId && a.Security <= accountLimit))
+            .Where(c => shown.Any(a => a.Id == c.AccountId))
             .Where(c => c.DueDate >= start && c.DueDate < end && states.Contains(c.State) && (f.BranchId == null || c.BranchId == f.BranchId));
         if (f.ChequeTypeIds is { Count: > 0 } typeIds)
             selected = selected.Where(c => typeIds.Contains(c.ChequeTypeId));

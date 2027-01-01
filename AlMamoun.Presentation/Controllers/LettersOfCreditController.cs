@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الاعتمادات المستندية: بنود الكلفة لكل نمط فواتير، وتوزيعها على أقلام الفاتورة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DocumentTypes)]
 [Route("api/letters-of-credit")]
 public sealed class LettersOfCreditController(ILetterOfCreditService service) : ControllerBase
 {
@@ -36,12 +38,12 @@ public sealed class LettersOfCreditController(ILetterOfCreditService service) : 
         service.GetBillAsync(billId, ct);
 
     /// <summary>يحفظ كلف الفاتورة ويوزّعها على إضافات أقلامها، ثم يعيد ترحيلها وقيدها كما كانا. القائمة المرسلة تحل محل السابقة كلها.</summary>
-    [HttpPut("bills/{billId:guid}")]
+    [HttpPut("bills/{billId:guid}"), Screen]
     public Task<SaveResult> SetBillCosts(Guid billId, IReadOnlyList<LetterOfCreditCostInput> costs, CancellationToken ct) =>
         service.SetBillCostsAsync(billId, costs, ct);
 
     /// <summary>يلغي كلف الفاتورة وربطها بالاعتماد، ولا يحذف الفاتورة.</summary>
-    [HttpDelete("bills/{billId:guid}")]
+    [HttpDelete("bills/{billId:guid}"), Screen]
     public Task<SaveResult> RemoveBillCosts(Guid billId, CancellationToken ct) =>
         service.RemoveBillCostsAsync(billId, ct);
 }

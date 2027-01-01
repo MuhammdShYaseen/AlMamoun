@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Files;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>بطاقات الأنماط المقابلة: أي نمط هنا يقابل نمطاً في ملف آخر. تُستعمل في دمج الملفات.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DocumentTypes)]
 [Route("api/contra-types")]
 public sealed class ContraTypesController(IContraTypeService service) : ControllerBase
 {

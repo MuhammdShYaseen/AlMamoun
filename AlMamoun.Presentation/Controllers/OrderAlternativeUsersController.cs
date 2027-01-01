@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Orders;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>من ينوب عن مستخدم آخر في الموافقة على الطلبيات.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.OrderUsers)]
 [Route("api/order-alternative-users")]
 public sealed class OrderAlternativeUsersController(IOrderAlternativeUserService service) : ControllerBase
 {

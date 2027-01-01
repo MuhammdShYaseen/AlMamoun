@@ -2653,4 +2653,139 @@
   <data name="EntryReconciledDenied" xml:space="preserve">
     <value>{0} hesabının {1} mutabakat tarihinden önceki kayıtlarını değiştirme yetkiniz yok.</value>
   </data>
+  <data name="PermissionSubject_Currencies" xml:space="preserve">
+    <value>Dövizler ve kurlar</value>
+  </data>
+  <data name="PermissionSubject_Banks" xml:space="preserve">
+    <value>Bankalar</value>
+  </data>
+  <data name="PermissionSubject_Departments" xml:space="preserve">
+    <value>Satış bölümleri</value>
+  </data>
+  <data name="PermissionSubject_AlternativeMaterials" xml:space="preserve">
+    <value>Alternatif malzemeler</value>
+  </data>
+  <data name="PermissionSubject_MaterialCodes" xml:space="preserve">
+    <value>Malzeme kodlama</value>
+  </data>
+  <data name="PermissionSubject_MaterialTargets" xml:space="preserve">
+    <value>Malzeme hedefleri</value>
+  </data>
+  <data name="PermissionSubject_MaterialPriceHistory" xml:space="preserve">
+    <value>Malzeme fiyat geçmişi</value>
+  </data>
+  <data name="PermissionSubject_DiscountCards" xml:space="preserve">
+    <value>İndirim türleri ve kartları</value>
+  </data>
+  <data name="PermissionSubject_SpecialOffers" xml:space="preserve">
+    <value>Özel teklifler ve sözleşmeler</value>
+  </data>
+  <data name="PermissionSubject_DocumentTypes" xml:space="preserve">
+    <value>Belge türleri</value>
+  </data>
+  <data name="PermissionSubject_BranchCards" xml:space="preserve">
+    <value>Şubeler ve kartları</value>
+  </data>
+  <data name="PermissionSubject_CustomFields" xml:space="preserve">
+    <value>Özel alanlar</value>
+  </data>
+  <data name="PermissionSubject_SavedConditions" xml:space="preserve">
+    <value>Kayıtlı koşullar</value>
+  </data>
+  <data name="PermissionSubject_CustomReports" xml:space="preserve">
+    <value>Özel ve analitik raporlar</value>
+  </data>
+  <data name="PermissionSubject_Pictures" xml:space="preserve">
+    <value>Resimler</value>
+  </data>
+  <data name="PermissionSubject_Settings" xml:space="preserve">
+    <value>Dosya ayarları</value>
+  </data>
+  <data name="PermissionSubject_PaymentTerms" xml:space="preserve">
+    <value>Ödeme koşulları ve vadeler</value>
+  </data>
+  <data name="PermissionSubject_DebtSettlements" xml:space="preserve">
+    <value>Borç eşleştirme</value>
+  </data>
+  <data name="PermissionSubject_AccountReconciliations" xml:space="preserve">
+    <value>Hesap mutabakatları</value>
+  </data>
+  <data name="PermissionSubject_Allotments" xml:space="preserve">
+    <value>Gider tahsisleri</value>
+  </data>
+  <data name="PermissionSubject_Budgets" xml:space="preserve">
+    <value>Bütçeler</value>
+  </data>
+  <data name="PermissionSubject_StockCounts" xml:space="preserve">
+    <value>Stok sayımı ve düzeltme</value>
+  </data>
+  <data name="PermissionSubject_PackingLists" xml:space="preserve">
+    <value>Paketleme listeleri</value>
+  </data>
+  <data name="PermissionSubject_SerialNumbers" xml:space="preserve">
+    <value>Seri numaraları ve son kullanma tarihleri</value>
+  </data>
+  <data name="PermissionSubject_LoyaltyCustomers" xml:space="preserve">
+    <value>Müşteri puanları</value>
+  </data>
+  <data name="PermissionSubject_PurchasePlans" xml:space="preserve">
+    <value>Satın alma planları</value>
+  </data>
+  <data name="PermissionSubject_Evaluations" xml:space="preserve">
+    <value>Tedarikçi ve malzeme değerlendirmeleri</value>
+  </data>
+  <data name="PermissionSubject_OrderUsers" xml:space="preserve">
+    <value>Sipariş onay vekilleri</value>
+  </data>
+  <data name="PermissionSubject_CostPrices" xml:space="preserve">
+    <value>Stok maliyeti ve yeniden fiyatlama</value>
+  </data>
+  <data name="PermissionSubject_Closing" xml:space="preserve">
+    <value>Kapanış, yuvarlama ve kur farkı kayıtları</value>
+  </data>
+  <data name="PermissionSubject_NewYear" xml:space="preserve">
+    <value>Yeni yıl</value>
+  </data>
+  <data name="PermissionSubject_LinkedFiles" xml:space="preserve">
+    <value>Bağlı dosyalar ve birleştirme</value>
+  </data>
+  <data name="PermissionSubject_Backups" xml:space="preserve">
+    <value>Yedekleme ve geri yükleme</value>
+  </data>
+  <data name="PermissionSubject_Maintenance" xml:space="preserve">
+    <value>Dosya bakımı</value>
+  </data>
+  <data name="PermissionSubject_ReviewMarks" xml:space="preserve">
+    <value>Raporlardaki inceleme işaretleri</value>
+  </data>
+  <data name="PermissionSubject_AccountReports" xml:space="preserve">
+    <value>Hesap ve kayıt raporları</value>
+  </data>
+  <data name="PermissionSubject_FinancialReports" xml:space="preserve">
+    <value>Mali tablolar ve kapanış hesapları</value>
+  </data>
+  <data name="PermissionSubject_StockReports" xml:space="preserve">
+    <value>Malzeme ve depo raporları</value>
+  </data>
+  <data name="PermissionSubject_SalesReports" xml:space="preserve">
+    <value>Satış, kâr ve fatura raporları</value>
+  </data>
+  <data name="PermissionSubject_CustomerReports" xml:space="preserve">
+    <value>Müşteri ve borç raporları</value>
+  </data>
+  <data name="PermissionSubject_ChequeReports" xml:space="preserve">
+    <value>Çek raporları</value>
+  </data>
+  <data name="PermissionSubject_OrderReports" xml:space="preserve">
+    <value>Sipariş raporları</value>
+  </data>
+  <data name="CardPermissionsOff" xml:space="preserve">
+    <value>Kartların tek tek kullanıcılardan gizlenmesi etkin değil. Önce dosya ayarlarından etkinleştirin.</value>
+  </data>
+  <data name="CardPermissionsKind" xml:space="preserve">
+    <value>Gizleme yalnızca hesaplar, masraf merkezleri, malzemeler, gruplar ve depolar içindir.</value>
+  </data>
+  <data name="CardPermissionsUser" xml:space="preserve">
+    <value>Kartlar role değil, numarası 1 ile {1} arasında olan kullanıcıya atanır: {0}.</value>
+  </data>
 </root>

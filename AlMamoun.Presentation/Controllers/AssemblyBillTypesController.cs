@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Bills;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أنماط فواتير التجميع. كل نمط هو نمطا فاتورتين، إخراج المكوّنات وإدخال المادة المجمّعة، ونمط بيع اختياري.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.DocumentTypes)]
 [Route("api/assembly-bill-types")]
 public sealed class AssemblyBillTypesController(IAssemblyBillTypeService service) : ControllerBase
 {

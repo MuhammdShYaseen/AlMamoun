@@ -1,19 +1,24 @@
-﻿using AlMamoun.Domain.Branches;
+﻿using AlMamoun.Application.Security;
+using AlMamoun.Domain.Branches;
 using AlMamoun.Domain.Settings;
 
 namespace AlMamoun.Application.Common;
 
 /// <summary>فرع المستند، والبطاقات المسموحة فيه.</summary>
-public sealed class BranchAccess(IRepository<Branch> branches, IRepository<Option> options)
+public sealed class BranchAccess(IRepository<Branch> branches, IRepository<Option> options, UserAccess access)
 {
-    /// <summary>فرع المستند: المطلوب، ثم البديل، ثم الفرع الافتراضي. ويعيد Guid.Empty إذا كان في الملف أقل من فرعين.</summary>
+    /// <summary>فرع المستند: المطلوب، ثم البديل، ثم الفرع الافتراضي. المستخدم يكتب في فروعه وحدها. ويعيد Guid.Empty إذا كان في الملف أقل من فرعين.</summary>
     /// <param name="fallback">فرع المستند الحالي، أو الفرع الافتراضي للنمط.</param>
     internal async Task<Guid> ResolveAsync(Guid? requested, Guid fallback, CancellationToken ct)
     {
         var id = requested ?? fallback;
+        var reach = (await access.LoadAsync(ct)).Branches;
         if (id == Guid.Empty)
-            return Branch.DefaultOf(await LoadAsync(ct))?.Id ?? Guid.Empty;
+            return reach is null
+                ? Branch.DefaultOf(await LoadAsync(ct))?.Id ?? Guid.Empty
+                : reach.Default?.Id ?? throw CardAccess.Denied(PermissionSubject.Branch, PermissionOperation.Modify);
         await EnsureUsableAsync(id, ct);
+        reach?.EnsureCanWrite(id);
         return id;
     }
 

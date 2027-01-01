@@ -1,11 +1,12 @@
 ﻿using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>المستودعات.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/stores")]
 public sealed class StoresController(IStoreService service) : ControllerBase
 {

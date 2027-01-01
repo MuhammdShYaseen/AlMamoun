@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.DTOs.Offers;
 using AlMamoun.Contracts.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>الحسم المشروط في عقود العروض: احتسابه لفترة بقيد، ثم تصحيحه في نهاية السنة لمن لم يحقق الشرط.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.SpecialOffers)]
 [Route("api/offer-contracts")]
 public sealed class OfferContractsController(IOfferContractService service) : ControllerBase
 {

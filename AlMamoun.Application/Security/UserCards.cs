@@ -14,6 +14,7 @@ public sealed class UserCards(
     IRepository<UserPermission> permissions,
     IRepository<UserDiscountLimit> limits,
     IRepository<MaterialAccounts> accounts,
+    IRepository<CardPermission> cardPermissions,
     ILoginStore logins)
 {
     public async Task<UserTree> LoadAsync(CancellationToken ct) => new(
@@ -82,6 +83,9 @@ public sealed class UserCards(
         permissions.RemoveRange(await permissions.Query().Where(p => p.UserId == user.Id).ToListAsync(ct));
         limits.RemoveRange(await limits.Query().Where(l => l.UserId == user.Id).ToListAsync(ct));
         accounts.RemoveRange(await accounts.Query().Where(a => a.ObjectId == user.Id).ToListAsync(ct));
+        // رقمه قد يأخذه مستخدم جديد، فلا يجوز أن يرث بطاقاته
+        foreach (var row in await cardPermissions.Query().ToListAsync(ct))
+            row.Set(user.Number, false);
         users.Remove(user);
     }
 

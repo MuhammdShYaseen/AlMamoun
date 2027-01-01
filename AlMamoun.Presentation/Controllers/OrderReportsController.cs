@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقارير الطلبيات.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.OrderReports)]
 [Route("api/order-reports")]
 public sealed class OrderReportsController(IOrderReportService service) : ControllerBase
 {

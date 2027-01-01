@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>تقارير الزبائن. مبيعات كل زبون وحركته حسب الأنماط والأشهر والمدن من stock-reports/movement، وأرباحه من sales-reports/profits.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.CustomerReports)]
 [Route("api/customer-reports")]
 public sealed class CustomerReportsController(ICustomerReportService service) : ControllerBase
 {

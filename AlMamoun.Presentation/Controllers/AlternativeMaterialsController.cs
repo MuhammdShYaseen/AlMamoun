@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Materials;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>بطاقات المواد البديلة.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.AlternativeMaterials)]
 [Route("api/alternative-materials")]
 public sealed class AlternativeMaterialsController(IAlternativeMaterialService service) : ControllerBase
 {

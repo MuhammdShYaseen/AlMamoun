@@ -28,7 +28,7 @@ public sealed class StoreService(
     public async Task<StoreDetails> GetAsync(Guid id, CancellationToken ct = default)
     {
         var s = await stores.GetRequiredAsync(id, ct);
-        await EnsureAsync(PermissionOperation.Browse, s.Security, s.ParentId, ct);
+        await EnsureAsync(PermissionOperation.Browse, s, ct);
         var items = await (
             from i in storeItems.Query().AsNoTracking()
             join x in stores.Query() on i.StoreId equals x.Id
@@ -51,6 +51,7 @@ public sealed class StoreService(
             await ApplyAsync(store, request, ct);
             if (request.ParentId is { } parentId)
                 await MoveAsync(store, parentId, ct);
+            await access.PlaceAsync(store, ct);
             await stores.AddAsync(store, ct);
             await SetItemsAsync(store, request.ItemIds, ct);
             await customFields.SaveAsync(CustomFieldTarget.Store, store.Id, request.CustomFields, isNew: true, ct);
@@ -62,7 +63,7 @@ public sealed class StoreService(
         {
             await stores.EnsureCodeIsFreeAsync(request.Code, id, ct);
             var store = await stores.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, Math.Max(store.Security, request.Security ?? 0), store.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Modify, store, ct, request.Security ?? 0);
             if (request.Kind is { } kind && kind != store.Kind)
                 store.EnsureCanChangeKind(kind, await stores.Query().AnyAsync(s => s.ParentId == id, ct) || await IsUsedAsync(id, ct));
             await ApplyAsync(store, request, ct);
@@ -75,7 +76,7 @@ public sealed class StoreService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var store = await stores.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Modify, store.Security, store.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Modify, store, ct);
             await MoveAsync(store, newParentId, ct);
             return true;
         }, ct);
@@ -84,13 +85,16 @@ public sealed class StoreService(
         unitOfWork.ExecuteAsync(async () =>
         {
             var store = await stores.GetRequiredAsync(id, ct);
-            await EnsureAsync(PermissionOperation.Delete, store.Security, store.ParentId, ct);
+            await EnsureAsync(PermissionOperation.Delete, store, ct);
             store.EnsureCanDelete(await stores.Query().AnyAsync(s => s.ParentId == id, ct), await IsUsedAsync(id, ct));
             storeItems.RemoveRange(await storeItems.Query().Where(i => i.ParentId == id).ToListAsync(ct));
             await customFields.DeleteAsync(CustomFieldTarget.Store, id, ct);
             stores.Remove(store);
             return true;
         }, ct);
+
+    private Task EnsureAsync(PermissionOperation operation, Store card, CancellationToken ct, int newSecurity = 0) =>
+        access.EnsureAsync(PermissionSubject.Store, operation, card, ct, newSecurity, card.ParentId);
 
     private Task EnsureAsync(PermissionOperation operation, int security, Guid parentId, CancellationToken ct) =>
         access.EnsureAsync(PermissionSubject.Store, operation, security, ct, parentId);

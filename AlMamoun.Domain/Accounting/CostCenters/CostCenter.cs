@@ -1,8 +1,10 @@
 ﻿namespace AlMamoun.Domain.Accounting.CostCenters;
 
 /// <summary>مركز كلفة. الجدول: co000</summary>
-public class CostCenter : CardEntity, IBranchCard
+public class CostCenter : CardEntity, IGuardedCard
 {
+    Guid IGuardedCard.ParentCardId => ParentId;
+
     public string Notes { get; private set; } = string.Empty;
     public decimal Debit { get; private set; }
     public decimal Credit { get; private set; }

@@ -1,12 +1,14 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Stores;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>قوائم التعبئة: ما في كل كرتونة. لا أثر لها في المستودعات ولا في الحسابات.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.PackingLists)]
 [Route("api/packing-lists")]
 public sealed class PackingListsController(IPackingListService service) : ControllerBase
 {

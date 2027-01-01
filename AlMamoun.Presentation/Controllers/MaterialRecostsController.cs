@@ -1,12 +1,13 @@
 ﻿using AlMamoun.Contracts.Common;
 using AlMamoun.Contracts.DTOs.Costing;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>بطاقات إعادة تكليف المواد: تغيّر السعر الوسطي دون الكمية.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/material-recosts")]
 public sealed class MaterialRecostsController(IMaterialRecostService service) : ControllerBase
 {

@@ -7,9 +7,9 @@ namespace AlMamoun.Infrastructure.DataAccess.Configurations;
 
 // مطابقة كيانات المجلد Security مع جداولها.
 
-public class BranchPermissionConfiguration : IEntityTypeConfiguration<BranchPermission>
+public class CardPermissionConfiguration : IEntityTypeConfiguration<CardPermission>
 {
-    public void Configure(EntityTypeBuilder<BranchPermission> builder)
+    public void Configure(EntityTypeBuilder<CardPermission> builder)
     {
         builder.ToTable("isx000");
         builder.HasKey(x => x.ObjectId).IsClustered(true);

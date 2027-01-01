@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Reports;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>ضريبة الفواتير والسندات، والهدايا، وكلف الاعتمادات، ومطابقة قيود الفواتير.</summary>
-[ApiController]
+[ApiController, Screen(PermissionSubject.SalesReports)]
 [Route("api/bill-reports")]
 public sealed class BillReportsController(IBillReportService service) : ControllerBase
 {

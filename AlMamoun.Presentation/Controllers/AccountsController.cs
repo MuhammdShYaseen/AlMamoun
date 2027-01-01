@@ -3,12 +3,13 @@ using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Enums;
 using AlMamoun.Kernel.Primitives;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>شجرة الحسابات.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/accounts")]
 public sealed class AccountsController(IAccountService service) : ControllerBase
 {

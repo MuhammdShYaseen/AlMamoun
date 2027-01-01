@@ -1,11 +1,13 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Kernel.Enums;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>أشكال التقارير عند المستخدم الحالي: الأشكال المحفوظة، وآخر حالة لكل شاشة، وترتيب أنماط الفواتير.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/report-layouts")]
 public sealed class ReportLayoutsController(IReportLayoutService service) : ControllerBase
 {
@@ -55,7 +57,7 @@ public sealed class ReportLayoutsController(IReportLayoutService service) : Cont
         service.GetBillTypeOrderAsync(reportName, category, ct);
 
     /// <summary>حفظ الترتيب. القائمة المرسلة تحل محل السابقة كلها.</summary>
-    [HttpPut("bill-type-order")]
+    [HttpPut("bill-type-order"), Screen(PermissionSubject.Settings, PermissionOperation.Modify)]
     public Task SetBillTypeOrder(string reportName, IReadOnlyList<Guid> billTypeIds, string category = "", CancellationToken ct = default) =>
         service.SetBillTypeOrderAsync(reportName, billTypeIds, category, ct);
 }

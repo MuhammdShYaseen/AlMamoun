@@ -1,13 +1,14 @@
-﻿using AlMamoun.Contracts.DTOs.Security;
-using AlMamoun.Contracts.Common;
+﻿using AlMamoun.Contracts.Common;
+using AlMamoun.Contracts.DTOs.Security;
 using AlMamoun.Contracts.DTOs.Vouchers;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>سندات القبض والدفع واليومية.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/vouchers")]
 public sealed class VouchersController(IVoucherService service) : ControllerBase
 {

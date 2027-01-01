@@ -1,11 +1,12 @@
 ﻿using AlMamoun.Contracts.DTOs.Settings;
 using AlMamoun.Contracts.Interfaces;
+using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlMamoun.Presentation.Controllers;
 
 /// <summary>اختصارات لوحة المفاتيح، وهي مشتركة بين كل المستخدمين.</summary>
-[ApiController]
+[ApiController, Screen]
 [Route("api/shortcuts")]
 public sealed class ShortcutsController(IShortcutService service) : ControllerBase
 {
