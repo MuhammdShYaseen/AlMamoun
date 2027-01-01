@@ -2986,4 +2986,844 @@
   <data name="MessageAction_ClearLog" xml:space="preserve">
     <value>Kaydı temizleme</value>
   </data>
+  <data name="ImportColumn_None" xml:space="preserve">
+    <value>Yok</value>
+  </data>
+  <data name="ImportColumn_Code" xml:space="preserve">
+    <value>Kod</value>
+  </data>
+  <data name="ImportColumn_Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="ImportColumn_LatinName" xml:space="preserve">
+    <value>Latin adı</value>
+  </data>
+  <data name="ImportColumn_Notes" xml:space="preserve">
+    <value>Notlar</value>
+  </data>
+  <data name="ImportColumn_Barcode" xml:space="preserve">
+    <value>Barkod</value>
+  </data>
+  <data name="ImportColumn_CurrencyCode" xml:space="preserve">
+    <value>Para birimi kodu</value>
+  </data>
+  <data name="ImportColumn_CurrencyRate" xml:space="preserve">
+    <value>Kur</value>
+  </data>
+  <data name="ImportColumn_AccountCode" xml:space="preserve">
+    <value>Hesap kodu</value>
+  </data>
+  <data name="ImportColumn_AccountName" xml:space="preserve">
+    <value>Hesap adı</value>
+  </data>
+  <data name="ImportColumn_ParentCode" xml:space="preserve">
+    <value>Ana hesap kodu</value>
+  </data>
+  <data name="ImportColumn_ParentName" xml:space="preserve">
+    <value>Ana hesap adı</value>
+  </data>
+  <data name="ImportColumn_FinalAccountCode" xml:space="preserve">
+    <value>Kapanış hesabı kodu</value>
+  </data>
+  <data name="ImportColumn_AccountType" xml:space="preserve">
+    <value>Hesap türü</value>
+  </data>
+  <data name="ImportColumn_BudgetSide" xml:space="preserve">
+    <value>Limit türü</value>
+  </data>
+  <data name="ImportColumn_Budget" xml:space="preserve">
+    <value>Limit tutarı</value>
+  </data>
+  <data name="ImportColumn_BudgetDebit" xml:space="preserve">
+    <value>Limit, borç</value>
+  </data>
+  <data name="ImportColumn_BudgetCredit" xml:space="preserve">
+    <value>Limit, alacak</value>
+  </data>
+  <data name="ImportColumn_Prefix" xml:space="preserve">
+    <value>Ön ek</value>
+  </data>
+  <data name="ImportColumn_Suffix" xml:space="preserve">
+    <value>Son ek</value>
+  </data>
+  <data name="ImportColumn_Nationality" xml:space="preserve">
+    <value>Uyruk</value>
+  </data>
+  <data name="ImportColumn_Phone" xml:space="preserve">
+    <value>Telefon 1</value>
+  </data>
+  <data name="ImportColumn_Phone2" xml:space="preserve">
+    <value>Telefon 2</value>
+  </data>
+  <data name="ImportColumn_Mobile" xml:space="preserve">
+    <value>Cep telefonu</value>
+  </data>
+  <data name="ImportColumn_Fax" xml:space="preserve">
+    <value>Faks</value>
+  </data>
+  <data name="ImportColumn_Telex" xml:space="preserve">
+    <value>Teleks</value>
+  </data>
+  <data name="ImportColumn_Pager" xml:space="preserve">
+    <value>Çağrı cihazı</value>
+  </data>
+  <data name="ImportColumn_Email" xml:space="preserve">
+    <value>E-posta</value>
+  </data>
+  <data name="ImportColumn_HomePage" xml:space="preserve">
+    <value>Web sitesi</value>
+  </data>
+  <data name="ImportColumn_DiscountRatio" xml:space="preserve">
+    <value>İskonto oranı</value>
+  </data>
+  <data name="ImportColumn_DefaultPrice" xml:space="preserve">
+    <value>Varsayılan fiyat</value>
+  </data>
+  <data name="ImportColumn_Gender" xml:space="preserve">
+    <value>Cinsiyet</value>
+  </data>
+  <data name="ImportColumn_Certificate" xml:space="preserve">
+    <value>Sertifikalar</value>
+  </data>
+  <data name="ImportColumn_Job" xml:space="preserve">
+    <value>İş</value>
+  </data>
+  <data name="ImportColumn_JobCategory" xml:space="preserve">
+    <value>İşin niteliği</value>
+  </data>
+  <data name="ImportColumn_DateOfBirth" xml:space="preserve">
+    <value>Doğum tarihi</value>
+  </data>
+  <data name="ImportColumn_UserField1" xml:space="preserve">
+    <value>Alan 1</value>
+  </data>
+  <data name="ImportColumn_UserField2" xml:space="preserve">
+    <value>Alan 2</value>
+  </data>
+  <data name="ImportColumn_UserField3" xml:space="preserve">
+    <value>Alan 3</value>
+  </data>
+  <data name="ImportColumn_UserField4" xml:space="preserve">
+    <value>Alan 4</value>
+  </data>
+  <data name="ImportColumn_IsHidden" xml:space="preserve">
+    <value>Seçim penceresinde gizle</value>
+  </data>
+  <data name="ImportColumn_Head" xml:space="preserve">
+    <value>Sorumlu kişi</value>
+  </data>
+  <data name="ImportColumn_Country" xml:space="preserve">
+    <value>Ülke</value>
+  </data>
+  <data name="ImportColumn_City" xml:space="preserve">
+    <value>Şehir</value>
+  </data>
+  <data name="ImportColumn_Area" xml:space="preserve">
+    <value>Bölge</value>
+  </data>
+  <data name="ImportColumn_Street" xml:space="preserve">
+    <value>Sokak</value>
+  </data>
+  <data name="ImportColumn_Address" xml:space="preserve">
+    <value>Adres</value>
+  </data>
+  <data name="ImportColumn_PostBox" xml:space="preserve">
+    <value>Posta kutusu</value>
+  </data>
+  <data name="ImportColumn_ZipCode" xml:space="preserve">
+    <value>Posta kodu</value>
+  </data>
+  <data name="ImportColumn_GroupName" xml:space="preserve">
+    <value>Grup adı</value>
+  </data>
+  <data name="ImportColumn_GroupLatinName" xml:space="preserve">
+    <value>Grup Latin adı</value>
+  </data>
+  <data name="ImportColumn_GroupCode" xml:space="preserve">
+    <value>Grup kodu</value>
+  </data>
+  <data name="ImportColumn_MaterialType" xml:space="preserve">
+    <value>Malzeme türü</value>
+  </data>
+  <data name="ImportColumn_Specification" xml:space="preserve">
+    <value>Özellikler</value>
+  </data>
+  <data name="ImportColumn_Unit1" xml:space="preserve">
+    <value>Birinci birim</value>
+  </data>
+  <data name="ImportColumn_Unit2" xml:space="preserve">
+    <value>İkinci birim</value>
+  </data>
+  <data name="ImportColumn_Unit3" xml:space="preserve">
+    <value>Üçüncü birim</value>
+  </data>
+  <data name="ImportColumn_Unit2Factor" xml:space="preserve">
+    <value>İkinci birim katsayısı</value>
+  </data>
+  <data name="ImportColumn_Unit3Factor" xml:space="preserve">
+    <value>Üçüncü birim katsayısı</value>
+  </data>
+  <data name="ImportColumn_Unit2FactorIsVariable" xml:space="preserve">
+    <value>İkinci birim katsayısı değişken</value>
+  </data>
+  <data name="ImportColumn_Unit3FactorIsVariable" xml:space="preserve">
+    <value>Üçüncü birim katsayısı değişken</value>
+  </data>
+  <data name="ImportColumn_DefaultUnit" xml:space="preserve">
+    <value>Varsayılan birim</value>
+  </data>
+  <data name="ImportColumn_Barcode2" xml:space="preserve">
+    <value>İkinci birim barkodu</value>
+  </data>
+  <data name="ImportColumn_Barcode3" xml:space="preserve">
+    <value>Üçüncü birim barkodu</value>
+  </data>
+  <data name="ImportColumn_WholePrice" xml:space="preserve">
+    <value>Toptan fiyatı, birinci birim</value>
+  </data>
+  <data name="ImportColumn_HalfPrice" xml:space="preserve">
+    <value>Yarı toptan fiyatı, birinci birim</value>
+  </data>
+  <data name="ImportColumn_ExportPrice" xml:space="preserve">
+    <value>İhracat fiyatı, birinci birim</value>
+  </data>
+  <data name="ImportColumn_VendorPrice" xml:space="preserve">
+    <value>Distribütör fiyatı, birinci birim</value>
+  </data>
+  <data name="ImportColumn_RetailPrice" xml:space="preserve">
+    <value>Perakende fiyatı, birinci birim</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice" xml:space="preserve">
+    <value>Tüketici fiyatı, birinci birim</value>
+  </data>
+  <data name="ImportColumn_WholePrice2" xml:space="preserve">
+    <value>Toptan fiyatı, ikinci birim</value>
+  </data>
+  <data name="ImportColumn_HalfPrice2" xml:space="preserve">
+    <value>Yarı toptan fiyatı, ikinci birim</value>
+  </data>
+  <data name="ImportColumn_ExportPrice2" xml:space="preserve">
+    <value>İhracat fiyatı, ikinci birim</value>
+  </data>
+  <data name="ImportColumn_VendorPrice2" xml:space="preserve">
+    <value>Distribütör fiyatı, ikinci birim</value>
+  </data>
+  <data name="ImportColumn_RetailPrice2" xml:space="preserve">
+    <value>Perakende fiyatı, ikinci birim</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice2" xml:space="preserve">
+    <value>Tüketici fiyatı, ikinci birim</value>
+  </data>
+  <data name="ImportColumn_WholePrice3" xml:space="preserve">
+    <value>Toptan fiyatı, üçüncü birim</value>
+  </data>
+  <data name="ImportColumn_HalfPrice3" xml:space="preserve">
+    <value>Yarı toptan fiyatı, üçüncü birim</value>
+  </data>
+  <data name="ImportColumn_ExportPrice3" xml:space="preserve">
+    <value>İhracat fiyatı, üçüncü birim</value>
+  </data>
+  <data name="ImportColumn_VendorPrice3" xml:space="preserve">
+    <value>Distribütör fiyatı, üçüncü birim</value>
+  </data>
+  <data name="ImportColumn_RetailPrice3" xml:space="preserve">
+    <value>Perakende fiyatı, üçüncü birim</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice3" xml:space="preserve">
+    <value>Tüketici fiyatı, üçüncü birim</value>
+  </data>
+  <data name="ImportColumn_LastPrice" xml:space="preserve">
+    <value>Son alış fiyatı</value>
+  </data>
+  <data name="ImportColumn_PriceBasis" xml:space="preserve">
+    <value>Fiyat politikası</value>
+  </data>
+  <data name="ImportColumn_Bonus" xml:space="preserve">
+    <value>Hediyeler</value>
+  </data>
+  <data name="ImportColumn_BonusOne" xml:space="preserve">
+    <value>Her biri için hediye</value>
+  </data>
+  <data name="ImportColumn_Dimensions" xml:space="preserve">
+    <value>Boyut</value>
+  </data>
+  <data name="ImportColumn_Position" xml:space="preserve">
+    <value>Konum</value>
+  </data>
+  <data name="ImportColumn_Company" xml:space="preserve">
+    <value>Üretici</value>
+  </data>
+  <data name="ImportColumn_Origin" xml:space="preserve">
+    <value>Kaynak</value>
+  </data>
+  <data name="ImportColumn_Quality" xml:space="preserve">
+    <value>Kalite</value>
+  </data>
+  <data name="ImportColumn_Model" xml:space="preserve">
+    <value>Malzeme modeli</value>
+  </data>
+  <data name="ImportColumn_Provenance" xml:space="preserve">
+    <value>Menşe</value>
+  </data>
+  <data name="ImportColumn_Color" xml:space="preserve">
+    <value>Renk</value>
+  </data>
+  <data name="ImportColumn_VatRatio" xml:space="preserve">
+    <value>Vergi oranı</value>
+  </data>
+  <data name="ImportColumn_OrderLimit" xml:space="preserve">
+    <value>Yeniden sipariş noktası</value>
+  </data>
+  <data name="ImportColumn_LowLimit" xml:space="preserve">
+    <value>Alt sınır</value>
+  </data>
+  <data name="ImportColumn_HighLimit" xml:space="preserve">
+    <value>Üst sınır</value>
+  </data>
+  <data name="ImportColumn_HasExpireDate" xml:space="preserve">
+    <value>Son kullanma tarihli</value>
+  </data>
+  <data name="ImportColumn_HasProductionDate" xml:space="preserve">
+    <value>Üretim tarihli</value>
+  </data>
+  <data name="ImportColumn_Security" xml:space="preserve">
+    <value>Gizlilik düzeyi</value>
+  </data>
+  <data name="ImportColumn_HasSerialNumbers" xml:space="preserve">
+    <value>Seri numarası</value>
+  </data>
+  <data name="ImportColumn_ForceSerialOnInput" xml:space="preserve">
+    <value>Girişte seri no zorunlu</value>
+  </data>
+  <data name="ImportColumn_ForceSerialOnOutput" xml:space="preserve">
+    <value>Çıkışta seri no zorunlu</value>
+  </data>
+  <data name="ImportColumn_BillNumber" xml:space="preserve">
+    <value>Fatura numarası</value>
+  </data>
+  <data name="ImportColumn_Date" xml:space="preserve">
+    <value>Tarih</value>
+  </data>
+  <data name="ImportColumn_CustomerName" xml:space="preserve">
+    <value>Müşteri adı</value>
+  </data>
+  <data name="ImportColumn_StoreCode" xml:space="preserve">
+    <value>Depo kodu</value>
+  </data>
+  <data name="ImportColumn_StoreName" xml:space="preserve">
+    <value>Depo adı</value>
+  </data>
+  <data name="ImportColumn_BranchCode" xml:space="preserve">
+    <value>Şube kodu</value>
+  </data>
+  <data name="ImportColumn_BranchName" xml:space="preserve">
+    <value>Şube adı</value>
+  </data>
+  <data name="ImportColumn_CostCenterCode" xml:space="preserve">
+    <value>Maliyet merkezi kodu</value>
+  </data>
+  <data name="ImportColumn_CostCenterName" xml:space="preserve">
+    <value>Maliyet merkezi adı</value>
+  </data>
+  <data name="ImportColumn_PaymentType" xml:space="preserve">
+    <value>Ödeme türü</value>
+  </data>
+  <data name="ImportColumn_DueDate" xml:space="preserve">
+    <value>Vade tarihi</value>
+  </data>
+  <data name="ImportColumn_ItemNotes" xml:space="preserve">
+    <value>Kalem notları</value>
+  </data>
+  <data name="ImportColumn_MaterialCode" xml:space="preserve">
+    <value>Malzeme kodu</value>
+  </data>
+  <data name="ImportColumn_MaterialName" xml:space="preserve">
+    <value>Malzeme adı</value>
+  </data>
+  <data name="ImportColumn_Quantity" xml:space="preserve">
+    <value>Miktar</value>
+  </data>
+  <data name="ImportColumn_Quantity2" xml:space="preserve">
+    <value>Miktar 2</value>
+  </data>
+  <data name="ImportColumn_Quantity3" xml:space="preserve">
+    <value>Miktar 3</value>
+  </data>
+  <data name="ImportColumn_Price" xml:space="preserve">
+    <value>Fiyat</value>
+  </data>
+  <data name="ImportColumn_Unit" xml:space="preserve">
+    <value>Birim</value>
+  </data>
+  <data name="ImportColumn_BonusQuantity" xml:space="preserve">
+    <value>Hediye miktarı</value>
+  </data>
+  <data name="ImportColumn_DiscountPercent" xml:space="preserve">
+    <value>İskonto %</value>
+  </data>
+  <data name="ImportColumn_Discount" xml:space="preserve">
+    <value>İskonto tutarı</value>
+  </data>
+  <data name="ImportColumn_ExtraPercent" xml:space="preserve">
+    <value>Ek %</value>
+  </data>
+  <data name="ImportColumn_Extra" xml:space="preserve">
+    <value>Ek tutarı</value>
+  </data>
+  <data name="ImportColumn_ExpireDate" xml:space="preserve">
+    <value>Son kullanma tarihi</value>
+  </data>
+  <data name="ImportColumn_Class" xml:space="preserve">
+    <value>Sınıf</value>
+  </data>
+  <data name="ImportKind_Customers" xml:space="preserve">
+    <value>Müşteriler</value>
+  </data>
+  <data name="ImportKind_Accounts" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="ImportKind_Materials" xml:space="preserve">
+    <value>Malzemeler</value>
+  </data>
+  <data name="ImportKind_Bills" xml:space="preserve">
+    <value>Faturalar</value>
+  </data>
+  <data name="ImportAction_Add" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="ImportAction_Modify" xml:space="preserve">
+    <value>Değiştir</value>
+  </data>
+  <data name="ImportAction_Ignore" xml:space="preserve">
+    <value>Yoksay</value>
+  </data>
+  <data name="ImportAction_Failed" xml:space="preserve">
+    <value>Başarısız</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="PermissionSubject_ImportCustomers" xml:space="preserve">
+    <value>Müşteri kartlarını içe aktarma</value>
+  </data>
+  <data name="PermissionSubject_ImportAccounts" xml:space="preserve">
+    <value>Hesap kartlarını içe aktarma</value>
+  </data>
+  <data name="PermissionSubject_ImportMaterials" xml:space="preserve">
+    <value>Malzeme kartlarını içe aktarma</value>
+  </data>
+  <data name="PermissionSubject_ImportBills" xml:space="preserve">
+    <value>Faturaları içe aktarma</value>
+  </data>
+  <data name="PermissionSubject_DataExchange" xml:space="preserve">
+    <value>Dinamik veri değişimi</value>
+  </data>
+  <data name="ImportSeparatorInvalid" xml:space="preserve">
+    <value>Ayırıcı tek karakter olmalıdır.</value>
+  </data>
+  <data name="ImportStartLineInvalid" xml:space="preserve">
+    <value>Başlangıç satırı sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="ImportColumnNotAllowed" xml:space="preserve">
+    <value>{0} sütunu burada içe aktarılamaz.</value>
+  </data>
+  <data name="ImportColumnRepeated" xml:space="preserve">
+    <value>{0} sütunu birden fazla seçilmiş.</value>
+  </data>
+  <data name="ImportColumnRequired" xml:space="preserve">
+    <value>Şu sütun belirtilmelidir: {0}</value>
+  </data>
+  <data name="ImportColumnsConflict" xml:space="preserve">
+    <value>Yalnızca birini seçin: {0}</value>
+  </data>
+  <data name="ImportValueInvalid" xml:space="preserve">
+    <value>{0} içinde geçersiz değer: {1}</value>
+  </data>
+  <data name="ImportLineFailed" xml:space="preserve">
+    <value>Satır {0}: {1}</value>
+  </data>
+  <data name="ImportTooLong" xml:space="preserve">
+    <value>Dosyada {0} satırdan fazla var. Birkaç dosyaya bölün.</value>
+  </data>
+  <data name="ImportCustomFieldInvalid" xml:space="preserve">
+    <value>Özel alanın sütun numarası geçersiz.</value>
+  </data>
+  <data name="ImportUpdateConflict" xml:space="preserve">
+    <value>Ada göre veya hesap koduna göre güncellemeyi seçin, ikisini değil. Hesap koduna göre güncelleme için dosyada hesap kodu gerekir.</value>
+  </data>
+  <data name="ImportParentCodeInvalid" xml:space="preserve">
+    <value>Ana hesap kodunun başlangıcı ve uzunluğu sıfırdan büyük olmalıdır.</value>
+  </data>
+  <data name="ImportParentRequired" xml:space="preserve">
+    <value>Ana hesap seçilmelidir.</value>
+  </data>
+  <data name="ImportParentColumns" xml:space="preserve">
+    <value>Ana hesap sütunları yalnızca ana hesap dosyadaysa kullanılır.</value>
+  </data>
+  <data name="ImportNameEmpty" xml:space="preserve">
+    <value>Ad boş</value>
+  </data>
+  <data name="ImportCodeEmpty" xml:space="preserve">
+    <value>Kod boş</value>
+  </data>
+  <data name="ImportNameRepeated" xml:space="preserve">
+    <value>Ad tekrarlanıyor</value>
+  </data>
+  <data name="ImportLatinNameRepeated" xml:space="preserve">
+    <value>Latin adı tekrarlanıyor</value>
+  </data>
+  <data name="ImportBarcodeRepeated" xml:space="preserve">
+    <value>Barkod tekrarlanıyor</value>
+  </data>
+  <data name="ImportCodeExists" xml:space="preserve">
+    <value>Kod zaten var</value>
+  </data>
+  <data name="ImportCodeRepeated" xml:space="preserve">
+    <value>Kod dosyada tekrarlanıyor</value>
+  </data>
+  <data name="ImportAccountEmpty" xml:space="preserve">
+    <value>Hesap kodu boş</value>
+  </data>
+  <data name="ImportParentUsed" xml:space="preserve">
+    <value>Ana hesap {0} kullanılmış, bu yüzden hesap ana hesapsız kaldı</value>
+  </data>
+  <data name="ImportParentUnknown" xml:space="preserve">
+    <value>Ana hesap {0} bulunamadı, bu yüzden hesap ana hesapsız kaldı</value>
+  </data>
+  <data name="ImportFinalUnknown" xml:space="preserve">
+    <value>Kapanış hesabı bulunamadı</value>
+  </data>
+  <data name="ImportGroupEmpty" xml:space="preserve">
+    <value>Grup bulunamadı</value>
+  </data>
+  <data name="ImportOnlyExisting" xml:space="preserve">
+    <value>Yeni malzeme; yalnızca mevcutlar güncellenir</value>
+  </data>
+  <data name="ImportSerialRequired" xml:space="preserve">
+    <value>Girişte veya çıkışta seri no zorunluluğu için seri numarası sütununu da seçin.</value>
+  </data>
+  <data name="ImportBillNumberUsed" xml:space="preserve">
+    <value>Fatura numarası zaten var veya tekrarlanıyor</value>
+  </data>
+  <data name="ImportBillDateOutside" xml:space="preserve">
+    <value>Tarih dosya döneminin dışında</value>
+  </data>
+  <data name="ImportCustomerUnknown" xml:space="preserve">
+    <value>Bilinmeyen müşteri adı</value>
+  </data>
+  <data name="ImportCustomerMissing" xml:space="preserve">
+    <value>Vadeli faturada müşteri yok</value>
+  </data>
+  <data name="ImportCostCenterUnknown" xml:space="preserve">
+    <value>Maliyet merkezi bilinmiyor veya eksik</value>
+  </data>
+  <data name="ImportAccountUnknown" xml:space="preserve">
+    <value>Bilinmeyen hesap</value>
+  </data>
+  <data name="ImportStoreUnknown" xml:space="preserve">
+    <value>Bilinmeyen depo</value>
+  </data>
+  <data name="ImportBranchUnknown" xml:space="preserve">
+    <value>Bilinmeyen şube</value>
+  </data>
+  <data name="ImportCurrencyUnknown" xml:space="preserve">
+    <value>Bilinmeyen para birimi kodu</value>
+  </data>
+  <data name="ImportDueDateEarly" xml:space="preserve">
+    <value>Vade tarihi fatura tarihinden önce</value>
+  </data>
+  <data name="ImportMaterialUnknown" xml:space="preserve">
+    <value>Bilinmeyen malzeme: {0}</value>
+  </data>
+  <data name="ImportQuantityInvalid" xml:space="preserve">
+    <value>Miktarı sıfır veya negatif olan kalem var</value>
+  </data>
+  <data name="ImportBonusInvalid" xml:space="preserve">
+    <value>Hediye miktarı negatif olan kalem var</value>
+  </data>
+  <data name="ImportPriceInvalid" xml:space="preserve">
+    <value>Fiyatı negatif olan kalem var</value>
+  </data>
+  <data name="ImportUnitUnknown" xml:space="preserve">
+    <value>Bilinmeyen birim: {0}</value>
+  </data>
+  <data name="ImportVariable" xml:space="preserve">
+    <value>Değişken</value>
+  </data>
+  <data name="MaterialUnit_First" xml:space="preserve">
+    <value>Birinci birim</value>
+  </data>
+  <data name="MaterialUnit_Second" xml:space="preserve">
+    <value>İkinci birim</value>
+  </data>
+  <data name="MaterialUnit_Third" xml:space="preserve">
+    <value>Üçüncü birim</value>
+  </data>
+  <data name="MaterialType_Stock" xml:space="preserve">
+    <value>Stok</value>
+  </data>
+  <data name="MaterialType_Service" xml:space="preserve">
+    <value>Hizmet</value>
+  </data>
+  <data name="MaterialType_Asset" xml:space="preserve">
+    <value>Sabit kıymet</value>
+  </data>
+  <data name="MaterialPriceBasis_Fixed" xml:space="preserve">
+    <value>Gerçek</value>
+  </data>
+  <data name="MaterialPriceBasis_MaxPrice" xml:space="preserve">
+    <value>En yüksek</value>
+  </data>
+  <data name="MaterialPriceBasis_AveragePrice" xml:space="preserve">
+    <value>Ortalama</value>
+  </data>
+  <data name="MaterialPriceBasis_LastPrice" xml:space="preserve">
+    <value>Son alış</value>
+  </data>
+  <data name="AccountType_Normal" xml:space="preserve">
+    <value>Normal hesap</value>
+  </data>
+  <data name="AccountType_Final" xml:space="preserve">
+    <value>Kapanış</value>
+  </data>
+  <data name="AccountType_Composite" xml:space="preserve">
+    <value>Bileşik</value>
+  </data>
+  <data name="AccountType_Distributive" xml:space="preserve">
+    <value>Dağıtım</value>
+  </data>
+  <data name="BalanceLimitSide_None" xml:space="preserve">
+    <value>Yok</value>
+  </data>
+  <data name="BalanceLimitSide_Debit" xml:space="preserve">
+    <value>Borç</value>
+  </data>
+  <data name="BalanceLimitSide_Credit" xml:space="preserve">
+    <value>Alacak</value>
+  </data>
+  <data name="DataFunction_AcnGetCode" xml:space="preserve">
+    <value>Hesap kodu</value>
+  </data>
+  <data name="DataFunction_AccGetName" xml:space="preserve">
+    <value>Hesap adı</value>
+  </data>
+  <data name="DataFunction_AcnBal" xml:space="preserve">
+    <value>İki tarih arası hesap bakiyesi</value>
+  </data>
+  <data name="DataFunction_AcnDebit" xml:space="preserve">
+    <value>İki tarih arası hesap borç toplamı</value>
+  </data>
+  <data name="DataFunction_AcnCredit" xml:space="preserve">
+    <value>İki tarih arası hesap alacak toplamı</value>
+  </data>
+  <data name="DataFunction_AcnGetSons" xml:space="preserve">
+    <value>Hesabın doğrudan alt hesap sayısı</value>
+  </data>
+  <data name="DataFunction_AcnGetFinalName" xml:space="preserve">
+    <value>Kapanış hesabı adı</value>
+  </data>
+  <data name="DataFunction_AcnGetFinalCode" xml:space="preserve">
+    <value>Kapanış hesabı kodu</value>
+  </data>
+  <data name="DataFunction_CustDebt" xml:space="preserve">
+    <value>Müşteri borcu</value>
+  </data>
+  <data name="DataFunction_CustAccName" xml:space="preserve">
+    <value>Müşteri hesap adı</value>
+  </data>
+  <data name="DataFunction_CustAccCode" xml:space="preserve">
+    <value>Müşteri hesap kodu</value>
+  </data>
+  <data name="DataFunction_CustPhone1" xml:space="preserve">
+    <value>Müşteri telefon 1</value>
+  </data>
+  <data name="DataFunction_CustPhone2" xml:space="preserve">
+    <value>Müşteri telefon 2</value>
+  </data>
+  <data name="DataFunction_CustTelex" xml:space="preserve">
+    <value>Müşteri teleks</value>
+  </data>
+  <data name="DataFunction_CustFax" xml:space="preserve">
+    <value>Müşteri faks</value>
+  </data>
+  <data name="DataFunction_CustNotes" xml:space="preserve">
+    <value>Müşteri kartındaki notlar</value>
+  </data>
+  <data name="DataFunction_MatQnt" xml:space="preserve">
+    <value>Depolardaki malzeme miktarı</value>
+  </data>
+  <data name="DataFunction_MatQntRepSrcs" xml:space="preserve">
+    <value>Fatura türleri için depolardaki malzeme miktarı</value>
+  </data>
+  <data name="DataFunction_MatAvgPrice" xml:space="preserve">
+    <value>Malzeme ortalama fiyatı</value>
+  </data>
+  <data name="DataFunction_MatLastPrice" xml:space="preserve">
+    <value>Malzeme son alış fiyatı</value>
+  </data>
+  <data name="DataFunction_MatMaxPrice" xml:space="preserve">
+    <value>Malzeme en yüksek alış fiyatı</value>
+  </data>
+  <data name="DataFunction_MatPolicy" xml:space="preserve">
+    <value>Malzeme fiyat politikası</value>
+  </data>
+  <data name="DataFunction_MatSpec" xml:space="preserve">
+    <value>Malzeme özellikleri</value>
+  </data>
+  <data name="DataFunction_MatUnity" xml:space="preserve">
+    <value>Malzeme birimi</value>
+  </data>
+  <data name="DataFunction_MatGroup" xml:space="preserve">
+    <value>Malzeme grubu</value>
+  </data>
+  <data name="DataFunction_MatNWhole" xml:space="preserve">
+    <value>Toptan fiyat</value>
+  </data>
+  <data name="DataFunction_MatNHalf" xml:space="preserve">
+    <value>Yarı toptan fiyat</value>
+  </data>
+  <data name="DataFunction_MatNRetail" xml:space="preserve">
+    <value>Perakende fiyat</value>
+  </data>
+  <data name="DataFunction_MatNEndUser" xml:space="preserve">
+    <value>Tüketici fiyatı</value>
+  </data>
+  <data name="DataFunction_MatNExport" xml:space="preserve">
+    <value>İhracat fiyatı</value>
+  </data>
+  <data name="DataFunction_MatNVendor" xml:space="preserve">
+    <value>Distribütör fiyatı</value>
+  </data>
+  <data name="DataFunction_MatOutBouns" xml:space="preserve">
+    <value>Depodan çıkan hediye miktarı</value>
+  </data>
+  <data name="DataFunction_GrpNGrpCnt" xml:space="preserve">
+    <value>Grubun alt grup sayısı</value>
+  </data>
+  <data name="DataFunction_GrpNMatCnt" xml:space="preserve">
+    <value>Gruptaki malzeme sayısı</value>
+  </data>
+  <data name="DataFunction_AcnBalCont" xml:space="preserve">
+    <value>Karşı hesaba göre bakiye</value>
+  </data>
+  <data name="DataFunction_AcnDebitCont" xml:space="preserve">
+    <value>Karşı hesaba göre borç toplamı</value>
+  </data>
+  <data name="DataFunction_AcnCreditCont" xml:space="preserve">
+    <value>Karşı hesaba göre alacak toplamı</value>
+  </data>
+  <data name="DataFunction_AcnBalContCost" xml:space="preserve">
+    <value>Karşı hesap ve maliyet merkezine göre bakiye</value>
+  </data>
+  <data name="DataFunction_AcnDebitContCost" xml:space="preserve">
+    <value>Karşı hesap ve maliyet merkezine göre borç</value>
+  </data>
+  <data name="DataFunction_AcnCreditContCost" xml:space="preserve">
+    <value>Karşı hesap ve maliyet merkezine göre alacak</value>
+  </data>
+  <data name="DataFunction_AcnBalCost" xml:space="preserve">
+    <value>Maliyet merkezine göre bakiye</value>
+  </data>
+  <data name="DataFunction_AcnDebitCost" xml:space="preserve">
+    <value>Maliyet merkezine göre borç</value>
+  </data>
+  <data name="DataFunction_AcnCreditCost" xml:space="preserve">
+    <value>Maliyet merkezine göre alacak</value>
+  </data>
+  <data name="DataFunction_CostBal" xml:space="preserve">
+    <value>İki tarih arası maliyet merkezi bakiyesi</value>
+  </data>
+  <data name="DataFunction_MatQtyCost" xml:space="preserve">
+    <value>Maliyet merkezi için malzeme miktarı</value>
+  </data>
+  <data name="DataFunction_CurGL" xml:space="preserve">
+    <value>Döviz defteri</value>
+  </data>
+  <data name="DataFunction_MatValue" xml:space="preserve">
+    <value>Fatura türleri için malzeme değeri</value>
+  </data>
+  <data name="DataFunction_MatQntBill" xml:space="preserve">
+    <value>İki tarih arası malzeme miktarı</value>
+  </data>
+  <data name="DataFunction_MatQntBillBonus" xml:space="preserve">
+    <value>Hediyelerle malzeme miktarı</value>
+  </data>
+  <data name="DataFunction_MatUnitName" xml:space="preserve">
+    <value>Malzeme birim adı</value>
+  </data>
+  <data name="DataFunction_BillCount" xml:space="preserve">
+    <value>İki tarih arası fatura sayısı</value>
+  </data>
+  <data name="DataFunction_GroupValue" xml:space="preserve">
+    <value>Fatura türleri için grup değeri</value>
+  </data>
+  <data name="DataFunction_GroupQntBill" xml:space="preserve">
+    <value>Fatura türleri için grup miktarı</value>
+  </data>
+  <data name="DataFunction_BillCountMt" xml:space="preserve">
+    <value>Malzemenin fatura sayısı</value>
+  </data>
+  <data name="DataFunction_BillCountGr" xml:space="preserve">
+    <value>Grubun fatura sayısı</value>
+  </data>
+  <data name="DataFunction_AccoutAllCount" xml:space="preserve">
+    <value>Hesabın tüm alt hesaplarının sayısı</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRng" xml:space="preserve">
+    <value>Fatura türlerinin müşteri sayısı</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRngProduct" xml:space="preserve">
+    <value>Malzemenin müşteri sayısı</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRngGroup" xml:space="preserve">
+    <value>Grubun müşteri sayısı</value>
+  </data>
+  <data name="DataFunction_GetCurLoginName" xml:space="preserve">
+    <value>Geçerli kullanıcı adı</value>
+  </data>
+  <data name="DataField_Account" xml:space="preserve">
+    <value>Hesap</value>
+  </data>
+  <data name="DataField_ContraAccount" xml:space="preserve">
+    <value>Karşı hesap</value>
+  </data>
+  <data name="DataField_CostCenter" xml:space="preserve">
+    <value>Maliyet merkezi</value>
+  </data>
+  <data name="DataField_Currency" xml:space="preserve">
+    <value>Para birimi</value>
+  </data>
+  <data name="DataField_From" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="DataField_To" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="DataField_Customer" xml:space="preserve">
+    <value>Müşteri</value>
+  </data>
+  <data name="DataField_Material" xml:space="preserve">
+    <value>Malzeme</value>
+  </data>
+  <data name="DataField_Store" xml:space="preserve">
+    <value>Depo</value>
+  </data>
+  <data name="DataField_Group" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="DataField_BillTypes" xml:space="preserve">
+    <value>Fatura türü</value>
+  </data>
+  <data name="DataField_Unit" xml:space="preserve">
+    <value>Birim</value>
+  </data>
+  <data name="DataField_CustomerAccount" xml:space="preserve">
+    <value>Müşteri hesabı</value>
+  </data>
+  <data name="DataField_ShowUnposted" xml:space="preserve">
+    <value>Kaydedilmemiş fişleri göster</value>
+  </data>
+  <data name="DataFieldRequired" xml:space="preserve">
+    <value>Lütfen {0} belirtin.</value>
+  </data>
 </root>

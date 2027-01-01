@@ -39,22 +39,25 @@ public sealed class MaterialGroupService(
     }
 
     public Task<Guid> CreateAsync(MaterialGroupRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
-            await groups.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
-            var group = new MaterialGroup(request.Code ?? "", request.Name ?? "");
-            group.Update(number: await groups.Query().NextNumberAsync(g => g.Number, ct), security: 1);
-            Apply(group, request);
-            if (request.ParentId is { } parentId)
-                await MoveAsync(group, parentId, ct);
-            await access.PlaceAsync(group, ct);
-            await groups.AddAsync(group, ct);
-            await log.RecordAsync(UserLogOperation.MaterialGroup, group, UserLogEvent.Add, ct);
-            await SetItemsAsync(group, request.MaterialIds, ct);
-            await accounts.SetAsync(MaterialAccountsOwner.MaterialGroup, group.Id, request.Accounts, ct);
-            return group.Id;
-        }, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task<Guid> AddAsync(MaterialGroupRequest request, CancellationToken ct)
+    {
+        await EnsureAsync(PermissionOperation.Enter, request.Security ?? 1, request.ParentId ?? Guid.Empty, ct);
+        await groups.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
+        var group = new MaterialGroup(request.Code ?? "", request.Name ?? "");
+        group.Update(number: await groups.Query().NextNumberAsync(g => g.Number, ct), security: 1);
+        Apply(group, request);
+        if (request.ParentId is { } parentId)
+            await MoveAsync(group, parentId, ct);
+        await access.PlaceAsync(group, ct);
+        await groups.AddAsync(group, ct);
+        await log.RecordAsync(UserLogOperation.MaterialGroup, group, UserLogEvent.Add, ct);
+        await SetItemsAsync(group, request.MaterialIds, ct);
+        await accounts.SetAsync(MaterialAccountsOwner.MaterialGroup, group.Id, request.Accounts, ct);
+        return group.Id;
+    }
 
     public Task UpdateAsync(Guid id, MaterialGroupRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>

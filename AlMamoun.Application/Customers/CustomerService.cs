@@ -95,43 +95,52 @@ public sealed class CustomerService(
     // ── التعديل ──────────────────────────────────────────────────────────────
 
     public Task<Guid> CreateAsync(CustomerRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            await access.EnsureAsync(PermissionSubject.Customer, PermissionOperation.Enter, request.Security ?? 1, ct);
-            await EnsureBarcodeIsFreeAsync(request.Barcode, Guid.Empty, ct);
-            if (request.AccountId is { } existing)
-                (await accounts.GetRequiredAsync(existing, ct)).EnsureAcceptsEntries();
-            var accountId = request.AccountId ?? await accountService.AddAsync(new AccountRequest
-            {
-                Code = request.AccountCode, Name = request.Name, LatinName = request.LatinName,
-                ParentId = request.ParentAccountId ?? await GetDefaultParentAsync(ct)
-            }, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
 
-            var customer = new Customer(request.Name ?? "", accountId);
-            customer.Update(number: await customers.Query().NextNumberAsync(c => c.Number, ct), security: 1);
-            await ApplyAsync(customer, request, ct);
-            await customers.AddAsync(customer, ct);
-            await log.RecordAsync(customer, UserLogEvent.Add, ct);
-            await customFields.SaveAsync(CustomFieldTarget.Customer, customer.Id, request.CustomFields, isNew: true, ct);
-            return customer.Id;
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task<Guid> AddAsync(CustomerRequest request, CancellationToken ct)
+    {
+        await access.EnsureAsync(PermissionSubject.Customer, PermissionOperation.Enter, request.Security ?? 1, ct);
+        await EnsureBarcodeIsFreeAsync(request.Barcode, Guid.Empty, ct);
+        if (request.AccountId is { } existing)
+            (await accounts.GetRequiredAsync(existing, ct)).EnsureAcceptsEntries();
+        var accountId = request.AccountId ?? await accountService.AddAsync(new AccountRequest
+        {
+            Code = request.AccountCode, Name = request.Name, LatinName = request.LatinName,
+            ParentId = request.ParentAccountId ?? await GetDefaultParentAsync(ct)
         }, ct);
+
+        var customer = new Customer(request.Name ?? "", accountId);
+        customer.Update(number: await customers.Query().NextNumberAsync(c => c.Number, ct), security: 1);
+        await ApplyAsync(customer, request, ct);
+        await customers.AddAsync(customer, ct);
+        await log.RecordAsync(customer, UserLogEvent.Add, ct);
+        await customFields.SaveAsync(CustomFieldTarget.Customer, customer.Id, request.CustomFields, isNew: true, ct);
+        return customer.Id;
+    }
 
     public Task UpdateAsync(Guid id, CustomerRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            await EnsureBarcodeIsFreeAsync(request.Barcode, id, ct);
-            var customer = await customers.GetRequiredAsync(id, ct);
-            await access.EnsureAsync(PermissionOperation.Modify, customer, ct, request.Security ?? 0);
-            await log.RecordAsync(customer, UserLogEvent.Modify, ct);
-            if (request.AccountId is { } accountId && accountId != customer.AccountId)
-            {
-                (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
-                customer.ChangeAccount(accountId);
-            }
-            await ApplyAsync(customer, request, ct);
-            await customFields.SaveAsync(CustomFieldTarget.Customer, id, request.CustomFields, isNew: false, ct);
+            await ChangeAsync(id, request, ct);
             return true;
         }, ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task ChangeAsync(Guid id, CustomerRequest request, CancellationToken ct)
+    {
+        await EnsureBarcodeIsFreeAsync(request.Barcode, id, ct);
+        var customer = await customers.GetRequiredAsync(id, ct);
+        await access.EnsureAsync(PermissionOperation.Modify, customer, ct, request.Security ?? 0);
+        await log.RecordAsync(customer, UserLogEvent.Modify, ct);
+        if (request.AccountId is { } accountId && accountId != customer.AccountId)
+        {
+            (await accounts.GetRequiredAsync(accountId, ct)).EnsureAcceptsEntries();
+            customer.ChangeAccount(accountId);
+        }
+        await ApplyAsync(customer, request, ct);
+        await customFields.SaveAsync(CustomFieldTarget.Customer, id, request.CustomFields, isNew: false, ct);
+    }
 
     // المصدر: prcAccount_delete و trg_cu000_DistLines
     public Task DeleteAsync(Guid id, bool withAccount = false, CancellationToken ct = default) =>

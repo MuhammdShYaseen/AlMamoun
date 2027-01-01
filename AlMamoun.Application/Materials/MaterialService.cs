@@ -92,37 +92,46 @@ public sealed class MaterialService(
     // ── الإضافة والتعديل ─────────────────────────────────────────────────────
 
     public Task<Guid> CreateAsync(MaterialRequest request, CancellationToken ct = default) =>
-        unitOfWork.ExecuteAsync(async () =>
-        {
-            await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Enter, request.Security ?? 1, ct);
-            await materials.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
-            var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, DateTime.Today, ct);
+        unitOfWork.ExecuteAsync(() => AddAsync(request, ct), ct);
 
-            var material = new Material(request.Code ?? "", request.Name ?? "");
-            await EnsureNameIsFreeAsync(material.Name, material.Id, ct);
-            material.Update(number: await materials.Query().NextNumberAsync(m => m.Number, ct), security: 1, createDate: DateTime.Today);
-            material.SetPricing(priceBasis: MaterialPriceBasis.Fixed, currencyId: currencyId, currencyRate: rate);
-            await ApplyAsync(material, request, ct);
-            await access.PlaceAsync(material, ct);
-            await materials.AddAsync(material, ct);
-            await log.RecordAsync(UserLogOperation.Material, material, UserLogEvent.Add, ct);
-            await ApplyPartsAsync(material, request, ct);
-            await customFields.SaveAsync(CustomFieldTarget.Material, material.Id, request.CustomFields, isNew: true, ct);
-            return material.Id;
-        }, ct);
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task<Guid> AddAsync(MaterialRequest request, CancellationToken ct)
+    {
+        await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Enter, request.Security ?? 1, ct);
+        await materials.EnsureCodeIsFreeAsync(request.Code, Guid.Empty, ct);
+        var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, DateTime.Today, ct);
+
+        var material = new Material(request.Code ?? "", request.Name ?? "");
+        await EnsureNameIsFreeAsync(material.Name, material.Id, ct);
+        material.Update(number: await materials.Query().NextNumberAsync(m => m.Number, ct), security: 1, createDate: DateTime.Today);
+        material.SetPricing(priceBasis: MaterialPriceBasis.Fixed, currencyId: currencyId, currencyRate: rate);
+        await ApplyAsync(material, request, ct);
+        await access.PlaceAsync(material, ct);
+        await materials.AddAsync(material, ct);
+        await log.RecordAsync(UserLogOperation.Material, material, UserLogEvent.Add, ct);
+        await ApplyPartsAsync(material, request, ct);
+        await customFields.SaveAsync(CustomFieldTarget.Material, material.Id, request.CustomFields, isNew: true, ct);
+        return material.Id;
+    }
 
     public Task UpdateAsync(Guid id, MaterialRequest request, CancellationToken ct = default) =>
         unitOfWork.ExecuteAsync(async () =>
         {
-            var material = await materials.GetRequiredAsync(id, ct);
-            await access.EnsureMaterialAsync(material, PermissionOperation.Modify, ct);
-            await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Modify, request.Security ?? 0, ct);
-            await materials.EnsureCodeIsFreeAsync(request.Code, id, ct);
-            if (request.Name is { } name && name != material.Name)
-                await EnsureNameIsFreeAsync(name, id, ct);
-            await ChangeAsync(material, request, ct);
+            await ModifyAsync(id, request, ct);
             return true;
         }, ct);
+
+    /// <summary>يعمل داخل IUnitOfWork.ExecuteAsync.</summary>
+    internal async Task ModifyAsync(Guid id, MaterialRequest request, CancellationToken ct)
+    {
+        var material = await materials.GetRequiredAsync(id, ct);
+        await access.EnsureMaterialAsync(material, PermissionOperation.Modify, ct);
+        await access.EnsureAsync(PermissionSubject.Material, PermissionOperation.Modify, request.Security ?? 0, ct);
+        await materials.EnsureCodeIsFreeAsync(request.Code, id, ct);
+        if (request.Name is { } name && name != material.Name)
+            await EnsureNameIsFreeAsync(name, id, ct);
+        await ChangeAsync(material, request, ct);
+    }
 
     // المصدر: prcModifyMats و prcModifyBonus و prcReGenerateMatCodeAndName
     public Task<MaterialBulkResult> UpdateManyAsync(MaterialBulkRequest request, CancellationToken ct = default) =>

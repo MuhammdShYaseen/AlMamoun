@@ -2986,4 +2986,844 @@
   <data name="MessageAction_ClearLog" xml:space="preserve">
     <value>Clear the log</value>
   </data>
+  <data name="ImportColumn_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ImportColumn_Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="ImportColumn_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ImportColumn_LatinName" xml:space="preserve">
+    <value>Latin name</value>
+  </data>
+  <data name="ImportColumn_Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="ImportColumn_Barcode" xml:space="preserve">
+    <value>Barcode</value>
+  </data>
+  <data name="ImportColumn_CurrencyCode" xml:space="preserve">
+    <value>Currency code</value>
+  </data>
+  <data name="ImportColumn_CurrencyRate" xml:space="preserve">
+    <value>Currency rate</value>
+  </data>
+  <data name="ImportColumn_AccountCode" xml:space="preserve">
+    <value>Account code</value>
+  </data>
+  <data name="ImportColumn_AccountName" xml:space="preserve">
+    <value>Account name</value>
+  </data>
+  <data name="ImportColumn_ParentCode" xml:space="preserve">
+    <value>Main account code</value>
+  </data>
+  <data name="ImportColumn_ParentName" xml:space="preserve">
+    <value>Main account name</value>
+  </data>
+  <data name="ImportColumn_FinalAccountCode" xml:space="preserve">
+    <value>Closing account code</value>
+  </data>
+  <data name="ImportColumn_AccountType" xml:space="preserve">
+    <value>Account type</value>
+  </data>
+  <data name="ImportColumn_BudgetSide" xml:space="preserve">
+    <value>Budget type</value>
+  </data>
+  <data name="ImportColumn_Budget" xml:space="preserve">
+    <value>Budget value</value>
+  </data>
+  <data name="ImportColumn_BudgetDebit" xml:space="preserve">
+    <value>Budget, debit</value>
+  </data>
+  <data name="ImportColumn_BudgetCredit" xml:space="preserve">
+    <value>Budget, credit</value>
+  </data>
+  <data name="ImportColumn_Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="ImportColumn_Suffix" xml:space="preserve">
+    <value>Suffix</value>
+  </data>
+  <data name="ImportColumn_Nationality" xml:space="preserve">
+    <value>Nationality</value>
+  </data>
+  <data name="ImportColumn_Phone" xml:space="preserve">
+    <value>Phone 1</value>
+  </data>
+  <data name="ImportColumn_Phone2" xml:space="preserve">
+    <value>Phone 2</value>
+  </data>
+  <data name="ImportColumn_Mobile" xml:space="preserve">
+    <value>Mobile</value>
+  </data>
+  <data name="ImportColumn_Fax" xml:space="preserve">
+    <value>Fax</value>
+  </data>
+  <data name="ImportColumn_Telex" xml:space="preserve">
+    <value>Telex</value>
+  </data>
+  <data name="ImportColumn_Pager" xml:space="preserve">
+    <value>Pager</value>
+  </data>
+  <data name="ImportColumn_Email" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="ImportColumn_HomePage" xml:space="preserve">
+    <value>Web site</value>
+  </data>
+  <data name="ImportColumn_DiscountRatio" xml:space="preserve">
+    <value>Discount percentage</value>
+  </data>
+  <data name="ImportColumn_DefaultPrice" xml:space="preserve">
+    <value>Default price</value>
+  </data>
+  <data name="ImportColumn_Gender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="ImportColumn_Certificate" xml:space="preserve">
+    <value>Certificates</value>
+  </data>
+  <data name="ImportColumn_Job" xml:space="preserve">
+    <value>Work</value>
+  </data>
+  <data name="ImportColumn_JobCategory" xml:space="preserve">
+    <value>Nature of work</value>
+  </data>
+  <data name="ImportColumn_DateOfBirth" xml:space="preserve">
+    <value>Date of birth</value>
+  </data>
+  <data name="ImportColumn_UserField1" xml:space="preserve">
+    <value>Field 1</value>
+  </data>
+  <data name="ImportColumn_UserField2" xml:space="preserve">
+    <value>Field 2</value>
+  </data>
+  <data name="ImportColumn_UserField3" xml:space="preserve">
+    <value>Field 3</value>
+  </data>
+  <data name="ImportColumn_UserField4" xml:space="preserve">
+    <value>Field 4</value>
+  </data>
+  <data name="ImportColumn_IsHidden" xml:space="preserve">
+    <value>Hide in selection window</value>
+  </data>
+  <data name="ImportColumn_Head" xml:space="preserve">
+    <value>Person in charge</value>
+  </data>
+  <data name="ImportColumn_Country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="ImportColumn_City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="ImportColumn_Area" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="ImportColumn_Street" xml:space="preserve">
+    <value>Street</value>
+  </data>
+  <data name="ImportColumn_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="ImportColumn_PostBox" xml:space="preserve">
+    <value>Post box</value>
+  </data>
+  <data name="ImportColumn_ZipCode" xml:space="preserve">
+    <value>ZIP code</value>
+  </data>
+  <data name="ImportColumn_GroupName" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="ImportColumn_GroupLatinName" xml:space="preserve">
+    <value>Group Latin name</value>
+  </data>
+  <data name="ImportColumn_GroupCode" xml:space="preserve">
+    <value>Group code</value>
+  </data>
+  <data name="ImportColumn_MaterialType" xml:space="preserve">
+    <value>Material type</value>
+  </data>
+  <data name="ImportColumn_Specification" xml:space="preserve">
+    <value>Specifications</value>
+  </data>
+  <data name="ImportColumn_Unit1" xml:space="preserve">
+    <value>First unit</value>
+  </data>
+  <data name="ImportColumn_Unit2" xml:space="preserve">
+    <value>Second unit</value>
+  </data>
+  <data name="ImportColumn_Unit3" xml:space="preserve">
+    <value>Third unit</value>
+  </data>
+  <data name="ImportColumn_Unit2Factor" xml:space="preserve">
+    <value>Second unit factor</value>
+  </data>
+  <data name="ImportColumn_Unit3Factor" xml:space="preserve">
+    <value>Third unit factor</value>
+  </data>
+  <data name="ImportColumn_Unit2FactorIsVariable" xml:space="preserve">
+    <value>Second unit factor is variable</value>
+  </data>
+  <data name="ImportColumn_Unit3FactorIsVariable" xml:space="preserve">
+    <value>Third unit factor is variable</value>
+  </data>
+  <data name="ImportColumn_DefaultUnit" xml:space="preserve">
+    <value>Default unit</value>
+  </data>
+  <data name="ImportColumn_Barcode2" xml:space="preserve">
+    <value>Second unit barcode</value>
+  </data>
+  <data name="ImportColumn_Barcode3" xml:space="preserve">
+    <value>Third unit barcode</value>
+  </data>
+  <data name="ImportColumn_WholePrice" xml:space="preserve">
+    <value>Wholesale price, first unit</value>
+  </data>
+  <data name="ImportColumn_HalfPrice" xml:space="preserve">
+    <value>Semi wholesale price, first unit</value>
+  </data>
+  <data name="ImportColumn_ExportPrice" xml:space="preserve">
+    <value>Export price, first unit</value>
+  </data>
+  <data name="ImportColumn_VendorPrice" xml:space="preserve">
+    <value>Distributor price, first unit</value>
+  </data>
+  <data name="ImportColumn_RetailPrice" xml:space="preserve">
+    <value>Retail price, first unit</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice" xml:space="preserve">
+    <value>Consumer price, first unit</value>
+  </data>
+  <data name="ImportColumn_WholePrice2" xml:space="preserve">
+    <value>Wholesale price, second unit</value>
+  </data>
+  <data name="ImportColumn_HalfPrice2" xml:space="preserve">
+    <value>Semi wholesale price, second unit</value>
+  </data>
+  <data name="ImportColumn_ExportPrice2" xml:space="preserve">
+    <value>Export price, second unit</value>
+  </data>
+  <data name="ImportColumn_VendorPrice2" xml:space="preserve">
+    <value>Distributor price, second unit</value>
+  </data>
+  <data name="ImportColumn_RetailPrice2" xml:space="preserve">
+    <value>Retail price, second unit</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice2" xml:space="preserve">
+    <value>Consumer price, second unit</value>
+  </data>
+  <data name="ImportColumn_WholePrice3" xml:space="preserve">
+    <value>Wholesale price, third unit</value>
+  </data>
+  <data name="ImportColumn_HalfPrice3" xml:space="preserve">
+    <value>Semi wholesale price, third unit</value>
+  </data>
+  <data name="ImportColumn_ExportPrice3" xml:space="preserve">
+    <value>Export price, third unit</value>
+  </data>
+  <data name="ImportColumn_VendorPrice3" xml:space="preserve">
+    <value>Distributor price, third unit</value>
+  </data>
+  <data name="ImportColumn_RetailPrice3" xml:space="preserve">
+    <value>Retail price, third unit</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice3" xml:space="preserve">
+    <value>Consumer price, third unit</value>
+  </data>
+  <data name="ImportColumn_LastPrice" xml:space="preserve">
+    <value>Last purchase price</value>
+  </data>
+  <data name="ImportColumn_PriceBasis" xml:space="preserve">
+    <value>Price policy</value>
+  </data>
+  <data name="ImportColumn_Bonus" xml:space="preserve">
+    <value>Gifts</value>
+  </data>
+  <data name="ImportColumn_BonusOne" xml:space="preserve">
+    <value>Gifts for each</value>
+  </data>
+  <data name="ImportColumn_Dimensions" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="ImportColumn_Position" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="ImportColumn_Company" xml:space="preserve">
+    <value>Manufacturer</value>
+  </data>
+  <data name="ImportColumn_Origin" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="ImportColumn_Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="ImportColumn_Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="ImportColumn_Provenance" xml:space="preserve">
+    <value>Provenance</value>
+  </data>
+  <data name="ImportColumn_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="ImportColumn_VatRatio" xml:space="preserve">
+    <value>Tax percentage</value>
+  </data>
+  <data name="ImportColumn_OrderLimit" xml:space="preserve">
+    <value>Re-order point</value>
+  </data>
+  <data name="ImportColumn_LowLimit" xml:space="preserve">
+    <value>Minimum limit</value>
+  </data>
+  <data name="ImportColumn_HighLimit" xml:space="preserve">
+    <value>Maximum limit</value>
+  </data>
+  <data name="ImportColumn_HasExpireDate" xml:space="preserve">
+    <value>Has expiry date</value>
+  </data>
+  <data name="ImportColumn_HasProductionDate" xml:space="preserve">
+    <value>Has production date</value>
+  </data>
+  <data name="ImportColumn_Security" xml:space="preserve">
+    <value>Security level</value>
+  </data>
+  <data name="ImportColumn_HasSerialNumbers" xml:space="preserve">
+    <value>Serial number</value>
+  </data>
+  <data name="ImportColumn_ForceSerialOnInput" xml:space="preserve">
+    <value>Serial number forced on input</value>
+  </data>
+  <data name="ImportColumn_ForceSerialOnOutput" xml:space="preserve">
+    <value>Serial number forced on output</value>
+  </data>
+  <data name="ImportColumn_BillNumber" xml:space="preserve">
+    <value>Bill number</value>
+  </data>
+  <data name="ImportColumn_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="ImportColumn_CustomerName" xml:space="preserve">
+    <value>Customer name</value>
+  </data>
+  <data name="ImportColumn_StoreCode" xml:space="preserve">
+    <value>Warehouse code</value>
+  </data>
+  <data name="ImportColumn_StoreName" xml:space="preserve">
+    <value>Warehouse name</value>
+  </data>
+  <data name="ImportColumn_BranchCode" xml:space="preserve">
+    <value>Branch code</value>
+  </data>
+  <data name="ImportColumn_BranchName" xml:space="preserve">
+    <value>Branch name</value>
+  </data>
+  <data name="ImportColumn_CostCenterCode" xml:space="preserve">
+    <value>Cost center code</value>
+  </data>
+  <data name="ImportColumn_CostCenterName" xml:space="preserve">
+    <value>Cost center name</value>
+  </data>
+  <data name="ImportColumn_PaymentType" xml:space="preserve">
+    <value>Payment type</value>
+  </data>
+  <data name="ImportColumn_DueDate" xml:space="preserve">
+    <value>Maturity date</value>
+  </data>
+  <data name="ImportColumn_ItemNotes" xml:space="preserve">
+    <value>Item notes</value>
+  </data>
+  <data name="ImportColumn_MaterialCode" xml:space="preserve">
+    <value>Material code</value>
+  </data>
+  <data name="ImportColumn_MaterialName" xml:space="preserve">
+    <value>Material name</value>
+  </data>
+  <data name="ImportColumn_Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="ImportColumn_Quantity2" xml:space="preserve">
+    <value>Quantity 2</value>
+  </data>
+  <data name="ImportColumn_Quantity3" xml:space="preserve">
+    <value>Quantity 3</value>
+  </data>
+  <data name="ImportColumn_Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="ImportColumn_Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="ImportColumn_BonusQuantity" xml:space="preserve">
+    <value>Gifts quantity</value>
+  </data>
+  <data name="ImportColumn_DiscountPercent" xml:space="preserve">
+    <value>Discount %</value>
+  </data>
+  <data name="ImportColumn_Discount" xml:space="preserve">
+    <value>Discount value</value>
+  </data>
+  <data name="ImportColumn_ExtraPercent" xml:space="preserve">
+    <value>Addition %</value>
+  </data>
+  <data name="ImportColumn_Extra" xml:space="preserve">
+    <value>Addition value</value>
+  </data>
+  <data name="ImportColumn_ExpireDate" xml:space="preserve">
+    <value>Expiry date</value>
+  </data>
+  <data name="ImportColumn_Class" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="ImportKind_Customers" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="ImportKind_Accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="ImportKind_Materials" xml:space="preserve">
+    <value>Materials</value>
+  </data>
+  <data name="ImportKind_Bills" xml:space="preserve">
+    <value>Bills</value>
+  </data>
+  <data name="ImportAction_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ImportAction_Modify" xml:space="preserve">
+    <value>Modify</value>
+  </data>
+  <data name="ImportAction_Ignore" xml:space="preserve">
+    <value>Ignore</value>
+  </data>
+  <data name="ImportAction_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="PermissionSubject_ImportCustomers" xml:space="preserve">
+    <value>Import customers cards</value>
+  </data>
+  <data name="PermissionSubject_ImportAccounts" xml:space="preserve">
+    <value>Import accounts cards</value>
+  </data>
+  <data name="PermissionSubject_ImportMaterials" xml:space="preserve">
+    <value>Import materials cards</value>
+  </data>
+  <data name="PermissionSubject_ImportBills" xml:space="preserve">
+    <value>Import bills</value>
+  </data>
+  <data name="PermissionSubject_DataExchange" xml:space="preserve">
+    <value>Dynamic data exchange</value>
+  </data>
+  <data name="ImportSeparatorInvalid" xml:space="preserve">
+    <value>The separator must be one character.</value>
+  </data>
+  <data name="ImportStartLineInvalid" xml:space="preserve">
+    <value>The start line must be more than zero.</value>
+  </data>
+  <data name="ImportColumnNotAllowed" xml:space="preserve">
+    <value>The column {0} cannot be imported here.</value>
+  </data>
+  <data name="ImportColumnRepeated" xml:space="preserve">
+    <value>The column {0} is chosen more than once.</value>
+  </data>
+  <data name="ImportColumnRequired" xml:space="preserve">
+    <value>You must specify the column: {0}</value>
+  </data>
+  <data name="ImportColumnsConflict" xml:space="preserve">
+    <value>Choose only one of: {0}</value>
+  </data>
+  <data name="ImportValueInvalid" xml:space="preserve">
+    <value>Invalid value in {0}: {1}</value>
+  </data>
+  <data name="ImportLineFailed" xml:space="preserve">
+    <value>Line {0}: {1}</value>
+  </data>
+  <data name="ImportTooLong" xml:space="preserve">
+    <value>The file has more than {0} lines. Split it into several files.</value>
+  </data>
+  <data name="ImportCustomFieldInvalid" xml:space="preserve">
+    <value>The column number of a custom field is not valid.</value>
+  </data>
+  <data name="ImportUpdateConflict" xml:space="preserve">
+    <value>Choose updating by name or by account code, not both. Updating by account code needs the account code in the file.</value>
+  </data>
+  <data name="ImportParentCodeInvalid" xml:space="preserve">
+    <value>The start and length of the main account code must be more than zero.</value>
+  </data>
+  <data name="ImportParentRequired" xml:space="preserve">
+    <value>The main account must be selected.</value>
+  </data>
+  <data name="ImportParentColumns" xml:space="preserve">
+    <value>The main account columns are used only when the main account is in the file.</value>
+  </data>
+  <data name="ImportNameEmpty" xml:space="preserve">
+    <value>The name is empty</value>
+  </data>
+  <data name="ImportCodeEmpty" xml:space="preserve">
+    <value>The code is empty</value>
+  </data>
+  <data name="ImportNameRepeated" xml:space="preserve">
+    <value>The name is duplicated</value>
+  </data>
+  <data name="ImportLatinNameRepeated" xml:space="preserve">
+    <value>The Latin name is duplicated</value>
+  </data>
+  <data name="ImportBarcodeRepeated" xml:space="preserve">
+    <value>The barcode is duplicated</value>
+  </data>
+  <data name="ImportCodeExists" xml:space="preserve">
+    <value>The code already exists</value>
+  </data>
+  <data name="ImportCodeRepeated" xml:space="preserve">
+    <value>The code is repeated in the file</value>
+  </data>
+  <data name="ImportAccountEmpty" xml:space="preserve">
+    <value>The account code is empty</value>
+  </data>
+  <data name="ImportParentUsed" xml:space="preserve">
+    <value>The main account {0} has movements, so the account was left without a main account</value>
+  </data>
+  <data name="ImportParentUnknown" xml:space="preserve">
+    <value>The main account {0} was not found, so the account was left without a main account</value>
+  </data>
+  <data name="ImportFinalUnknown" xml:space="preserve">
+    <value>The closing account was not found</value>
+  </data>
+  <data name="ImportGroupEmpty" xml:space="preserve">
+    <value>No group found</value>
+  </data>
+  <data name="ImportOnlyExisting" xml:space="preserve">
+    <value>A new material, and only existing ones are updated</value>
+  </data>
+  <data name="ImportSerialRequired" xml:space="preserve">
+    <value>To force serial numbers on input or output, choose the serial number column too.</value>
+  </data>
+  <data name="ImportBillNumberUsed" xml:space="preserve">
+    <value>The bill number already exists or is repeated</value>
+  </data>
+  <data name="ImportBillDateOutside" xml:space="preserve">
+    <value>The date is not within the file period</value>
+  </data>
+  <data name="ImportCustomerUnknown" xml:space="preserve">
+    <value>Unknown customer name</value>
+  </data>
+  <data name="ImportCustomerMissing" xml:space="preserve">
+    <value>No customer for the credit bill</value>
+  </data>
+  <data name="ImportCostCenterUnknown" xml:space="preserve">
+    <value>Unknown or missing cost center</value>
+  </data>
+  <data name="ImportAccountUnknown" xml:space="preserve">
+    <value>Unknown account</value>
+  </data>
+  <data name="ImportStoreUnknown" xml:space="preserve">
+    <value>Unknown warehouse</value>
+  </data>
+  <data name="ImportBranchUnknown" xml:space="preserve">
+    <value>Unknown branch</value>
+  </data>
+  <data name="ImportCurrencyUnknown" xml:space="preserve">
+    <value>Unknown currency code</value>
+  </data>
+  <data name="ImportDueDateEarly" xml:space="preserve">
+    <value>The maturity date is before the bill date</value>
+  </data>
+  <data name="ImportMaterialUnknown" xml:space="preserve">
+    <value>Unknown material: {0}</value>
+  </data>
+  <data name="ImportQuantityInvalid" xml:space="preserve">
+    <value>There is an item with zero or negative quantity</value>
+  </data>
+  <data name="ImportBonusInvalid" xml:space="preserve">
+    <value>There is an item with a negative gifts quantity</value>
+  </data>
+  <data name="ImportPriceInvalid" xml:space="preserve">
+    <value>There is an item with a negative price</value>
+  </data>
+  <data name="ImportUnitUnknown" xml:space="preserve">
+    <value>Unknown unit: {0}</value>
+  </data>
+  <data name="ImportVariable" xml:space="preserve">
+    <value>Variable</value>
+  </data>
+  <data name="MaterialUnit_First" xml:space="preserve">
+    <value>First unit</value>
+  </data>
+  <data name="MaterialUnit_Second" xml:space="preserve">
+    <value>Second unit</value>
+  </data>
+  <data name="MaterialUnit_Third" xml:space="preserve">
+    <value>Third unit</value>
+  </data>
+  <data name="MaterialType_Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="MaterialType_Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="MaterialType_Asset" xml:space="preserve">
+    <value>Fixed asset</value>
+  </data>
+  <data name="MaterialPriceBasis_Fixed" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="MaterialPriceBasis_MaxPrice" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="MaterialPriceBasis_AveragePrice" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="MaterialPriceBasis_LastPrice" xml:space="preserve">
+    <value>Last purchase</value>
+  </data>
+  <data name="AccountType_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="AccountType_Final" xml:space="preserve">
+    <value>Closing</value>
+  </data>
+  <data name="AccountType_Composite" xml:space="preserve">
+    <value>Composite</value>
+  </data>
+  <data name="AccountType_Distributive" xml:space="preserve">
+    <value>Distributive</value>
+  </data>
+  <data name="BalanceLimitSide_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="BalanceLimitSide_Debit" xml:space="preserve">
+    <value>Debit</value>
+  </data>
+  <data name="BalanceLimitSide_Credit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="DataFunction_AcnGetCode" xml:space="preserve">
+    <value>Account code</value>
+  </data>
+  <data name="DataFunction_AccGetName" xml:space="preserve">
+    <value>Account name</value>
+  </data>
+  <data name="DataFunction_AcnBal" xml:space="preserve">
+    <value>Account balance between two dates</value>
+  </data>
+  <data name="DataFunction_AcnDebit" xml:space="preserve">
+    <value>Total debit of an account between two dates</value>
+  </data>
+  <data name="DataFunction_AcnCredit" xml:space="preserve">
+    <value>Total credit of an account between two dates</value>
+  </data>
+  <data name="DataFunction_AcnGetSons" xml:space="preserve">
+    <value>Number of accounts directly under an account</value>
+  </data>
+  <data name="DataFunction_AcnGetFinalName" xml:space="preserve">
+    <value>Closing account name</value>
+  </data>
+  <data name="DataFunction_AcnGetFinalCode" xml:space="preserve">
+    <value>Closing account code</value>
+  </data>
+  <data name="DataFunction_CustDebt" xml:space="preserve">
+    <value>Customer debt</value>
+  </data>
+  <data name="DataFunction_CustAccName" xml:space="preserve">
+    <value>Customer account name</value>
+  </data>
+  <data name="DataFunction_CustAccCode" xml:space="preserve">
+    <value>Customer account code</value>
+  </data>
+  <data name="DataFunction_CustPhone1" xml:space="preserve">
+    <value>Customer phone 1</value>
+  </data>
+  <data name="DataFunction_CustPhone2" xml:space="preserve">
+    <value>Customer phone 2</value>
+  </data>
+  <data name="DataFunction_CustTelex" xml:space="preserve">
+    <value>Customer telex</value>
+  </data>
+  <data name="DataFunction_CustFax" xml:space="preserve">
+    <value>Customer fax</value>
+  </data>
+  <data name="DataFunction_CustNotes" xml:space="preserve">
+    <value>Notes in the customer card</value>
+  </data>
+  <data name="DataFunction_MatQnt" xml:space="preserve">
+    <value>Material quantity in warehouses</value>
+  </data>
+  <data name="DataFunction_MatQntRepSrcs" xml:space="preserve">
+    <value>Material quantity in warehouses for bill forms</value>
+  </data>
+  <data name="DataFunction_MatAvgPrice" xml:space="preserve">
+    <value>Material average price</value>
+  </data>
+  <data name="DataFunction_MatLastPrice" xml:space="preserve">
+    <value>Material last purchase price</value>
+  </data>
+  <data name="DataFunction_MatMaxPrice" xml:space="preserve">
+    <value>Material maximum purchase price</value>
+  </data>
+  <data name="DataFunction_MatPolicy" xml:space="preserve">
+    <value>Material pricing policy</value>
+  </data>
+  <data name="DataFunction_MatSpec" xml:space="preserve">
+    <value>Material specifications</value>
+  </data>
+  <data name="DataFunction_MatUnity" xml:space="preserve">
+    <value>Material unit</value>
+  </data>
+  <data name="DataFunction_MatGroup" xml:space="preserve">
+    <value>Material group</value>
+  </data>
+  <data name="DataFunction_MatNWhole" xml:space="preserve">
+    <value>Wholesale price</value>
+  </data>
+  <data name="DataFunction_MatNHalf" xml:space="preserve">
+    <value>Semi wholesale price</value>
+  </data>
+  <data name="DataFunction_MatNRetail" xml:space="preserve">
+    <value>Retail price</value>
+  </data>
+  <data name="DataFunction_MatNEndUser" xml:space="preserve">
+    <value>Consumer price</value>
+  </data>
+  <data name="DataFunction_MatNExport" xml:space="preserve">
+    <value>Export price</value>
+  </data>
+  <data name="DataFunction_MatNVendor" xml:space="preserve">
+    <value>Distributor price</value>
+  </data>
+  <data name="DataFunction_MatOutBouns" xml:space="preserve">
+    <value>Gifts quantity out of a warehouse</value>
+  </data>
+  <data name="DataFunction_GrpNGrpCnt" xml:space="preserve">
+    <value>Number of groups under a group</value>
+  </data>
+  <data name="DataFunction_GrpNMatCnt" xml:space="preserve">
+    <value>Number of materials in a group</value>
+  </data>
+  <data name="DataFunction_AcnBalCont" xml:space="preserve">
+    <value>Account balance to a contra account</value>
+  </data>
+  <data name="DataFunction_AcnDebitCont" xml:space="preserve">
+    <value>Total debit to a contra account</value>
+  </data>
+  <data name="DataFunction_AcnCreditCont" xml:space="preserve">
+    <value>Total credit to a contra account</value>
+  </data>
+  <data name="DataFunction_AcnBalContCost" xml:space="preserve">
+    <value>Account balance to a contra account with a cost center</value>
+  </data>
+  <data name="DataFunction_AcnDebitContCost" xml:space="preserve">
+    <value>Total debit to a contra account with a cost center</value>
+  </data>
+  <data name="DataFunction_AcnCreditContCost" xml:space="preserve">
+    <value>Total credit to a contra account with a cost center</value>
+  </data>
+  <data name="DataFunction_AcnBalCost" xml:space="preserve">
+    <value>Account balance to a cost center</value>
+  </data>
+  <data name="DataFunction_AcnDebitCost" xml:space="preserve">
+    <value>Total debit to a cost center</value>
+  </data>
+  <data name="DataFunction_AcnCreditCost" xml:space="preserve">
+    <value>Total credit to a cost center</value>
+  </data>
+  <data name="DataFunction_CostBal" xml:space="preserve">
+    <value>Cost center balance between two dates</value>
+  </data>
+  <data name="DataFunction_MatQtyCost" xml:space="preserve">
+    <value>Material quantity for a cost center</value>
+  </data>
+  <data name="DataFunction_CurGL" xml:space="preserve">
+    <value>Currency ledger</value>
+  </data>
+  <data name="DataFunction_MatValue" xml:space="preserve">
+    <value>Material value for bill forms between two dates</value>
+  </data>
+  <data name="DataFunction_MatQntBill" xml:space="preserve">
+    <value>Material quantity between two dates</value>
+  </data>
+  <data name="DataFunction_MatQntBillBonus" xml:space="preserve">
+    <value>Material quantity with gifts between two dates</value>
+  </data>
+  <data name="DataFunction_MatUnitName" xml:space="preserve">
+    <value>Material unit name</value>
+  </data>
+  <data name="DataFunction_BillCount" xml:space="preserve">
+    <value>Number of bills between two dates</value>
+  </data>
+  <data name="DataFunction_GroupValue" xml:space="preserve">
+    <value>Group value for bill forms</value>
+  </data>
+  <data name="DataFunction_GroupQntBill" xml:space="preserve">
+    <value>Total quantities of a group for bill forms</value>
+  </data>
+  <data name="DataFunction_BillCountMt" xml:space="preserve">
+    <value>Number of bills of a material</value>
+  </data>
+  <data name="DataFunction_BillCountGr" xml:space="preserve">
+    <value>Number of bills of a group</value>
+  </data>
+  <data name="DataFunction_AccoutAllCount" xml:space="preserve">
+    <value>Number of all accounts under an account</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRng" xml:space="preserve">
+    <value>Number of customers of bill forms</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRngProduct" xml:space="preserve">
+    <value>Number of customers of a material</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRngGroup" xml:space="preserve">
+    <value>Number of customers of a group</value>
+  </data>
+  <data name="DataFunction_GetCurLoginName" xml:space="preserve">
+    <value>Current user name</value>
+  </data>
+  <data name="DataField_Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="DataField_ContraAccount" xml:space="preserve">
+    <value>Contra account</value>
+  </data>
+  <data name="DataField_CostCenter" xml:space="preserve">
+    <value>Cost center</value>
+  </data>
+  <data name="DataField_Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="DataField_From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="DataField_To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="DataField_Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="DataField_Material" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="DataField_Store" xml:space="preserve">
+    <value>Warehouse</value>
+  </data>
+  <data name="DataField_Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="DataField_BillTypes" xml:space="preserve">
+    <value>Form</value>
+  </data>
+  <data name="DataField_Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="DataField_CustomerAccount" xml:space="preserve">
+    <value>Customer account</value>
+  </data>
+  <data name="DataField_ShowUnposted" xml:space="preserve">
+    <value>Show unposted entries</value>
+  </data>
+  <data name="DataFieldRequired" xml:space="preserve">
+    <value>Please specify {0}.</value>
+  </data>
 </root>

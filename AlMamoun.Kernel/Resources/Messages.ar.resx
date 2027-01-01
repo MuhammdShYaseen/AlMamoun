@@ -2986,4 +2986,844 @@
   <data name="MessageAction_ClearLog" xml:space="preserve">
     <value>إفراغ السجل</value>
   </data>
+  <data name="ImportColumn_None" xml:space="preserve">
+    <value>بلا</value>
+  </data>
+  <data name="ImportColumn_Code" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="ImportColumn_Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="ImportColumn_LatinName" xml:space="preserve">
+    <value>الاسم اللاتيني</value>
+  </data>
+  <data name="ImportColumn_Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="ImportColumn_Barcode" xml:space="preserve">
+    <value>الباركود</value>
+  </data>
+  <data name="ImportColumn_CurrencyCode" xml:space="preserve">
+    <value>رمز العملة</value>
+  </data>
+  <data name="ImportColumn_CurrencyRate" xml:space="preserve">
+    <value>سعر التعادل</value>
+  </data>
+  <data name="ImportColumn_AccountCode" xml:space="preserve">
+    <value>رمز الحساب</value>
+  </data>
+  <data name="ImportColumn_AccountName" xml:space="preserve">
+    <value>اسم الحساب</value>
+  </data>
+  <data name="ImportColumn_ParentCode" xml:space="preserve">
+    <value>رمز الحساب الرئيسي</value>
+  </data>
+  <data name="ImportColumn_ParentName" xml:space="preserve">
+    <value>اسم الحساب الرئيسي</value>
+  </data>
+  <data name="ImportColumn_FinalAccountCode" xml:space="preserve">
+    <value>رمز الحساب الختامي</value>
+  </data>
+  <data name="ImportColumn_AccountType" xml:space="preserve">
+    <value>نوع الحساب</value>
+  </data>
+  <data name="ImportColumn_BudgetSide" xml:space="preserve">
+    <value>نوع الموازنة المرصودة</value>
+  </data>
+  <data name="ImportColumn_Budget" xml:space="preserve">
+    <value>قيمة الموازنة المرصودة</value>
+  </data>
+  <data name="ImportColumn_BudgetDebit" xml:space="preserve">
+    <value>الموازنة المرصودة مدين</value>
+  </data>
+  <data name="ImportColumn_BudgetCredit" xml:space="preserve">
+    <value>الموازنة المرصودة دائن</value>
+  </data>
+  <data name="ImportColumn_Prefix" xml:space="preserve">
+    <value>اللقب</value>
+  </data>
+  <data name="ImportColumn_Suffix" xml:space="preserve">
+    <value>اللاحقة</value>
+  </data>
+  <data name="ImportColumn_Nationality" xml:space="preserve">
+    <value>الجنسية</value>
+  </data>
+  <data name="ImportColumn_Phone" xml:space="preserve">
+    <value>هاتف 1</value>
+  </data>
+  <data name="ImportColumn_Phone2" xml:space="preserve">
+    <value>هاتف 2</value>
+  </data>
+  <data name="ImportColumn_Mobile" xml:space="preserve">
+    <value>الجوال</value>
+  </data>
+  <data name="ImportColumn_Fax" xml:space="preserve">
+    <value>الفاكس</value>
+  </data>
+  <data name="ImportColumn_Telex" xml:space="preserve">
+    <value>التلكس</value>
+  </data>
+  <data name="ImportColumn_Pager" xml:space="preserve">
+    <value>النداء</value>
+  </data>
+  <data name="ImportColumn_Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="ImportColumn_HomePage" xml:space="preserve">
+    <value>الموقع</value>
+  </data>
+  <data name="ImportColumn_DiscountRatio" xml:space="preserve">
+    <value>نسبة الحسم</value>
+  </data>
+  <data name="ImportColumn_DefaultPrice" xml:space="preserve">
+    <value>السعر الافتراضي</value>
+  </data>
+  <data name="ImportColumn_Gender" xml:space="preserve">
+    <value>الجنس</value>
+  </data>
+  <data name="ImportColumn_Certificate" xml:space="preserve">
+    <value>الشهادات</value>
+  </data>
+  <data name="ImportColumn_Job" xml:space="preserve">
+    <value>العمل</value>
+  </data>
+  <data name="ImportColumn_JobCategory" xml:space="preserve">
+    <value>طبيعة العمل</value>
+  </data>
+  <data name="ImportColumn_DateOfBirth" xml:space="preserve">
+    <value>تاريخ الميلاد</value>
+  </data>
+  <data name="ImportColumn_UserField1" xml:space="preserve">
+    <value>حقل 1</value>
+  </data>
+  <data name="ImportColumn_UserField2" xml:space="preserve">
+    <value>حقل 2</value>
+  </data>
+  <data name="ImportColumn_UserField3" xml:space="preserve">
+    <value>حقل 3</value>
+  </data>
+  <data name="ImportColumn_UserField4" xml:space="preserve">
+    <value>حقل 4</value>
+  </data>
+  <data name="ImportColumn_IsHidden" xml:space="preserve">
+    <value>إخفاء في نافذة الاختيار</value>
+  </data>
+  <data name="ImportColumn_Head" xml:space="preserve">
+    <value>المسؤول</value>
+  </data>
+  <data name="ImportColumn_Country" xml:space="preserve">
+    <value>الدولة</value>
+  </data>
+  <data name="ImportColumn_City" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+  <data name="ImportColumn_Area" xml:space="preserve">
+    <value>المنطقة</value>
+  </data>
+  <data name="ImportColumn_Street" xml:space="preserve">
+    <value>الشارع</value>
+  </data>
+  <data name="ImportColumn_Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="ImportColumn_PostBox" xml:space="preserve">
+    <value>صندوق البريد</value>
+  </data>
+  <data name="ImportColumn_ZipCode" xml:space="preserve">
+    <value>الرمز البريدي</value>
+  </data>
+  <data name="ImportColumn_GroupName" xml:space="preserve">
+    <value>اسم المجموعة</value>
+  </data>
+  <data name="ImportColumn_GroupLatinName" xml:space="preserve">
+    <value>اسم المجموعة اللاتيني</value>
+  </data>
+  <data name="ImportColumn_GroupCode" xml:space="preserve">
+    <value>رمز المجموعة</value>
+  </data>
+  <data name="ImportColumn_MaterialType" xml:space="preserve">
+    <value>نوع المادة</value>
+  </data>
+  <data name="ImportColumn_Specification" xml:space="preserve">
+    <value>المواصفات</value>
+  </data>
+  <data name="ImportColumn_Unit1" xml:space="preserve">
+    <value>الوحدة الأولى</value>
+  </data>
+  <data name="ImportColumn_Unit2" xml:space="preserve">
+    <value>الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_Unit3" xml:space="preserve">
+    <value>الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_Unit2Factor" xml:space="preserve">
+    <value>معامل الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_Unit3Factor" xml:space="preserve">
+    <value>معامل الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_Unit2FactorIsVariable" xml:space="preserve">
+    <value>معامل الثانية متغير</value>
+  </data>
+  <data name="ImportColumn_Unit3FactorIsVariable" xml:space="preserve">
+    <value>معامل الثالثة متغير</value>
+  </data>
+  <data name="ImportColumn_DefaultUnit" xml:space="preserve">
+    <value>الوحدة الافتراضية</value>
+  </data>
+  <data name="ImportColumn_Barcode2" xml:space="preserve">
+    <value>باركود الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_Barcode3" xml:space="preserve">
+    <value>باركود الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_WholePrice" xml:space="preserve">
+    <value>سعر الجملة، الوحدة الأولى</value>
+  </data>
+  <data name="ImportColumn_HalfPrice" xml:space="preserve">
+    <value>سعر نصف الجملة، الوحدة الأولى</value>
+  </data>
+  <data name="ImportColumn_ExportPrice" xml:space="preserve">
+    <value>سعر التصدير، الوحدة الأولى</value>
+  </data>
+  <data name="ImportColumn_VendorPrice" xml:space="preserve">
+    <value>سعر الموزع، الوحدة الأولى</value>
+  </data>
+  <data name="ImportColumn_RetailPrice" xml:space="preserve">
+    <value>سعر المفرق، الوحدة الأولى</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice" xml:space="preserve">
+    <value>سعر المستهلك، الوحدة الأولى</value>
+  </data>
+  <data name="ImportColumn_WholePrice2" xml:space="preserve">
+    <value>سعر الجملة، الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_HalfPrice2" xml:space="preserve">
+    <value>سعر نصف الجملة، الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_ExportPrice2" xml:space="preserve">
+    <value>سعر التصدير، الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_VendorPrice2" xml:space="preserve">
+    <value>سعر الموزع، الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_RetailPrice2" xml:space="preserve">
+    <value>سعر المفرق، الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice2" xml:space="preserve">
+    <value>سعر المستهلك، الوحدة الثانية</value>
+  </data>
+  <data name="ImportColumn_WholePrice3" xml:space="preserve">
+    <value>سعر الجملة، الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_HalfPrice3" xml:space="preserve">
+    <value>سعر نصف الجملة، الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_ExportPrice3" xml:space="preserve">
+    <value>سعر التصدير، الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_VendorPrice3" xml:space="preserve">
+    <value>سعر الموزع، الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_RetailPrice3" xml:space="preserve">
+    <value>سعر المفرق، الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_EndUserPrice3" xml:space="preserve">
+    <value>سعر المستهلك، الوحدة الثالثة</value>
+  </data>
+  <data name="ImportColumn_LastPrice" xml:space="preserve">
+    <value>آخر سعر شراء</value>
+  </data>
+  <data name="ImportColumn_PriceBasis" xml:space="preserve">
+    <value>سياسة التسعير</value>
+  </data>
+  <data name="ImportColumn_Bonus" xml:space="preserve">
+    <value>الهدايا</value>
+  </data>
+  <data name="ImportColumn_BonusOne" xml:space="preserve">
+    <value>الهدايا لكل</value>
+  </data>
+  <data name="ImportColumn_Dimensions" xml:space="preserve">
+    <value>القياس</value>
+  </data>
+  <data name="ImportColumn_Position" xml:space="preserve">
+    <value>الموقع في المستودع</value>
+  </data>
+  <data name="ImportColumn_Company" xml:space="preserve">
+    <value>الشركة المصنعة</value>
+  </data>
+  <data name="ImportColumn_Origin" xml:space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="ImportColumn_Quality" xml:space="preserve">
+    <value>النوعية</value>
+  </data>
+  <data name="ImportColumn_Model" xml:space="preserve">
+    <value>الموديل</value>
+  </data>
+  <data name="ImportColumn_Provenance" xml:space="preserve">
+    <value>المنشأ</value>
+  </data>
+  <data name="ImportColumn_Color" xml:space="preserve">
+    <value>اللون</value>
+  </data>
+  <data name="ImportColumn_VatRatio" xml:space="preserve">
+    <value>نسبة الضريبة</value>
+  </data>
+  <data name="ImportColumn_OrderLimit" xml:space="preserve">
+    <value>حد الطلب</value>
+  </data>
+  <data name="ImportColumn_LowLimit" xml:space="preserve">
+    <value>الحد الأدنى</value>
+  </data>
+  <data name="ImportColumn_HighLimit" xml:space="preserve">
+    <value>الحد الأعلى</value>
+  </data>
+  <data name="ImportColumn_HasExpireDate" xml:space="preserve">
+    <value>لها تاريخ صلاحية</value>
+  </data>
+  <data name="ImportColumn_HasProductionDate" xml:space="preserve">
+    <value>لها تاريخ إنتاج</value>
+  </data>
+  <data name="ImportColumn_Security" xml:space="preserve">
+    <value>درجة السرية</value>
+  </data>
+  <data name="ImportColumn_HasSerialNumbers" xml:space="preserve">
+    <value>رقم تسلسلي</value>
+  </data>
+  <data name="ImportColumn_ForceSerialOnInput" xml:space="preserve">
+    <value>إجبار الرقم التسلسلي في الإدخال</value>
+  </data>
+  <data name="ImportColumn_ForceSerialOnOutput" xml:space="preserve">
+    <value>إجبار الرقم التسلسلي في الإخراج</value>
+  </data>
+  <data name="ImportColumn_BillNumber" xml:space="preserve">
+    <value>رقم الفاتورة</value>
+  </data>
+  <data name="ImportColumn_Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="ImportColumn_CustomerName" xml:space="preserve">
+    <value>اسم الزبون</value>
+  </data>
+  <data name="ImportColumn_StoreCode" xml:space="preserve">
+    <value>رمز المستودع</value>
+  </data>
+  <data name="ImportColumn_StoreName" xml:space="preserve">
+    <value>اسم المستودع</value>
+  </data>
+  <data name="ImportColumn_BranchCode" xml:space="preserve">
+    <value>رمز الفرع</value>
+  </data>
+  <data name="ImportColumn_BranchName" xml:space="preserve">
+    <value>اسم الفرع</value>
+  </data>
+  <data name="ImportColumn_CostCenterCode" xml:space="preserve">
+    <value>رمز مركز الكلفة</value>
+  </data>
+  <data name="ImportColumn_CostCenterName" xml:space="preserve">
+    <value>اسم مركز الكلفة</value>
+  </data>
+  <data name="ImportColumn_PaymentType" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="ImportColumn_DueDate" xml:space="preserve">
+    <value>تاريخ الاستحقاق</value>
+  </data>
+  <data name="ImportColumn_ItemNotes" xml:space="preserve">
+    <value>ملاحظات القلم</value>
+  </data>
+  <data name="ImportColumn_MaterialCode" xml:space="preserve">
+    <value>رمز المادة</value>
+  </data>
+  <data name="ImportColumn_MaterialName" xml:space="preserve">
+    <value>اسم المادة</value>
+  </data>
+  <data name="ImportColumn_Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="ImportColumn_Quantity2" xml:space="preserve">
+    <value>الكمية 2</value>
+  </data>
+  <data name="ImportColumn_Quantity3" xml:space="preserve">
+    <value>الكمية 3</value>
+  </data>
+  <data name="ImportColumn_Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="ImportColumn_Unit" xml:space="preserve">
+    <value>الوحدة</value>
+  </data>
+  <data name="ImportColumn_BonusQuantity" xml:space="preserve">
+    <value>كمية الهدايا</value>
+  </data>
+  <data name="ImportColumn_DiscountPercent" xml:space="preserve">
+    <value>الحسم %</value>
+  </data>
+  <data name="ImportColumn_Discount" xml:space="preserve">
+    <value>قيمة الحسم</value>
+  </data>
+  <data name="ImportColumn_ExtraPercent" xml:space="preserve">
+    <value>الإضافة %</value>
+  </data>
+  <data name="ImportColumn_Extra" xml:space="preserve">
+    <value>قيمة الإضافة</value>
+  </data>
+  <data name="ImportColumn_ExpireDate" xml:space="preserve">
+    <value>تاريخ الصلاحية</value>
+  </data>
+  <data name="ImportColumn_Class" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="ImportKind_Customers" xml:space="preserve">
+    <value>الزبائن</value>
+  </data>
+  <data name="ImportKind_Accounts" xml:space="preserve">
+    <value>الحسابات</value>
+  </data>
+  <data name="ImportKind_Materials" xml:space="preserve">
+    <value>المواد</value>
+  </data>
+  <data name="ImportKind_Bills" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="ImportAction_Add" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="ImportAction_Modify" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="ImportAction_Ignore" xml:space="preserve">
+    <value>تجاهل</value>
+  </data>
+  <data name="ImportAction_Failed" xml:space="preserve">
+    <value>فشل</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="PermissionSubject_ImportCustomers" xml:space="preserve">
+    <value>استيراد بطاقات الزبائن</value>
+  </data>
+  <data name="PermissionSubject_ImportAccounts" xml:space="preserve">
+    <value>استيراد بطاقات الحسابات</value>
+  </data>
+  <data name="PermissionSubject_ImportMaterials" xml:space="preserve">
+    <value>استيراد بطاقات المواد</value>
+  </data>
+  <data name="PermissionSubject_ImportBills" xml:space="preserve">
+    <value>استيراد الفواتير</value>
+  </data>
+  <data name="PermissionSubject_DataExchange" xml:space="preserve">
+    <value>التبادل الديناميكي للمعطيات</value>
+  </data>
+  <data name="ImportSeparatorInvalid" xml:space="preserve">
+    <value>يجب أن يكون الفاصل حرفاً واحداً.</value>
+  </data>
+  <data name="ImportStartLineInvalid" xml:space="preserve">
+    <value>يجب أن يكون رقم أول سطر أكبر من الصفر.</value>
+  </data>
+  <data name="ImportColumnNotAllowed" xml:space="preserve">
+    <value>العمود {0} لا يُستورد هنا.</value>
+  </data>
+  <data name="ImportColumnRepeated" xml:space="preserve">
+    <value>العمود {0} مختار أكثر من مرة.</value>
+  </data>
+  <data name="ImportColumnRequired" xml:space="preserve">
+    <value>يجب تحديد العمود: {0}</value>
+  </data>
+  <data name="ImportColumnsConflict" xml:space="preserve">
+    <value>اختر واحداً فقط من: {0}</value>
+  </data>
+  <data name="ImportValueInvalid" xml:space="preserve">
+    <value>قيمة غير صالحة في {0}: {1}</value>
+  </data>
+  <data name="ImportLineFailed" xml:space="preserve">
+    <value>السطر {0}: {1}</value>
+  </data>
+  <data name="ImportTooLong" xml:space="preserve">
+    <value>في الملف أكثر من {0} سطر. قسّمه إلى عدة ملفات.</value>
+  </data>
+  <data name="ImportCustomFieldInvalid" xml:space="preserve">
+    <value>رقم عمود الحقل الإضافي غير صالح.</value>
+  </data>
+  <data name="ImportUpdateConflict" xml:space="preserve">
+    <value>اختر التعديل حسب الاسم أو حسب رمز الحساب، لا الاثنين. والتعديل حسب رمز الحساب يلزمه رمز الحساب في الملف.</value>
+  </data>
+  <data name="ImportParentCodeInvalid" xml:space="preserve">
+    <value>بداية رمز الحساب الرئيسي وطوله يجب أن يكونا أكبر من الصفر.</value>
+  </data>
+  <data name="ImportParentRequired" xml:space="preserve">
+    <value>يجب اختيار الحساب الرئيسي.</value>
+  </data>
+  <data name="ImportParentColumns" xml:space="preserve">
+    <value>أعمدة الحساب الرئيسي تُستعمل فقط عندما يكون الحساب الرئيسي في الملف.</value>
+  </data>
+  <data name="ImportNameEmpty" xml:space="preserve">
+    <value>الاسم فارغ</value>
+  </data>
+  <data name="ImportCodeEmpty" xml:space="preserve">
+    <value>الرمز فارغ</value>
+  </data>
+  <data name="ImportNameRepeated" xml:space="preserve">
+    <value>الاسم مكرر</value>
+  </data>
+  <data name="ImportLatinNameRepeated" xml:space="preserve">
+    <value>الاسم اللاتيني مكرر</value>
+  </data>
+  <data name="ImportBarcodeRepeated" xml:space="preserve">
+    <value>الباركود مكرر</value>
+  </data>
+  <data name="ImportCodeExists" xml:space="preserve">
+    <value>الرمز موجود مسبقاً</value>
+  </data>
+  <data name="ImportCodeRepeated" xml:space="preserve">
+    <value>الرمز مكرر في الملف</value>
+  </data>
+  <data name="ImportAccountEmpty" xml:space="preserve">
+    <value>رمز الحساب فارغ</value>
+  </data>
+  <data name="ImportParentUsed" xml:space="preserve">
+    <value>الحساب الرئيسي {0} مستعمل، فبقي الحساب بلا حساب رئيسي</value>
+  </data>
+  <data name="ImportParentUnknown" xml:space="preserve">
+    <value>الحساب الرئيسي {0} غير موجود، فبقي الحساب بلا حساب رئيسي</value>
+  </data>
+  <data name="ImportFinalUnknown" xml:space="preserve">
+    <value>الحساب الختامي غير موجود</value>
+  </data>
+  <data name="ImportGroupEmpty" xml:space="preserve">
+    <value>لا توجد مجموعة</value>
+  </data>
+  <data name="ImportOnlyExisting" xml:space="preserve">
+    <value>مادة جديدة، والمطلوب تعديل الموجود فقط</value>
+  </data>
+  <data name="ImportSerialRequired" xml:space="preserve">
+    <value>عند اختيار إجبار الرقم التسلسلي في الإدخال أو الإخراج يجب اختيار عمود الرقم التسلسلي أيضاً.</value>
+  </data>
+  <data name="ImportBillNumberUsed" xml:space="preserve">
+    <value>رقم الفاتورة موجود مسبقاً أو مكرر</value>
+  </data>
+  <data name="ImportBillDateOutside" xml:space="preserve">
+    <value>التاريخ خارج مدة الملف</value>
+  </data>
+  <data name="ImportCustomerUnknown" xml:space="preserve">
+    <value>اسم زبون غير معروف</value>
+  </data>
+  <data name="ImportCustomerMissing" xml:space="preserve">
+    <value>لا زبون للفاتورة الآجلة</value>
+  </data>
+  <data name="ImportCostCenterUnknown" xml:space="preserve">
+    <value>مركز الكلفة غير معروف أو ناقص</value>
+  </data>
+  <data name="ImportAccountUnknown" xml:space="preserve">
+    <value>حساب غير معروف</value>
+  </data>
+  <data name="ImportStoreUnknown" xml:space="preserve">
+    <value>مستودع غير معروف</value>
+  </data>
+  <data name="ImportBranchUnknown" xml:space="preserve">
+    <value>فرع غير معروف</value>
+  </data>
+  <data name="ImportCurrencyUnknown" xml:space="preserve">
+    <value>رمز عملة غير معروف</value>
+  </data>
+  <data name="ImportDueDateEarly" xml:space="preserve">
+    <value>تاريخ الاستحقاق قبل تاريخ الفاتورة</value>
+  </data>
+  <data name="ImportMaterialUnknown" xml:space="preserve">
+    <value>مادة غير معروفة: {0}</value>
+  </data>
+  <data name="ImportQuantityInvalid" xml:space="preserve">
+    <value>يوجد قلم كميته صفر أو سالبة</value>
+  </data>
+  <data name="ImportBonusInvalid" xml:space="preserve">
+    <value>يوجد قلم كمية هداياه سالبة</value>
+  </data>
+  <data name="ImportPriceInvalid" xml:space="preserve">
+    <value>يوجد قلم سعره سالب</value>
+  </data>
+  <data name="ImportUnitUnknown" xml:space="preserve">
+    <value>وحدة غير معروفة: {0}</value>
+  </data>
+  <data name="ImportVariable" xml:space="preserve">
+    <value>متغير</value>
+  </data>
+  <data name="MaterialUnit_First" xml:space="preserve">
+    <value>الوحدة الأولى</value>
+  </data>
+  <data name="MaterialUnit_Second" xml:space="preserve">
+    <value>الوحدة الثانية</value>
+  </data>
+  <data name="MaterialUnit_Third" xml:space="preserve">
+    <value>الوحدة الثالثة</value>
+  </data>
+  <data name="MaterialType_Stock" xml:space="preserve">
+    <value>مستودعية</value>
+  </data>
+  <data name="MaterialType_Service" xml:space="preserve">
+    <value>خدمية</value>
+  </data>
+  <data name="MaterialType_Asset" xml:space="preserve">
+    <value>أصل ثابت</value>
+  </data>
+  <data name="MaterialPriceBasis_Fixed" xml:space="preserve">
+    <value>حقيقي</value>
+  </data>
+  <data name="MaterialPriceBasis_MaxPrice" xml:space="preserve">
+    <value>أعلى سعر</value>
+  </data>
+  <data name="MaterialPriceBasis_AveragePrice" xml:space="preserve">
+    <value>وسطي</value>
+  </data>
+  <data name="MaterialPriceBasis_LastPrice" xml:space="preserve">
+    <value>آخر شراء</value>
+  </data>
+  <data name="AccountType_Normal" xml:space="preserve">
+    <value>عادي</value>
+  </data>
+  <data name="AccountType_Final" xml:space="preserve">
+    <value>ختامي</value>
+  </data>
+  <data name="AccountType_Composite" xml:space="preserve">
+    <value>تجميعي</value>
+  </data>
+  <data name="AccountType_Distributive" xml:space="preserve">
+    <value>توزيعي</value>
+  </data>
+  <data name="BalanceLimitSide_None" xml:space="preserve">
+    <value>بلا</value>
+  </data>
+  <data name="BalanceLimitSide_Debit" xml:space="preserve">
+    <value>مدين</value>
+  </data>
+  <data name="BalanceLimitSide_Credit" xml:space="preserve">
+    <value>دائن</value>
+  </data>
+  <data name="DataFunction_AcnGetCode" xml:space="preserve">
+    <value>رمز حساب</value>
+  </data>
+  <data name="DataFunction_AccGetName" xml:space="preserve">
+    <value>اسم حساب</value>
+  </data>
+  <data name="DataFunction_AcnBal" xml:space="preserve">
+    <value>رصيد حساب بين تاريخين</value>
+  </data>
+  <data name="DataFunction_AcnDebit" xml:space="preserve">
+    <value>مجموع مدين حساب بين تاريخين</value>
+  </data>
+  <data name="DataFunction_AcnCredit" xml:space="preserve">
+    <value>مجموع دائن حساب بين تاريخين</value>
+  </data>
+  <data name="DataFunction_AcnGetSons" xml:space="preserve">
+    <value>عدد الحسابات المتفرعة من حساب</value>
+  </data>
+  <data name="DataFunction_AcnGetFinalName" xml:space="preserve">
+    <value>اسم الحساب الختامي</value>
+  </data>
+  <data name="DataFunction_AcnGetFinalCode" xml:space="preserve">
+    <value>رمز الحساب الختامي</value>
+  </data>
+  <data name="DataFunction_CustDebt" xml:space="preserve">
+    <value>دين زبون</value>
+  </data>
+  <data name="DataFunction_CustAccName" xml:space="preserve">
+    <value>اسم حساب زبون</value>
+  </data>
+  <data name="DataFunction_CustAccCode" xml:space="preserve">
+    <value>رمز حساب زبون</value>
+  </data>
+  <data name="DataFunction_CustPhone1" xml:space="preserve">
+    <value>هاتف 1 لزبون</value>
+  </data>
+  <data name="DataFunction_CustPhone2" xml:space="preserve">
+    <value>هاتف 2 لزبون</value>
+  </data>
+  <data name="DataFunction_CustTelex" xml:space="preserve">
+    <value>تلكس زبون</value>
+  </data>
+  <data name="DataFunction_CustFax" xml:space="preserve">
+    <value>فاكس زبون</value>
+  </data>
+  <data name="DataFunction_CustNotes" xml:space="preserve">
+    <value>الملاحظات في بطاقة الزبون</value>
+  </data>
+  <data name="DataFunction_MatQnt" xml:space="preserve">
+    <value>كمية مادة في المستودعات</value>
+  </data>
+  <data name="DataFunction_MatQntRepSrcs" xml:space="preserve">
+    <value>كمية مادة في المستودعات لأنماط فواتير</value>
+  </data>
+  <data name="DataFunction_MatAvgPrice" xml:space="preserve">
+    <value>السعر الوسطي لمادة</value>
+  </data>
+  <data name="DataFunction_MatLastPrice" xml:space="preserve">
+    <value>آخر سعر شراء لمادة</value>
+  </data>
+  <data name="DataFunction_MatMaxPrice" xml:space="preserve">
+    <value>أعلى سعر شراء لمادة</value>
+  </data>
+  <data name="DataFunction_MatPolicy" xml:space="preserve">
+    <value>سياسة تسعير مادة</value>
+  </data>
+  <data name="DataFunction_MatSpec" xml:space="preserve">
+    <value>مواصفات مادة</value>
+  </data>
+  <data name="DataFunction_MatUnity" xml:space="preserve">
+    <value>وحدة مادة</value>
+  </data>
+  <data name="DataFunction_MatGroup" xml:space="preserve">
+    <value>مجموعة مادة</value>
+  </data>
+  <data name="DataFunction_MatNWhole" xml:space="preserve">
+    <value>سعر الجملة</value>
+  </data>
+  <data name="DataFunction_MatNHalf" xml:space="preserve">
+    <value>سعر نصف الجملة</value>
+  </data>
+  <data name="DataFunction_MatNRetail" xml:space="preserve">
+    <value>سعر المفرق</value>
+  </data>
+  <data name="DataFunction_MatNEndUser" xml:space="preserve">
+    <value>سعر المستهلك</value>
+  </data>
+  <data name="DataFunction_MatNExport" xml:space="preserve">
+    <value>سعر التصدير</value>
+  </data>
+  <data name="DataFunction_MatNVendor" xml:space="preserve">
+    <value>سعر الموزع</value>
+  </data>
+  <data name="DataFunction_MatOutBouns" xml:space="preserve">
+    <value>كمية الهدايا المصروفة من مستودع</value>
+  </data>
+  <data name="DataFunction_GrpNGrpCnt" xml:space="preserve">
+    <value>عدد المجموعات المتفرعة من مجموعة</value>
+  </data>
+  <data name="DataFunction_GrpNMatCnt" xml:space="preserve">
+    <value>عدد مواد مجموعة</value>
+  </data>
+  <data name="DataFunction_AcnBalCont" xml:space="preserve">
+    <value>رصيد حساب مع حساب مقابل</value>
+  </data>
+  <data name="DataFunction_AcnDebitCont" xml:space="preserve">
+    <value>مجموع مدين حساب مع حساب مقابل</value>
+  </data>
+  <data name="DataFunction_AcnCreditCont" xml:space="preserve">
+    <value>مجموع دائن حساب مع حساب مقابل</value>
+  </data>
+  <data name="DataFunction_AcnBalContCost" xml:space="preserve">
+    <value>رصيد حساب مع حساب مقابل ومركز كلفة</value>
+  </data>
+  <data name="DataFunction_AcnDebitContCost" xml:space="preserve">
+    <value>مجموع مدين حساب مع حساب مقابل ومركز كلفة</value>
+  </data>
+  <data name="DataFunction_AcnCreditContCost" xml:space="preserve">
+    <value>مجموع دائن حساب مع حساب مقابل ومركز كلفة</value>
+  </data>
+  <data name="DataFunction_AcnBalCost" xml:space="preserve">
+    <value>رصيد حساب مع مركز كلفة</value>
+  </data>
+  <data name="DataFunction_AcnDebitCost" xml:space="preserve">
+    <value>مجموع مدين حساب مع مركز كلفة</value>
+  </data>
+  <data name="DataFunction_AcnCreditCost" xml:space="preserve">
+    <value>مجموع دائن حساب مع مركز كلفة</value>
+  </data>
+  <data name="DataFunction_CostBal" xml:space="preserve">
+    <value>رصيد مركز كلفة بين تاريخين</value>
+  </data>
+  <data name="DataFunction_MatQtyCost" xml:space="preserve">
+    <value>كمية مادة لمركز كلفة</value>
+  </data>
+  <data name="DataFunction_CurGL" xml:space="preserve">
+    <value>أستاذ عملة</value>
+  </data>
+  <data name="DataFunction_MatValue" xml:space="preserve">
+    <value>قيمة مادة لأنماط فواتير بين تاريخين</value>
+  </data>
+  <data name="DataFunction_MatQntBill" xml:space="preserve">
+    <value>كمية مادة بين تاريخين</value>
+  </data>
+  <data name="DataFunction_MatQntBillBonus" xml:space="preserve">
+    <value>كمية مادة مع الهدايا بين تاريخين</value>
+  </data>
+  <data name="DataFunction_MatUnitName" xml:space="preserve">
+    <value>اسم وحدة مادة</value>
+  </data>
+  <data name="DataFunction_BillCount" xml:space="preserve">
+    <value>عدد الفواتير بين تاريخين</value>
+  </data>
+  <data name="DataFunction_GroupValue" xml:space="preserve">
+    <value>قيمة مجموعة لأنماط فواتير</value>
+  </data>
+  <data name="DataFunction_GroupQntBill" xml:space="preserve">
+    <value>مجموع كميات مواد مجموعة لأنماط فواتير</value>
+  </data>
+  <data name="DataFunction_BillCountMt" xml:space="preserve">
+    <value>عدد فواتير مادة</value>
+  </data>
+  <data name="DataFunction_BillCountGr" xml:space="preserve">
+    <value>عدد فواتير مجموعة</value>
+  </data>
+  <data name="DataFunction_AccoutAllCount" xml:space="preserve">
+    <value>عدد كل الحسابات المتفرعة من حساب</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRng" xml:space="preserve">
+    <value>عدد زبائن أنماط فواتير</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRngProduct" xml:space="preserve">
+    <value>عدد زبائن مادة</value>
+  </data>
+  <data name="DataFunction_CustCountBillDtrRngGroup" xml:space="preserve">
+    <value>عدد زبائن مجموعة</value>
+  </data>
+  <data name="DataFunction_GetCurLoginName" xml:space="preserve">
+    <value>اسم المستخدم الحالي</value>
+  </data>
+  <data name="DataField_Account" xml:space="preserve">
+    <value>الحساب</value>
+  </data>
+  <data name="DataField_ContraAccount" xml:space="preserve">
+    <value>الحساب المقابل</value>
+  </data>
+  <data name="DataField_CostCenter" xml:space="preserve">
+    <value>مركز الكلفة</value>
+  </data>
+  <data name="DataField_Currency" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="DataField_From" xml:space="preserve">
+    <value>من تاريخ</value>
+  </data>
+  <data name="DataField_To" xml:space="preserve">
+    <value>إلى تاريخ</value>
+  </data>
+  <data name="DataField_Customer" xml:space="preserve">
+    <value>الزبون</value>
+  </data>
+  <data name="DataField_Material" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="DataField_Store" xml:space="preserve">
+    <value>المستودع</value>
+  </data>
+  <data name="DataField_Group" xml:space="preserve">
+    <value>المجموعة</value>
+  </data>
+  <data name="DataField_BillTypes" xml:space="preserve">
+    <value>النمط</value>
+  </data>
+  <data name="DataField_Unit" xml:space="preserve">
+    <value>الوحدة</value>
+  </data>
+  <data name="DataField_CustomerAccount" xml:space="preserve">
+    <value>حساب الزبائن</value>
+  </data>
+  <data name="DataField_ShowUnposted" xml:space="preserve">
+    <value>إظهار القيود غير المرحلة</value>
+  </data>
+  <data name="DataFieldRequired" xml:space="preserve">
+    <value>حدد {0}.</value>
+  </data>
 </root>

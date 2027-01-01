@@ -9,6 +9,12 @@ public interface IUnitOfWork
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Saves inside a running operation, then forgets every loaded entity, so a long import does not slow down with each row.
+    /// Entities loaded before it must not be used after it.
+    /// </summary>
+    Task SaveAndForgetAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Runs a whole operation in one transaction and saves its changes at the end; on failure nothing is saved.
     /// Operations run one at a time: account balances, stock quantities and numbers are read, changed, then written,
     /// so two users posting together would otherwise overwrite each other's result.

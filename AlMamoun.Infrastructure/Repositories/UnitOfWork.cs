@@ -11,6 +11,12 @@ public class UnitOfWork(AlMamounContext context) : IUnitOfWork
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
         => context.SaveChangesAsync(ct);
 
+    public async Task SaveAndForgetAsync(CancellationToken ct = default)
+    {
+        await context.SaveChangesAsync(ct);
+        context.ChangeTracker.Clear();
+    }
+
     public async Task<TResult> ExecuteAsync<TResult>(Func<Task<TResult>> operation, CancellationToken ct = default)
     {
         context.ChangeTracker.Clear();

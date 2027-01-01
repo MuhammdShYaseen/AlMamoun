@@ -76,5 +76,12 @@ public enum PermissionSubject
     /// <summary>عمليات المستخدم نفسه في السجل.</summary>
     OwnLog = 0x7A00002C,
     /// <summary>المستخدمون والأدوار وصلاحياتهم. للمدير وحده فلا تُعيَّن، ويُسجّل بها ما يتغير فيها.</summary>
-    UserCards = 0x7A00002D
+    UserCards = 0x7A00002D,
+    /// <summary>الاستيراد من ملف، لكل نوع صلاحيته. المصدر: الوثائق الرسمية.</summary>
+    ImportCustomers = 0x7A00002E,
+    ImportAccounts = 0x7A00002F,
+    ImportMaterials = 0x7A000030,
+    ImportBills = 0x7A000031,
+    /// <summary>قراءة القيم من Excel.</summary>
+    DataExchange = 0x7A000032
 }

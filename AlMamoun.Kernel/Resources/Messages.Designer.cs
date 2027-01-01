@@ -6699,5 +6699,1685 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("MessageAction_ClearLog", resourceCulture);
             }
         }
+
+        public static string ImportColumn_None {
+            get {
+                return ResourceManager.GetString("ImportColumn_None", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Code {
+            get {
+                return ResourceManager.GetString("ImportColumn_Code", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Name {
+            get {
+                return ResourceManager.GetString("ImportColumn_Name", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_LatinName {
+            get {
+                return ResourceManager.GetString("ImportColumn_LatinName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Notes {
+            get {
+                return ResourceManager.GetString("ImportColumn_Notes", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Barcode {
+            get {
+                return ResourceManager.GetString("ImportColumn_Barcode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_CurrencyCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_CurrencyCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_CurrencyRate {
+            get {
+                return ResourceManager.GetString("ImportColumn_CurrencyRate", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_AccountCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_AccountCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_AccountName {
+            get {
+                return ResourceManager.GetString("ImportColumn_AccountName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ParentCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_ParentCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ParentName {
+            get {
+                return ResourceManager.GetString("ImportColumn_ParentName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_FinalAccountCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_FinalAccountCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_AccountType {
+            get {
+                return ResourceManager.GetString("ImportColumn_AccountType", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BudgetSide {
+            get {
+                return ResourceManager.GetString("ImportColumn_BudgetSide", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Budget {
+            get {
+                return ResourceManager.GetString("ImportColumn_Budget", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BudgetDebit {
+            get {
+                return ResourceManager.GetString("ImportColumn_BudgetDebit", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BudgetCredit {
+            get {
+                return ResourceManager.GetString("ImportColumn_BudgetCredit", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Prefix {
+            get {
+                return ResourceManager.GetString("ImportColumn_Prefix", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Suffix {
+            get {
+                return ResourceManager.GetString("ImportColumn_Suffix", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Nationality {
+            get {
+                return ResourceManager.GetString("ImportColumn_Nationality", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Phone {
+            get {
+                return ResourceManager.GetString("ImportColumn_Phone", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Phone2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Phone2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Mobile {
+            get {
+                return ResourceManager.GetString("ImportColumn_Mobile", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Fax {
+            get {
+                return ResourceManager.GetString("ImportColumn_Fax", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Telex {
+            get {
+                return ResourceManager.GetString("ImportColumn_Telex", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Pager {
+            get {
+                return ResourceManager.GetString("ImportColumn_Pager", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Email {
+            get {
+                return ResourceManager.GetString("ImportColumn_Email", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HomePage {
+            get {
+                return ResourceManager.GetString("ImportColumn_HomePage", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_DiscountRatio {
+            get {
+                return ResourceManager.GetString("ImportColumn_DiscountRatio", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_DefaultPrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_DefaultPrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Gender {
+            get {
+                return ResourceManager.GetString("ImportColumn_Gender", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Certificate {
+            get {
+                return ResourceManager.GetString("ImportColumn_Certificate", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Job {
+            get {
+                return ResourceManager.GetString("ImportColumn_Job", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_JobCategory {
+            get {
+                return ResourceManager.GetString("ImportColumn_JobCategory", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_DateOfBirth {
+            get {
+                return ResourceManager.GetString("ImportColumn_DateOfBirth", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_UserField1 {
+            get {
+                return ResourceManager.GetString("ImportColumn_UserField1", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_UserField2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_UserField2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_UserField3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_UserField3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_UserField4 {
+            get {
+                return ResourceManager.GetString("ImportColumn_UserField4", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_IsHidden {
+            get {
+                return ResourceManager.GetString("ImportColumn_IsHidden", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Head {
+            get {
+                return ResourceManager.GetString("ImportColumn_Head", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Country {
+            get {
+                return ResourceManager.GetString("ImportColumn_Country", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_City {
+            get {
+                return ResourceManager.GetString("ImportColumn_City", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Area {
+            get {
+                return ResourceManager.GetString("ImportColumn_Area", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Street {
+            get {
+                return ResourceManager.GetString("ImportColumn_Street", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Address {
+            get {
+                return ResourceManager.GetString("ImportColumn_Address", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_PostBox {
+            get {
+                return ResourceManager.GetString("ImportColumn_PostBox", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ZipCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_ZipCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_GroupName {
+            get {
+                return ResourceManager.GetString("ImportColumn_GroupName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_GroupLatinName {
+            get {
+                return ResourceManager.GetString("ImportColumn_GroupLatinName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_GroupCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_GroupCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_MaterialType {
+            get {
+                return ResourceManager.GetString("ImportColumn_MaterialType", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Specification {
+            get {
+                return ResourceManager.GetString("ImportColumn_Specification", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit1 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit1", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit2Factor {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit2Factor", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit3Factor {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit3Factor", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit2FactorIsVariable {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit2FactorIsVariable", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit3FactorIsVariable {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit3FactorIsVariable", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_DefaultUnit {
+            get {
+                return ResourceManager.GetString("ImportColumn_DefaultUnit", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Barcode2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Barcode2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Barcode3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Barcode3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_WholePrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_WholePrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HalfPrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_HalfPrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ExportPrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_ExportPrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_VendorPrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_VendorPrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_RetailPrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_RetailPrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_EndUserPrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_EndUserPrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_WholePrice2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_WholePrice2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HalfPrice2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_HalfPrice2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ExportPrice2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_ExportPrice2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_VendorPrice2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_VendorPrice2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_RetailPrice2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_RetailPrice2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_EndUserPrice2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_EndUserPrice2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_WholePrice3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_WholePrice3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HalfPrice3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_HalfPrice3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ExportPrice3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_ExportPrice3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_VendorPrice3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_VendorPrice3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_RetailPrice3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_RetailPrice3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_EndUserPrice3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_EndUserPrice3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_LastPrice {
+            get {
+                return ResourceManager.GetString("ImportColumn_LastPrice", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_PriceBasis {
+            get {
+                return ResourceManager.GetString("ImportColumn_PriceBasis", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Bonus {
+            get {
+                return ResourceManager.GetString("ImportColumn_Bonus", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BonusOne {
+            get {
+                return ResourceManager.GetString("ImportColumn_BonusOne", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Dimensions {
+            get {
+                return ResourceManager.GetString("ImportColumn_Dimensions", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Position {
+            get {
+                return ResourceManager.GetString("ImportColumn_Position", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Company {
+            get {
+                return ResourceManager.GetString("ImportColumn_Company", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Origin {
+            get {
+                return ResourceManager.GetString("ImportColumn_Origin", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Quality {
+            get {
+                return ResourceManager.GetString("ImportColumn_Quality", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Model {
+            get {
+                return ResourceManager.GetString("ImportColumn_Model", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Provenance {
+            get {
+                return ResourceManager.GetString("ImportColumn_Provenance", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Color {
+            get {
+                return ResourceManager.GetString("ImportColumn_Color", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_VatRatio {
+            get {
+                return ResourceManager.GetString("ImportColumn_VatRatio", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_OrderLimit {
+            get {
+                return ResourceManager.GetString("ImportColumn_OrderLimit", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_LowLimit {
+            get {
+                return ResourceManager.GetString("ImportColumn_LowLimit", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HighLimit {
+            get {
+                return ResourceManager.GetString("ImportColumn_HighLimit", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HasExpireDate {
+            get {
+                return ResourceManager.GetString("ImportColumn_HasExpireDate", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HasProductionDate {
+            get {
+                return ResourceManager.GetString("ImportColumn_HasProductionDate", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Security {
+            get {
+                return ResourceManager.GetString("ImportColumn_Security", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_HasSerialNumbers {
+            get {
+                return ResourceManager.GetString("ImportColumn_HasSerialNumbers", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ForceSerialOnInput {
+            get {
+                return ResourceManager.GetString("ImportColumn_ForceSerialOnInput", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ForceSerialOnOutput {
+            get {
+                return ResourceManager.GetString("ImportColumn_ForceSerialOnOutput", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BillNumber {
+            get {
+                return ResourceManager.GetString("ImportColumn_BillNumber", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Date {
+            get {
+                return ResourceManager.GetString("ImportColumn_Date", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_CustomerName {
+            get {
+                return ResourceManager.GetString("ImportColumn_CustomerName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_StoreCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_StoreCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_StoreName {
+            get {
+                return ResourceManager.GetString("ImportColumn_StoreName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BranchCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_BranchCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BranchName {
+            get {
+                return ResourceManager.GetString("ImportColumn_BranchName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_CostCenterCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_CostCenterCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_CostCenterName {
+            get {
+                return ResourceManager.GetString("ImportColumn_CostCenterName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_PaymentType {
+            get {
+                return ResourceManager.GetString("ImportColumn_PaymentType", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_DueDate {
+            get {
+                return ResourceManager.GetString("ImportColumn_DueDate", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ItemNotes {
+            get {
+                return ResourceManager.GetString("ImportColumn_ItemNotes", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_MaterialCode {
+            get {
+                return ResourceManager.GetString("ImportColumn_MaterialCode", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_MaterialName {
+            get {
+                return ResourceManager.GetString("ImportColumn_MaterialName", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Quantity {
+            get {
+                return ResourceManager.GetString("ImportColumn_Quantity", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Quantity2 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Quantity2", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Quantity3 {
+            get {
+                return ResourceManager.GetString("ImportColumn_Quantity3", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Price {
+            get {
+                return ResourceManager.GetString("ImportColumn_Price", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Unit {
+            get {
+                return ResourceManager.GetString("ImportColumn_Unit", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_BonusQuantity {
+            get {
+                return ResourceManager.GetString("ImportColumn_BonusQuantity", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_DiscountPercent {
+            get {
+                return ResourceManager.GetString("ImportColumn_DiscountPercent", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Discount {
+            get {
+                return ResourceManager.GetString("ImportColumn_Discount", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ExtraPercent {
+            get {
+                return ResourceManager.GetString("ImportColumn_ExtraPercent", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Extra {
+            get {
+                return ResourceManager.GetString("ImportColumn_Extra", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_ExpireDate {
+            get {
+                return ResourceManager.GetString("ImportColumn_ExpireDate", resourceCulture);
+            }
+        }
+
+        public static string ImportColumn_Class {
+            get {
+                return ResourceManager.GetString("ImportColumn_Class", resourceCulture);
+            }
+        }
+
+        public static string ImportKind_Customers {
+            get {
+                return ResourceManager.GetString("ImportKind_Customers", resourceCulture);
+            }
+        }
+
+        public static string ImportKind_Accounts {
+            get {
+                return ResourceManager.GetString("ImportKind_Accounts", resourceCulture);
+            }
+        }
+
+        public static string ImportKind_Materials {
+            get {
+                return ResourceManager.GetString("ImportKind_Materials", resourceCulture);
+            }
+        }
+
+        public static string ImportKind_Bills {
+            get {
+                return ResourceManager.GetString("ImportKind_Bills", resourceCulture);
+            }
+        }
+
+        public static string ImportAction_Add {
+            get {
+                return ResourceManager.GetString("ImportAction_Add", resourceCulture);
+            }
+        }
+
+        public static string ImportAction_Modify {
+            get {
+                return ResourceManager.GetString("ImportAction_Modify", resourceCulture);
+            }
+        }
+
+        public static string ImportAction_Ignore {
+            get {
+                return ResourceManager.GetString("ImportAction_Ignore", resourceCulture);
+            }
+        }
+
+        public static string ImportAction_Failed {
+            get {
+                return ResourceManager.GetString("ImportAction_Failed", resourceCulture);
+            }
+        }
+
+        public static string Yes {
+            get {
+                return ResourceManager.GetString("Yes", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_ImportCustomers {
+            get {
+                return ResourceManager.GetString("PermissionSubject_ImportCustomers", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_ImportAccounts {
+            get {
+                return ResourceManager.GetString("PermissionSubject_ImportAccounts", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_ImportMaterials {
+            get {
+                return ResourceManager.GetString("PermissionSubject_ImportMaterials", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_ImportBills {
+            get {
+                return ResourceManager.GetString("PermissionSubject_ImportBills", resourceCulture);
+            }
+        }
+
+        public static string PermissionSubject_DataExchange {
+            get {
+                return ResourceManager.GetString("PermissionSubject_DataExchange", resourceCulture);
+            }
+        }
+
+        public static string ImportSeparatorInvalid {
+            get {
+                return ResourceManager.GetString("ImportSeparatorInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportStartLineInvalid {
+            get {
+                return ResourceManager.GetString("ImportStartLineInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportColumnNotAllowed {
+            get {
+                return ResourceManager.GetString("ImportColumnNotAllowed", resourceCulture);
+            }
+        }
+
+        public static string ImportColumnRepeated {
+            get {
+                return ResourceManager.GetString("ImportColumnRepeated", resourceCulture);
+            }
+        }
+
+        public static string ImportColumnRequired {
+            get {
+                return ResourceManager.GetString("ImportColumnRequired", resourceCulture);
+            }
+        }
+
+        public static string ImportColumnsConflict {
+            get {
+                return ResourceManager.GetString("ImportColumnsConflict", resourceCulture);
+            }
+        }
+
+        public static string ImportValueInvalid {
+            get {
+                return ResourceManager.GetString("ImportValueInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportLineFailed {
+            get {
+                return ResourceManager.GetString("ImportLineFailed", resourceCulture);
+            }
+        }
+
+        public static string ImportTooLong {
+            get {
+                return ResourceManager.GetString("ImportTooLong", resourceCulture);
+            }
+        }
+
+        public static string ImportCustomFieldInvalid {
+            get {
+                return ResourceManager.GetString("ImportCustomFieldInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportUpdateConflict {
+            get {
+                return ResourceManager.GetString("ImportUpdateConflict", resourceCulture);
+            }
+        }
+
+        public static string ImportParentCodeInvalid {
+            get {
+                return ResourceManager.GetString("ImportParentCodeInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportParentRequired {
+            get {
+                return ResourceManager.GetString("ImportParentRequired", resourceCulture);
+            }
+        }
+
+        public static string ImportParentColumns {
+            get {
+                return ResourceManager.GetString("ImportParentColumns", resourceCulture);
+            }
+        }
+
+        public static string ImportNameEmpty {
+            get {
+                return ResourceManager.GetString("ImportNameEmpty", resourceCulture);
+            }
+        }
+
+        public static string ImportCodeEmpty {
+            get {
+                return ResourceManager.GetString("ImportCodeEmpty", resourceCulture);
+            }
+        }
+
+        public static string ImportNameRepeated {
+            get {
+                return ResourceManager.GetString("ImportNameRepeated", resourceCulture);
+            }
+        }
+
+        public static string ImportLatinNameRepeated {
+            get {
+                return ResourceManager.GetString("ImportLatinNameRepeated", resourceCulture);
+            }
+        }
+
+        public static string ImportBarcodeRepeated {
+            get {
+                return ResourceManager.GetString("ImportBarcodeRepeated", resourceCulture);
+            }
+        }
+
+        public static string ImportCodeExists {
+            get {
+                return ResourceManager.GetString("ImportCodeExists", resourceCulture);
+            }
+        }
+
+        public static string ImportCodeRepeated {
+            get {
+                return ResourceManager.GetString("ImportCodeRepeated", resourceCulture);
+            }
+        }
+
+        public static string ImportAccountEmpty {
+            get {
+                return ResourceManager.GetString("ImportAccountEmpty", resourceCulture);
+            }
+        }
+
+        public static string ImportParentUsed {
+            get {
+                return ResourceManager.GetString("ImportParentUsed", resourceCulture);
+            }
+        }
+
+        public static string ImportParentUnknown {
+            get {
+                return ResourceManager.GetString("ImportParentUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportFinalUnknown {
+            get {
+                return ResourceManager.GetString("ImportFinalUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportGroupEmpty {
+            get {
+                return ResourceManager.GetString("ImportGroupEmpty", resourceCulture);
+            }
+        }
+
+        public static string ImportOnlyExisting {
+            get {
+                return ResourceManager.GetString("ImportOnlyExisting", resourceCulture);
+            }
+        }
+
+        public static string ImportSerialRequired {
+            get {
+                return ResourceManager.GetString("ImportSerialRequired", resourceCulture);
+            }
+        }
+
+        public static string ImportBillNumberUsed {
+            get {
+                return ResourceManager.GetString("ImportBillNumberUsed", resourceCulture);
+            }
+        }
+
+        public static string ImportBillDateOutside {
+            get {
+                return ResourceManager.GetString("ImportBillDateOutside", resourceCulture);
+            }
+        }
+
+        public static string ImportCustomerUnknown {
+            get {
+                return ResourceManager.GetString("ImportCustomerUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportCustomerMissing {
+            get {
+                return ResourceManager.GetString("ImportCustomerMissing", resourceCulture);
+            }
+        }
+
+        public static string ImportCostCenterUnknown {
+            get {
+                return ResourceManager.GetString("ImportCostCenterUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportAccountUnknown {
+            get {
+                return ResourceManager.GetString("ImportAccountUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportStoreUnknown {
+            get {
+                return ResourceManager.GetString("ImportStoreUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportBranchUnknown {
+            get {
+                return ResourceManager.GetString("ImportBranchUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportCurrencyUnknown {
+            get {
+                return ResourceManager.GetString("ImportCurrencyUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportDueDateEarly {
+            get {
+                return ResourceManager.GetString("ImportDueDateEarly", resourceCulture);
+            }
+        }
+
+        public static string ImportMaterialUnknown {
+            get {
+                return ResourceManager.GetString("ImportMaterialUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportQuantityInvalid {
+            get {
+                return ResourceManager.GetString("ImportQuantityInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportBonusInvalid {
+            get {
+                return ResourceManager.GetString("ImportBonusInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportPriceInvalid {
+            get {
+                return ResourceManager.GetString("ImportPriceInvalid", resourceCulture);
+            }
+        }
+
+        public static string ImportUnitUnknown {
+            get {
+                return ResourceManager.GetString("ImportUnitUnknown", resourceCulture);
+            }
+        }
+
+        public static string ImportVariable {
+            get {
+                return ResourceManager.GetString("ImportVariable", resourceCulture);
+            }
+        }
+
+        public static string MaterialUnit_First {
+            get {
+                return ResourceManager.GetString("MaterialUnit_First", resourceCulture);
+            }
+        }
+
+        public static string MaterialUnit_Second {
+            get {
+                return ResourceManager.GetString("MaterialUnit_Second", resourceCulture);
+            }
+        }
+
+        public static string MaterialUnit_Third {
+            get {
+                return ResourceManager.GetString("MaterialUnit_Third", resourceCulture);
+            }
+        }
+
+        public static string MaterialType_Stock {
+            get {
+                return ResourceManager.GetString("MaterialType_Stock", resourceCulture);
+            }
+        }
+
+        public static string MaterialType_Service {
+            get {
+                return ResourceManager.GetString("MaterialType_Service", resourceCulture);
+            }
+        }
+
+        public static string MaterialType_Asset {
+            get {
+                return ResourceManager.GetString("MaterialType_Asset", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceBasis_Fixed {
+            get {
+                return ResourceManager.GetString("MaterialPriceBasis_Fixed", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceBasis_MaxPrice {
+            get {
+                return ResourceManager.GetString("MaterialPriceBasis_MaxPrice", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceBasis_AveragePrice {
+            get {
+                return ResourceManager.GetString("MaterialPriceBasis_AveragePrice", resourceCulture);
+            }
+        }
+
+        public static string MaterialPriceBasis_LastPrice {
+            get {
+                return ResourceManager.GetString("MaterialPriceBasis_LastPrice", resourceCulture);
+            }
+        }
+
+        public static string AccountType_Normal {
+            get {
+                return ResourceManager.GetString("AccountType_Normal", resourceCulture);
+            }
+        }
+
+        public static string AccountType_Final {
+            get {
+                return ResourceManager.GetString("AccountType_Final", resourceCulture);
+            }
+        }
+
+        public static string AccountType_Composite {
+            get {
+                return ResourceManager.GetString("AccountType_Composite", resourceCulture);
+            }
+        }
+
+        public static string AccountType_Distributive {
+            get {
+                return ResourceManager.GetString("AccountType_Distributive", resourceCulture);
+            }
+        }
+
+        public static string BalanceLimitSide_None {
+            get {
+                return ResourceManager.GetString("BalanceLimitSide_None", resourceCulture);
+            }
+        }
+
+        public static string BalanceLimitSide_Debit {
+            get {
+                return ResourceManager.GetString("BalanceLimitSide_Debit", resourceCulture);
+            }
+        }
+
+        public static string BalanceLimitSide_Credit {
+            get {
+                return ResourceManager.GetString("BalanceLimitSide_Credit", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnGetCode {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnGetCode", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AccGetName {
+            get {
+                return ResourceManager.GetString("DataFunction_AccGetName", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnBal {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnBal", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnDebit {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnDebit", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnCredit {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnCredit", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnGetSons {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnGetSons", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnGetFinalName {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnGetFinalName", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnGetFinalCode {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnGetFinalCode", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustDebt {
+            get {
+                return ResourceManager.GetString("DataFunction_CustDebt", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustAccName {
+            get {
+                return ResourceManager.GetString("DataFunction_CustAccName", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustAccCode {
+            get {
+                return ResourceManager.GetString("DataFunction_CustAccCode", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustPhone1 {
+            get {
+                return ResourceManager.GetString("DataFunction_CustPhone1", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustPhone2 {
+            get {
+                return ResourceManager.GetString("DataFunction_CustPhone2", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustTelex {
+            get {
+                return ResourceManager.GetString("DataFunction_CustTelex", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustFax {
+            get {
+                return ResourceManager.GetString("DataFunction_CustFax", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustNotes {
+            get {
+                return ResourceManager.GetString("DataFunction_CustNotes", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatQnt {
+            get {
+                return ResourceManager.GetString("DataFunction_MatQnt", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatQntRepSrcs {
+            get {
+                return ResourceManager.GetString("DataFunction_MatQntRepSrcs", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatAvgPrice {
+            get {
+                return ResourceManager.GetString("DataFunction_MatAvgPrice", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatLastPrice {
+            get {
+                return ResourceManager.GetString("DataFunction_MatLastPrice", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatMaxPrice {
+            get {
+                return ResourceManager.GetString("DataFunction_MatMaxPrice", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatPolicy {
+            get {
+                return ResourceManager.GetString("DataFunction_MatPolicy", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatSpec {
+            get {
+                return ResourceManager.GetString("DataFunction_MatSpec", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatUnity {
+            get {
+                return ResourceManager.GetString("DataFunction_MatUnity", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatGroup {
+            get {
+                return ResourceManager.GetString("DataFunction_MatGroup", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatNWhole {
+            get {
+                return ResourceManager.GetString("DataFunction_MatNWhole", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatNHalf {
+            get {
+                return ResourceManager.GetString("DataFunction_MatNHalf", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatNRetail {
+            get {
+                return ResourceManager.GetString("DataFunction_MatNRetail", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatNEndUser {
+            get {
+                return ResourceManager.GetString("DataFunction_MatNEndUser", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatNExport {
+            get {
+                return ResourceManager.GetString("DataFunction_MatNExport", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatNVendor {
+            get {
+                return ResourceManager.GetString("DataFunction_MatNVendor", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatOutBouns {
+            get {
+                return ResourceManager.GetString("DataFunction_MatOutBouns", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_GrpNGrpCnt {
+            get {
+                return ResourceManager.GetString("DataFunction_GrpNGrpCnt", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_GrpNMatCnt {
+            get {
+                return ResourceManager.GetString("DataFunction_GrpNMatCnt", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnBalCont {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnBalCont", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnDebitCont {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnDebitCont", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnCreditCont {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnCreditCont", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnBalContCost {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnBalContCost", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnDebitContCost {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnDebitContCost", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnCreditContCost {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnCreditContCost", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnBalCost {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnBalCost", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnDebitCost {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnDebitCost", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AcnCreditCost {
+            get {
+                return ResourceManager.GetString("DataFunction_AcnCreditCost", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CostBal {
+            get {
+                return ResourceManager.GetString("DataFunction_CostBal", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatQtyCost {
+            get {
+                return ResourceManager.GetString("DataFunction_MatQtyCost", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CurGL {
+            get {
+                return ResourceManager.GetString("DataFunction_CurGL", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatValue {
+            get {
+                return ResourceManager.GetString("DataFunction_MatValue", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatQntBill {
+            get {
+                return ResourceManager.GetString("DataFunction_MatQntBill", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatQntBillBonus {
+            get {
+                return ResourceManager.GetString("DataFunction_MatQntBillBonus", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_MatUnitName {
+            get {
+                return ResourceManager.GetString("DataFunction_MatUnitName", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_BillCount {
+            get {
+                return ResourceManager.GetString("DataFunction_BillCount", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_GroupValue {
+            get {
+                return ResourceManager.GetString("DataFunction_GroupValue", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_GroupQntBill {
+            get {
+                return ResourceManager.GetString("DataFunction_GroupQntBill", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_BillCountMt {
+            get {
+                return ResourceManager.GetString("DataFunction_BillCountMt", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_BillCountGr {
+            get {
+                return ResourceManager.GetString("DataFunction_BillCountGr", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_AccoutAllCount {
+            get {
+                return ResourceManager.GetString("DataFunction_AccoutAllCount", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustCountBillDtrRng {
+            get {
+                return ResourceManager.GetString("DataFunction_CustCountBillDtrRng", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustCountBillDtrRngProduct {
+            get {
+                return ResourceManager.GetString("DataFunction_CustCountBillDtrRngProduct", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_CustCountBillDtrRngGroup {
+            get {
+                return ResourceManager.GetString("DataFunction_CustCountBillDtrRngGroup", resourceCulture);
+            }
+        }
+
+        public static string DataFunction_GetCurLoginName {
+            get {
+                return ResourceManager.GetString("DataFunction_GetCurLoginName", resourceCulture);
+            }
+        }
+
+        public static string DataField_Account {
+            get {
+                return ResourceManager.GetString("DataField_Account", resourceCulture);
+            }
+        }
+
+        public static string DataField_ContraAccount {
+            get {
+                return ResourceManager.GetString("DataField_ContraAccount", resourceCulture);
+            }
+        }
+
+        public static string DataField_CostCenter {
+            get {
+                return ResourceManager.GetString("DataField_CostCenter", resourceCulture);
+            }
+        }
+
+        public static string DataField_Currency {
+            get {
+                return ResourceManager.GetString("DataField_Currency", resourceCulture);
+            }
+        }
+
+        public static string DataField_From {
+            get {
+                return ResourceManager.GetString("DataField_From", resourceCulture);
+            }
+        }
+
+        public static string DataField_To {
+            get {
+                return ResourceManager.GetString("DataField_To", resourceCulture);
+            }
+        }
+
+        public static string DataField_Customer {
+            get {
+                return ResourceManager.GetString("DataField_Customer", resourceCulture);
+            }
+        }
+
+        public static string DataField_Material {
+            get {
+                return ResourceManager.GetString("DataField_Material", resourceCulture);
+            }
+        }
+
+        public static string DataField_Store {
+            get {
+                return ResourceManager.GetString("DataField_Store", resourceCulture);
+            }
+        }
+
+        public static string DataField_Group {
+            get {
+                return ResourceManager.GetString("DataField_Group", resourceCulture);
+            }
+        }
+
+        public static string DataField_BillTypes {
+            get {
+                return ResourceManager.GetString("DataField_BillTypes", resourceCulture);
+            }
+        }
+
+        public static string DataField_Unit {
+            get {
+                return ResourceManager.GetString("DataField_Unit", resourceCulture);
+            }
+        }
+
+        public static string DataField_CustomerAccount {
+            get {
+                return ResourceManager.GetString("DataField_CustomerAccount", resourceCulture);
+            }
+        }
+
+        public static string DataField_ShowUnposted {
+            get {
+                return ResourceManager.GetString("DataField_ShowUnposted", resourceCulture);
+            }
+        }
+
+        public static string DataFieldRequired {
+            get {
+                return ResourceManager.GetString("DataFieldRequired", resourceCulture);
+            }
+        }
     }
 }
