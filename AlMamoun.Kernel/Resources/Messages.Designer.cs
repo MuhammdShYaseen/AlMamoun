@@ -8643,5 +8643,17 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("Entity_GeneralRecord", resourceCulture);
             }
         }
+
+        public static string HttpsRequired {
+            get {
+                return ResourceManager.GetString("HttpsRequired", resourceCulture);
+            }
+        }
+
+        public static string TooManyLogins {
+            get {
+                return ResourceManager.GetString("TooManyLogins", resourceCulture);
+            }
+        }
     }
 }

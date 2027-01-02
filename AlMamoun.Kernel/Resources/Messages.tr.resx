@@ -3958,4 +3958,10 @@
   <data name="Entity_GeneralRecord" xml:space="preserve">
     <value>Alan adı</value>
   </data>
+  <data name="HttpsRequired" xml:space="preserve">
+    <value>Diğer cihazlardan güvenli bağlantı (https) kullanın.</value>
+  </data>
+  <data name="TooManyLogins" xml:space="preserve">
+    <value>Bu cihazdan çok fazla oturum açma denemesi yapıldı. Bir dakika sonra tekrar deneyin.</value>
+  </data>
 </root>

@@ -16,9 +16,9 @@ public static class ApiSetup
 {
     private static readonly string[] Languages = ["ar", "en", "tr"];
 
-    /// <param name="loginRequired">false يترك الـ API مفتوحاً وبكل الصلاحيات: للتجارب فقط.</param>
-    public static IServiceCollection AddApi(this IServiceCollection services, bool loginRequired = true)
+    public static IServiceCollection AddApi(this IServiceCollection services, AuthOptions? auth = null)
     {
+        auth ??= new AuthOptions();
         // كل الردود JSON، حتى النص المفرد، ليقرأها الـ client بالطريقة نفسها
         services.AddControllers(options =>
             {
@@ -32,7 +32,8 @@ public static class ApiSetup
                 [.. context.ModelState.SelectMany(field => field.Value!.Errors.Select(e => $"{field.Key}: {e.ErrorMessage}"))])));
 
         services.AddScoped<ICurrentUser, CurrentUser>();
-        LoginCookie.Register(services, loginRequired);
+        LoginCookie.Register(services, auth);
+        services.AddLoginLimit(auth.LoginsPerMinute);
 
         // ── لغة الرسائل من الترويسة Accept-Language، والعربية إذا لم تُرسل ────────
         services.AddRequestLocalization(options =>
@@ -58,10 +59,16 @@ public static class ApiSetup
     {
         app.UseRequestLocalization();
         app.UseMiddleware<ErrorHandlerMiddleware>();
-        app.UseSwagger();
-        app.UseSwaggerUI();
+        app.Use(Network.RequireHttpsAsync);
+        // وصف العمليات كلها لا يُعرض لمن على الشبكة
+        app.UseWhen(Network.IsLocal, local =>
+        {
+            local.UseSwagger();
+            local.UseSwaggerUI();
+        });
         // قبل فحص المستخدم، لأنه يقرأ من القاعدة التي تُستبدل
         app.UseMiddleware<RestoreGuardMiddleware>();
+        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseMiddleware<LinkedDatabaseMiddleware>();

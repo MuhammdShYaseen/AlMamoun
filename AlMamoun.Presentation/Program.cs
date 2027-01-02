@@ -3,8 +3,21 @@ using AlMamoun.Infrastructure;
 using AlMamoun.Infrastructure.DatabaseBackup;
 using AlMamoun.Infrastructure.Pictures;
 using AlMamoun.Presentation.Hosting;
+using AlMamoun.Presentation.Security;
+using Microsoft.Extensions.Hosting.WindowsServices;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    // خدمة ويندوز تبدأ من مجلد النظام، والإعدادات بجانب البرنامج
+    ContentRootPath = WindowsServiceHelpers.IsWindowsService() ? AppContext.BaseDirectory : null
+});
+builder.Services.AddWindowsService(options => options.ServiceName = "AlMamoun");
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
+var auth = builder.Configuration.GetSection("Auth").Get<AuthOptions>() ?? new AuthOptions();
+// الـ API المفتوح للتجارب على جهاز المطوّر وحده، مهما كُتب في الإعدادات
+auth.Required |= !builder.Environment.IsDevelopment();
 
 builder.Services
     .AddInfrastructure(
@@ -13,7 +26,7 @@ builder.Services
         builder.Configuration.GetSection("Backup").Get<BackupOptions>() ?? new BackupOptions(),
         builder.Configuration.GetSection("Pictures").Get<PictureOptions>() ?? new PictureOptions())
     .AddApplication()
-    .AddApi(builder.Configuration.GetValue("Auth:Required", true));
+    .AddApi(auth);
 
 var app = builder.Build();
 app.UseApi();

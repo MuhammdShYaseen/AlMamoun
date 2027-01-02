@@ -7,6 +7,7 @@ using AlMamoun.Presentation.Hosting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
 namespace AlMamoun.Presentation.Security;
@@ -27,9 +28,11 @@ public sealed class LoginCookie(IHttpContextAccessor accessor) : ILoginSession
 
     public Task EndAsync() => Context.SignOutAsync(Scheme);
 
-    /// <param name="isRequired">false يترك الـ API مفتوحاً لمن لم يسجّل الدخول.</param>
-    internal static void Register(IServiceCollection services, bool isRequired)
+    internal static void Register(IServiceCollection services, AuthOptions auth)
     {
+        if (auth.KeysFolder.Length > 0 && OperatingSystem.IsWindows())
+            // بمفتاح الجهاز لا الحساب، فالمجلد نفسه يجب ألا يقرأه إلا حساب الخدمة. انظر Install-Service.ps1
+            services.AddDataProtection().SetApplicationName("AlMamoun").PersistKeysToFileSystem(new DirectoryInfo(auth.KeysFolder)).ProtectKeysWithDpapi(protectToLocalMachine: true);
         services.AddHttpContextAccessor();
         services.AddScoped<ILoginSession, LoginCookie>();
         services.AddAuthentication(Scheme).AddCookie(Scheme, options =>
@@ -47,7 +50,7 @@ public sealed class LoginCookie(IHttpContextAccessor accessor) : ILoginSession
         services.AddScoped<IAuthorizationHandler, AdminHandler>();
         var authorization = services.AddAuthorizationBuilder()
             .AddPolicy(AdminOnlyAttribute.PolicyName, policy => policy.RequireAuthenticatedUser().AddRequirements(new AdminRequirement()));
-        if (isRequired)
+        if (auth.Required)
             authorization.SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
     }
 

@@ -3958,4 +3958,10 @@
   <data name="Entity_GeneralRecord" xml:space="preserve">
     <value>Field name</value>
   </data>
+  <data name="HttpsRequired" xml:space="preserve">
+    <value>Use a secure connection (https) from other devices.</value>
+  </data>
+  <data name="TooManyLogins" xml:space="preserve">
+    <value>Too many sign-in attempts from this device. Try again in a minute.</value>
+  </data>
 </root>

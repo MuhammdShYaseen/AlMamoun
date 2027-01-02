@@ -3958,4 +3958,10 @@
   <data name="Entity_GeneralRecord" xml:space="preserve">
     <value>اسم الحقل</value>
   </data>
+  <data name="HttpsRequired" xml:space="preserve">
+    <value>استعمل الاتصال الآمن (https) من الأجهزة الأخرى.</value>
+  </data>
+  <data name="TooManyLogins" xml:space="preserve">
+    <value>محاولات دخول كثيرة من هذا الجهاز. حاول بعد دقيقة.</value>
+  </data>
 </root>
