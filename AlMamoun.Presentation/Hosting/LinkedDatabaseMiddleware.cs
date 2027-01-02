@@ -1,6 +1,6 @@
-﻿using AlMamoun.Application.Security;
+﻿using AlMamoun.Application.Files;
+using AlMamoun.Application.Security;
 using AlMamoun.Contracts.Common;
-using AlMamoun.Contracts.Interfaces;
 using AlMamoun.Kernel.Resources;
 
 namespace AlMamoun.Presentation.Hosting;
@@ -10,7 +10,7 @@ public sealed class LinkedDatabaseMiddleware(RequestDelegate next)
 {
     public const string Header = "X-Database";
 
-    public async Task InvokeAsync(HttpContext context, ILinkedFileService files, UserAccess access)
+    public async Task InvokeAsync(HttpContext context, ILinkedFileReader files, UserAccess access)
     {
         var name = Uri.UnescapeDataString(context.Request.Headers[Header].ToString());
         if (name.Length > 0)

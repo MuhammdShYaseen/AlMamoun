@@ -3964,4 +3964,19 @@
   <data name="TooManyLogins" xml:space="preserve">
     <value>محاولات دخول كثيرة من هذا الجهاز. حاول بعد دقيقة.</value>
   </data>
+  <data name="ServerUnreachable" xml:space="preserve">
+    <value>تعذّر الاتصال بالسيرفر {0}. تأكد أنه يعمل وأن هذا الجهاز على شبكته.</value>
+  </data>
+  <data name="ServerNotTrusted" xml:space="preserve">
+    <value>شهادة السيرفر {0} غير موثوقة على هذا الجهاز. ثبّتها أو أدخل بصمتها.</value>
+  </data>
+  <data name="ServerTimeout" xml:space="preserve">
+    <value>لم يرد السيرفر في الوقت المحدد. قد تكون العملية تمّت، فتحقق قبل إعادتها.</value>
+  </data>
+  <data name="ServerConnectionLost" xml:space="preserve">
+    <value>انقطع الاتصال بالسيرفر. قد تكون العملية تمّت، فتحقق قبل إعادتها.</value>
+  </data>
+  <data name="ServerAnswerInvalid" xml:space="preserve">
+    <value>رد السيرفر غير متوقع ({0}). تأكد من عنوانه وأن إصداره يطابق هذا البرنامج.</value>
+  </data>
 </root>

@@ -16,7 +16,7 @@ public sealed class UserLogService(
     OperationLog log,
     DocumentAccess access,
     ICurrentUser currentUser,
-    IUnitOfWork unitOfWork) : IUserLogService
+    IUnitOfWork unitOfWork) : IUserLogService, IScreenLog
 {
     public async Task<PagedResult<UserLogRow>> GetListAsync(UserLogFilter filter, int page = 1, int pageSize = 100, CancellationToken ct = default)
     {

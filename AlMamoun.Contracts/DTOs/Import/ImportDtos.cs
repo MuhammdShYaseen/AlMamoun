@@ -1,4 +1,6 @@
-﻿namespace AlMamoun.Contracts.DTOs.Import;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace AlMamoun.Contracts.DTOs.Import;
 
 /// <summary>
 /// وصف ملف نصي: سطر لكل سجل وأعمدته بينها فاصل. الترميز Unicode أو UTF-8، أو العربي القديم (1256).
@@ -6,6 +8,8 @@
 public abstract record ImportRequest
 {
     /// <summary>الفاصل بين الأعمدة: حرف واحد. دونه Tab.</summary>
+    // المسافة والـ Tab فاصلان، فلا تُعدّ قيمة فارغة عند قراءة النموذج
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string? Separator { get; init; }
     /// <summary>أول سطر يُقرأ، لتجاوز سطر العناوين.</summary>
     public int StartLine { get; init; } = 1;

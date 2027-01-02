@@ -3964,4 +3964,19 @@
   <data name="TooManyLogins" xml:space="preserve">
     <value>Bu cihazdan çok fazla oturum açma denemesi yapıldı. Bir dakika sonra tekrar deneyin.</value>
   </data>
+  <data name="ServerUnreachable" xml:space="preserve">
+    <value>{0} sunucusuna bağlanılamadı. Çalıştığından ve bu cihazın aynı ağda olduğundan emin olun.</value>
+  </data>
+  <data name="ServerNotTrusted" xml:space="preserve">
+    <value>{0} sunucusunun sertifikası bu cihazda güvenilir değil. Sertifikayı yükleyin veya parmak izini girin.</value>
+  </data>
+  <data name="ServerTimeout" xml:space="preserve">
+    <value>Sunucu zamanında yanıt vermedi. İşlem tamamlanmış olabilir; tekrarlamadan önce kontrol edin.</value>
+  </data>
+  <data name="ServerConnectionLost" xml:space="preserve">
+    <value>Sunucu bağlantısı kesildi. İşlem tamamlanmış olabilir; tekrarlamadan önce kontrol edin.</value>
+  </data>
+  <data name="ServerAnswerInvalid" xml:space="preserve">
+    <value>Sunucu beklenmeyen bir yanıt verdi ({0}). Adresini ve sürümünün bu programla uyumlu olduğunu kontrol edin.</value>
+  </data>
 </root>

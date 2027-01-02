@@ -28,11 +28,6 @@ public interface ILinkedFileService
     /// <summary>أنماط الملف المرتبط، لتحديد الأنماط المقابلة.</summary>
     Task<IReadOnlyList<LinkedTypeResponse>> GetTypesAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// يحوّل قراءة هذا الطلب إلى ملف مرتبط، أو إلى قاعدة دمج أُنشئت من هذا الملف. غيرهما يُرفض.
-    /// </summary>
-    Task OpenAsync(string databaseName, CancellationToken ct = default);
-
     /// <summary>ينشئ قاعدة مستقلة لفرع واحد. القاعدة الحالية لا تتغير.</summary>
     Task<BranchFileResult> CreateBranchFileAsync(BranchFileRequest request, CancellationToken ct = default);
 }

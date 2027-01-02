@@ -22,7 +22,7 @@ public sealed class PermissionService(
     UserCards cards,
     UserAccess access,
     ICurrentUser currentUser,
-    IUnitOfWork unitOfWork) : IPermissionService
+    IUnitOfWork unitOfWork) : IPermissionService, IScreenAccess
 {
     private const int Yes = 1;
     private const int BranchWrite = 2;

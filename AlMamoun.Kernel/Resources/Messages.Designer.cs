@@ -8655,5 +8655,35 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("TooManyLogins", resourceCulture);
             }
         }
+
+        public static string ServerUnreachable {
+            get {
+                return ResourceManager.GetString("ServerUnreachable", resourceCulture);
+            }
+        }
+
+        public static string ServerNotTrusted {
+            get {
+                return ResourceManager.GetString("ServerNotTrusted", resourceCulture);
+            }
+        }
+
+        public static string ServerTimeout {
+            get {
+                return ResourceManager.GetString("ServerTimeout", resourceCulture);
+            }
+        }
+
+        public static string ServerConnectionLost {
+            get {
+                return ResourceManager.GetString("ServerConnectionLost", resourceCulture);
+            }
+        }
+
+        public static string ServerAnswerInvalid {
+            get {
+                return ResourceManager.GetString("ServerAnswerInvalid", resourceCulture);
+            }
+        }
     }
 }

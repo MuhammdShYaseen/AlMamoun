@@ -7,6 +7,7 @@ using AlMamoun.Kernel.Resources;
 using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Net.Http.Headers;
 
 namespace AlMamoun.Presentation.Controllers;
 
@@ -34,6 +35,9 @@ public sealed class PicturesController(IPictureService service) : ControllerBase
         var file = await service.GetContentAsync(id, ct);
         // نوع الملف من امتداده، ولا يُسمح للمتصفح أن يخمّن غيره
         Response.Headers.XContentTypeOptions = "nosniff";
+        var name = new ContentDispositionHeaderValue("inline");
+        name.SetHttpFileName(file.FileName);
+        Response.Headers.ContentDisposition = name.ToString();
         return File(file.Content, ContentTypes.TryGetContentType(file.FileName, out var type) ? type : "application/octet-stream");
     }
 

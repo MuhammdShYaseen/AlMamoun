@@ -13,7 +13,7 @@ public sealed class LinkedFileService(
     IRepository<DatabaseGroupItem> groupItems,
     IRepository<Branch> branches,
     IFileDatabases databases,
-    IUnitOfWork unitOfWork) : ILinkedFileService
+    IUnitOfWork unitOfWork) : ILinkedFileService, ILinkedFileReader
 {
     public async Task<IReadOnlyList<FileDatabaseResponse>> GetDatabasesAsync(CancellationToken ct = default)
     {

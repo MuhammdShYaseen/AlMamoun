@@ -12,7 +12,4 @@ public interface IUserLogService
 
     /// <summary>يحذف ما يحقق الشروط ويعيد عدده. لا يمكن التراجع عنه، ويُكتب في السجل.</summary>
     Task<int> ClearAsync(UserLogClearRequest request, CancellationToken ct = default);
-
-    /// <summary>يسجّل عملية نجحت في شاشة. ما لا يغيّر شيئاً لا يُسجّل.</summary>
-    Task RecordScreenAsync(PermissionSubject screen, PermissionOperation operation, Guid recordId, string path, CancellationToken ct = default);
 }

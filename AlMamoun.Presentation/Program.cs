@@ -13,7 +13,12 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     ContentRootPath = WindowsServiceHelpers.IsWindowsService() ? AppContext.BaseDirectory : null
 });
 builder.Services.AddWindowsService(options => options.ServiceName = "AlMamoun");
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    // مرشحات التقارير في العنوان، وقد تحمل مئات المعرّفات
+    options.Limits.MaxRequestLineSize = 128 * 1024;
+});
 
 var auth = builder.Configuration.GetSection("Auth").Get<AuthOptions>() ?? new AuthOptions();
 // الـ API المفتوح للتجارب على جهاز المطوّر وحده، مهما كُتب في الإعدادات

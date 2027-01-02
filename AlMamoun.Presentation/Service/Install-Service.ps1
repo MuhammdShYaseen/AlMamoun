@@ -147,8 +147,10 @@ if (-not $session) { throw "The service does not answer: $problem. See the Appli
 
 Write-Host ''
 Write-Host "AlMamoun is running. On this computer: http://localhost:$LocalPort   On the network: https://$($env:COMPUTERNAME.ToLowerInvariant()):$HttpsPort"
-Write-Host "Certificate thumbprint: $($certificate.Thumbprint)"
-Write-Host "On every other device, install $publicFile once, as an administrator: certutil -addstore Root AlMamoun.cer"
+$sha256 = [Security.Cryptography.SHA256]::Create()
+$fingerprint = [BitConverter]::ToString($sha256.ComputeHash($certificate.RawData)) -replace '-'
+Write-Host "Certificate fingerprint (SHA-256), for the AlMamoun program on other devices: $fingerprint"
+Write-Host "To open the server in a browser on another device, install $publicFile there once, as an administrator: certutil -addstore Root AlMamoun.cer"
 if ($session.needsFirstAdmin) { Write-Host "No administrator has a password yet. Create the first one on this computer: http://localhost:$LocalPort/swagger (POST api/auth/first-admin)" }
 if (-not $AllowPublicNetwork -and (Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -eq 'Public' })) {
     Write-Warning 'Windows treats a connected network as public, so other devices on it cannot reach the server. Set the network to Private in Windows settings, or run this script again with -AllowPublicNetwork.'

@@ -1,4 +1,4 @@
-﻿using AlMamoun.Contracts.Interfaces;
+﻿using AlMamoun.Application.Security;
 using AlMamoun.Kernel.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -29,7 +29,7 @@ public sealed class ScreenAttribute : Attribute
 }
 
 /// <summary>يفحص صلاحية الشاشة قبل العملية، ويكتبها في سجل العمليات بعد نجاحها.</summary>
-internal sealed class ScreenFilter(IPermissionService permissions, IUserLogService log, ILogger<ScreenFilter> logger) : IAsyncActionFilter
+internal sealed class ScreenFilter(IScreenAccess permissions, IScreenLog log, ILogger<ScreenFilter> logger) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {

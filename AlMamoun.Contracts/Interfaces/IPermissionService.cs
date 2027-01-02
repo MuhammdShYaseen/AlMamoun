@@ -5,9 +5,6 @@ namespace AlMamoun.Contracts.Interfaces;
 /// <summary>صلاحيات المستخدمين والأدوار.</summary>
 public interface IPermissionService
 {
-    /// <summary>هل يفتح المستخدم الحالي شاشة؟ العملية التي لا صلاحية لها في الشاشة مفتوحة.</summary>
-    Task EnsureScreenAsync(PermissionSubject screen, PermissionOperation operation, CancellationToken ct = default);
-
     /// <summary>صلاحيات المستخدم الحالي، ليخفي الـ client ما لا يحق له.</summary>
     Task<MyPermissions> GetMineAsync(CancellationToken ct = default);
 

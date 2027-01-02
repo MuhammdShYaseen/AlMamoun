@@ -3964,4 +3964,19 @@
   <data name="TooManyLogins" xml:space="preserve">
     <value>Too many sign-in attempts from this device. Try again in a minute.</value>
   </data>
+  <data name="ServerUnreachable" xml:space="preserve">
+    <value>Could not connect to the server {0}. Check that it is running and that this device is on its network.</value>
+  </data>
+  <data name="ServerNotTrusted" xml:space="preserve">
+    <value>The certificate of the server {0} is not trusted on this device. Install it, or enter its fingerprint.</value>
+  </data>
+  <data name="ServerTimeout" xml:space="preserve">
+    <value>The server did not answer in time. The operation may have been completed; check before repeating it.</value>
+  </data>
+  <data name="ServerConnectionLost" xml:space="preserve">
+    <value>The connection to the server was lost. The operation may have been completed; check before repeating it.</value>
+  </data>
+  <data name="ServerAnswerInvalid" xml:space="preserve">
+    <value>The server answered in an unexpected way ({0}). Check its address and that its version matches this program.</value>
+  </data>
 </root>
