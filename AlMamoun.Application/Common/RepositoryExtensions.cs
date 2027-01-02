@@ -7,6 +7,9 @@ namespace AlMamoun.Application.Common;
 internal static class RepositoryExtensions
 {
     private const int MaxPageSize = 500;
+    /// <summary>قائمة طويلة من المعرّفات في استعلام واحد أبطأ من عدة استعلامات.</summary>
+    private const int Chunk = 1000;
+    private const int MaxChunks = 5;
 
     /// <summary>يعيد السجل، أو يرمي خطأ "غير موجود" باسم نوعه.</summary>
     public static async Task<TEntity> GetRequiredAsync<TEntity>(
@@ -24,6 +27,34 @@ internal static class RepositoryExtensions
         var wanted = ids.Distinct().ToList();
         var found = await repository.Query().Where(e => wanted.Contains(e.Id)).ToDictionaryAsync(e => e.Id, ct);
         return found.Count == wanted.Count ? found : throw NotFound<TEntity>();
+    }
+
+    /// <summary>الصفوف التي معرّفها من القائمة. القائمة الطويلة جداً تُقرأ لها الصفوف كلها مرة واحدة وتُصفّى هنا، لأن مئات الاستعلامات أبطأ من ذلك بكثير.</summary>
+    /// <param name="key">عمود المعرّف، ويجب أن يكون مما يقرؤه الاستعلام.</param>
+    public static async Task<List<T>> WithIdsAsync<T>(this IQueryable<T> query, IEnumerable<Guid> ids, Expression<Func<T, Guid>> key, CancellationToken ct)
+    {
+        var wanted = ids.ToHashSet();
+        var result = new List<T>();
+        if (wanted.Count <= Chunk * MaxChunks)
+        {
+            foreach (var part in wanted.Chunk(Chunk))
+            {
+                Expression<Func<Guid, bool>> isWanted = id => part.Contains(id);
+                var body = new ReplaceParameter(isWanted.Parameters[0], key.Body).Visit(isWanted.Body);
+                result.AddRange(await query.Where(Expression.Lambda<Func<T, bool>>(body, key.Parameters)).ToListAsync(ct));
+            }
+            return result;
+        }
+        var idOf = key.Compile();
+        await foreach (var row in query.AsAsyncEnumerable().WithCancellation(ct))
+            if (wanted.Contains(idOf(row)))
+                result.Add(row);
+        return result;
+    }
+
+    private sealed class ReplaceParameter(ParameterExpression parameter, Expression value) : ExpressionVisitor
+    {
+        protected override Expression VisitParameter(ParameterExpression node) => node == parameter ? value : base.VisitParameter(node);
     }
 
     /// <summary>مراجع اختيارية: ما لم يُرسل وما أُرسل فارغاً يُتجاوز، وغيره يجب أن يكون موجوداً.</summary>

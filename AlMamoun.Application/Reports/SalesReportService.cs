@@ -28,12 +28,27 @@ public sealed class SalesReportService(
     ReportChecks checks,
     CurrencyService currencies) : ISalesReportService
 {
-    private const int Chunk = 1000;
-
     /// <summary>ما يلزم من رأس الفاتورة ولا يرد في أقلامها. المبالغ بالعملة الأساسية.</summary>
-    private sealed record Head(
-        Guid Id, Guid StoreId, Guid CostCenterId, Guid AccountId, Guid ChequeTypeId, Guid CurrencyId, decimal CurrencyRate, decimal Total, decimal Discount, decimal Extra,
-        decimal Vat, decimal SalesTax, decimal FirstPayment, string Text1, string Text2, string Text3, string Text4);
+    private sealed record Head
+    {
+        public Guid Id { get; init; }
+        public Guid StoreId { get; init; }
+        public Guid CostCenterId { get; init; }
+        public Guid AccountId { get; init; }
+        public Guid ChequeTypeId { get; init; }
+        public Guid CurrencyId { get; init; }
+        public decimal CurrencyRate { get; init; }
+        public decimal Total { get; init; }
+        public decimal Discount { get; init; }
+        public decimal Extra { get; init; }
+        public decimal Vat { get; init; }
+        public decimal SalesTax { get; init; }
+        public decimal FirstPayment { get; init; }
+        public string Text1 { get; init; } = "";
+        public string Text2 { get; init; } = "";
+        public string Text3 { get; init; } = "";
+        public string Text4 { get; init; } = "";
+    }
 
     // ── الفواتير ─────────────────────────────────────────────────────────────
 
@@ -65,19 +80,17 @@ public sealed class SalesReportService(
     private async Task<List<SalesBillRow>> BuildAsync(IEnumerable<StockLine> lines, StockReportFilter f, bool withItems, CancellationToken ct)
     {
         var groups = MaterialMoveReportService.InOrder(lines).GroupBy(l => l.BillId).ToList();
-        var heads = new Dictionary<Guid, Head>();
-        var withEntry = new HashSet<Guid>();
-        var dues = new Dictionary<Guid, DateTime>();
-        foreach (var ids in groups.Select(g => g.Key).Chunk(Chunk))
+        var ids = groups.ConvertAll(g => g.Key);
+        var heads = (await bills.Query().IgnoreAutoIncludes().Select(b => new Head
         {
-            foreach (var head in await bills.Query().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id)).Select(b => new Head(b.Id, b.StoreId, b.CostCenterId, b.CustomerAccountId,
-                b.ChequeTypeId, b.CurrencyId, b.CurrencyRate, b.Total, b.TotalDiscount, b.TotalExtra, b.Vat, b.TotalSalesTax, b.FirstPayment, b.TextField1, b.TextField2,
-                b.TextField3, b.TextField4)).ToListAsync(ct))
-                heads[head.Id] = head;
-            withEntry.UnionWith(await sources.Query().Where(s => ids.Contains(s.SourceId)).Select(s => s.SourceId).ToListAsync(ct));
-            foreach (var due in await terms.Query().Where(t => t.OwnerType == PaymentTermOwner.Bill && ids.Contains(t.OwnerId)).Select(t => new { t.OwnerId, t.DueDate }).ToListAsync(ct))
-                dues[due.OwnerId] = due.DueDate;
-        }
+            Id = b.Id, StoreId = b.StoreId, CostCenterId = b.CostCenterId, AccountId = b.CustomerAccountId, ChequeTypeId = b.ChequeTypeId, CurrencyId = b.CurrencyId,
+            CurrencyRate = b.CurrencyRate, Total = b.Total, Discount = b.TotalDiscount, Extra = b.TotalExtra, Vat = b.Vat, SalesTax = b.TotalSalesTax, FirstPayment = b.FirstPayment,
+            Text1 = b.TextField1, Text2 = b.TextField2, Text3 = b.TextField3, Text4 = b.TextField4
+        }).WithIdsAsync(ids, h => h.Id, ct)).ToDictionary(h => h.Id);
+        var withEntry = (await sources.Query().Select(s => new { s.SourceId }).WithIdsAsync(ids, s => s.SourceId, ct)).Select(s => s.SourceId).ToHashSet();
+        var dues = new Dictionary<Guid, DateTime>();
+        foreach (var due in await terms.Query().Where(t => t.OwnerType == PaymentTermOwner.Bill).Select(t => new { t.OwnerId, t.DueDate }).WithIdsAsync(ids, t => t.OwnerId, ct))
+            dues[due.OwnerId] = due.DueDate;
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var loaded = await MaterialMoveReportService.NamesAsync(names, ct);
         var isWhole = !SelectsItems(f);
@@ -161,8 +174,11 @@ public sealed class SalesReportService(
         var (from, to) = StockLines.PeriodOf(f);
         var lines = (await stockLines.LoadAsync(f, null, to, ct, reading: StockReading.Balance)).Lines;
         var typeNames = await names.LoadAsync(StockDimension.BillType, ct);
-        var closingPrice = await stockPrices.LoadAsync(f, f.Method, to, ct);
-        var openingPrice = from is { } start ? await stockPrices.LoadAsync(f, f.Method, start.AddDays(-1), ct) : closingPrice;
+        Func<Guid, Guid, decimal> openingPrice, closingPrice;
+        if (from is { } start)
+            (openingPrice, closingPrice) = await stockPrices.LoadAsync(f, f.Method, start.AddDays(-1), to, ct);
+        else
+            openingPrice = closingPrice = await stockPrices.LoadAsync(f, f.Method, to, ct);
         var types = lines.Where(l => from is null || l.Date >= from).DistinctBy(l => l.TypeId).Select(l => new ResultType(l.TypeId, StockReportService.NameOf(typeNames, l.TypeId), l.Kind, l.IsInput))
             .OrderBy(t => t.Kind).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
 
@@ -311,16 +327,15 @@ public sealed class SalesReportService(
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var byId = rows.ToDictionary(r => r.BillId);
         var totals = new Dictionary<Guid, (decimal Debit, decimal Credit)>();
-        foreach (var ids in byId.Keys.Chunk(Chunk))
-            foreach (var a in await bills.Query().IgnoreAutoIncludes().Where(b => ids.Contains(b.Id)).SelectMany(b => b.Adjustments).AsNoTracking().ToListAsync(ct))
-            {
-                var bill = byId[a.BillId];
-                var (discount, extra) = (In(a.Discount), In(a.Extra));
-                var (debit, credit) = totals.GetValueOrDefault(a.AccountId);
-                totals[a.AccountId] = bill.IsInput ? (debit + extra, credit + discount) : (debit + discount, credit + extra);
+        foreach (var a in await bills.Query().IgnoreAutoIncludes().SelectMany(b => b.Adjustments).AsNoTracking().WithIdsAsync(byId.Keys, a => a.BillId, ct))
+        {
+            var bill = byId[a.BillId];
+            var (discount, extra) = (In(a.Discount), In(a.Extra));
+            var (debit, credit) = totals.GetValueOrDefault(a.AccountId);
+            totals[a.AccountId] = bill.IsInput ? (debit + extra, credit + discount) : (debit + discount, credit + extra);
 
-                decimal In(decimal amount) => convert(amount, a.CurrencyId, a.CurrencyRate == 0 ? 1 : a.CurrencyRate, bill.Date);
-            }
+            decimal In(decimal amount) => convert(amount, a.CurrencyId, a.CurrencyRate == 0 ? 1 : a.CurrencyRate, bill.Date);
+        }
         return [.. totals.Select(t => new SalesmanAdjustmentRow(t.Key, cards.GetValueOrDefault(t.Key)?.Code ?? "", StockReportService.NameOf(cards, t.Key), t.Value.Debit, t.Value.Credit))
             .OrderBy(r => r.Code, StringComparer.Ordinal)];
     }

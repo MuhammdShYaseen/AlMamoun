@@ -78,8 +78,32 @@ public static class SchemaMapping
     /// <summary>
     /// يقرّب إلى 15 رقماً، وهي دقة float المضمونة. التحويل المباشر (decimal) في .NET 11 ينقل خطأ التقريب أيضاً، فيصير 374605.61 مثلاً 374605.60999999998603.
     /// </summary>
-    internal static decimal ToDecimal(double value) =>
-        decimal.Parse(value.ToString("G15", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
+    /// <remarks>يُستدعى ملايين المرات في تقرير واحد، فالعدد الصحيح وما له خانات عشرية قليلة لا يمران بالنص.</remarks>
+    internal static decimal ToDecimal(double value)
+    {
+        if (Math.Abs(value) < 1e15 && (long)value is var whole && whole == value)
+            return whole;
+        if (Math.Abs(value) is var size and >= 1 and < 1e13)
+        {
+            // العدد بخمس عشرة خانة يساوي القيمة المخزّنة تماماً: هو ما كُتب فيها
+            var places = 15 - DigitsOf((long)size);
+            var scaled = Math.Round(size * DoublePowers[places]);
+            if (scaled / DoublePowers[places] == size)
+                return (value < 0 ? -(long)scaled : (long)scaled) / DecimalPowers[places];
+        }
+        return decimal.Parse(value.ToString("G15", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
+
+    private static readonly double[] DoublePowers = [.. Enumerable.Range(0, 15).Select(i => Math.Pow(10, i))];
+    private static readonly decimal[] DecimalPowers = [.. Enumerable.Range(0, 15).Select(i => (decimal)Math.Pow(10, i))];
+
+    private static int DigitsOf(long value)
+    {
+        var digits = 0;
+        for (; value > 0; value /= 10)
+            digits++;
+        return digits;
+    }
 
     private static Type? ProviderType(Type property, string column) => column switch
     {

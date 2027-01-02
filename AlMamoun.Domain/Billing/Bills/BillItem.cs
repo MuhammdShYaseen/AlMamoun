@@ -93,6 +93,15 @@ public class BillItem : Entity
         TotalExtraPercent = totalExtraPercent ?? TotalExtraPercent;
     }
 
+    /// <summary>قلم للقراءة وحدها، فيه ما طلبه التقرير من أعمدة. لا يُحفظ.</summary>
+    public static BillItem ForReading(Guid id, Guid billId, int number, decimal profits, BillItem values)
+    {
+        values.UseId(id);
+        values.AttachTo(billId, number);
+        values.SetProfits(profits);
+        return values;
+    }
+
     internal void AttachTo(Guid parentId, int number)
     {
         BillId = parentId;

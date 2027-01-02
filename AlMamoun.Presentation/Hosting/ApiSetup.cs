@@ -7,6 +7,7 @@ using AlMamoun.Presentation.Security;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.OpenApi;
 
 namespace AlMamoun.Presentation.Hosting;
@@ -23,6 +24,7 @@ public static class ApiSetup
             {
                 options.OutputFormatters.RemoveType<StringOutputFormatter>();
                 options.Filters.Add<ScreenFilter>();
+                options.ModelMetadataDetailsProviders.Add(new RequiredDates());
             })
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = context =>
@@ -64,5 +66,15 @@ public static class ApiSetup
         app.UseAuthorization();
         app.UseMiddleware<LinkedDatabaseMiddleware>();
         app.MapControllers();
+    }
+}
+
+/// <summary>تاريخ في العنوان لا قيمة افتراضية له يجب أن يُرسل. دون ذلك يصل إلى القاعدة تاريخ لا تقبله.</summary>
+internal sealed class RequiredDates : IBindingMetadataProvider
+{
+    public void CreateBindingMetadata(BindingMetadataProviderContext context)
+    {
+        if (context.Key is { MetadataKind: ModelMetadataKind.Parameter, ParameterInfo.HasDefaultValue: false } && context.Key.ModelType == typeof(DateTime))
+            context.BindingMetadata.IsBindingRequired = true;
     }
 }

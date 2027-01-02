@@ -44,7 +44,10 @@ public sealed class LedgerReportService(
         var convert = await currencies.ConverterAsync(filter.CurrencyId, ct);
         var starts = await StartsAsync(ids, filter, ct);
 
-        var all = (await lines.SelectAsync(filter, ct)).Where(r => ids.Contains(r.Line.AccountId));
+        var wanted = ids.ToHashSet();
+        var all = await lines.SelectAsync(filter, ct);
+        if (IsShort(ids))
+            all = all.Where(r => ids.Contains(r.Line.AccountId));
         if (filter.To is { } to)
         {
             var end = EntryLines.NextDay(to);
@@ -59,7 +62,7 @@ public sealed class LedgerReportService(
             period = period.Where(r => r.Line.Date >= first);
         }
         var rows = (await period.OrderBy(r => r.Line.Date).ThenBy(r => r.EntryNumber).ThenBy(r => r.Line.Number).ToListAsync(ct))
-            .FindAll(r => !starts.TryGetValue(r.Line.AccountId, out var start) || r.Line.Date >= start);
+            .FindAll(r => wanted.Contains(r.Line.AccountId) && (!starts.TryGetValue(r.Line.AccountId, out var start) || r.Line.Date >= start));
         var built = await reportLines.BuildAsync(rows, tree, convert, ct);
         if (filter.MergeCheques)
             built = Merge(built, l => IsCheque(l) ? (l.AccountId, l.Date.Date, l.Origin.Id, l.CurrencyId, l.CurrencyRate, l.CostCenterId, l.Class) : (object)l.LineId, keepsEntry: false);
@@ -87,6 +90,9 @@ public sealed class LedgerReportService(
         return new LedgerReport(accounts, before, debit, credit);
     }
 
+    /// <summary>حسابات كثيرة: قراءة أسطر الكل وتصفيتها هنا أسرع من كتابة معرّفاتها في الاستعلام.</summary>
+    private static bool IsShort(List<Guid> ids) => ids.Count <= 1000;
+
     private static List<LedgerRow> WithBalance(IEnumerable<ReportLine> rows, decimal balance, ReportMarks marks) =>
         [.. rows.Select(l => new LedgerRow(l, balance += l.Debit - l.Credit) { Check = marks.Of(l.LineId) }).Where(r => marks.IsWanted(r.Line.LineId))];
 
@@ -109,7 +115,10 @@ public sealed class LedgerReportService(
     {
         if (starts.Count == 0 && f.PostedFrom is null)
             return [];
-        var rows = (await lines.SelectAsync(f, ct, f.PreviousMatchesNotes)).Where(r => ids.Contains(r.Line.AccountId));
+        var wanted = ids.ToHashSet();
+        var rows = await lines.SelectAsync(f, ct, f.PreviousMatchesNotes);
+        if (IsShort(ids))
+            rows = rows.Where(r => ids.Contains(r.Line.AccountId));
         if (f.PostedFrom is { } postedFrom)
             rows = rows.Where(r => r.IsPosted && r.PostedDate < postedFrom);
         if (starts.Count > 0)
@@ -117,8 +126,13 @@ public sealed class LedgerReportService(
             var last = starts.Values.Max();
             rows = rows.Where(r => r.Line.Date < last);
         }
+        // بداية واحدة ودون تحويل عملة: لا يلزم من كل حساب إلا مجموعه
+        if (f.CurrencyId is not { } currencyId || currencyId == Guid.Empty)
+            if (starts.Count == 0 || (starts.Count == wanted.Count && starts.Values.Distinct().Count() == 1))
+                return (await rows.GroupBy(r => r.Line.AccountId).Select(g => new { g.Key, Debit = g.Sum(r => r.Line.Debit), Credit = g.Sum(r => r.Line.Credit) }).ToListAsync(ct))
+                    .Where(s => wanted.Contains(s.Key)).ToDictionary(s => s.Key, s => s.Debit - s.Credit);
         return (await EntryLines.SumAsync(rows, ct))
-            .Where(s => starts.TryGetValue(s.AccountId, out var start) ? s.Date < start : f.PostedFrom is not null)
+            .Where(s => wanted.Contains(s.AccountId) && (starts.TryGetValue(s.AccountId, out var start) ? s.Date < start : f.PostedFrom is not null))
             .GroupBy(s => s.AccountId).ToDictionary(g => g.Key, g => g.Sum(s => convert(s.Debit - s.Credit, s.CurrencyId, s.Rate, s.Date)));
     }
 

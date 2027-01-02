@@ -128,14 +128,12 @@ public sealed class StockLines(
         var selected = await BillsAsync(f, from, to, ct);
         if (reading != StockReading.Everything)
             selected = await documents.InBranchesAsync(selected, ct);
-        var rows =
-            from b in selected
-            from i in b.Items
-            join t in types.Query() on b.BillTypeId equals t.Id
-            where ids.Contains(i.MaterialId) && t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder
-            select new { Bill = b, Item = i, Type = t };
-        if (!withRecost)
-            rows = rows.Where(r => r.Type.SortNumber != 0 || (r.Type.Group != BillTypeGroup.TransferInput && r.Type.Group != BillTypeGroup.TransferOutput));
+        var (typeOf, ofTypes) = await BillHeads.OfTypesAsync(selected, types.Query(), t => t.Group != BillTypeGroup.SalesOrder && t.Group != BillTypeGroup.PurchaseOrder
+            && (withRecost || t.SortNumber != 0 || (t.Group != BillTypeGroup.TransferInput && t.Group != BillTypeGroup.TransferOutput)), ct);
+        var rows = ofTypes.SelectMany(b => b.Items, (b, i) => new { Bill = b, Item = i });
+        // كل المواد: يُسقط ما ليس منها بعد القراءة، وهو أسرع من ربط جدولها بكل قلم
+        if (f.MaterialType is not null || new[] { f.MaterialId, f.GroupId, f.ConditionId }.Any(id => id is { } chosen && chosen != Guid.Empty))
+            rows = rows.Where(r => ids.Contains(r.Item.MaterialId));
         if (f.StoreId is { } storeId && storeId != Guid.Empty)
         {
             var storeIds = await scope.OfStoreAsync(storeId, ct);
@@ -153,45 +151,40 @@ public sealed class StockLines(
         if (f.NotesExclude is { Length: > 0 } unwanted)
             rows = rows.Where(r => !r.Item.Notes.Contains(unwanted) && !r.Bill.Notes.Contains(unwanted));
 
-        var found = await rows.Select(r => new
-        {
-            r.Item, r.Bill.Id, r.Bill.Number, r.Bill.Date, r.Bill.Notes, r.Bill.IsPosted, r.Bill.Security, r.Bill.StoreId, r.Bill.CostCenterId, r.Bill.BranchId, r.Bill.CustomerId,
-            r.Bill.CustomerName, r.Bill.CustomerAccountId, r.Bill.PaymentMethod, r.Bill.SalesmanNumber, r.Bill.VendorNumber, r.Bill.Total, r.Bill.CurrencyId, r.Bill.CurrencyRate,
-            Discount = r.Bill.Adjustments.Sum(a => a.Discount), Extra = r.Bill.Adjustments.Sum(a => a.Extra), TypeId = r.Type.Id, r.Type.Group, r.Type.Kind, r.Type.SortFlag, r.Type.SortNumber,
-            r.Type.IsInput, r.Type.AffectsProfit, r.Type.VatSystem, r.Type.DiscountAffectsProfit, r.Type.ExtraAffectsProfit
-        }).AsNoTracking().ToListAsync(ct);
+        var found = await BillHeads.LoadAsync(rows.Select(r => r.Item), ofTypes, typeOf, cards, ct);
         var limits = await documents.BillLimitsAsync(ct);
         if (reading == StockReading.Visible && !limits.HasAll)
-            found = found.FindAll(r => limits.CanBrowse(r.TypeId, r.IsPosted, r.Security, r.BranchId));
+            found = found.FindAll(r => limits.CanBrowse(r.Bill.BillTypeId, r.Bill.IsPosted, r.Bill.Security, r.Bill.BranchId));
 
         var convert = await currencies.ConverterAsync(f.CurrencyId, ct);
         var factors = new Dictionary<(Guid, decimal, DateTime), decimal>();
         var isShown = await ByCardsAsync(reading, by, ct);
         return new StockData(cards, found.ConvertAll(r =>
         {
-            var (i, card) = (r.Item, cards[r.Item.MaterialId]);
-            if (!factors.TryGetValue((r.CurrencyId, r.CurrencyRate, r.Date), out var inReport))
-                factors[(r.CurrencyId, r.CurrencyRate, r.Date)] = inReport = convert(1, r.CurrencyId, r.CurrencyRate, r.Date);
-            var isVisible = limits.CanBrowse(r.TypeId, r.IsPosted, r.Security, r.BranchId);
-            var seesPrices = isVisible && limits.SeesPrices(r.TypeId, r.Security);
+            var (i, b) = r;
+            var (card, type) = (cards[i.MaterialId], b.Type);
+            if (!factors.TryGetValue((b.CurrencyId, b.CurrencyRate, b.Date), out var inReport))
+                factors[(b.CurrencyId, b.CurrencyRate, b.Date)] = inReport = convert(1, b.CurrencyId, b.CurrencyRate, b.Date);
+            var isVisible = limits.CanBrowse(type.Id, b.IsPosted, b.Security, b.BranchId);
+            var seesPrices = isVisible && limits.SeesPrices(type.Id, b.Security);
             if (!seesPrices)
                 inReport = 0;
             var billed = i.UnitFactor(card) is var own && own != 0 ? own : card.UnitFactor(i.Unit);
             var value = i.Quantity * i.UnitPrice(card);
-            var discount = i.Quantity * i.UnitDiscount(r.Total, r.Discount, card);
-            var extra = i.Quantity * i.UnitExtra(r.Total, r.Extra, card);
+            var discount = i.Quantity * i.UnitDiscount(b.Total, b.Discount, card);
+            var extra = i.Quantity * i.UnitExtra(b.Total, b.Extra, card);
             // عكس حساب الربح عند الترحيل
-            var cost = !r.IsPosted ? 0 : value - (r.DiscountAffectsProfit ? discount : 0) + (r.ExtraAffectsProfit ? extra : 0) - i.Profits;
+            var cost = !b.IsPosted ? 0 : value - (type.DiscountAffectsProfit ? discount : 0) + (type.ExtraAffectsProfit ? extra : 0) - i.Profits;
             return new StockLine
             {
-                Card = card, Item = i, BillId = r.Id, BillNumber = r.Number, Date = r.Date, BillNotes = r.Notes, IsPosted = r.IsPosted,
-                StoreId = i.StoreId == Guid.Empty ? r.StoreId : i.StoreId, CostCenterId = i.CostCenterId == Guid.Empty ? r.CostCenterId : i.CostCenterId,
-                BranchId = r.BranchId, CustomerId = r.CustomerId, CustomerName = r.CustomerName, CustomerAccountId = r.CustomerAccountId, PaymentMethod = r.PaymentMethod, SalesmanNumber = r.SalesmanNumber,
-                VendorNumber = r.VendorNumber, TypeId = r.TypeId, Group = r.Group, Kind = r.Kind, SortFlag = r.SortFlag, IsInput = r.IsInput, AffectsProfit = r.AffectsProfit,
-                IsOpening = r.Group == BillTypeGroup.System && r.SortNumber == 1,
+                Card = card, Item = i, BillId = b.Id, BillNumber = b.Number, Date = b.Date, BillNotes = b.Notes, IsPosted = b.IsPosted,
+                StoreId = i.StoreId == Guid.Empty ? b.StoreId : i.StoreId, CostCenterId = i.CostCenterId == Guid.Empty ? b.CostCenterId : i.CostCenterId,
+                BranchId = b.BranchId, CustomerId = b.CustomerId, CustomerName = b.CustomerName, CustomerAccountId = b.CustomerAccountId, PaymentMethod = b.PaymentMethod, SalesmanNumber = b.SalesmanNumber,
+                VendorNumber = b.VendorNumber, TypeId = type.Id, Group = type.Group, Kind = type.Kind, SortFlag = type.SortFlag, IsInput = type.IsInput, AffectsProfit = type.AffectsProfit,
+                IsOpening = type.Group == BillTypeGroup.System && type.SortNumber == 1,
                 ExpireDate = card.HasExpireDate ? i.ExpireDate : Entity.NoDate, Quantity = i.Quantity, Bonus = i.BonusQuantity,
                 Quantity2 = InUnit(card, MaterialUnit.Second, i.Quantity, i.Quantity2), Quantity3 = InUnit(card, MaterialUnit.Third, i.Quantity, i.Quantity3),
-                BilledFactor = billed, BasePrice = i.UnitPrice(card) * inReport, UnitPrice = i.UnitPrice(card) * (r.VatSystem == VatSystem.Included ? 1 + i.VatRatio / 100 : 1) * inReport,
+                BilledFactor = billed, BasePrice = i.UnitPrice(card) * inReport, UnitPrice = i.UnitPrice(card) * (type.VatSystem == VatSystem.Included ? 1 + i.VatRatio / 100 : 1) * inReport,
                 Value = value * inReport, Discount = discount * inReport, Extra = extra * inReport, Vat = i.Vat * inReport, Profits = i.Profits * inReport,
                 Cost = cost * inReport, IsVisible = isVisible, SeesPrices = seesPrices
             };

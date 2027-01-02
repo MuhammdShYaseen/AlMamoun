@@ -67,16 +67,28 @@ internal static class DataCheckRules
             ELSE i.[Qty] END
         """;
 
-    private const string ItemsTotal = $"ISNULL((SELECT SUM(i.[Price] * {QuantityInUnit}) FROM bi000 i LEFT JOIN mt000 m ON m.[GUID] = i.[MatGUID] WHERE i.[ParentGUID] = x.[GUID]), 0)";
+    /// <summary>مجاميع أقلام كل فاتورة وحسوماتها، تُحسب مرة واحدة لكل الفواتير.</summary>
+    private const string BillSums = $"""
+        LEFT JOIN (SELECT i.[ParentGUID], SUM(i.[Price] * {QuantityInUnit}) AS Total, SUM(i.[Discount]) AS Discount, SUM(i.[BonusDisc]) AS BonusDisc, SUM(i.[Extra]) AS Extra,
+                SUM(i.[VAT]) AS VAT FROM bi000 i LEFT JOIN mt000 m ON m.[GUID] = i.[MatGUID] GROUP BY i.[ParentGUID]) si ON si.[ParentGUID] = x.[GUID]
+            LEFT JOIN (SELECT [ParentGUID], SUM([Discount]) AS Discount, SUM([Extra]) AS Extra FROM di000 GROUP BY [ParentGUID]) sd ON sd.[ParentGUID] = x.[GUID]
+        """;
+    private const string ItemsTotal = "ISNULL(si.[Total], 0)";
     private static readonly string Discounts = $"({ItemSum("Discount")} + {ItemSum("BonusDisc")} + {AdjustmentSum("Discount")})";
     private static readonly string Extras = $"({ItemSum("Extra")} + {AdjustmentSum("Extra")})";
+    private static readonly string WrongTotals = $"""
+        (ABS(x.[Total] - {ItemsTotal}) > {BillTolerance} OR ABS(x.[TotalDisc] - {Discounts}) > {BillTolerance} OR ABS(x.[TotalExtra] - {Extras}) > {BillTolerance}
+            OR ABS(x.[ItemsDisc] - {ItemSum("Discount")}) > {BillTolerance} OR ABS(x.[BonusDisc] - {ItemSum("BonusDisc")}) > {BillTolerance}
+            OR ABS(x.[ItemsExtra] - {ItemSum("Extra")}) > {BillTolerance} OR ABS(x.[VAT] - {ItemSum("VAT")}) > {BillTolerance})
+        """;
 
     /// <summary>أنواع قيود الأوراق المالية: ما في القاعدة وما أضافه المأمون.</summary>
     private static readonly string ChequeSources = string.Join(", ", Enum.GetValues<JournalEntrySourceType>()
         .Where(t => t.ToString().StartsWith(nameof(JournalEntrySourceType.Cheque), StringComparison.Ordinal)).Select(t => (int)t).Concat([8, 10, 11]).Distinct().Order());
 
-    private static string ItemSum(string column) => $"ISNULL((SELECT SUM(i.[{column}]) FROM bi000 i WHERE i.[ParentGUID] = x.[GUID]), 0)";
-    private static string AdjustmentSum(string column) => $"ISNULL((SELECT SUM(d.[{column}]) FROM di000 d WHERE d.[ParentGUID] = x.[GUID]), 0)";
+    /// <summary>من BillSums.</summary>
+    private static string ItemSum(string column) => $"ISNULL(si.[{column}], 0)";
+    private static string AdjustmentSum(string column) => $"ISNULL(sd.[{column}], 0)";
     private static string LineSum(string column) => $"ISNULL((SELECT SUM(n.[{column}]) FROM en000 n WHERE n.[ParentGUID] = x.[GUID]), 0)";
 
     private static string NotIn(string table, string value) => $"NOT EXISTS (SELECT 1 FROM [{table}] f WHERE f.[GUID] = {value})";
@@ -208,17 +220,11 @@ internal static class DataCheckRules
             UPDATE i SET [CurrencyGUID] = x.[CurrencyGUID], [CurrencyVal] = x.[CurrencyVal] FROM bi000 i JOIN bu000 x ON x.[GUID] = i.[ParentGUID]
             WHERE {NotIn("my000", "i.[CurrencyGUID]")} OR i.[CurrencyVal] = 0
             """),
-        new(DataCheck.BillTotals, Subject.Bill, $"""
-            ABS(x.[Total] - {ItemsTotal}) > {BillTolerance} OR ABS(x.[TotalDisc] - {Discounts}) > {BillTolerance} OR ABS(x.[TotalExtra] - {Extras}) > {BillTolerance}
-            OR ABS(x.[ItemsDisc] - {ItemSum("Discount")}) > {BillTolerance} OR ABS(x.[BonusDisc] - {ItemSum("BonusDisc")}) > {BillTolerance}
-            OR ABS(x.[ItemsExtra] - {ItemSum("Extra")}) > {BillTolerance} OR ABS(x.[VAT] - {ItemSum("VAT")}) > {BillTolerance}
-            """, $"""
+        new(DataCheck.BillTotals, Subject.Bill, WrongTotals, $"""
             UPDATE x SET [Total] = {ItemsTotal}, [TotalDisc] = {Discounts}, [TotalExtra] = {Extras}, [ItemsDisc] = {ItemSum("Discount")}, [BonusDisc] = {ItemSum("BonusDisc")},
                 [ItemsExtra] = {ItemSum("Extra")}, [VAT] = {ItemSum("VAT")}
-            FROM bu000 x WHERE ABS(x.[Total] - {ItemsTotal}) > {BillTolerance} OR ABS(x.[TotalDisc] - {Discounts}) > {BillTolerance} OR ABS(x.[TotalExtra] - {Extras}) > {BillTolerance}
-                OR ABS(x.[ItemsDisc] - {ItemSum("Discount")}) > {BillTolerance} OR ABS(x.[BonusDisc] - {ItemSum("BonusDisc")}) > {BillTolerance}
-                OR ABS(x.[ItemsExtra] - {ItemSum("Extra")}) > {BillTolerance} OR ABS(x.[VAT] - {ItemSum("VAT")}) > {BillTolerance}
-            """, Stored: "x.[Total] - x.[TotalDisc] + x.[TotalExtra] + x.[VAT]", Expected: $"{ItemsTotal} - {Discounts} + {Extras} + {ItemSum("VAT")}"),
+            FROM bu000 x {BillSums} WHERE {WrongTotals}
+            """, Join: BillSums, Stored: "x.[Total] - x.[TotalDisc] + x.[TotalExtra] + x.[VAT]", Expected: $"{ItemsTotal} - {Discounts} + {Extras} + {ItemSum("VAT")}"),
         new(DataCheck.BillWithoutEntry, Subject.Bill, """
             x.[IsPosted] <> 0 AND x.[Total] <> 0 AND t.[bAutoEntry] <> 0 AND t.[bNoEntry] = 0 AND t.[Type] NOT IN (5, 6)
             AND NOT EXISTS (SELECT 1 FROM er000 r JOIN ce000 c ON c.[GUID] = r.[EntryGUID] WHERE r.[ParentGUID] = x.[GUID])

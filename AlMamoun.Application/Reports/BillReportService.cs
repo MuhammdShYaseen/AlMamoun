@@ -96,8 +96,7 @@ public sealed class BillReportService(
         var taxes = (await taxed.Select(r => r.Line).ToListAsync(ct)).ToLookup(l => l.ParentVatLineId);
         var accountIds = accountId is { } id && id != Guid.Empty ? (await scope.OfAccountAsync(id, ct)).ConvertAll(a => a.Id) : null;
         var nets = new List<EntryRow>();
-        foreach (var ids in taxes.Select(g => g.Key).Chunk(Chunk))
-            nets.AddRange(await selected.Where(r => ids.Contains(r.Line.Id)).ToListAsync(ct));
+        nets.AddRange(await selected.WithIdsAsync(taxes.Select(g => g.Key), r => r.Line.Id, ct));
         nets = [.. nets.Where(r => accountIds is null || accountIds.Contains(r.Line.AccountId)).OrderBy(r => r.Line.Date).ThenBy(r => r.EntryNumber).ThenBy(r => r.Line.Number)];
         var rows = (await reportLines.BuildAsync(nets, await trees.LoadAsync(ct), convert, ct)).ConvertAll(l => new VoucherTaxRow(l, l.Debit - l.Credit,
             taxes[l.LineId].Sum(t => convert(t.Debit - t.Credit, t.CurrencyId, t.CurrencyRate == 0 ? 1 : t.CurrencyRate, t.Date))));
@@ -243,10 +242,7 @@ public sealed class BillReportService(
         var special = (await materialAccounts.Query().AsNoTracking().Where(a => a.Type != MaterialAccountsOwner.Computed).ToListAsync(ct)).DistinctBy(a => (a.BillTypeId, a.ObjectId)).ToDictionary(a => (a.BillTypeId, a.ObjectId));
         var assetAccounts = (await assets.Query().Select(a => new { a.ParentId, a.AccountId }).ToListAsync(ct)).DistinctBy(a => a.ParentId).ToDictionary(a => a.ParentId, a => a.AccountId);
         var inContracts = (await contractItems.Query().Select(c => c.BillItemId).ToListAsync(ct)).ToHashSet();
-        var heads = new Dictionary<Guid, Bill>();
-        foreach (var ids in groups.Select(g => g.Key).Chunk(Chunk))
-            foreach (var bill in await bills.Query().IgnoreAutoIncludes().AsNoTracking().Where(b => ids.Contains(b.Id)).ToListAsync(ct))
-                heads[bill.Id] = bill;
+        var heads = (await bills.Query().IgnoreAutoIncludes().AsNoTracking().WithIdsAsync(groups.Select(g => g.Key), b => b.Id, ct)).ToDictionary(b => b.Id);
         var ofOffers = new Dictionary<Guid, BillItemOffer>();
         foreach (var g in groups.Where(g => g.Any(l => l.Item!.SpecialOfferId != Guid.Empty || inContracts.Contains(l.Item.Id))))
             foreach (var (itemId, offer) in await offers.GetAccountsAsync(await bills.GetRequiredAsync(g.Key, ct), ct))
@@ -261,15 +257,12 @@ public sealed class BillReportService(
     private async Task<ILookup<Guid, (Guid ItemId, Guid AccountId, decimal Amount)>> EnteredAsync(List<Guid> billIds, Guid? currencyId, CancellationToken ct)
     {
         var convert = await currencies.ConverterAsync(currencyId, ct);
-        var result = new List<(Guid BillId, (Guid, Guid, decimal) Line)>();
-        foreach (var ids in billIds.Chunk(Chunk))
-            result.AddRange((await (
-                from s in sources.Query()
-                join e in entries.Query().IgnoreAutoIncludes() on s.JournalEntryId equals e.Id
-                from l in e.Lines
-                where s.SourceType == JournalEntrySourceType.Bill && ids.Contains(s.SourceId)
-                select new { s.SourceId, l.BillItemId, l.AccountId, l.Debit, l.Credit, l.CurrencyId, l.CurrencyRate, l.Date }).ToListAsync(ct))
-                .Select(l => (l.SourceId, (l.BillItemId, l.AccountId, convert(l.Debit - l.Credit, l.CurrencyId, l.CurrencyRate == 0 ? 1 : l.CurrencyRate, l.Date)))));
-        return result.ToLookup(r => r.BillId, r => r.Line);
+        var lines = await (
+            from s in sources.Query()
+            join e in entries.Query().IgnoreAutoIncludes() on s.JournalEntryId equals e.Id
+            from l in e.Lines
+            where s.SourceType == JournalEntrySourceType.Bill
+            select new { s.SourceId, l.BillItemId, l.AccountId, l.Debit, l.Credit, l.CurrencyId, l.CurrencyRate, l.Date }).WithIdsAsync(billIds, l => l.SourceId, ct);
+        return lines.ToLookup(l => l.SourceId, l => (l.BillItemId, l.AccountId, convert(l.Debit - l.Credit, l.CurrencyId, l.CurrencyRate == 0 ? 1 : l.CurrencyRate, l.Date)));
     }
 }

@@ -30,8 +30,6 @@ public sealed class MaterialMoveReportService(
     ReportChecks checks,
     CurrencyService currencies) : IMaterialMoveReportService
 {
-    private const int Chunk = 1000;
-
     /// <summary>أسماء البطاقات التي ترد في الأقلام.</summary>
     internal sealed record Names(
         IReadOnlyDictionary<Guid, StockNames.Card> Types, IReadOnlyDictionary<Guid, StockNames.Card> Stores, IReadOnlyDictionary<Guid, StockNames.Card> Centers,
@@ -113,10 +111,7 @@ public sealed class MaterialMoveReportService(
         var lines = (await stockLines.LoadAsync(f with { BillTypeIds = null, AccountId = null, CustomerId = null }, from, to, ct)).Lines.Where(l => l.IsTransfer).ToLookup(l => l.BillId);
         var accountIds = f.AccountId is { } accountId && accountId != Guid.Empty ? (await scope.OfAccountAsync(accountId, ct)).ConvertAll(a => a.Id) : null;
         var pairs = (await transfers.Query().AsNoTracking().ToListAsync(ct)).FindAll(t => lines.Contains(t.InBillId) || lines.Contains(t.OutBillId));
-        var heads = new Dictionary<Guid, Bill>();
-        foreach (var ids in pairs.SelectMany(t => new[] { t.InBillId, t.OutBillId }).Chunk(Chunk))
-            foreach (var bill in await bills.Query().IgnoreAutoIncludes().AsNoTracking().Where(b => ids.Contains(b.Id)).ToListAsync(ct))
-                heads[bill.Id] = bill;
+        var heads = (await bills.Query().IgnoreAutoIncludes().AsNoTracking().WithIdsAsync(pairs.SelectMany(t => new[] { t.InBillId, t.OutBillId }), b => b.Id, ct)).ToDictionary(b => b.Id);
         var accountNames = await accounts.Query().Select(a => new { a.Id, a.Name, a.LatinName }).ToDictionaryAsync(a => a.Id, a => LocalName.Of(a.Name, a.LatinName), ct);
         var price = method is { } wanted ? await stockPrices.LoadAsync(f, wanted, to, ct) : null;
         var loaded = await NamesAsync(ct);

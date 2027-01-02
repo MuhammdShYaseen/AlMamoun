@@ -23,9 +23,6 @@ public sealed class ReportLines(
     IRepository<Bill> bills,
     IRepository<Material> materials)
 {
-    /// <summary>قائمة طويلة من المعرّفات في استعلام واحد أبطأ من عدة استعلامات.</summary>
-    private const int Chunk = 1000;
-
     internal async Task<List<ReportLine>> BuildAsync(
         IReadOnlyList<EntryRow> rows, AccountTree tree, Func<decimal, Guid, decimal, DateTime, decimal> convert, CancellationToken ct)
     {
@@ -61,16 +58,15 @@ public sealed class ReportLines(
     private async Task<Dictionary<Guid, EntryOrigin>> OriginsAsync(IReadOnlyList<EntryRow> rows, CancellationToken ct)
     {
         var links = new Dictionary<Guid, JournalEntrySource>();
-        foreach (var ids in rows.Select(r => r.EntryId).Distinct().Chunk(Chunk))
-            foreach (var link in await sources.Query().AsNoTracking().Where(s => ids.Contains(s.JournalEntryId)).ToListAsync(ct))
-                links.TryAdd(link.JournalEntryId, link);
+        foreach (var link in await sources.Query().AsNoTracking().WithIdsAsync(rows.Select(r => r.EntryId), s => s.JournalEntryId, ct))
+            links.TryAdd(link.JournalEntryId, link);
 
         var (names, chequeNames) = await TypeNamesAsync(ct);
         var chequeNumbers = new Dictionary<Guid, string>();
         var chequeTypeIds = chequeNames.Keys.ToHashSet();
-        foreach (var ids in rows.Where(r => chequeTypeIds.Contains(r.TypeId) && links.ContainsKey(r.EntryId)).Select(r => links[r.EntryId].SourceId).Distinct().Chunk(Chunk))
-            foreach (var c in await cheques.Query().Where(c => ids.Contains(c.Id)).Select(c => new { c.Id, c.ChequeNumber }).ToListAsync(ct))
-                chequeNumbers[c.Id] = c.ChequeNumber;
+        var chequeIds = rows.Where(r => chequeTypeIds.Contains(r.TypeId) && links.ContainsKey(r.EntryId)).Select(r => links[r.EntryId].SourceId);
+        foreach (var c in await cheques.Query().Select(c => new { c.Id, c.ChequeNumber }).WithIdsAsync(chequeIds, c => c.Id, ct))
+            chequeNumbers[c.Id] = c.ChequeNumber;
 
         var result = new Dictionary<Guid, EntryOrigin>();
         foreach (var r in rows)
@@ -104,27 +100,22 @@ public sealed class ReportLines(
     private async Task<Dictionary<Guid, Func<Guid, LineMaterial>>> MaterialsAsync(IReadOnlyList<EntryRow> rows, CancellationToken ct)
     {
         var result = new Dictionary<Guid, Func<Guid, LineMaterial>>();
-        foreach (var ids in rows.Select(r => r.Line.BillItemId).Where(id => id != Guid.Empty).Distinct().Chunk(Chunk))
-        {
-            var items = await (
-                from b in bills.Query().IgnoreAutoIncludes()
-                from i in b.Items
-                join t in billTypes.Query() on b.BillTypeId equals t.Id
-                where ids.Contains(i.Id)
-                select new
-                {
-                    i.Id, i.MaterialId, i.Quantity, i.BonusQuantity, i.Unit, Bonus = b.BonusAccountId, BonusContra = b.BonusContraAccountId,
-                    t.DefaultBonusAccountId, t.DefaultBonusContraAccountId
-                }).ToListAsync(ct);
-            var materialIds = items.Select(i => i.MaterialId).Distinct().ToList();
-            var cards = await materials.Query().AsNoTracking().Where(m => materialIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, ct);
-            foreach (var i in items.Where(i => cards.ContainsKey(i.MaterialId)))
+        var items = await (
+            from b in bills.Query().IgnoreAutoIncludes()
+            from i in b.Items
+            join t in billTypes.Query() on b.BillTypeId equals t.Id
+            select new
             {
-                var card = cards[i.MaterialId];
-                Guid[] bonus = [i.Bonus, i.BonusContra, i.DefaultBonusAccountId, i.DefaultBonusContraAccountId];
-                result[i.Id] = accountId => new LineMaterial(card.Id, LocalName.Of(card.Name, card.LatinName),
-                    (bonus.Contains(accountId) ? i.BonusQuantity : i.Quantity) / card.UnitFactor(i.Unit), card.UnitName(i.Unit));
-            }
+                i.Id, i.MaterialId, i.Quantity, i.BonusQuantity, i.Unit, Bonus = b.BonusAccountId, BonusContra = b.BonusContraAccountId,
+                t.DefaultBonusAccountId, t.DefaultBonusContraAccountId
+            }).WithIdsAsync(rows.Select(r => r.Line.BillItemId).Where(id => id != Guid.Empty), i => i.Id, ct);
+        var cards = (await materials.Query().AsNoTracking().WithIdsAsync(items.Select(i => i.MaterialId), m => m.Id, ct)).ToDictionary(m => m.Id);
+        foreach (var i in items.Where(i => cards.ContainsKey(i.MaterialId)))
+        {
+            var card = cards[i.MaterialId];
+            Guid[] bonus = [i.Bonus, i.BonusContra, i.DefaultBonusAccountId, i.DefaultBonusContraAccountId];
+            result[i.Id] = accountId => new LineMaterial(card.Id, LocalName.Of(card.Name, card.LatinName),
+                (bonus.Contains(accountId) ? i.BonusQuantity : i.Quantity) / card.UnitFactor(i.Unit), card.UnitName(i.Unit));
         }
         return result;
     }

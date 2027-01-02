@@ -43,13 +43,15 @@ public sealed class InventoryCostService(
     }
 
     /// <summary>للتقارير التي تأخذ الأسعار وحدها: لا يلزمها أن يرى المستخدم الأرصدة، وتبقى الأسعار حسب صلاحياته.</summary>
-    internal async Task<InventoryValuation> ValueAsync(InventoryValuationFilter filter, CancellationToken ct)
+    /// <param name="known">حركات المواد نفسها حتى يوم لا يسبق filter.To، إذا قُرئت من قبل.</param>
+    internal async Task<InventoryValuation> ValueAsync(InventoryValuationFilter filter, CancellationToken ct, ILookup<Guid, StockMovement>? known = null)
     {
         var to = filter.To ?? DateTime.Today;
         var cards = await SelectAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct, visibleOnly: true);
         var rights = await stock.LoadAsync(ct);
         var seesStore = await access.TreeAsync(PermissionSubject.Store, PermissionOperation.Browse, ct);
-        var movements = await stockMovements.LoadAsync(cards, filter.From, to, ct);
+        var movements = known ?? await stockMovements.LoadAsync(cards, filter.From, to, ct);
+        var end = to.Date.AddDays(1);
         var storeIds = filter.StoreId is { } storeId ? await scope.OfStoreAsync(storeId, ct) : null;
         var costCenterIds = filter.CostCenterId is { } costCenterId ? await scope.OfCostCenterAsync(costCenterId, ct) : null;
         var periods = filter.Method == InventoryPriceMethod.PeriodAverage
@@ -65,7 +67,7 @@ public sealed class InventoryCostService(
         var rows = new List<InventoryValuationRow>();
         foreach (var card in cards.Values.OrderBy(m => m.Code))
         {
-            var all = movements[card.Id].Where(rights.SeesBranch)
+            var all = movements[card.Id].Where(rights.SeesBranch).Where(m => known is null || m.Date < end)
                 .Where(m => costCenterIds is null || costCenterIds.Contains(m.CostCenterId))
                 .Where(m => filter.BillTypeIds is not { Count: > 0 } typeIds || typeIds.Contains(m.BillTypeId)).ToList();
             var inStores = all.FindAll(m => (storeIds is null || storeIds.Contains(m.StoreId)) && seesStore(m.StoreId));
@@ -187,6 +189,10 @@ public sealed class InventoryCostService(
     /// <summary>كلفة ما خرج في الفترة. الطبقات تُبنى من أول فاتورة.</summary>
     private async Task<List<StockIssue>> IssuesAsync(Dictionary<Guid, Material> cards, DateTime from, DateTime to, CancellationToken ct) =>
         [.. (await stockMovements.LoadAsync(cards, null, to, ct)).SelectMany(g => FifoCost.Issues(g)).Where(i => i.Movement.Date >= from.Date)];
+
+    /// <summary>حركات ما يختاره الشرط، لحساب أسعاره في أكثر من يوم بقراءة واحدة.</summary>
+    internal async Task<ILookup<Guid, StockMovement>> MovementsAsync(InventoryValuationFilter filter, DateTime to, CancellationToken ct) =>
+        await stockMovements.LoadAsync(await SelectAsync(filter.MaterialId, filter.GroupId, filter.ConditionId, ct, visibleOnly: true), null, to, ct);
 
     private async Task<Dictionary<Guid, Material>> SelectAsync(Guid? materialId, Guid? groupId, Guid? conditionId, CancellationToken ct, bool visibleOnly = false)
     {

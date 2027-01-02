@@ -33,8 +33,9 @@ public sealed class StockReportService(
         if (f.IncludeUnmoved)
             lines = WithUnmoved(lines, data.Cards);
         var selected = lines.ToList();
-        var price = await stockPrices.LoadAsync(f, f.Method, to, ct, f.CostPerStore);
-        var openingPrice = from is { } start ? await stockPrices.LoadAsync(f, f.Method, start.AddDays(-1), ct, f.CostPerStore) : NoPrice;
+        var (openingPrice, price) = from is { } start
+            ? await stockPrices.LoadAsync(f, f.Method, start.AddDays(-1), to, ct, f.CostPerStore)
+            : (NoPrice, await stockPrices.LoadAsync(f, f.Method, to, ct, f.CostPerStore));
 
         var rows = Rows(await names.KeysAsync(f.By, false, ct));
         var groups = f.WithGroups ? Rows(await names.KeysAsync([StockDimension.MaterialGroup], true, ct)) : [];
