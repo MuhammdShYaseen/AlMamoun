@@ -253,3 +253,39 @@ public class UserOptionConfiguration : IEntityTypeConfiguration<UserOption>
         builder.HasIndex(x => x.Id, "UserOP000_ndx_296");
     }
 }
+
+public class GeneralRecordConfiguration : IEntityTypeConfiguration<GeneralRecord>
+{
+    public void Configure(EntityTypeBuilder<GeneralRecord> builder)
+    {
+        builder.ToTable("mc000");
+        builder.HasKey(x => new { x.Type, x.Number, x.Item }).IsClustered(true);
+        builder.Ignore(x => x.Id);
+
+        builder.Column(x => x.Type, "Type", "int", "(0)", nullable: false);
+        builder.Column(x => x.Number, "Number", "float", "(0)", nullable: false);
+        builder.Column(x => x.Item, "Item", "float", "(0)", nullable: false);
+        builder.Column(x => x.ParentType, "ParentType", "float", "(0)");
+        builder.Column(x => x.ParentNumber, "ParentNumber", "float", "(0)");
+        builder.Column(x => x.Text1, "Asc1", "nvarchar(250)", "''");
+        builder.Column(x => x.Text2, "Asc2", "nvarchar(250)", "''");
+        builder.Column(x => x.Text3, "Asc3", "nvarchar(250)", "''");
+        builder.Column(x => x.Text4, "Asc4", "nvarchar(250)", "''");
+        builder.Column(x => x.Text5, "Asc5", "nvarchar(250)", "''");
+        builder.Column(x => x.Value1, "Num1", "float", "(0)");
+        builder.Column(x => x.Value2, "Num2", "float", "(0)");
+        builder.Column(x => x.Value3, "Num3", "float", "(0)");
+        builder.Column(x => x.Value4, "Num4", "float", "(0)");
+        builder.Column(x => x.Value5, "Num5", "float", "(0)");
+        builder.Column(x => x.Value6, "Num6", "float", "(0)");
+        builder.Column(x => x.Value7, "Num7", "float", "(0)");
+        builder.Column(x => x.Value8, "Num8", "float", "(0)");
+        builder.Column(x => x.Date1, "Date1", "datetime", "'1/1/1980'");
+        builder.Column(x => x.Date2, "Date2", "datetime", "'1/1/1980'");
+        builder.Column(x => x.Date3, "Date3", "datetime", "'1/1/1980'");
+
+        builder.HasIndex(x => x.Text1, "mc000_ndx_0");
+        builder.HasIndex(x => x.Value1, "mc000_ndx_1");
+        builder.HasIndex(x => x.Date1, "mc000_ndx_2");
+    }
+}

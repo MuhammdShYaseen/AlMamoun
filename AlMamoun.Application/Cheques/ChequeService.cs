@@ -98,6 +98,9 @@ public sealed class ChequeService(
         await access.EnsureAsync(type, PermissionOperation.Enter, request.Security ?? 1, ct);
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId, request.CurrencyRate, request.Date, ct);
 
+        await accounts.EnsureExistAsync(ct, request.AccountId);
+        await banks.EnsureExistAsync(ct, request.BankId);
+
         var cheque = new Cheque(type, request.Direction, request.Value * rate, request.Date, rate);
         cheque.KeepImportedId(id);
         cheque.Update(security: request.Security ?? 1, dueDate: request.DueDate, chequeNumber: request.ChequeNumber, issuerName: request.IssuerName,

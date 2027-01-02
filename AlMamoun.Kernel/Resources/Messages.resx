@@ -3955,4 +3955,7 @@
   <data name="LabelsAllFractions" xml:space="preserve">
     <value>The quantities of all lines are smaller than the chosen unit.</value>
   </data>
+  <data name="Entity_GeneralRecord" xml:space="preserve">
+    <value>Field name</value>
+  </data>
 </root>

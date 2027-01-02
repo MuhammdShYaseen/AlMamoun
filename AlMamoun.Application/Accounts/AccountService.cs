@@ -6,6 +6,7 @@ using AlMamoun.Contracts.DTOs.Accounts;
 using AlMamoun.Domain.Accounting.Accounts;
 using AlMamoun.Domain.Accounting.JournalEntries;
 using AlMamoun.Domain.Settings;
+using AlMamoun.Domain.Accounting.CostCenters;
 
 namespace AlMamoun.Application.Accounts;
 
@@ -16,6 +17,7 @@ public sealed class AccountService(
     IRepository<FavoriteAccount> favorites,
     IRepository<JournalEntry> entries,
     IRepository<BalanceSheetSection> sections,
+    IRepository<CostCenter> costCenters,
     IRepository<Option> options,
     CurrencyService currencies,
     Ledger ledger,
@@ -262,6 +264,8 @@ public sealed class AccountService(
     {
         if (r.BalanceSheetSectionId is { } sectionId && sectionId != Guid.Empty)
             await sections.GetRequiredAsync(sectionId, ct);
+        await accounts.EnsureExistAsync(ct, r.FinalAccountId, r.AddedValueAccountId);
+        await costCenters.EnsureExistAsync(ct, r.CostCenterId);
         // تغيير الحساب الختامي وحده قد ينقل الحساب إلى قائمة أخرى، فيُفحص سطره أيضاً
         var line = r.IncomeType ?? (r.FinalAccountId is not null && account.Type != AccountType.Final ? account.IncomeType : null);
         var final = account.FinalAccountId == Guid.Empty ? null : await accounts.GetByIdAsync(account.FinalAccountId, ct);

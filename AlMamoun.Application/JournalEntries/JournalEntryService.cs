@@ -204,7 +204,10 @@ public sealed class JournalEntryService(
         await entries.AddAsync(entry, ct);
         await log.RecordAsync(entry, old is null ? UserLogEvent.Add : UserLogEvent.Modify, ct);
         var warnings = await debtLinks.RestoreAsync(links, entry, entry.Id, ct);
-        return new SaveResult(entry.Id, number, request.Post ? [.. await ledger.PostAsync(entry, ct), .. warnings] : warnings);
+        if (request.Post)
+            return new SaveResult(entry.Id, number, [.. await ledger.PostAsync(entry, ct), .. warnings]);
+        await ledger.CheckAsync(entry, ct);
+        return new SaveResult(entry.Id, number, warnings);
     }
 
     /// <summary>المبالغ تُخزّن بالعملة الأساسية. السطر الذي لا يحدد عملته أو سعره يأخذهما من المستند.</summary>

@@ -21,6 +21,7 @@ using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Inventory.PackingLists;
 using AlMamoun.Domain.Inventory.Stores;
 using System.Linq.Expressions;
+using AlMamoun.Domain.Accounting.Accounts;
 
 namespace AlMamoun.Application.Bills;
 
@@ -29,6 +30,7 @@ namespace AlMamoun.Application.Bills;
 /// إذا فشلت أي خطوة لا يُحفظ شيء.
 /// </summary>
 public sealed class BillService(
+    IRepository<Account> accounts,
     IRepository<Bill> bills,
     IRepository<BillType> types,
     IRepository<BillTypeSalesTax> salesTaxes,
@@ -622,6 +624,7 @@ public sealed class BillService(
         foreach (var store in loadedStores)
             store.EnsureHoldsMaterials();
         await mainCards.EnsureStoresAllowedAsync(storeIds, ct);
+        await accounts.EnsureExistAsync(ct, [request.FirstPaymentAccountId, accountId, .. request.Adjustments.SelectMany(a => new[] { a.AccountId, a.ContraAccountId })]);
 
         var (currencyId, rate) = await currencies.ResolveAsync(request.CurrencyId ?? type.DefaultCurrencyId, request.CurrencyRate, bill.Date, ct);
         bill.Update(customerId: customer?.Id ?? Guid.Empty, customerName: customer?.CustomerName ?? "", customerAccountId: accountId,

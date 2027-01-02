@@ -15,12 +15,30 @@ public sealed class JournalEntryPosting(Func<Guid, Account?> findAccount, Func<G
     public IReadOnlyList<DomainWarning> Post(
         JournalEntry entry, DateTime now, JournalEntryType? type = null, Guid voucherAccountId = default)
     {
+        Check(entry);
         foreach (var line in entry.Lines)
-            CheckLine(line, type, voucherAccountId);
+            RequireCostCenter(line, type, voucherAccountId);
 
         var warnings = entry.MarkPosted(now);
         Apply(entry, 1, warnings);
         return warnings;
+    }
+
+    /// <summary>حسابات القيد ومراكزه موجودة وتقبل القيد. يُفحص عند الحفظ أيضاً، لا عند الترحيل وحده. المصدر: trg_ce000_CheckConstraints.</summary>
+    public void Check(JournalEntry entry)
+    {
+        foreach (var line in entry.Lines)
+        {
+            var account = findAccount(line.AccountId);
+            if (account is null || !account.AcceptsEntries)
+                throw new DomainException("MamE0045", Messages.EntryLineAccountInvalid, line.Number);
+            // رصيد الأب هو مجموع أبنائه، فقيد عليه مباشرة يُفسد المجموع. المصدر: prcCheckDB_en_Accounts
+            account.EnsureLeaf();
+            if (line.ContraAccountId != Guid.Empty && findAccount(line.ContraAccountId) is null)
+                throw new DomainException("MamE0046", Messages.EntryLineContraAccountNotFound, line.Number);
+            if (line.CostCenterId != Guid.Empty && findCostCenter(line.CostCenterId) is null)
+                throw new DomainException("MamE0047", Messages.EntryLineCostCenterNotFound, line.Number);
+        }
     }
 
     public void Unpost(JournalEntry entry)
@@ -29,22 +47,15 @@ public sealed class JournalEntryPosting(Func<Guid, Account?> findAccount, Func<G
         Apply(entry, -1, []);
     }
 
-    private void CheckLine(JournalEntryLine line, JournalEntryType? type, Guid voucherAccountId)
+    /// <summary>الإلزام بمركز الكلفة عند الترحيل وحده كالأصل: القيد غير المرحّل يُحفظ ويُكمل لاحقاً.</summary>
+    private void RequireCostCenter(JournalEntryLine line, JournalEntryType? type, Guid voucherAccountId)
     {
-        var account = findAccount(line.AccountId);
-        if (account is null || !account.AcceptsEntries)
-            throw new DomainException("MamE0045", Messages.EntryLineAccountInvalid, line.Number);
-        // رصيد الأب هو مجموع أبنائه، فقيد عليه مباشرة يُفسد المجموع. المصدر: prcCheckDB_en_Accounts
-        account.EnsureLeaf();
-
-        if (line.ContraAccountId != Guid.Empty && findAccount(line.ContraAccountId) is null)
-            throw new DomainException("MamE0046", Messages.EntryLineContraAccountNotFound, line.Number);
-
+        var account = findAccount(line.AccountId)!;
         if (account.ForceCostCenter && line.CostCenterId == Guid.Empty)
             line.UseCostCenter(account.CostCenterId);
-
         if (line.CostCenterId != Guid.Empty)
         {
+            // مركز الحساب نفسه قد يكون محذوفاً
             if (findCostCenter(line.CostCenterId) is null)
                 throw new DomainException("MamE0047", Messages.EntryLineCostCenterNotFound, line.Number);
         }

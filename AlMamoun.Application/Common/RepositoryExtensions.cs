@@ -26,6 +26,14 @@ internal static class RepositoryExtensions
         return found.Count == wanted.Count ? found : throw NotFound<TEntity>();
     }
 
+    /// <summary>مراجع اختيارية: ما لم يُرسل وما أُرسل فارغاً يُتجاوز، وغيره يجب أن يكون موجوداً.</summary>
+    public static async Task EnsureExistAsync<TEntity>(this IRepository<TEntity> repository, CancellationToken ct, params IEnumerable<Guid?> ids) where TEntity : AggregateRoot
+    {
+        var wanted = ids.OfType<Guid>().Where(id => id != Guid.Empty).Distinct().ToList();
+        if (wanted.Count > 0 && await repository.Query().IgnoreAutoIncludes().CountAsync(e => wanted.Contains(e.Id), ct) < wanted.Count)
+            throw NotFound<TEntity>();
+    }
+
     /// <summary>يفحص الحسابات الافتراضية لنمط أو محفظة. ما لم يُرسل منها وما أُرسل فارغاً يُتجاوز.</summary>
     public static async Task EnsureUsableAsDefaultAsync(this IRepository<Account> accounts, CancellationToken ct, params Guid?[] accountIds)
     {

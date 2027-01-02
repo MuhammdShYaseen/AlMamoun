@@ -237,6 +237,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPrintStyleService, PrintStyleService>();
         services.AddScoped<IBillLayoutService, BillLayoutService>();
         services.AddScoped<IPrintService, PrintService>();
+        services.AddScoped<IFieldNameService, FieldNameService>();
         services.AddScoped<IDataExchangeService, DataExchangeService>();
         services.AddScoped<OfferScope>();
         services.AddScoped<OfferProposer>();

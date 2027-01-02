@@ -41,7 +41,8 @@ public abstract class Entity : IEquatable<Entity>
     /// <summary>مرجع مطلوب: لا يقبل Guid.Empty.</summary>
     protected static Guid NotEmpty(Guid value, [CallerArgumentExpression(nameof(value))] string name = "")
     {
-        Ensure(value != Guid.Empty, "Required", Messages.ValueRequired, name);
+        // «القيمة ?? الحالية»: اسم القيمة وحده هو ما يعني من يقرأ الرسالة
+        Ensure(value != Guid.Empty, "Required", Messages.ValueRequired, name.Split(" ?? ")[0]);
         return value;
     }
 

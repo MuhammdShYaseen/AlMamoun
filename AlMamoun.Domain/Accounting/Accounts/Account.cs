@@ -238,7 +238,4 @@ public class Account : CardEntity, IGuardedCard
         Debit = debit;
         Credit = credit;
     }
-
-    /// <summary>عدد مرات استخدام الحساب في الأنماط والبطاقات الأخرى.</summary>
-    public void ChangeUsage(int change) => UsageCount += change;
 }

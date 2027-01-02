@@ -88,8 +88,15 @@ public sealed class Ledger(
         await entries.AddAsync(generated.Entry, ct);
         await sources.AddAsync(generated.Source, ct);
         await settlements.AddRangeAsync(generated.Settlements, ct);
-        return post ? await PostAsync(generated.Entry, ct, type, voucherAccountId) : [];
+        if (post)
+            return await PostAsync(generated.Entry, ct, type, voucherAccountId);
+        await CheckAsync(generated.Entry, ct);
+        return [];
     }
+
+    /// <summary>فحص قيد يُحفظ دون ترحيل.</summary>
+    internal async Task CheckAsync(JournalEntry entry, CancellationToken ct) =>
+        (await LoadForAsync(entry, ct)).Posting.Check(entry);
 
     internal async Task<IReadOnlyList<DomainWarning>> PostAsync(
         JournalEntry entry, CancellationToken ct, JournalEntryType? type = null, Guid voucherAccountId = default)

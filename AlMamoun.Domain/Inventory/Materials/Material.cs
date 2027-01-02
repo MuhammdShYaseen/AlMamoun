@@ -489,7 +489,4 @@ public class Material : CardEntity, IGuardedCard
 
     /// <summary>يصحّح السعر الوسطي بعد إعادة حسابه من الفواتير المرحّلة.</summary>
     public void CorrectAveragePrice(decimal averagePrice) => AveragePrice = averagePrice;
-
-    /// <summary>عدد مرات استخدام المادة في الأنماط والبطاقات الأخرى.</summary>
-    public void ChangeUsage(int change) => UsageCount += change;
 }

@@ -9,6 +9,7 @@ using AlMamoun.Domain.Customers;
 using AlMamoun.Domain.Distribution.Visits;
 using AlMamoun.Domain.Inventory.Materials;
 using AlMamoun.Domain.Settings;
+using AlMamoun.Domain.Accounting.CostCenters;
 
 namespace AlMamoun.Application.Customers;
 
@@ -21,6 +22,7 @@ public sealed class CustomerService(
     IRepository<DistributionRoute> routes,
     IRepository<Option> options,
     IRepository<Picture> pictures,
+    IRepository<CostCenter> costCenters,
     AccountService accountService,
     CardScope scope,
     CardAccess access,
@@ -188,6 +190,8 @@ public sealed class CustomerService(
     {
         if (r.PictureId is { } pictureId && pictureId != Guid.Empty)
             await pictures.GetRequiredAsync(pictureId, ct);
+        await accounts.EnsureExistAsync(ct, r.ContraDiscountAccountId, r.ConditionalContraDiscountAccountId, r.AddedValueAccountId);
+        await costCenters.EnsureExistAsync(ct, r.CostCenterId);
         customer.Update(customerName: r.Name, latinName: r.LatinName, notes: r.Notes, security: r.Security,
             defaultPrice: r.DefaultPrice, discountRatio: r.DiscountRatio, contraDiscountAccountId: r.ContraDiscountAccountId,
             conditionalContraDiscountAccountId: r.ConditionalContraDiscountAccountId, addedValueAccountId: r.AddedValueAccountId,

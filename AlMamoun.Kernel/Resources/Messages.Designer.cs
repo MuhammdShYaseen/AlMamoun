@@ -8637,5 +8637,11 @@ namespace AlMamoun.Kernel.Resources {
                 return ResourceManager.GetString("LabelsAllFractions", resourceCulture);
             }
         }
+
+        public static string Entity_GeneralRecord {
+            get {
+                return ResourceManager.GetString("Entity_GeneralRecord", resourceCulture);
+            }
+        }
     }
 }

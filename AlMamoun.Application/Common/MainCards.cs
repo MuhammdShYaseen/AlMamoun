@@ -15,8 +15,13 @@ public sealed class MainCards(
     internal Task EnsureStoresAllowedAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
         EnsureAllowedAsync(stores, OptionNames.MainStoreIsPrevented, ids, stores.Query().Select(s => s.ParentId), ct);
 
-    internal Task EnsureCostCentersAllowedAsync(IEnumerable<Guid> ids, CancellationToken ct) =>
-        EnsureAllowedAsync(costCenters, OptionNames.MainCostCenterIsPrevented, ids, costCenters.Query().Select(c => c.ParentId), ct);
+    /// <summary>المراكز موجودة، وليست رئيسية إذا كان الخيار مفعّلاً.</summary>
+    internal async Task EnsureCostCentersAllowedAsync(IEnumerable<Guid> ids, CancellationToken ct)
+    {
+        var used = ids.ToList();
+        await costCenters.EnsureExistAsync(ct, used.Select(id => (Guid?)id));
+        await EnsureAllowedAsync(costCenters, OptionNames.MainCostCenterIsPrevented, used, costCenters.Query().Select(c => c.ParentId), ct);
+    }
 
     internal Task EnsureGroupAllowedAsync(Guid id, CancellationToken ct) =>
         EnsureAllowedAsync(groups, OptionNames.MainGroupIsPrevented, [id], groups.Query().Select(g => g.ParentId), ct);

@@ -3,7 +3,7 @@
 namespace AlMamoun.Infrastructure.DataAccess.Schema;
 
 /// <summary>
-/// الجداول التقنية والمؤقتة في القاعدة الأصلية (66 جدولاً) التي ليس لها كيان في الدومين.
+/// الجداول التقنية والمؤقتة في القاعدة الأصلية (65 جدولاً) التي ليس لها كيان في الدومين.
 /// موجودة هنا فقط حتى يُنشئها الـ migration كما هي.
 /// </summary>
 public static class LegacyTables
@@ -656,33 +656,6 @@ public static class LegacyTables
             .Column("LatinName", "nvarchar(128)", "''", nullable: false)
             .Column("ParentFldName", "nvarchar(128)", "''", nullable: false)
             .Key(true, "GUID");
-
-        new LegacyTable(modelBuilder, "mc000")
-            .Column("Type", "int", "(0)", nullable: false)
-            .Column("Number", "float", "(0)", nullable: false)
-            .Column("Item", "float", "(0)", nullable: false)
-            .Column("ParentType", "float", "(0)")
-            .Column("ParentNumber", "float", "(0)")
-            .Column("Asc1", "nvarchar(250)", "''")
-            .Column("Asc2", "nvarchar(250)", "''")
-            .Column("Asc3", "nvarchar(250)", "''")
-            .Column("Asc4", "nvarchar(250)", "''")
-            .Column("Asc5", "nvarchar(250)", "''")
-            .Column("Num1", "float", "(0)")
-            .Column("Num2", "float", "(0)")
-            .Column("Num3", "float", "(0)")
-            .Column("Num4", "float", "(0)")
-            .Column("Num5", "float", "(0)")
-            .Column("Num6", "float", "(0)")
-            .Column("Num7", "float", "(0)")
-            .Column("Num8", "float", "(0)")
-            .Column("Date1", "datetime", "'1/1/1980'")
-            .Column("Date2", "datetime", "'1/1/1980'")
-            .Column("Date3", "datetime", "'1/1/1980'")
-            .Key(true, "Type", "Number", "Item")
-            .Index("mc000_ndx_0", false, false, "Asc1")
-            .Index("mc000_ndx_1", false, false, "Num1")
-            .Index("mc000_ndx_2", false, false, "Date1");
 
         new LegacyTable(modelBuilder, "PA_Ac000")
             .Column("Number", "int", "(0)")
